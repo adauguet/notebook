@@ -3,10 +3,10 @@
 
 module Lib (someFunc) where
 
+import API
 import ClassyPrelude
 import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
-import HTTP
 import qualified Postgresql as PG
 
 newtype App a = App {unApp :: ReaderT Connection IO a}
@@ -19,4 +19,4 @@ someFunc :: IO ()
 someFunc =
   PG.withState $ \connection -> do
     let runner = flip runReaderT connection . unApp
-    HTTP.main 3000 runner
+    API.main 3000 runner

@@ -2,9 +2,9 @@
 
 module Fixture where
 
+import API
 import ClassyPrelude
 import Domain.Auth
-import HTTP
 import Network.Wai
 
 data Fixture m = Fixture
@@ -25,7 +25,7 @@ newtype App a = App
 app :: Fixture IO -> IO Application
 app fixture = do
   let runner = flip runReaderT fixture . unApp
-  HTTP.app runner
+  API.app runner
 
 instance AuthService App where
   register = dispatch _register

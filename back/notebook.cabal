@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 161e997351e0a2ab51d6aa0e0bdd9e82ac5bddbc5243de7e5390123a95db2f10
+-- hash: 60f7a86f753bce2aaa788db136fd87c66a006b1ca190dcd9ce286230d7c6b896
 
 name:           notebook
 version:        0.1.0.0
@@ -27,9 +27,9 @@ source-repository head
 
 library
   exposed-modules:
+      API
       Domain.Auth
       Domain.Validation
-      HTTP
       Lib
       Postgresql
   other-modules:
@@ -85,8 +85,8 @@ test-suite notebook-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      APISpec
       Fixture
-      HTTPSpec
       Paths_notebook
   hs-source-dirs:
       test

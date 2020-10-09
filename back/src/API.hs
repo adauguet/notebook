@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module HTTP (app, main) where
+module API (app, main) where
 
 import ClassyPrelude
 import Data.Aeson hiding (json)
@@ -22,9 +22,6 @@ routes :: (MonadIO m, AuthService m) => ScottyT LText m ()
 routes = do
   get "/health" $ do
     status status200
-  post "/account" $ do
-    auth <- jsonData
-    json $ D.authEmail auth
   post "/user" $ do
     auth <- parseAndValidateAuth
     result <- lift $ register auth

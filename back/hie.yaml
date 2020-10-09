@@ -1,2 +1,10 @@
 cradle:
   stack:
+    - path: "./app/"
+      component: "notebook:exe:notebook-exe"
+    - path: "./src/"
+      component: "notebook:lib"
+    - path: "./test/"
+      component: "notebook:test:notebook-test"
+    - path: "./Setup.hs"
+      component: "Cabal"
