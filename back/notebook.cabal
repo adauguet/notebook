@@ -1,0 +1,114 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.33.0.
+--
+-- see: https://github.com/sol/hpack
+--
+-- hash: 161e997351e0a2ab51d6aa0e0bdd9e82ac5bddbc5243de7e5390123a95db2f10
+
+name:           notebook
+version:        0.1.0.0
+description:    Please see the README on GitHub at <https://github.com/githubuser/notebook#readme>
+homepage:       https://github.com/githubuser/notebook#readme
+bug-reports:    https://github.com/githubuser/notebook/issues
+author:         Author name here
+maintainer:     example@example.com
+copyright:      2020 Author name here
+license:        BSD3
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    README.md
+    ChangeLog.md
+
+source-repository head
+  type: git
+  location: https://github.com/githubuser/notebook
+
+library
+  exposed-modules:
+      Domain.Auth
+      Domain.Validation
+      HTTP
+      Lib
+      Postgresql
+  other-modules:
+      Paths_notebook
+  hs-source-dirs:
+      src
+  default-extensions: NoImplicitPrelude
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
+  build-depends:
+      aeson
+    , aeson-casing
+    , base >=4.7 && <5
+    , classy-prelude
+    , data-has
+    , digestive-functors
+    , digestive-functors-aeson
+    , exceptions
+    , http-types
+    , pcre-heavy
+    , postgresql-simple
+    , scotty
+    , wai
+    , warp
+  default-language: Haskell2010
+
+executable notebook-exe
+  main-is: Main.hs
+  other-modules:
+      Paths_notebook
+  hs-source-dirs:
+      app
+  default-extensions: NoImplicitPrelude
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , aeson-casing
+    , base >=4.7 && <5
+    , classy-prelude
+    , data-has
+    , digestive-functors
+    , digestive-functors-aeson
+    , exceptions
+    , http-types
+    , notebook
+    , pcre-heavy
+    , postgresql-simple
+    , scotty
+    , wai
+    , warp
+  default-language: Haskell2010
+
+test-suite notebook-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Fixture
+      HTTPSpec
+      Paths_notebook
+  hs-source-dirs:
+      test
+  default-extensions: NoImplicitPrelude
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , aeson-casing
+    , base >=4.7 && <5
+    , classy-prelude
+    , data-has
+    , digestive-functors
+    , digestive-functors-aeson
+    , exceptions
+    , hspec
+    , hspec-wai
+    , hspec-wai-json
+    , http-types
+    , notebook
+    , pcre-heavy
+    , postgresql-simple
+    , scotty
+    , wai
+    , warp
+  default-language: Haskell2010
