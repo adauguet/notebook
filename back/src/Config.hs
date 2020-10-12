@@ -3,15 +3,19 @@ module Config where
 import ClassyPrelude
 import Data.Aeson
 import qualified Data.Yaml as Y
-import qualified PostgreSQL as PG
+import qualified PostgreSQL.Config as PG
 
 data Config = Config
   { configPort :: Int,
-    configPG :: PG.Config
+    configPostgres :: PG.Config
   }
   deriving (Generic)
 
-instance FromJSON Config
+instance FromJSON Config where
+  parseJSON = withObject "Config" $ \o ->
+    Config
+      <$> o .: "port"
+      <*> o .: "postgres"
 
 read :: String -> IO Config
 read file = do

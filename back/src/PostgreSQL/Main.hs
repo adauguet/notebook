@@ -1,18 +1,19 @@
-module PostgreSQL where
+module PostgreSQL.Main where
 
 import ClassyPrelude
-import Data.Aeson
 import Data.Has
 import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
+import PostgreSQL.Config
 
 type State = Connection
 
 type PG r m = (Has State r, MonadIO m, MonadReader r m)
 
-withState :: (Connection -> IO a) -> IO a
-withState action = do
-  conn <- connectPostgreSQL "dbname='notebook' user='adauguet'"
+withState :: Config -> (Connection -> IO a) -> IO a
+withState config action = do
+  let connStr = connectionString config
+  conn <- connectPostgreSQL connStr
   action conn
 
 withConn :: PG r m => (Connection -> IO a) -> m a
@@ -34,11 +35,3 @@ register (D.Auth email password) = do
         else return $ Left D.RegistrationErrorUnknown
   where
     q = "insert into users (email, password) values (?, ?) returning id"
-
-data Config = Config
-  { configDatabaseName :: String,
-    configUser :: String
-  }
-  deriving (Generic)
-
-instance FromJSON Config

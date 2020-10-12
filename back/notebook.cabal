@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: ab7b9945b513fcdc7b7d16423dec69a20dd825e8cecc395131e2f7d4574513ad
+-- hash: 98e5a13488e807c041efc8010d0bf7c0d9db19fc96a07eb5d4a8e12606b07d8c
 
 name:           notebook
 version:        0.1.0.0
@@ -32,7 +32,8 @@ library
       Domain.Auth
       Domain.Validation
       Lib
-      PostgreSQL
+      PostgreSQL.Config
+      PostgreSQL.Main
   other-modules:
       Paths_notebook
   hs-source-dirs:
@@ -92,7 +93,6 @@ test-suite notebook-test
   other-modules:
       APISpec
       Fixture
-      PostgreSQLSpec
       Paths_notebook
   hs-source-dirs:
       test
