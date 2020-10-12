@@ -12,6 +12,12 @@ extra-source-files:
 
 default-extensions:
 - NoImplicitPrelude
+- DeriveGeneric
+- GeneralizedNewtypeDeriving
+- OverloadedStrings
+- ConstraintKinds
+- FlexibleContexts
+- QuasiQuotes
 
 ghc-options:
 - -Wall
@@ -45,6 +51,7 @@ dependencies:
 - exceptions
 - data-has
 - string-random
+- yaml
 
 library:
   source-dirs: src

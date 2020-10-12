@@ -1,5 +1,3 @@
-{-# LANGUAGE OverloadedStrings #-}
-
 module API (app, main) where
 
 import ClassyPrelude

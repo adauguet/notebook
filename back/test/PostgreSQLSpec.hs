@@ -1,5 +1,3 @@
-{-# LANGUAGE OverloadedStrings #-}
-
 module PostgreSQLSpec where
 
 import ClassyPrelude
@@ -20,11 +18,14 @@ runTestApp :: ReaderT State IO a -> IO a
 runTestApp action =
   withState $ runReaderT action
 
+dbName :: Query
+dbName = "notebook_test_auth"
+
 initDB :: IO ()
 initDB = do
   conn <- connectPostgreSQL "postgresql://localhost"
-  void $ execute_ conn "drop database if exists notebook_test_auth"
-  void $ execute_ conn "create database notebook_test_auth"
+  void $ execute_ conn $ "drop database if exists " ++ dbName
+  void $ execute_ conn $ "create database " ++ dbName
   close conn
   withState (const $ return ())
 

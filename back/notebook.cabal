@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: a9ecbe01d5c6b901d7c0df4b837fc863b02ff2b186b8059fbf27a62d4852d9d3
+-- hash: ab7b9945b513fcdc7b7d16423dec69a20dd825e8cecc395131e2f7d4574513ad
 
 name:           notebook
 version:        0.1.0.0
@@ -28,6 +28,7 @@ source-repository head
 library
   exposed-modules:
       API
+      Config
       Domain.Auth
       Domain.Validation
       Lib
@@ -36,7 +37,7 @@ library
       Paths_notebook
   hs-source-dirs:
       src
-  default-extensions: NoImplicitPrelude
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
   ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
@@ -54,6 +55,7 @@ library
     , string-random
     , wai
     , warp
+    , yaml
   default-language: Haskell2010
 
 executable notebook-exe
@@ -62,7 +64,7 @@ executable notebook-exe
       Paths_notebook
   hs-source-dirs:
       app
-  default-extensions: NoImplicitPrelude
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
   ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -81,6 +83,7 @@ executable notebook-exe
     , string-random
     , wai
     , warp
+    , yaml
   default-language: Haskell2010
 
 test-suite notebook-test
@@ -93,7 +96,7 @@ test-suite notebook-test
       Paths_notebook
   hs-source-dirs:
       test
-  default-extensions: NoImplicitPrelude
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
   ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -115,4 +118,5 @@ test-suite notebook-test
     , string-random
     , wai
     , warp
+    , yaml
   default-language: Haskell2010

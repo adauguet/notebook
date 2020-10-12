@@ -1,10 +1,7 @@
-{-# LANGUAGE ConstraintKinds #-}
-{-# LANGUAGE FlexibleContexts #-}
-{-# LANGUAGE OverloadedStrings #-}
-
 module PostgreSQL where
 
 import ClassyPrelude
+import Data.Aeson
 import Data.Has
 import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
@@ -37,3 +34,11 @@ register (D.Auth email password) = do
         else return $ Left D.RegistrationErrorUnknown
   where
     q = "insert into users (email, password) values (?, ?) returning id"
+
+data Config = Config
+  { configDatabaseName :: String,
+    configUser :: String
+  }
+  deriving (Generic)
+
+instance FromJSON Config

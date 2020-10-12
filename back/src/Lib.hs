@@ -1,10 +1,8 @@
-{-# LANGUAGE GeneralizedNewtypeDeriving #-}
-{-# LANGUAGE OverloadedStrings #-}
-
 module Lib (someFunc) where
 
 import API
 import ClassyPrelude
+import Config
 import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
 import qualified PostgreSQL as PG
@@ -16,7 +14,8 @@ instance D.AuthService App where
   register = PG.register
 
 someFunc :: IO ()
-someFunc =
+someFunc = do
+  config <- Config.read "conf.yaml"
   PG.withState $ \connection -> do
     let runner = flip runReaderT connection . unApp
-    API.main 3000 runner
+    API.main (configPort config) runner
