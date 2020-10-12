@@ -62,20 +62,20 @@ data RegistrationError
   | RegistrationErrorUnknown
   deriving (Show, Eq)
 
-withSmartConstructor :: (a -> Either [Text] b) -> a -> Parser b
+withSmartConstructor :: (a -> Either Text b) -> a -> Parser b
 withSmartConstructor constructor a =
   case constructor a of
-    Left errs -> fail $ intercalate ". " . map unpack $ errs
+    Left errs -> fail $ unpack errs
     Right val -> return val
 
-mkEmail :: Text -> Either [Text] Email
+mkEmail :: Text -> Either Text Email
 mkEmail val =
   if val =~ [re|^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,64}$|]
     then Right $ Email val
-    else Left ["Not a valid email"]
+    else Left "Not a valid email"
 
-mkPassword :: Text -> Either [Text] Password
+mkPassword :: Text -> Either Text Password
 mkPassword val =
   if length val >= 20
     then Right $ Password val
-    else Left ["Password should be at least 20 characters"]
+    else Left "Password should be at least 20 characters"
