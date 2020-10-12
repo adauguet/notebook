@@ -9,6 +9,8 @@ module Domain.Auth
     Email (rawEmail),
     Password (rawPassword),
     AuthService (..),
+    mkPassword,
+    mkEmail,
   )
 where
 
@@ -38,10 +40,8 @@ instance FromJSON Email where
   parseJSON invalid = prependFailure "parsing Email failed, " (typeMismatch "String" invalid)
 
 validateEmail :: Text -> Parser Email
-validateEmail val =
-  if val =~ [re|^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,64}$|]
-    then return $ Email val
-    else fail "Not a valid email"
+validateEmail =
+  withSmartConstructor mkEmail
 
 newtype Password = Password {rawPassword :: Text} deriving (Show, Eq, ToJSON)
 
@@ -50,10 +50,8 @@ instance FromJSON Password where
   parseJSON invalid = prependFailure "parsing Password failed, " (typeMismatch "String" invalid)
 
 validatePassword :: Text -> Parser Password
-validatePassword val =
-  if length val >= 20
-    then return $ Password val
-    else fail "Password should be at least 20 characters"
+validatePassword =
+  withSmartConstructor mkPassword
 
 class (Monad m) => AuthService m where
   register :: Auth -> m (Either RegistrationError Int)
@@ -62,3 +60,22 @@ data RegistrationError
   = RegistrationErrorIdNotReturned
   | RegistrationErrorEmailTaken
   | RegistrationErrorUnknown
+  deriving (Show, Eq)
+
+withSmartConstructor :: (a -> Either [Text] b) -> a -> Parser b
+withSmartConstructor constructor a =
+  case constructor a of
+    Left errs -> fail $ intercalate ". " . map unpack $ errs
+    Right val -> return val
+
+mkEmail :: Text -> Either [Text] Email
+mkEmail val =
+  if val =~ [re|^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,64}$|]
+    then Right $ Email val
+    else Left ["Not a valid email"]
+
+mkPassword :: Text -> Either [Text] Password
+mkPassword val =
+  if length val >= 20
+    then Right $ Password val
+    else Left ["Password should be at least 20 characters"]

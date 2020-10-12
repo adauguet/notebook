@@ -7,7 +7,7 @@ import API
 import ClassyPrelude
 import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
-import qualified Postgresql as PG
+import qualified PostgreSQL as PG
 
 newtype App a = App {unApp :: ReaderT Connection IO a}
   deriving (Applicative, Functor, Monad, MonadReader Connection, MonadIO)

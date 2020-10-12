@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 60f7a86f753bce2aaa788db136fd87c66a006b1ca190dcd9ce286230d7c6b896
+-- hash: a9ecbe01d5c6b901d7c0df4b837fc863b02ff2b186b8059fbf27a62d4852d9d3
 
 name:           notebook
 version:        0.1.0.0
@@ -31,7 +31,7 @@ library
       Domain.Auth
       Domain.Validation
       Lib
-      Postgresql
+      PostgreSQL
   other-modules:
       Paths_notebook
   hs-source-dirs:
@@ -51,6 +51,7 @@ library
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , string-random
     , wai
     , warp
   default-language: Haskell2010
@@ -77,6 +78,7 @@ executable notebook-exe
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , string-random
     , wai
     , warp
   default-language: Haskell2010
@@ -87,6 +89,7 @@ test-suite notebook-test
   other-modules:
       APISpec
       Fixture
+      PostgreSQLSpec
       Paths_notebook
   hs-source-dirs:
       test
@@ -109,6 +112,7 @@ test-suite notebook-test
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , string-random
     , wai
     , warp
   default-language: Haskell2010
