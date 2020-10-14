@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 98e5a13488e807c041efc8010d0bf7c0d9db19fc96a07eb5d4a8e12606b07d8c
+-- hash: 425ed0885b7667c2cac0e6b6b9d4c88572b64a8c36cacb889f3cebda885c7354
 
 name:           notebook
 version:        0.1.0.0
@@ -30,10 +30,12 @@ library
       API
       Config
       Domain.Auth
-      Domain.Validation
+      Domain.Service
       Lib
       PostgreSQL.Config
       PostgreSQL.Main
+      SendGrid.Config
+      SendGrid.Main
   other-modules:
       Paths_notebook
   hs-source-dirs:
@@ -44,15 +46,21 @@ library
       aeson
     , aeson-casing
     , base >=4.7 && <5
+    , blaze-html
     , classy-prelude
+    , clay
     , data-has
     , digestive-functors
     , digestive-functors-aeson
     , exceptions
     , http-types
+    , mime-mail
+    , mtl
+    , network
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , smtp-mail
     , string-random
     , wai
     , warp
@@ -71,16 +79,22 @@ executable notebook-exe
       aeson
     , aeson-casing
     , base >=4.7 && <5
+    , blaze-html
     , classy-prelude
+    , clay
     , data-has
     , digestive-functors
     , digestive-functors-aeson
     , exceptions
     , http-types
+    , mime-mail
+    , mtl
+    , network
     , notebook
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , smtp-mail
     , string-random
     , wai
     , warp
@@ -93,6 +107,7 @@ test-suite notebook-test
   other-modules:
       APISpec
       Fixture
+      PostgreSQL.MainSpec
       Paths_notebook
   hs-source-dirs:
       test
@@ -102,7 +117,9 @@ test-suite notebook-test
       aeson
     , aeson-casing
     , base >=4.7 && <5
+    , blaze-html
     , classy-prelude
+    , clay
     , data-has
     , digestive-functors
     , digestive-functors-aeson
@@ -111,10 +128,14 @@ test-suite notebook-test
     , hspec-wai
     , hspec-wai-json
     , http-types
+    , mime-mail
+    , mtl
+    , network
     , notebook
     , pcre-heavy
     , postgresql-simple
     , scotty
+    , smtp-mail
     , string-random
     , wai
     , warp

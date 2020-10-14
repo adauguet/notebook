@@ -15,23 +15,23 @@ spec =
           get "/health"
             `shouldRespondWith` 200
 
-    describe "POST /user" $ do
+    describe "POST /account" $ do
       with (app emptyFixture) $ do
         it "should reject malformed JSON" $
-          post "/user" ""
+          post "/account" ""
             `shouldRespondWith` 400
         it "should reject incorrect email" $
-          post "/user" [json|{"email":"email","password":"passwordpasswordpassword"}|]
+          post "/account" [json|{"email":"email","password":"passwordpasswordpassword"}|]
             `shouldRespondWith` 400
         it "should reject too short password email" $
-          post "/user" [json|{"email":"person19@example.com","password":"password"}|]
+          post "/account" [json|{"email":"person19@example.com","password":"password"}|]
             `shouldRespondWith` 400
 
       let successFixture =
             emptyFixture
-              { _register = \_ -> return $ Right 1
+              { _register = \_ -> return $ Right ()
               }
       with (app successFixture) $ do
         it "should accept correct JSON" $
-          post "/user" [json|{"email":"person19@example.com","password":"passwordpasswordpassword"}|]
+          post "/account" [json|{"email":"person19@example.com","password":"abcdefghijklmnopqrstuvwxyz"}|]
             `shouldRespondWith` 200

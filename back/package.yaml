@@ -52,6 +52,12 @@ dependencies:
 - data-has
 - string-random
 - yaml
+- smtp-mail
+- network
+- mime-mail
+- mtl
+- blaze-html
+- clay
 
 library:
   source-dirs: src

@@ -4,10 +4,12 @@ import ClassyPrelude
 import Data.Aeson
 import qualified Data.Yaml as Y
 import qualified PostgreSQL.Config as PG
+import qualified SendGrid.Config as SG
 
 data Config = Config
   { configPort :: Int,
-    configPostgres :: PG.Config
+    configPostgres :: PG.Config,
+    configSendGrid :: SG.Config
   }
   deriving (Generic)
 
@@ -16,6 +18,7 @@ instance FromJSON Config where
     Config
       <$> o .: "port"
       <*> o .: "postgres"
+      <*> o .: "sendgrid"
 
 read :: String -> IO Config
 read file = do

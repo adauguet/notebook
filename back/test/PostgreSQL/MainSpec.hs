@@ -1,4 +1,4 @@
-module PostgreSQLSpec where
+module PostgreSQL.MainSpec where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
@@ -10,17 +10,19 @@ import Text.StringRandom
 
 spec :: Spec
 spec = beforeAll initDB $ do
-  describe "register" $
+  describe "register" $ do
     it "should return email taken if the email already exists" $ do
+      vCode <- stringRandomIO "[A-Za-z0-9]{20}"
       auth <- randomAuth
-      runTestApp (register auth >> register auth) `shouldReturn` Left D.RegistrationErrorEmailTaken
+      runTestApp (addAuth auth vCode >> addAuth auth vCode) `shouldReturn` Left D.RegistrationErrorEmailTaken
+    it "should return nothing if everything is ok" $ do
+      vCode <- stringRandomIO "[A-Za-z0-9]{20}"
+      auth <- randomAuth
+      runTestApp (addAuth auth vCode) `shouldReturn` Right ()
 
-runTestApp :: ReaderT State IO a -> IO a
+runTestApp :: ReaderT Connection IO a -> IO a
 runTestApp action =
   withState testConfig $ runReaderT action
-
-dbName :: Query
-dbName = "notebook_test_auth"
 
 testConfig :: PG.Config
 testConfig =
@@ -34,9 +36,8 @@ testConfig =
 
 initDB :: IO ()
 initDB = do
-  conn <- connectPostgreSQL (PG.connectionString testConfig)
-  void $ execute_ conn $ "drop database if exists " ++ dbName
-  void $ execute_ conn $ "create database " ++ dbName
+  conn <- connectPostgreSQL "host='localhost' dbname='notebook_test_auth'"
+  void $ execute_ conn $ "TRUNCATE TABLE users RESTART IDENTITY"
   close conn
   withState testConfig (const $ return ())
 

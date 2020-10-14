@@ -20,13 +20,11 @@ routes :: (MonadIO m, AuthService m) => ScottyT LText m ()
 routes = do
   get "/health" $ do
     status status200
-  post "/user" $ do
+  post "/account" $ do
     auth <- parseAndValidateAuth
     result <- lift $ register auth
     case result of
-      Left D.RegistrationErrorIdNotReturned ->
-        status status500
-      Left D.RegistrationErrorUnknown ->
+      Left (D.RegistrationErrorUnknown _) ->
         status status500
       Left D.RegistrationErrorEmailTaken ->
         status status400
@@ -40,3 +38,7 @@ parseAndValidateAuth = do
       status status400
       finish
   return result
+
+-- create account / verify email
+-- login / forgot password
+-- delete account

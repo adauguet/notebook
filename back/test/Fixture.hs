@@ -6,7 +6,7 @@ import Domain.Auth
 import Network.Wai
 
 data Fixture m = Fixture
-  { _register :: Auth -> m (Either RegistrationError Int)
+  { _register :: Auth -> m (Either RegistrationError ())
   }
 
 emptyFixture :: Fixture IO

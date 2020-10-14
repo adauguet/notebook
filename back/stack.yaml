@@ -47,6 +47,7 @@ extra-deps:
 - hspec-wai-0.10.1
 - hspec-wai-json-0.10.1
 - string-random-0.1.0.0
+- smtp-mail-0.3.0.0
 
 # Override default flag values for local packages and extra-deps
 # flags: {}

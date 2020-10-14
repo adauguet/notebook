@@ -6,14 +6,11 @@ import Database.PostgreSQL.Simple
 import qualified Domain.Auth as D
 import PostgreSQL.Config
 
-type State = Connection
-
-type PG r m = (Has State r, MonadIO m, MonadReader r m)
+type PG r m = (Has Connection r, MonadIO m, MonadReader r m)
 
 withState :: Config -> (Connection -> IO a) -> IO a
 withState config action = do
-  let connStr = connectionString config
-  conn <- connectPostgreSQL connStr
+  conn <- connectPostgreSQL $ connectionString config
   action conn
 
 withConn :: PG r m => (Connection -> IO a) -> m a
@@ -21,17 +18,16 @@ withConn action = do
   connection <- asks getter
   liftIO $ action connection
 
-register :: PG r m => D.Auth -> m (Either D.RegistrationError Int)
-register (D.Auth email password) = do
+addAuth :: PG r m => D.Auth -> D.VerificationCode -> m (Either D.RegistrationError ())
+addAuth (D.Auth email password) vCode = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
-  result <- withConn $ \connection -> try $ query connection q (rawEmail, rawPassword)
+  result <- withConn $ \connection -> try $ execute connection q (rawEmail, rawPassword, vCode)
   case result of
-    Right [Only uId] -> return $ Right uId
-    Right _ -> return $ Left D.RegistrationErrorIdNotReturned
-    Left SqlError {sqlState = state, sqlErrorMsg = msg} ->
+    Right _ -> return $ Right ()
+    Left err@SqlError {sqlState = state, sqlErrorMsg = msg} ->
       if state == "23505" && "users_email_key" `isInfixOf` msg
         then return $ Left D.RegistrationErrorEmailTaken
-        else return $ Left D.RegistrationErrorUnknown
+        else return $ Left $ D.RegistrationErrorUnknown $ pack $ show err
   where
-    q = "insert into users (email, password) values (?, ?) returning id"
+    q = "insert into users (email, password, email_verification_code, is_email_verified) values (?, ?, ?, false)"

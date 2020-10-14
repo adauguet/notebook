@@ -4,18 +4,30 @@ import API
 import ClassyPrelude
 import Config
 import Database.PostgreSQL.Simple
-import qualified Domain.Auth as D
+import Domain.Auth
+import qualified Domain.Service as D
 import qualified PostgreSQL.Main as PG
+import qualified SendGrid.Config as SG
+import qualified SendGrid.Main as SG
 
-newtype App a = App {unApp :: ReaderT Connection IO a}
-  deriving (Applicative, Functor, Monad, MonadReader Connection, MonadIO)
+type State = (Connection, SG.Config)
 
-instance D.AuthService App where
-  register = PG.register
+newtype App a = App {unApp :: ReaderT State IO a}
+  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO)
+
+instance D.AuthRepo App where
+  addAuth = PG.addAuth
+
+instance AuthService App where
+  register = D.register
+
+instance D.EmailVerificationNotif App where
+  notifyEmailVerification = SG.sendVerificationEmail
 
 someFunc :: IO ()
 someFunc = do
   config <- Config.read "conf.yaml"
   PG.withState (configPostgres config) $ \connection -> do
-    let runner = flip runReaderT connection . unApp
+    let state = (connection, configSendGrid config)
+    let runner = flip runReaderT state . unApp
     API.main (configPort config) runner

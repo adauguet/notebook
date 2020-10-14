@@ -5,7 +5,9 @@ module Domain.Auth
     Password (rawPassword),
     AuthService (..),
     mkPassword,
+    UserId,
     mkEmail,
+    VerificationCode,
   )
 where
 
@@ -15,6 +17,8 @@ import Data.Aeson
 import Data.Aeson.Casing
 import Data.Aeson.Types
 import Text.Regex.PCRE.Heavy
+
+-- Auth
 
 data Auth = Auth
   { authEmail :: Email,
@@ -28,40 +32,13 @@ instance ToJSON Auth where
 instance FromJSON Auth where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
+-- Email
+
 newtype Email = Email {rawEmail :: Text} deriving (Show, Eq, Ord, ToJSON)
 
 instance FromJSON Email where
-  parseJSON (String s) = return s >>= validateEmail
+  parseJSON (String s) = return s >>= withSmartConstructor mkEmail
   parseJSON invalid = prependFailure "parsing Email failed, " (typeMismatch "String" invalid)
-
-validateEmail :: Text -> Parser Email
-validateEmail =
-  withSmartConstructor mkEmail
-
-newtype Password = Password {rawPassword :: Text} deriving (Show, Eq, ToJSON)
-
-instance FromJSON Password where
-  parseJSON (String s) = return s >>= validatePassword
-  parseJSON invalid = prependFailure "parsing Password failed, " (typeMismatch "String" invalid)
-
-validatePassword :: Text -> Parser Password
-validatePassword =
-  withSmartConstructor mkPassword
-
-class (Monad m) => AuthService m where
-  register :: Auth -> m (Either RegistrationError Int)
-
-data RegistrationError
-  = RegistrationErrorIdNotReturned
-  | RegistrationErrorEmailTaken
-  | RegistrationErrorUnknown
-  deriving (Show, Eq)
-
-withSmartConstructor :: (a -> Either Text b) -> a -> Parser b
-withSmartConstructor constructor a =
-  case constructor a of
-    Left errs -> fail $ unpack errs
-    Right val -> return val
 
 mkEmail :: Text -> Either Text Email
 mkEmail val =
@@ -69,8 +46,46 @@ mkEmail val =
     then Right $ Email val
     else Left "Not a valid email"
 
+-- Password
+
+newtype Password = Password {rawPassword :: Text} deriving (Show, Eq, ToJSON)
+
+instance FromJSON Password where
+  parseJSON (String s) = return s >>= withSmartConstructor mkPassword
+  parseJSON invalid = prependFailure "parsing Password failed, " (typeMismatch "String" invalid)
+
 mkPassword :: Text -> Either Text Password
 mkPassword val =
   if length val >= 20
     then Right $ Password val
     else Left "Password should be at least 20 characters"
+
+-- UserId
+
+newtype UserId = UserId Int deriving (Show, Eq)
+
+-- AuthService
+
+class (Monad m) => AuthService m where
+  register :: Auth -> m (Either RegistrationError ())
+
+type VerificationCode = Text
+
+data EmailVerificationError
+  = EmailVerificationErrorInvalidCode
+  deriving (Show, Eq)
+
+-- RegistrationError
+
+data RegistrationError
+  = RegistrationErrorEmailTaken
+  | RegistrationErrorUnknown Text
+  deriving (Show, Eq)
+
+-- Helpers
+
+withSmartConstructor :: (a -> Either Text b) -> a -> Parser b
+withSmartConstructor constructor a =
+  case constructor a of
+    Left errs -> fail $ unpack errs
+    Right val -> return val
