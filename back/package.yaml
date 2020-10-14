@@ -21,7 +21,7 @@ default-extensions:
 
 ghc-options:
 - -Wall
-- -Werror
+# - -Werror
 - -Wincomplete-record-updates
 - -Wincomplete-uni-patterns
 - -Wredundant-constraints
@@ -58,6 +58,7 @@ dependencies:
 - mtl
 - blaze-html
 - clay
+- safe-exceptions
 
 library:
   source-dirs: src

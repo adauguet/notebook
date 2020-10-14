@@ -8,6 +8,7 @@ module Domain.Auth
     UserId,
     mkEmail,
     VerificationCode,
+    EmailVerificationError (..),
   )
 where
 
@@ -68,11 +69,15 @@ newtype UserId = UserId Int deriving (Show, Eq)
 
 class (Monad m) => AuthService m where
   register :: Auth -> m (Either RegistrationError ())
+  verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
 
 type VerificationCode = Text
 
 data EmailVerificationError
   = EmailVerificationErrorInvalidCode
+  | EmailVerificationErrorInvalidEmail
+  | EmailVerificationErrorEmailAlreadyVerified
+  | EmailVerificationErrorUnknown Text
   deriving (Show, Eq)
 
 -- RegistrationError

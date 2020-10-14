@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 425ed0885b7667c2cac0e6b6b9d4c88572b64a8c36cacb889f3cebda885c7354
+-- hash: 2f1c0a2f4f045205510e6cb74e43ab5b8fb3858bc572820f2dfca26dc49ef9ac
 
 name:           notebook
 version:        0.1.0.0
@@ -41,7 +41,7 @@ library
   hs-source-dirs:
       src
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
     , aeson-casing
@@ -59,6 +59,7 @@ library
     , network
     , pcre-heavy
     , postgresql-simple
+    , safe-exceptions
     , scotty
     , smtp-mail
     , string-random
@@ -74,7 +75,7 @@ executable notebook-exe
   hs-source-dirs:
       app
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing
@@ -93,6 +94,7 @@ executable notebook-exe
     , notebook
     , pcre-heavy
     , postgresql-simple
+    , safe-exceptions
     , scotty
     , smtp-mail
     , string-random
@@ -112,7 +114,7 @@ test-suite notebook-test
   hs-source-dirs:
       test
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing
@@ -134,6 +136,7 @@ test-suite notebook-test
     , notebook
     , pcre-heavy
     , postgresql-simple
+    , safe-exceptions
     , scotty
     , smtp-mail
     , string-random

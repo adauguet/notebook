@@ -17,9 +17,11 @@ newtype App a = App {unApp :: ReaderT State IO a}
 
 instance D.AuthRepo App where
   addAuth = PG.addAuth
+  setEmailVerified = PG.setEmailVerified
 
 instance AuthService App where
   register = D.register
+  verifyEmail = D.verifyEmail
 
 instance D.EmailVerificationNotif App where
   notifyEmailVerification = SG.sendVerificationEmail
