@@ -70,8 +70,8 @@ makeError error =
         Http.BadStatus 400 ->
             BadRequest
 
-        other ->
-            Other other
+        _ ->
+            Other error
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -117,10 +117,10 @@ view model =
                 el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: user already exists."
 
             Error BadRequest ->
-                text "An error occurred: bad request."
+                el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: bad request."
 
             Error (Other _) ->
-                text "An unknown error occurred."
+                el [ Font.color <| rgb 213 0 0 ] <| text "An unknown error occurred."
         , Input.email []
             { onChange = OnInputEmail
             , text = model.email
