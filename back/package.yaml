@@ -47,6 +47,7 @@ dependencies:
 - digestive-functors
 - digestive-functors-aeson
 - wai
+- wai-cors
 - warp
 - exceptions
 - data-has
@@ -59,6 +60,9 @@ dependencies:
 - blaze-html
 - clay
 - safe-exceptions
+- hedis
+- scotty-cookie
+- cookie
 
 library:
   source-dirs: src

@@ -3,7 +3,7 @@ module SendGrid.Main where
 import ClassyPrelude
 import qualified Clay as C
 import Data.Has
-import qualified Domain.Auth as D
+import qualified Domain.Types as D
 import Network.Mail.Mime hiding (simpleMail)
 import Network.Mail.SMTP (sendMailWithLogin', simpleMail)
 import SendGrid.Config

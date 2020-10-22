@@ -1,14 +1,17 @@
-module Domain.Auth
+module Domain.Types
   ( Auth (..),
     RegistrationError (..),
     Email (rawEmail),
     Password (rawPassword),
     AuthService (..),
     mkPassword,
-    UserId,
     mkEmail,
     VerificationCode,
     EmailVerificationError (..),
+    UserId (..),
+    LoginError (..),
+    SessionId (..),
+    ConnectionError (..),
   )
 where
 
@@ -63,15 +66,23 @@ mkPassword val =
 
 -- UserId
 
-newtype UserId = UserId Int deriving (Show, Eq)
+newtype UserId = UserId Int deriving (Show, Eq, ToJSON)
+
+-- SessionId
+
+newtype SessionId = SessionId Text deriving (Show, Eq, ToJSON)
 
 -- AuthService
 
 class (Monad m) => AuthService m where
   register :: Auth -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
+  login :: Auth -> m (Either LoginError SessionId)
+  connect :: Email -> SessionId -> m (Either ConnectionError ())
 
 type VerificationCode = Text
+
+-- Errors
 
 data EmailVerificationError
   = EmailVerificationErrorInvalidCode
@@ -80,11 +91,18 @@ data EmailVerificationError
   | EmailVerificationErrorUnknown Text
   deriving (Show, Eq)
 
--- RegistrationError
-
 data RegistrationError
   = RegistrationErrorEmailTaken
   | RegistrationErrorUnknown Text
+  deriving (Show, Eq)
+
+data LoginError
+  = LoginErrorInvalidAuth
+  | LoginErrorEmailNotVerified
+  deriving (Show, Eq)
+
+data ConnectionError
+  = ConnectionErrorInvalidSessionId
   deriving (Show, Eq)
 
 -- Helpers

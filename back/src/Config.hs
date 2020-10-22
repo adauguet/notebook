@@ -4,10 +4,11 @@ import ClassyPrelude
 import Data.Aeson
 import qualified Data.Yaml as Y
 import qualified PostgreSQL.Config as PG
+import qualified Scotty.Config as API
 import qualified SendGrid.Config as SG
 
 data Config = Config
-  { configPort :: Int,
+  { configScotty :: API.Config,
     configPostgres :: PG.Config,
     configSendGrid :: SG.Config
   }
@@ -16,7 +17,7 @@ data Config = Config
 instance FromJSON Config where
   parseJSON = withObject "Config" $ \o ->
     Config
-      <$> o .: "port"
+      <$> o .: "scotty"
       <*> o .: "postgres"
       <*> o .: "sendgrid"
 

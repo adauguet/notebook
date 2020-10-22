@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 2f1c0a2f4f045205510e6cb74e43ab5b8fb3858bc572820f2dfca26dc49ef9ac
+-- hash: 7f50c91f84d7147e42cc4325e42cfda57a86bf391121d816659264788d88203c
 
 name:           notebook
 version:        0.1.0.0
@@ -27,13 +27,15 @@ source-repository head
 
 library
   exposed-modules:
-      API
       Config
-      Domain.Auth
       Domain.Service
+      Domain.Types
       Lib
       PostgreSQL.Config
       PostgreSQL.Main
+      Redis.Main
+      Scotty.API
+      Scotty.Config
       SendGrid.Config
       SendGrid.Main
   other-modules:
@@ -49,10 +51,12 @@ library
     , blaze-html
     , classy-prelude
     , clay
+    , cookie
     , data-has
     , digestive-functors
     , digestive-functors-aeson
     , exceptions
+    , hedis
     , http-types
     , mime-mail
     , mtl
@@ -61,9 +65,11 @@ library
     , postgresql-simple
     , safe-exceptions
     , scotty
+    , scotty-cookie
     , smtp-mail
     , string-random
     , wai
+    , wai-cors
     , warp
     , yaml
   default-language: Haskell2010
@@ -83,10 +89,12 @@ executable notebook-exe
     , blaze-html
     , classy-prelude
     , clay
+    , cookie
     , data-has
     , digestive-functors
     , digestive-functors-aeson
     , exceptions
+    , hedis
     , http-types
     , mime-mail
     , mtl
@@ -96,9 +104,11 @@ executable notebook-exe
     , postgresql-simple
     , safe-exceptions
     , scotty
+    , scotty-cookie
     , smtp-mail
     , string-random
     , wai
+    , wai-cors
     , warp
     , yaml
   default-language: Haskell2010
@@ -108,8 +118,10 @@ test-suite notebook-test
   main-is: Spec.hs
   other-modules:
       APISpec
+      Domain.ServiceSpec
       Fixture
       PostgreSQL.MainSpec
+      Redis.MainSpec
       Paths_notebook
   hs-source-dirs:
       test
@@ -122,10 +134,12 @@ test-suite notebook-test
     , blaze-html
     , classy-prelude
     , clay
+    , cookie
     , data-has
     , digestive-functors
     , digestive-functors-aeson
     , exceptions
+    , hedis
     , hspec
     , hspec-wai
     , hspec-wai-json
@@ -138,9 +152,11 @@ test-suite notebook-test
     , postgresql-simple
     , safe-exceptions
     , scotty
+    , scotty-cookie
     , smtp-mail
     , string-random
     , wai
+    , wai-cors
     , warp
     , yaml
   default-language: Haskell2010

@@ -1,0 +1,109 @@
+module Domain.ServiceSpec where
+
+import ClassyPrelude
+import Domain.Service
+import Domain.Types hiding (AuthService (..))
+import Fixture
+import Test.Hspec
+
+spec :: Spec
+spec = do
+  let auth = either (error . show) id $ Auth <$> mkEmail "abc@123.com" <*> mkPassword "abcDEF123abcDEF123abcDEF123"
+  describe "register" $ do
+    it "should notify email verification upon successful registration" $ do
+      tvar <- newTVarIO Nothing
+      let fixture =
+            emptyFixture
+              { _addAuth = \_ -> return $ Right "vcode",
+                _notifyEmailVerification = \email vCode -> atomically . writeTVar tvar $ Just (email, vCode)
+              }
+      runApp fixture (register auth) `shouldReturn` Right ()
+      readTVarIO tvar `shouldReturn` Just (authEmail auth, "vcode")
+    it "should return failure and not notify any email verification" $ do
+      let fixture =
+            emptyFixture
+              { _addAuth = \_ -> return $ Left RegistrationErrorEmailTaken
+              }
+      runApp fixture (register auth) `shouldReturn` Left RegistrationErrorEmailTaken
+
+  describe "verifyEmail" $ do
+    it "should call the correct repo function" $ do
+      let fixture =
+            emptyFixture
+              { _setEmailVerified =
+                  \_ vcode -> case vcode of
+                    "vCode" -> return $ Right ()
+                    _ -> unimplemented
+              }
+      email <- randomEmail
+      runApp fixture (verifyEmail email "vCode") `shouldReturn` Right ()
+    it "should return the failure if writing to repo fail" $ do
+      let fixture =
+            emptyFixture
+              { _setEmailVerified = \_ _ -> return $ Left EmailVerificationErrorInvalidCode
+              }
+      email <- randomEmail
+      runApp fixture (verifyEmail email "vCode") `shouldReturn` Left EmailVerificationErrorInvalidCode
+  describe "login" $ do
+    it "should fail if the auth is incorrect" $ do
+      let fixture =
+            emptyFixture
+              { _findUserByAuth = \_ -> return Nothing
+              }
+      runApp fixture (login auth) `shouldReturn` Left LoginErrorInvalidAuth
+    it "should fail if the email has not been verified" $ do
+      let fixture =
+            emptyFixture
+              { _findUserByAuth = \_ -> return $ Just (UserId 1, False)
+              }
+      runApp fixture (login auth) `shouldReturn` Left LoginErrorEmailNotVerified
+    it "should return a session if the login is successful" $ do
+      let fixture =
+            emptyFixture
+              { _findUserByAuth = \_ -> return $ Just (UserId 1, True),
+                _newSession = \_ _ -> return $ Just (SessionId "sId")
+              }
+      runApp fixture (login auth) `shouldReturn` Right (SessionId "sId")
+
+runApp :: Fixture IO -> App a -> IO a
+runApp fixture action = do
+  runReaderT (unApp action) fixture
+
+data Fixture m = Fixture
+  { _addAuth :: Auth -> m (Either RegistrationError VerificationCode),
+    _setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ()),
+    _findUserByAuth :: Auth -> m (Maybe (UserId, Bool)),
+    _findEmailFromUserId :: UserId -> m (Maybe Email),
+    _notifyEmailVerification :: Email -> VerificationCode -> m (),
+    _newSession :: Email -> SessionId -> m (Maybe SessionId),
+    _isSessionValid :: Email -> SessionId -> m (Maybe Bool)
+  }
+
+emptyFixture :: Fixture m
+emptyFixture =
+  Fixture
+    { _addAuth = const unimplemented,
+      _setEmailVerified = const unimplemented,
+      _findUserByAuth = const unimplemented,
+      _findEmailFromUserId = const unimplemented,
+      _notifyEmailVerification = \_ _ -> unimplemented,
+      _newSession = const unimplemented,
+      _isSessionValid = const unimplemented
+    }
+
+newtype App a = App
+  { unApp :: ReaderT (Fixture IO) IO a
+  }
+  deriving (Applicative, Functor, Monad, MonadReader (Fixture IO), MonadIO)
+
+instance AuthRepo App where
+  addAuth = dispatch _addAuth
+  setEmailVerified = dispatch2 _setEmailVerified
+  findUserByAuth = dispatch _findUserByAuth
+
+instance EmailVerificationNotif App where
+  notifyEmailVerification = dispatch2 _notifyEmailVerification
+
+instance SessionRepo App where
+  newSession = dispatch2 _newSession
+  isSessionValid = dispatch2 _isSessionValid

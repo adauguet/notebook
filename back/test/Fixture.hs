@@ -1,35 +1,8 @@
 module Fixture where
 
-import API
 import ClassyPrelude
-import Domain.Auth
-import Network.Wai
-
-data Fixture m = Fixture
-  { _register :: Auth -> m (Either RegistrationError ()),
-    _verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  }
-
-emptyFixture :: Fixture IO
-emptyFixture =
-  Fixture
-    { _register = const unimplemented,
-      _verifyEmail = const unimplemented
-    }
-
-newtype App a = App
-  { unApp :: ReaderT (Fixture IO) IO a
-  }
-  deriving (Applicative, Functor, Monad, MonadReader (Fixture IO), MonadIO)
-
-app :: Fixture IO -> IO Application
-app fixture = do
-  let runner = flip runReaderT fixture . unApp
-  API.app runner
-
-instance AuthService App where
-  register = dispatch _register
-  verifyEmail = dispatch2 _verifyEmail
+import Domain.Types
+import Text.StringRandom
 
 unimplemented :: a
 unimplemented = error "unimplemented"
@@ -43,3 +16,16 @@ dispatch2 :: (MonadIO m, MonadReader r m) => (r -> a -> b -> IO c) -> (a -> b ->
 dispatch2 getter param1 param2 = do
   func <- asks getter
   liftIO $ func param1 param2
+
+randomAuth :: IO Auth
+randomAuth = do
+  email <- stringRandomIO "[A-Za-z0-9]{16}@test\\.com"
+  password <- stringRandomIO "[A-Za-z0-9]{20}"
+  return $
+    either (error . show) id $
+      Auth <$> mkEmail email <*> mkPassword password
+
+randomEmail :: IO Email
+randomEmail = do
+  email <- stringRandomIO "[A-Za-z0-9]{16}@test\\.com"
+  return $ either (error . show) id $ mkEmail email

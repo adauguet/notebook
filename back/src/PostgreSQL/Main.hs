@@ -5,12 +5,15 @@ module PostgreSQL.Main where
 import ClassyPrelude
 import Data.Has
 import Database.PostgreSQL.Simple
-import qualified Domain.Auth as D
+import qualified Domain.Types as D
 import PostgreSQL.Config
+import Text.StringRandom
 
-type PG r m = (Has Connection r, MonadIO m, MonadReader r m)
+type State = Connection
 
-withState :: Config -> (Connection -> IO a) -> IO a
+type PG r m = (Has State r, MonadIO m, MonadReader r m)
+
+withState :: Config -> (State -> IO a) -> IO a
 withState config action = do
   conn <- connectPostgreSQL $ connectionString config
   action conn
@@ -20,13 +23,14 @@ withConn action = do
   connection <- asks getter
   liftIO $ action connection
 
-addAuth :: PG r m => D.Auth -> D.VerificationCode -> m (Either D.RegistrationError ())
-addAuth (D.Auth email password) vCode = do
+addAuth :: PG r m => D.Auth -> m (Either D.RegistrationError D.VerificationCode)
+addAuth (D.Auth email password) = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
+  vCode <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   result <- withConn $ \connection -> try $ execute connection q (rawEmail, rawPassword, vCode)
   case result of
-    Right _ -> return $ Right ()
+    Right _ -> return $ Right vCode
     Left err@SqlError {sqlState = state, sqlErrorMsg = msg} ->
       if state == "23505" && "users_email_key" `isInfixOf` msg
         then return $ Left D.RegistrationErrorEmailTaken
@@ -37,7 +41,7 @@ addAuth (D.Auth email password) vCode = do
 setEmailVerified :: PG r m => D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ())
 setEmailVerified email vCode = do
   let rawEmail = D.rawEmail email
-  let q_select = "SELECT email_verification_code, is_email_verified FROM users WHERE email = ?"
+      q_select = "SELECT email_verification_code, is_email_verified FROM users WHERE email = ?"
   result <- withConn $ \c -> try $ query c q_select (Only rawEmail)
   case result of
     Right [(_, True)] ->
@@ -59,3 +63,17 @@ setEmailVerified email vCode = do
       return $ Left $ D.EmailVerificationErrorInvalidEmail
     Left err@SqlError {} ->
       return $ Left $ D.EmailVerificationErrorUnknown $ pack (show err)
+
+findUserByAuth :: PG r m => D.Auth -> m (Maybe (D.UserId, Bool))
+findUserByAuth (D.Auth email password) = do
+  let rawEmail = D.rawEmail email
+      rawPassword = D.rawPassword password
+      q = "SELECT id, is_email_verified FROM users WHERE email = ? AND password = ?"
+  result <- withConn $ \c -> try $ query c q (rawEmail, rawPassword)
+  case result of
+    Left (_ :: SqlError) ->
+      return Nothing
+    Right [(uId, isEmailVerified)] ->
+      return $ Just (D.UserId uId, isEmailVerified)
+    Right _ ->
+      return Nothing
