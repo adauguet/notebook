@@ -3,24 +3,10 @@ module Domain.Service where
 import ClassyPrelude
 import Control.Monad.Except
 import Domain.Types
-import Text.StringRandom
 
--- postgres
-class (Monad m) => AuthRepo m where
-  addAuth :: Auth -> m (Either RegistrationError VerificationCode)
-  setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  findUserByAuth :: Auth -> m (Maybe (UserId, Bool))
+-- AuthService implementation
 
--- sendgrid
-class (Monad m) => EmailVerificationNotif m where
-  notifyEmailVerification :: Email -> VerificationCode -> m ()
-
--- redis
-class (Monad m) => SessionRepo m where
-  newSession :: Email -> SessionId -> m (Maybe SessionId)
-  isSessionValid :: Email -> SessionId -> m (Maybe Bool)
-
-register :: (AuthRepo m, EmailVerificationNotif m) => Auth -> m (Either RegistrationError ())
+register :: (AuthRepo m, EmailNotifier m) => Auth -> m (Either RegistrationError ())
 register auth = runExceptT $ do
   vCode <- ExceptT $ addAuth auth
   lift $ notifyEmailVerification (authEmail auth) vCode
@@ -28,7 +14,7 @@ register auth = runExceptT $ do
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
 verifyEmail = setEmailVerified
 
-login :: (AuthRepo m, SessionRepo m, MonadIO m) => Auth -> m (Either LoginError SessionId)
+login :: (AuthRepo m, SessionRepo m) => Auth -> m (Either LoginError SessionId)
 login auth = do
   result <- findUserByAuth auth
   case result of
@@ -37,17 +23,12 @@ login auth = do
     Just (_, False) ->
       return $ Left LoginErrorEmailNotVerified
     Just (_, True) -> do
-      sId <- liftIO newSessionId
-      res <- newSession (authEmail auth) sId
+      res <- newSession (authEmail auth)
       case res of
         Nothing ->
           return $ Left LoginErrorInvalidAuth
         Just sId' ->
           return $ Right sId'
-
-newSessionId :: IO SessionId
-newSessionId =
-  fmap SessionId $ stringRandomIO "[A-Za-z0-9]{32}"
 
 connect :: (SessionRepo m) => Email -> SessionId -> m (Either ConnectionError ())
 connect email sId = do
@@ -57,3 +38,54 @@ connect email sId = do
       return $ Right ()
     _ ->
       return $ Left ConnectionErrorInvalidSessionId
+
+deleteAccount :: (AuthRepo m, SessionRepo m) => Auth -> m (Either AccountDeletionError ())
+deleteAccount auth = do
+  res <- deleteAuth auth
+  case left (\_ -> AccountDeletionErrorUnknown) res of
+    Left err ->
+      return $ Left err
+    Right _ -> do
+      res' <- deleteSession (authEmail auth)
+      return $ left (\_ -> AccountDeletionErrorDeleteSessionError) res'
+
+left :: (a -> c) -> Either a b -> Either c b
+left f value =
+  case value of
+    Left a ->
+      Left $ f a
+    Right b ->
+      Right b
+
+logout :: (SessionRepo m) => Email -> SessionId -> m (Either LogoutError ())
+logout email sessionId = do
+  res <- isSessionValid email sessionId
+  case res of
+    Just True -> do
+      deleteSession email
+    _ ->
+      return $ Left LogoutErrorInvalidSession
+
+forgotPassword :: (ResetPasswordRepo m, EmailNotifier m) => Email -> m (Either ForgotPasswordError ())
+forgotPassword email = do
+  res <- newResetToken email
+  case res of
+    Left err ->
+      return $ Left err
+    Right token -> do
+      notifyPasswordReset email token
+      return $ Right ()
+
+resetPassword :: (ResetPasswordRepo m, AuthRepo m) => Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
+resetPassword email password token = do
+  isTokenValid <- checkResetToken email token
+  if isTokenValid
+    then do
+      res' <- updatePassword email password
+      case res' of
+        Left err ->
+          return $ Left err
+        Right () -> do
+          res'' <- deleteResetToken email
+          return res''
+    else return $ Left ResetPasswordErrorInvalidToken

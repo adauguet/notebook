@@ -61,7 +61,7 @@ spec = do
       let fixture =
             emptyFixture
               { _findUserByAuth = \_ -> return $ Just (UserId 1, True),
-                _newSession = \_ _ -> return $ Just (SessionId "sId")
+                _newSession = \_ -> return $ Just (SessionId "sId")
               }
       runApp fixture (login auth) `shouldReturn` Right (SessionId "sId")
 
@@ -75,7 +75,7 @@ data Fixture m = Fixture
     _findUserByAuth :: Auth -> m (Maybe (UserId, Bool)),
     _findEmailFromUserId :: UserId -> m (Maybe Email),
     _notifyEmailVerification :: Email -> VerificationCode -> m (),
-    _newSession :: Email -> SessionId -> m (Maybe SessionId),
+    _newSession :: Email -> m (Maybe SessionId),
     _isSessionValid :: Email -> SessionId -> m (Maybe Bool)
   }
 
@@ -101,9 +101,9 @@ instance AuthRepo App where
   setEmailVerified = dispatch2 _setEmailVerified
   findUserByAuth = dispatch _findUserByAuth
 
-instance EmailVerificationNotif App where
+instance EmailNotifier App where
   notifyEmailVerification = dispatch2 _notifyEmailVerification
 
 instance SessionRepo App where
-  newSession = dispatch2 _newSession
+  newSession = dispatch _newSession
   isSessionValid = dispatch2 _isSessionValid

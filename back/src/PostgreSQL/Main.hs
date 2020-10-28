@@ -77,3 +77,31 @@ findUserByAuth (D.Auth email password) = do
       return $ Just (D.UserId uId, isEmailVerified)
     Right _ ->
       return Nothing
+
+deleteAuth :: PG r m => D.Auth -> m (Either D.AccountDeletionError ())
+deleteAuth (D.Auth email password) = do
+  let rawEmail = D.rawEmail email
+      rawPassword = D.rawPassword password
+      q = "DELETE FROM users WHERE email = ? AND password = ?"
+  result <- withConn $ \c -> try $ execute c q (rawEmail, rawPassword)
+  case result of
+    Left (_ :: SqlError) ->
+      return $ Left D.AccountDeletionErrorUnknown
+    Right 1 ->
+      return $ Right ()
+    Right _ ->
+      return $ Left D.AccountDeletionErrorInvalidAccount
+
+updatePassword :: PG r m => D.Email -> D.Password -> m (Either D.ResetPasswordError ())
+updatePassword email password = do
+  let rawEmail = D.rawEmail email
+      rawPassword = D.rawPassword password
+      q = "UPDATE users SET password = ? WHERE email = ?"
+  result <- withConn $ \c -> try $ execute c q (rawPassword, rawEmail)
+  case result of
+    Left (_ :: SqlError) ->
+      return $ Left D.ResetPasswordErrorUnknwon
+    Right 1 ->
+      return $ Right ()
+    Right _ ->
+      return $ Left D.ResetPasswordErrorUnknwon

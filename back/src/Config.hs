@@ -5,7 +5,7 @@ import Data.Aeson
 import qualified Data.Yaml as Y
 import qualified PostgreSQL.Config as PG
 import qualified Scotty.Config as API
-import qualified SendGrid.Config as SG
+import qualified SendGrid as SG
 
 data Config = Config
   { configScotty :: API.Config,

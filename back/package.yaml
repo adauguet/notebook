@@ -48,6 +48,7 @@ dependencies:
 - digestive-functors-aeson
 - wai
 - wai-cors
+- wai-extra
 - warp
 - exceptions
 - data-has
@@ -63,6 +64,8 @@ dependencies:
 - hedis
 - scotty-cookie
 - cookie
+- composition
+- url
 
 library:
   source-dirs: src

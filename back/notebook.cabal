@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 7f50c91f84d7147e42cc4325e42cfda57a86bf391121d816659264788d88203c
+-- hash: 33330137279b6c27e14b78f3877bababc727552a6340aa3001b9e1e0ea73c152
 
 name:           notebook
 version:        0.1.0.0
@@ -34,10 +34,13 @@ library
       PostgreSQL.Config
       PostgreSQL.Main
       Redis.Main
+      Scotty.Account
       Scotty.API
       Scotty.Config
-      SendGrid.Config
-      SendGrid.Main
+      Scotty.CORS
+      Scotty.Helpers
+      Scotty.Login
+      SendGrid
   other-modules:
       Paths_notebook
   hs-source-dirs:
@@ -51,6 +54,7 @@ library
     , blaze-html
     , classy-prelude
     , clay
+    , composition
     , cookie
     , data-has
     , digestive-functors
@@ -68,8 +72,10 @@ library
     , scotty-cookie
     , smtp-mail
     , string-random
+    , url
     , wai
     , wai-cors
+    , wai-extra
     , warp
     , yaml
   default-language: Haskell2010
@@ -89,6 +95,7 @@ executable notebook-exe
     , blaze-html
     , classy-prelude
     , clay
+    , composition
     , cookie
     , data-has
     , digestive-functors
@@ -107,8 +114,10 @@ executable notebook-exe
     , scotty-cookie
     , smtp-mail
     , string-random
+    , url
     , wai
     , wai-cors
+    , wai-extra
     , warp
     , yaml
   default-language: Haskell2010
@@ -122,6 +131,7 @@ test-suite notebook-test
       Fixture
       PostgreSQL.MainSpec
       Redis.MainSpec
+      SendGridSpec
       Paths_notebook
   hs-source-dirs:
       test
@@ -134,6 +144,7 @@ test-suite notebook-test
     , blaze-html
     , classy-prelude
     , clay
+    , composition
     , cookie
     , data-has
     , digestive-functors
@@ -155,8 +166,10 @@ test-suite notebook-test
     , scotty-cookie
     , smtp-mail
     , string-random
+    , url
     , wai
     , wai-cors
+    , wai-extra
     , warp
     , yaml
   default-language: Haskell2010

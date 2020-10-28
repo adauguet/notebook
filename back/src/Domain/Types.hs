@@ -1,19 +1,4 @@
-module Domain.Types
-  ( Auth (..),
-    RegistrationError (..),
-    Email (rawEmail),
-    Password (rawPassword),
-    AuthService (..),
-    mkPassword,
-    mkEmail,
-    VerificationCode,
-    EmailVerificationError (..),
-    UserId (..),
-    LoginError (..),
-    SessionId (..),
-    ConnectionError (..),
-  )
-where
+module Domain.Types where
 
 import ClassyPrelude
 import Control.Monad
@@ -36,8 +21,6 @@ instance ToJSON Auth where
 instance FromJSON Auth where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
--- Email
-
 newtype Email = Email {rawEmail :: Text} deriving (Show, Eq, Ord, ToJSON)
 
 instance FromJSON Email where
@@ -49,8 +32,6 @@ mkEmail val =
   if val =~ [re|^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,64}$|]
     then Right $ Email val
     else Left "Not a valid email"
-
--- Password
 
 newtype Password = Password {rawPassword :: Text} deriving (Show, Eq, ToJSON)
 
@@ -64,23 +45,49 @@ mkPassword val =
     then Right $ Password val
     else Left "Password should be at least 20 characters"
 
--- UserId
-
 newtype UserId = UserId Int deriving (Show, Eq, ToJSON)
-
--- SessionId
 
 newtype SessionId = SessionId Text deriving (Show, Eq, ToJSON)
 
--- AuthService
+type VerificationCode = Text
 
+type ResetToken = Text
+
+-- AuthService
 class (Monad m) => AuthService m where
   register :: Auth -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
   login :: Auth -> m (Either LoginError SessionId)
   connect :: Email -> SessionId -> m (Either ConnectionError ())
+  deleteAccount :: Auth -> m (Either AccountDeletionError ())
+  logout :: Email -> SessionId -> m (Either LogoutError ())
+  forgotPassword :: Email -> m (Either ForgotPasswordError ())
+  resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
 
-type VerificationCode = Text
+-- AuthRepo
+class (Monad m) => AuthRepo m where
+  addAuth :: Auth -> m (Either RegistrationError VerificationCode)
+  setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
+  findUserByAuth :: Auth -> m (Maybe (UserId, Bool))
+  deleteAuth :: Auth -> m (Either AccountDeletionError ())
+  updatePassword :: Email -> Password -> m (Either ResetPasswordError ())
+
+-- EmailVerificationNotif
+class (Monad m) => EmailNotifier m where
+  notifyEmailVerification :: Email -> VerificationCode -> m ()
+  notifyPasswordReset :: Email -> ResetToken -> m ()
+
+-- SessionRepo
+class (Monad m) => SessionRepo m where
+  newSession :: Email -> m (Maybe SessionId)
+  isSessionValid :: Email -> SessionId -> m (Maybe Bool)
+  deleteSession :: Email -> m (Either LogoutError ())
+
+-- ResetPasswordRepo
+class (Monad m) => ResetPasswordRepo m where
+  newResetToken :: Email -> m (Either ForgotPasswordError ResetToken)
+  checkResetToken :: Email -> ResetToken -> m Bool
+  deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 -- Errors
 
@@ -104,6 +111,24 @@ data LoginError
 data ConnectionError
   = ConnectionErrorInvalidSessionId
   deriving (Show, Eq)
+
+data AccountDeletionError
+  = AccountDeletionErrorInvalidAccount
+  | AccountDeletionErrorUnknown
+  | AccountDeletionErrorDeleteSessionError
+  deriving (Show, Eq)
+
+data LogoutError
+  = LogoutErrorInvalidSession
+  | LogoutErrorUnknown
+  deriving (Show, Eq)
+
+data ForgotPasswordError
+  = ForgotPasswordError
+
+data ResetPasswordError
+  = ResetPasswordErrorInvalidToken
+  | ResetPasswordErrorUnknwon
 
 -- Helpers
 

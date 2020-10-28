@@ -1,15 +1,15 @@
-module Lib (someFunc) where
+module Lib (main) where
 
 import ClassyPrelude
 import Config
+import Data.Composition
 import qualified Domain.Service as D
 import Domain.Types
 import qualified PostgreSQL.Main as PG
 import qualified Redis.Main as RE
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
-import qualified SendGrid.Config as SG
-import qualified SendGrid.Main as SG
+import qualified SendGrid as SG
 
 type State = (PG.State, SG.Config, RE.State, API.Config)
 
@@ -18,26 +18,39 @@ newtype App a = App
   }
   deriving (Applicative, Functor, Monad, MonadReader State, MonadIO)
 
-instance D.AuthRepo App where
+instance AuthRepo App where
   addAuth = PG.addAuth
   setEmailVerified = PG.setEmailVerified
   findUserByAuth = PG.findUserByAuth
+  deleteAuth = PG.deleteAuth
+  updatePassword = PG.updatePassword
 
 instance AuthService App where
   register = D.register
   verifyEmail = D.verifyEmail
   login = D.login
   connect = D.connect
+  deleteAccount = D.deleteAccount
+  logout = D.logout
+  forgotPassword = D.forgotPassword
+  resetPassword = D.resetPassword
 
-instance D.EmailVerificationNotif App where
-  notifyEmailVerification = SG.sendVerificationEmail
+instance EmailNotifier App where
+  notifyEmailVerification = SG.send .: SG.verificationEmail
+  notifyPasswordReset = SG.send .: SG.resetPasswordEmail
 
-instance D.SessionRepo App where
+instance SessionRepo App where
   newSession = RE.newSession
   isSessionValid = RE.isSessionValid
+  deleteSession = RE.deleteSession
 
-someFunc :: IO ()
-someFunc = do
+instance ResetPasswordRepo App where
+  newResetToken = RE.newResetToken
+  checkResetToken = RE.checkResetToken
+  deleteResetToken = RE.deleteResetToken
+
+main :: IO ()
+main = do
   config <- Config.read "conf.yaml"
   PG.withState (configPostgres config) $ \pgState -> do
     RE.withState $ \redisState -> do
