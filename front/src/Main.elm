@@ -1,127 +1,283 @@
 module Main exposing (main)
 
-import Browser
-import Browser.Dom exposing (Element)
+import Api
+import Browser exposing (Document, UrlRequest)
+import Browser.Navigation exposing (Key)
 import CreateAccount
 import Element
     exposing
         ( Element
         , alignRight
         , column
+        , el
         , fill
         , height
         , layout
         , none
-        , padding
-        , row
-        , spacing
+        , paragraph
         , text
         , width
         )
 import Element.Input as Input
-import Html exposing (Html)
+import ForgotPassword
+import Home
+import Http exposing (Error)
+import Landing
 import Login
+import ResetPassword
+import Route exposing (Route)
+import Session exposing (Session(..))
 import UI
+import Url exposing (Url)
 
 
 type alias Model =
-    { state : State
+    { key : Key
+    , page : Page
     , host : String
+    , session : Session
     }
 
 
-type State
-    = Home
+type Page
+    = Landing
     | CreateAccount CreateAccount.Model
     | Login Login.Model
+    | Redirect
+    | Home Home.Model
+    | ForgotPassword ForgotPassword.Model
+    | EmailVerification
+    | ResetPassword ResetPassword.Model
 
 
-init : String -> ( Model, Cmd Msg )
-init host =
-    ( { host = host
-      , state = Home
+init : String -> Url -> Key -> ( Model, Cmd Msg )
+init host url key =
+    let
+        _ =
+            Debug.log "route" <| Route.parse url
+    in
+    ( { key = key
+      , host = host
+      , page = Redirect
+      , session = Out
       }
-    , Cmd.none
+    , Api.connect host <| DidConnect <| Route.parse url
     )
 
 
 type Msg
-    = HomeMsgPressedLogIn
-    | HomeMsgPressedSignUp
-    | GotLoginMsg Login.Msg
+    = DidConnect (Maybe Route) (Result Error ())
+    | UrlChanged Url
+    | ClickedLink UrlRequest
+    | GotLandingMsg Landing.Msg
     | GotCreateAccountMsg CreateAccount.Msg
+    | GotLoginMsg Login.Msg
+    | GotHomeMsg Home.Msg
+    | GotForgotPasswordMsg ForgotPassword.Msg
+    | GotResetPasswordMsg ResetPassword.Msg
+    | DidVerifyEmail (Result Error ())
+    | ClickedLogIn
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
-    case ( model.state, msg ) of
-        ( Home, HomeMsgPressedLogIn ) ->
-            ( { model | state = Login <| Login.init model.host }, Cmd.none )
+    let
+        _ =
+            Debug.log "msg" msg
+    in
+    case ( model.page, msg ) of
+        ( _, DidConnect mRoute (Ok _) ) ->
+            changeRoute mRoute { model | session = In }
 
-        ( Home, HomeMsgPressedSignUp ) ->
-            ( { model | state = CreateAccount <| CreateAccount.init model.host }, Cmd.none )
+        ( _, DidConnect mRoute (Err _) ) ->
+            changeRoute mRoute model
+
+        ( _, UrlChanged url ) ->
+            changeRoute (Route.parse url) model
+
+        ( _, ClickedLink urlRequest ) ->
+            case urlRequest of
+                Browser.Internal url ->
+                    case Route.parse url of
+                        Just route ->
+                            ( model, Route.push model.key route )
+
+                        Nothing ->
+                            ( model, Cmd.none )
+
+                Browser.External href ->
+                    ( model, Browser.Navigation.load href )
 
         ( Login subModel, GotLoginMsg subMsg ) ->
-            Login.update subMsg subModel
-                |> updateWith model Login GotLoginMsg
+            let
+                ( m, session, cmd ) =
+                    Login.update subMsg subModel model.session
+            in
+            ( m, cmd )
+                |> updateWith { model | session = session } Login GotLoginMsg
 
         ( CreateAccount subModel, GotCreateAccountMsg subMsg ) ->
             CreateAccount.update subMsg subModel
                 |> updateWith model CreateAccount GotCreateAccountMsg
 
+        ( _, GotLandingMsg subMsg ) ->
+            ( model, Cmd.map GotLandingMsg <| Landing.update subMsg model.key )
+
+        ( ForgotPassword subModel, GotForgotPasswordMsg subMsg ) ->
+            ForgotPassword.update subMsg subModel
+                |> updateWith model ForgotPassword GotForgotPasswordMsg
+
+        ( ResetPassword subModel, GotResetPasswordMsg subMsg ) ->
+            ResetPassword.update subMsg subModel
+                |> updateWith model ResetPassword GotResetPasswordMsg
+
+        ( Home subModel, GotHomeMsg subMsg ) ->
+            let
+                ( m, session, cmd ) =
+                    Home.update subMsg subModel model.session
+            in
+            ( m, cmd )
+                |> updateWith { model | session = session } Home GotHomeMsg
+
+        ( _, DidVerifyEmail (Ok _) ) ->
+            ( { model | page = EmailVerification }, Cmd.none )
+
+        ( _, DidVerifyEmail (Err error) ) ->
+            let
+                _ =
+                    Debug.log "error" error
+            in
+            ( model, Route.push model.key Route.Home )
+
+        ( _, ClickedLogIn ) ->
+            ( model, Route.push model.key Route.Login )
+
         _ ->
             ( model, Cmd.none )
 
 
-updateWith : Model -> (m -> State) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Cmd Msg )
-updateWith model toState toMsg ( m, cmd ) =
-    ( { model | state = toState m }, Cmd.map toMsg cmd )
-
-
-view : Model -> Html Msg
-view model =
+changeRoute : Maybe Route -> Model -> ( Model, Cmd Msg )
+changeRoute mRoute model =
     let
-        element =
-            case model.state of
-                Home ->
-                    home
+        key =
+            model.key
 
-                CreateAccount m ->
-                    CreateAccount.view m
-                        |> Element.map GotCreateAccountMsg
-
-                Login m ->
-                    Login.view m
-                        |> Element.map GotLoginMsg
+        host =
+            model.host
     in
-    layout
-        [ width fill
-        , height fill
-        ]
-        element
+    case model.session of
+        In ->
+            case mRoute of
+                Just Route.Home ->
+                    ( { model | page = Home <| Home.init key host }, Cmd.none )
+
+                _ ->
+                    ( { model | page = Redirect }, Route.push key Route.Home )
+
+        Out ->
+            case mRoute of
+                Just Route.Home ->
+                    ( { model | page = Landing }, Cmd.none )
+
+                Just Route.CreateAccount ->
+                    ( { model | page = CreateAccount <| CreateAccount.init key host }, Cmd.none )
+
+                Just Route.Login ->
+                    ( { model | page = Login <| Login.init key host }, Cmd.none )
+
+                Just Route.ForgotPassword ->
+                    ( { model | page = ForgotPassword <| ForgotPassword.init host }, Cmd.none )
+
+                Just (Route.Verify (Just token) (Just email)) ->
+                    ( { model | page = Redirect }, Api.verifyEmail model.host email token DidVerifyEmail )
+
+                Just (Route.ResetPassword (Just token) (Just email)) ->
+                    ( { model | page = ResetPassword <| ResetPassword.init key host email token }, Cmd.none )
+
+                _ ->
+                    ( { model | page = Redirect }, Route.push key Route.Home )
 
 
-home : Element Msg
-home =
-    column [ width fill, padding 10 ]
-        [ row [ alignRight, spacing 10 ]
-            [ Input.button UI.textButtonAttributes
-                { onPress = Just HomeMsgPressedLogIn
-                , label = text "Log in"
+updateWith : Model -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Cmd Msg )
+updateWith model toPage toMsg ( m, cmd ) =
+    ( { model | page = toPage m }, Cmd.map toMsg cmd )
+
+
+view : Model -> Document Msg
+view model =
+    document model
+        |> (\{ title, body } ->
+                { title = title
+                , body =
+                    [ layout
+                        [ width fill
+                        , height fill
+                        ]
+                        body
+                    ]
                 }
-            , Input.button UI.buttonAttributes
-                { onPress = Just HomeMsgPressedSignUp
-                , label = text "Create an account"
-                }
-            ]
-        ]
+           )
+
+
+document : Model -> { title : String, body : Element Msg }
+document model =
+    case model.page of
+        Landing ->
+            { title = "Notebook"
+            , body = Landing.view |> Element.map GotLandingMsg
+            }
+
+        CreateAccount m ->
+            { title = "Create account"
+            , body = CreateAccount.view m |> Element.map GotCreateAccountMsg
+            }
+
+        Login m ->
+            { title = "Login"
+            , body = Login.view m |> Element.map GotLoginMsg
+            }
+
+        Redirect ->
+            { title = "..."
+            , body = none
+            }
+
+        Home m ->
+            { title = "Notebook"
+            , body = Home.view m |> Element.map GotHomeMsg
+            }
+
+        ForgotPassword m ->
+            { title = "Forgot password"
+            , body = ForgotPassword.view m |> Element.map GotForgotPasswordMsg
+            }
+
+        EmailVerification ->
+            { title = "Email verification"
+            , body =
+                column UI.cardAttributes
+                    [ paragraph [] [ text "Your email has been successfully verified." ]
+                    , el [ alignRight ] <|
+                        Input.button UI.buttonAttributes
+                            { onPress = Just ClickedLogIn
+                            , label = text "Log in"
+                            }
+                    ]
+            }
+
+        ResetPassword m ->
+            { title = "Reset password"
+            , body = ResetPassword.view m |> Element.map GotResetPasswordMsg
+            }
 
 
 main : Program String Model Msg
 main =
-    Browser.element
+    Browser.application
         { init = init
         , view = view
         , update = update
         , subscriptions = \_ -> Sub.none
+        , onUrlChange = UrlChanged
+        , onUrlRequest = ClickedLink
         }

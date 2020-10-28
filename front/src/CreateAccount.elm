@@ -2,29 +2,28 @@ module CreateAccount exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth
+import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Element
         , alignRight
-        , centerX
-        , centerY
         , column
         , el
         , none
-        , px
-        , rgb
-        , spacing
+        , paragraph
         , text
-        , width
         )
 import Element.Font as Font
 import Element.Input as Input
+import Email_ as Email
 import Http
+import Password
 import UI
 
 
 type alias Model =
-    { host : String
+    { key : Key
+    , host : String
     , email : String
     , password : String
     , confirmPassword : String
@@ -32,18 +31,25 @@ type alias Model =
     }
 
 
-init : String -> Model
-init host =
-    { host = host
+init : Key -> String -> Model
+init key host =
+    { key = key
+    , host = host
     , email = ""
     , password = ""
     , confirmPassword = ""
-    , state = Default
+    , state = Form Initial
     }
 
 
 type State
-    = Default
+    = Form FormState
+    | Loading
+    | Success
+
+
+type FormState
+    = Initial
     | Error CreateAccountError
 
 
@@ -59,6 +65,27 @@ type CreateAccountError
     = UserAlreadyExists
     | BadRequest
     | Other Http.Error
+    | PasswordsDoNotMatch
+    | AuthIsInvalid String
+
+
+errorDescription : CreateAccountError -> String
+errorDescription error =
+    case error of
+        UserAlreadyExists ->
+            "An error occurred: user already exists."
+
+        BadRequest ->
+            "An error occurred: bad request."
+
+        Other _ ->
+            "An unknown error occurred."
+
+        PasswordsDoNotMatch ->
+            "Passwords do not match."
+
+        AuthIsInvalid msg ->
+            msg
 
 
 makeError : Http.Error -> CreateAccountError
@@ -88,62 +115,76 @@ update msg model =
 
         OnClickCreateAccount ->
             if model.password /= model.confirmPassword then
-                ( model, Cmd.none )
+                ( { model | state = Form <| Error PasswordsDoNotMatch }, Cmd.none )
 
             else
-                case Auth.makeAuth model.email model.password of
-                    Ok auth ->
-                        ( model, Api.createAccount model.host auth (Result.mapError makeError >> DidCreateAccount) )
+                case ( Email.make model.email, Password.make model.password ) of
+                    ( Ok email, Ok password ) ->
+                        ( { model | state = Loading }
+                        , Api.createAccount model.host (Auth.Auth email password) (Result.mapError makeError >> DidCreateAccount)
+                        )
 
-                    Err _ ->
-                        ( model, Cmd.none )
+                    ( Ok _, Err error ) ->
+                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
+
+                    ( Err error, Ok _ ) ->
+                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
+
+                    ( Err error1, Err error2 ) ->
+                        ( { model | state = Form <| Error <| AuthIsInvalid <| String.join " " [ error1, error2 ] }, Cmd.none )
 
         DidCreateAccount (Ok _) ->
-            ( model, Cmd.none )
+            ( { model | state = Success }, Cmd.none )
 
         DidCreateAccount (Err error) ->
-            ( { model | state = Error error }, Cmd.none )
+            ( { model | state = Form <| Error error }, Cmd.none )
 
 
 view : Model -> Element Msg
 view model =
-    column [ centerX, centerY, spacing 30, width (px 350) ]
-        [ text "Create your account"
-        , case model.state of
-            Default ->
-                none
+    case model.state of
+        Form formState ->
+            column UI.cardAttributes
+                [ text "Create your account"
+                , case formState of
+                    Initial ->
+                        none
 
-            Error UserAlreadyExists ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: user already exists."
+                    Error error ->
+                        el [ Font.color UI.red ] <| text <| errorDescription error
+                , Input.email []
+                    { onChange = OnInputEmail
+                    , text = model.email
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text "Email"
+                    }
+                , Input.newPassword []
+                    { onChange = OnInputPassword
+                    , text = model.password
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text "Password"
+                    , show = False
+                    }
+                , Input.newPassword []
+                    { onChange = OnInputConfirmPassword
+                    , text = model.confirmPassword
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text "Confirm your password"
+                    , show = False
+                    }
+                , el [ alignRight ] <|
+                    Input.button UI.buttonAttributes
+                        { onPress = Just OnClickCreateAccount
+                        , label = text "Create account"
+                        }
+                ]
 
-            Error BadRequest ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: bad request."
+        Loading ->
+            column UI.cardAttributes
+                [ text "Creating your account ..." ]
 
-            Error (Other _) ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An unknown error occurred."
-        , Input.email []
-            { onChange = OnInputEmail
-            , text = model.email
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Email"
-            }
-        , Input.newPassword []
-            { onChange = OnInputPassword
-            , text = model.password
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Password"
-            , show = False
-            }
-        , Input.newPassword []
-            { onChange = OnInputConfirmPassword
-            , text = model.confirmPassword
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Confirm your password"
-            , show = False
-            }
-        , el [ alignRight ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just OnClickCreateAccount
-                , label = text "Create account"
-                }
-        ]
+        Success ->
+            column UI.cardAttributes
+                [ paragraph [] [ text "We send a confirmation email." ]
+                , paragraph [] [ text "Please check your inbox and confirm your email." ]
+                ]

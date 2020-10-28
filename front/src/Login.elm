@@ -2,6 +2,7 @@ module Login exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth
+import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Element
@@ -12,22 +13,29 @@ import Element
         , el
         , fill
         , none
+        , padding
         , paddingXY
+        , paragraph
         , px
-        , rgb
         , row
         , spacing
         , text
         , width
         )
+import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Email_ as Email
 import Http
+import Password
+import Route
+import Session exposing (Session)
 import UI
 
 
 type alias Model =
-    { host : String
+    { key : Key
+    , host : String
     , email : String
     , currentPassword : String
     , state : State
@@ -58,74 +66,87 @@ makeError error =
             Other error
 
 
-init : String -> Model
-init host =
-    { host = host
-    , email = ""
-    , currentPassword = ""
+init : Key -> String -> Model
+init key host =
+    { key = key
+    , host = host
+    , email = "person19@example.com"
+    , currentPassword = "abcdefghijklmnopqrstuvwxyz"
     , state = Default
     }
 
 
 type Msg
-    = LoginMsgOnInputEmail String
-    | LoginMsgOnInputCurrentPassword String
-    | LoginMsgOnClickForgotPassword
-    | LoginMsgOnClickLogIn
+    = DidInputEmail String
+    | DidInputCurrentPassword String
+    | ClickedForgotPassword
+    | ClickedLogIn
     | DidLogin (Result LoginError ())
 
 
-update : Msg -> Model -> ( Model, Cmd Msg )
-update msg model =
+update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
+update msg model session =
     case msg of
-        LoginMsgOnInputEmail email ->
-            ( { model | email = email }, Cmd.none )
+        DidInputEmail email ->
+            ( { model | email = email }, session, Cmd.none )
 
-        LoginMsgOnInputCurrentPassword currentPassword ->
-            ( { model | currentPassword = currentPassword }, Cmd.none )
+        DidInputCurrentPassword currentPassword ->
+            ( { model | currentPassword = currentPassword }, session, Cmd.none )
 
-        LoginMsgOnClickForgotPassword ->
-            ( model, Cmd.none )
+        ClickedForgotPassword ->
+            ( model, session, Route.push model.key Route.ForgotPassword )
 
-        LoginMsgOnClickLogIn ->
-            case Auth.makeAuth model.email model.currentPassword of
-                Ok auth ->
-                    ( model, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
+        ClickedLogIn ->
+            case ( Email.make model.email, Password.make model.currentPassword ) of
+                ( Ok email, Ok password ) ->
+                    let
+                        auth =
+                            Auth.Auth email password
+                    in
+                    ( { model | state = Default }, session, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
 
-                Err _ ->
-                    ( model, Cmd.none )
+                _ ->
+                    ( { model | state = Error InvalidAuth }, session, Cmd.none )
 
         DidLogin (Ok _) ->
-            ( model, Cmd.none )
+            ( model, Session.In, Route.push model.key Route.Home )
 
         DidLogin (Err error) ->
-            ( { model | state = Error error }, Cmd.none )
+            ( { model | state = Error error }, session, Cmd.none )
 
 
 view : Model -> Element Msg
 view model =
-    column [ centerX, centerY, spacing 30, width (px 350) ]
+    column
+        [ centerX
+        , centerY
+        , spacing 30
+        , width (px 450)
+        , Border.rounded 5
+        , UI.shadowLg
+        , padding 50
+        ]
         [ text "Log in"
         , case model.state of
             Default ->
                 none
 
             Error InvalidAuth ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: invalid email or password."
+                paragraph [ Font.color UI.red ] [ text "Error: invalid email or password." ]
 
             Error EmailNotVerified ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An error occurred: this email is not verified yet."
+                paragraph [ Font.color UI.red ] [ text "Error: this email is not verified yet." ]
 
             Error (Other _) ->
-                el [ Font.color <| rgb 213 0 0 ] <| text "An unknown error occurred."
+                paragraph [ Font.color UI.red ] [ text "An unknown error occurred." ]
         , Input.email []
-            { onChange = LoginMsgOnInputEmail
+            { onChange = DidInputEmail
             , text = model.email
             , placeholder = Nothing
             , label = Input.labelAbove [] <| text "Email"
             }
         , Input.currentPassword []
-            { onChange = LoginMsgOnInputCurrentPassword
+            { onChange = DidInputCurrentPassword
             , text = model.currentPassword
             , placeholder = Nothing
             , label = Input.labelAbove [] <| text "Password"
@@ -133,12 +154,12 @@ view model =
             }
         , row [ width fill ]
             [ Input.button [ paddingXY 0 10 ]
-                { onPress = Just LoginMsgOnClickForgotPassword
+                { onPress = Just ClickedForgotPassword
                 , label = text "Forgot password?"
                 }
             , el [ alignRight ] <|
                 Input.button UI.buttonAttributes
-                    { onPress = Just LoginMsgOnClickLogIn
+                    { onPress = Just ClickedLogIn
                     , label = text "Log in"
                     }
             ]
