@@ -2,6 +2,7 @@ module Scotty.Helpers where
 
 import ClassyPrelude hiding (delete)
 import Data.Aeson
+import Data.Time.Clock
 import Domain.Types
 import Network.HTTP.Types.Status
 import Web.Cookie
@@ -16,9 +17,8 @@ parseEmail :: (ScottyError e, MonadIO m) => ActionT e m Email
 parseEmail = do
   emailStr <- rescueTo400 $ param "email"
   case mkEmail emailStr of
-    Left _ -> do
-      status status400
-      finish
+    Left _ ->
+      status' status400
     Right email ->
       return email
 
@@ -33,14 +33,13 @@ rescueTo400 action =
     action
     ( \e -> do
         traceM $ unpack $ showError e
-        status status400
-        finish
+        status' status400
     )
 
 getSession :: (MonadIO m) => ActionT LText m (Email, SessionId)
 getSession = do
   email <- getCookieParse "email" mkEmail
-  sId <- getCookieOr "session_id" (status status400 >> finish)
+  sId <- getCookieOr "session_id" (status' status400)
   return (email, SessionId sId)
 
 getCookieOr :: (Monad m, ScottyError e) => Text -> ActionT e m Text -> ActionT e m Text
@@ -58,32 +57,29 @@ getCookieParse key parse = do
   case fmap parse value of
     Just (Right a) ->
       return a
-    _ -> do
-      status status400
-      finish
-
-setCookieWith :: (Monad m, ScottyError e) => Text -> Text -> Bool -> ActionT e m ()
-setCookieWith name value secure =
-  setCookie $
-    defaultSetCookie
-      { setCookieName = encodeUtf8 name,
-        setCookieValue = encodeUtf8 value,
-        setCookieHttpOnly = True,
-        setCookiePath = Just "/",
-        setCookieMaxAge = Just 3600,
-        setCookieDomain = Just "",
-        setCookieSecure = secure
-      }
+    _ ->
+      status' status400
 
 expireCookie :: (Monad m, ScottyError e) => Text -> Text -> Bool -> ActionT e m ()
 expireCookie name value secure =
+  setCookie' name value Nothing secure
+
+setCookie' :: (Monad m, ScottyError e) => Text -> Text -> Maybe DiffTime -> Bool -> ActionT e m ()
+setCookie' name value maxAge secure =
   setCookie $
     defaultSetCookie
       { setCookieName = encodeUtf8 name,
         setCookieValue = encodeUtf8 value,
         setCookieHttpOnly = True,
         setCookiePath = Just "/",
-        setCookieMaxAge = Nothing,
+        setCookieMaxAge = maxAge,
         setCookieDomain = Just "",
         setCookieSecure = secure
       }
+
+setCookie'' :: (Monad m, ScottyError e) => Text -> Text -> DiffTime -> Bool -> ActionT e m ()
+setCookie'' name value age secure =
+  setCookie' name value (Just age) secure
+
+status' :: (Monad m, ScottyError e) => Status -> ActionT e m b
+status' s = status s >> finish

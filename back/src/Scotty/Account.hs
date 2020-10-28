@@ -14,18 +14,19 @@ create = do
   result <- lift $ D.register auth
   case result of
     Left (D.RegistrationErrorUnknown _) ->
-      status status500 >> finish
+      status' status500
     Left D.RegistrationErrorEmailTaken ->
-      status status403 >> finish
+      status' status403
     Right _ -> do
-      status status200 >> finish
+      status' status200
 
 delete :: (MonadIO m, D.AuthService m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
-  (email_, D.SessionId sId) <- getSession
-  expireCookie "email" (D.rawEmail email_) (configSecure conf)
-  expireCookie "session_id" sId (configSecure conf)
+  (email_, D.SessionId sessionId) <- getSession
+  let secure = configSecure conf
+  expireCookie "email" (D.rawEmail email_) secure
+  expireCookie "session_id" sessionId secure
 
   -- delete account and session
   auth <- parse'
@@ -33,13 +34,13 @@ delete conf = do
 
   case result of
     Left D.AccountDeletionErrorInvalidAccount ->
-      status status400 >> finish
+      status' status400
     Left D.AccountDeletionErrorUnknown ->
-      status status500 >> finish
+      status' status500
     Left D.AccountDeletionErrorDeleteSessionError ->
-      status status500 >> finish
+      status' status500
     Right () ->
-      status status200 >> finish
+      status' status200
 
 verifyEmail :: (MonadIO m, D.AuthService m) => ActionT LText m ()
 verifyEmail = do
@@ -47,9 +48,9 @@ verifyEmail = do
   result <- lift $ D.verifyEmail (email data') (vCode data')
   case result of
     Left _ ->
-      status status400 >> finish
+      status' status400
     Right () ->
-      status status200 >> finish
+      status' status200
 
 data EmailVerificationData = EmailVerificationData
   { email :: D.Email,

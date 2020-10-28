@@ -14,14 +14,15 @@ login conf = do
   res <- lift $ D.login auth
   case res of
     Left D.LoginErrorInvalidAuth ->
-      status status400 >> finish
+      status' status400
     Left D.LoginErrorEmailNotVerified ->
-      status status403 >> finish
-    Right (D.SessionId sId) -> do
-      setCookieWith "email" (D.rawEmail $ D.authEmail auth) (configSecure conf)
-      setCookieWith "session_id" sId (configSecure conf)
-      status status200
-      finish
+      status' status403
+    Right (D.SessionId sessionId) -> do
+      let secure = (configSecure conf)
+          email = D.rawEmail $ D.authEmail auth
+      setCookie'' "email" email 3600 secure
+      setCookie'' "session_id" sessionId 3600 secure
+      status' status200
 
 connect :: (MonadIO m, D.AuthService m) => ActionT LText m ()
 connect = do
@@ -29,11 +30,10 @@ connect = do
   res <- lift $ D.connect email sessionId
   case res of
     Left D.ConnectionErrorInvalidSessionId ->
-      status status401 >> finish
+      status' status401
     Right uId -> do
       json uId
-      status status200
-      finish
+      status' status200
 
 logout :: (MonadIO m, D.AuthService m) => Config -> ActionT LText m ()
 logout conf = do
@@ -43,11 +43,11 @@ logout conf = do
   expireCookie "session_id" sId (configSecure conf)
   case res of
     Left D.LogoutErrorInvalidSession ->
-      status status401 >> finish
+      status' status401
     Left D.LogoutErrorUnknown ->
-      status status500 >> finish
+      status' status500
     Right _ ->
-      status status200 >> finish
+      status' status200
 
 forgot :: (MonadIO m, D.AuthService m) => ActionT LText m ()
 forgot = do
@@ -55,9 +55,9 @@ forgot = do
   res <- lift $ D.forgotPassword email
   case res of
     Left D.ForgotPasswordError ->
-      status status500 >> finish
+      status' status500
     Right _ ->
-      status status200 >> finish
+      status' status200
 
 resetPassword :: (MonadIO m, D.AuthService m) => ActionT LText m ()
 resetPassword = do
@@ -70,9 +70,9 @@ resetPassword = do
         (resetPasswordDataToken d)
   case res of
     Left _ ->
-      status status400 >> finish
+      status' status400
     Right () ->
-      status status200 >> finish
+      status' status200
 
 data ResetPasswordData = ResetPasswordData
   { resetPasswordDataEmail :: D.Email,

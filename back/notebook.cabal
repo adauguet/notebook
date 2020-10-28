@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 33330137279b6c27e14b78f3877bababc727552a6340aa3001b9e1e0ea73c152
+-- hash: eba4a547d3d3f1722db635b1a47115f84cddd09dc18c14ad05f5a0d6540566d9
 
 name:           notebook
 version:        0.1.0.0
@@ -72,6 +72,7 @@ library
     , scotty-cookie
     , smtp-mail
     , string-random
+    , time
     , url
     , wai
     , wai-cors
@@ -114,6 +115,7 @@ executable notebook-exe
     , scotty-cookie
     , smtp-mail
     , string-random
+    , time
     , url
     , wai
     , wai-cors
@@ -166,6 +168,7 @@ test-suite notebook-test
     , scotty-cookie
     , smtp-mail
     , string-random
+    , time
     , url
     , wai
     , wai-cors
