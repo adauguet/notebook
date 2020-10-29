@@ -3,24 +3,27 @@ module Scotty.Account where
 import ClassyPrelude hiding (delete)
 import Data.Aeson
 import qualified Domain.Types as D
+import Katip
 import Network.HTTP.Types.Status
 import Scotty.Config
 import Scotty.Helpers
 import Web.Scotty.Trans
 
-create :: (MonadIO m, D.AuthService m) => ActionT LText m ()
+create :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 create = do
   auth <- parse'
   result <- lift $ D.register auth
   case result of
-    Left (D.RegistrationErrorUnknown _) ->
+    Left (D.RegistrationErrorUnknown e) -> do
+      lift $ $(logTM) InfoS $ "Error unknown" <> ls (show e)
       status' status500
-    Left D.RegistrationErrorEmailTaken ->
+    Left D.RegistrationErrorEmailTaken -> do
+      lift $ $(logTM) InfoS $ "Email taken"
       status' status403
     Right _ -> do
       status' status200
 
-delete :: (MonadIO m, D.AuthService m) => Config -> ActionT LText m ()
+delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
   (email_, D.SessionId sessionId) <- getSession
@@ -33,21 +36,34 @@ delete conf = do
   result <- lift $ D.deleteAccount auth
 
   case result of
-    Left D.AccountDeletionErrorInvalidAccount ->
+    Left D.AccountDeletionErrorInvalidAccount -> do
+      lift $ $(logTM) InfoS "Account is invalid"
       status' status400
-    Left D.AccountDeletionErrorUnknown ->
+    Left D.AccountDeletionErrorUnknown -> do
+      lift $ $(logTM) InfoS "Error unknown"
       status' status500
-    Left D.AccountDeletionErrorDeleteSessionError ->
+    Left D.AccountDeletionErrorDeleteSessionError -> do
+      lift $ $(logTM) InfoS "Delete session error"
       status' status500
     Right () ->
       status' status200
 
-verifyEmail :: (MonadIO m, D.AuthService m) => ActionT LText m ()
+verifyEmail :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 verifyEmail = do
   data' <- parse'
   result <- lift $ D.verifyEmail (email data') (vCode data')
   case result of
-    Left _ ->
+    Left e -> do
+      let msg = case e of
+            D.EmailVerificationErrorInvalidCode ->
+              "Invalid code"
+            D.EmailVerificationErrorInvalidEmail ->
+              "Invalid email"
+            D.EmailVerificationErrorEmailAlreadyVerified ->
+              "Email already verified"
+            D.EmailVerificationErrorUnknown t ->
+              "Error unknown" <> t
+      lift $ $(logTM) InfoS $ ls msg
       status' status400
     Right () ->
       status' status200

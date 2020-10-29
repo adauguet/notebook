@@ -18,6 +18,7 @@ default-extensions:
 - ConstraintKinds
 - FlexibleContexts
 - QuasiQuotes
+- TemplateHaskell
 
 ghc-options:
 - -Wall
@@ -67,6 +68,9 @@ dependencies:
 - composition
 - url
 - time
+- katip
+- text
+- template-haskell
 
 library:
   source-dirs: src

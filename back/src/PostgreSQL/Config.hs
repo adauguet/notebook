@@ -1,4 +1,4 @@
-module PostgreSQL.Config where
+module PostgreSQL.Config (Config (..), connectionString) where
 
 import ClassyPrelude
 import Data.Aeson
@@ -23,14 +23,12 @@ instance FromJSON Config where
 
 connectionString :: Config -> ByteString
 connectionString config =
-  fromString $
-    "dbname='"
-      ++ configDatabaseName config
-      ++ "' host='"
-      ++ configHost config
-      ++ "' port='"
-      ++ show (configPort config)
-      ++ "' user='"
-      ++ configUser config
-      ++ "' password="
-      ++ configPassword config
+  fromString . intercalate " " . fmap f $
+    [ ("dbname", configDatabaseName config),
+      ("host", configHost config),
+      ("port", show $ configPort config),
+      ("user", configUser config),
+      ("password", configPassword config)
+    ]
+  where
+    f (key, value) = key <> "=" <> "'" <> value <> "'"

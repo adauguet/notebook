@@ -76,7 +76,7 @@ newResetToken email = do
           }
     case res of
       Left _ ->
-        return $ Left D.ForgotPasswordError
+        return $ Left D.ForgotPasswordErrorCouldNotCreateResetToken
       Right _ ->
         return $ Right token
 

@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: eba4a547d3d3f1722db635b1a47115f84cddd09dc18c14ad05f5a0d6540566d9
+-- hash: e5b221851e32ddd9ea52acd0b23e54d84e3430eca3b02fbcb21f7f2c611d6b31
 
 name:           notebook
 version:        0.1.0.0
@@ -31,8 +31,9 @@ library
       Domain.Service
       Domain.Types
       Lib
+      Log
+      PostgreSQL.Auth
       PostgreSQL.Config
-      PostgreSQL.Main
       Redis.Main
       Scotty.Account
       Scotty.API
@@ -45,7 +46,7 @@ library
       Paths_notebook
   hs-source-dirs:
       src
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
@@ -62,6 +63,7 @@ library
     , exceptions
     , hedis
     , http-types
+    , katip
     , mime-mail
     , mtl
     , network
@@ -72,6 +74,8 @@ library
     , scotty-cookie
     , smtp-mail
     , string-random
+    , template-haskell
+    , text
     , time
     , url
     , wai
@@ -87,7 +91,7 @@ executable notebook-exe
       Paths_notebook
   hs-source-dirs:
       app
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -104,6 +108,7 @@ executable notebook-exe
     , exceptions
     , hedis
     , http-types
+    , katip
     , mime-mail
     , mtl
     , network
@@ -115,6 +120,8 @@ executable notebook-exe
     , scotty-cookie
     , smtp-mail
     , string-random
+    , template-haskell
+    , text
     , time
     , url
     , wai
@@ -131,13 +138,13 @@ test-suite notebook-test
       APISpec
       Domain.ServiceSpec
       Fixture
-      PostgreSQL.MainSpec
+      PostgreSQL.AuthSpec
       Redis.MainSpec
       SendGridSpec
       Paths_notebook
   hs-source-dirs:
       test
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -157,6 +164,7 @@ test-suite notebook-test
     , hspec-wai
     , hspec-wai-json
     , http-types
+    , katip
     , mime-mail
     , mtl
     , network
@@ -168,6 +176,8 @@ test-suite notebook-test
     , scotty-cookie
     , smtp-mail
     , string-random
+    , template-haskell
+    , text
     , time
     , url
     , wai

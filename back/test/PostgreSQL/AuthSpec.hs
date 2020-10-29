@@ -1,11 +1,12 @@
-module PostgreSQL.MainSpec where
+module PostgreSQL.AuthSpec where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
 import qualified Domain.Types as D
 import Fixture
+import Katip
+import PostgreSQL.Auth
 import qualified PostgreSQL.Config as PG
-import PostgreSQL.Main
 import Test.Hspec
 import Text.StringRandom
 
@@ -59,9 +60,10 @@ spec = beforeAll initDB $ do
         val <- setEmailVerified invalidEmail vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorInvalidEmail
 
-runTestApp :: ReaderT Connection IO a -> IO a
-runTestApp action =
-  withState testConfig $ runReaderT action
+runTestApp :: ReaderT Connection (KatipContextT IO) a -> IO a
+runTestApp action = do
+  le <- initLogEnv "Notebook" "test"
+  withState testConfig $ runKatipContextT le () mempty . runReaderT action
 
 testConfig :: PG.Config
 testConfig =
@@ -76,6 +78,6 @@ testConfig =
 initDB :: IO ()
 initDB = do
   conn <- connectPostgreSQL "host='localhost' dbname='notebook_test_auth'"
-  void $ execute_ conn $ "TRUNCATE TABLE users RESTART IDENTITY"
+  void $ execute_ conn $ "TRUNCATE TABLE auths RESTART IDENTITY"
   close conn
   withState testConfig (const $ return ())

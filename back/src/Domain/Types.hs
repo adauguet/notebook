@@ -124,7 +124,7 @@ data LogoutError
   deriving (Show, Eq)
 
 data ForgotPasswordError
-  = ForgotPasswordError
+  = ForgotPasswordErrorCouldNotCreateResetToken
 
 data ResetPasswordError
   = ResetPasswordErrorInvalidToken

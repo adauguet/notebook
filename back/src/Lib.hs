@@ -1,11 +1,13 @@
-module Lib (main) where
+module Lib (main, runKatip) where
 
-import ClassyPrelude
+import ClassyPrelude hiding (Builder)
 import Config
 import Data.Composition
 import qualified Domain.Service as D
 import Domain.Types
-import qualified PostgreSQL.Main as PG
+import Katip
+import Log
+import qualified PostgreSQL.Auth as PG
 import qualified Redis.Main as RE
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
@@ -14,9 +16,9 @@ import qualified SendGrid as SG
 type State = (PG.State, SG.Config, RE.State, API.Config)
 
 newtype App a = App
-  { unApp :: ReaderT State IO a
+  { unApp :: ReaderT State (KatipContextT IO) a
   }
-  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO)
+  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO, KatipContext, Katip)
 
 instance AuthRepo App where
   addAuth = PG.addAuth
@@ -52,8 +54,17 @@ instance ResetPasswordRepo App where
 main :: IO ()
 main = do
   config <- Config.read "conf.yaml"
-  PG.withState (configPostgres config) $ \pgState -> do
-    RE.withState $ \redisState -> do
-      let state = (pgState, configSendGrid config, redisState, configScotty config)
-      let runner = flip runReaderT state . unApp
-      API.main (configScotty config) runner
+  withKatip (configEnvironment config) $ \logEnvironment ->
+    PG.withState (configPostgres config) $ \pgState -> do
+      RE.withState $ \redisState -> do
+        let state = (pgState, configSendGrid config, redisState, configScotty config)
+        let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
+        API.main (configScotty config) runner
+
+runKatip :: IO ()
+runKatip = withKatip "test" $ \le -> runKatipContextT le () mempty logSomething
+
+logSomething :: (KatipContext m) => m ()
+logSomething = do
+  $(logTM) InfoS "Log in no namespace"
+  $(logTM) WarningS "Log a warning"

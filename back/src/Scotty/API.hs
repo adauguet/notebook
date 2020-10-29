@@ -4,6 +4,7 @@ module Scotty.API (app, main) where
 
 import ClassyPrelude hiding (delete)
 import Domain.Types
+import Katip
 import Network.HTTP.Types.Status
 import Network.Wai (Application, Response)
 import Network.Wai.Handler.Warp
@@ -14,7 +15,7 @@ import Scotty.Config
 import qualified Scotty.Login as Login
 import Web.Scotty.Trans
 
-type API r m = (MonadIO m, AuthService m)
+type API r m = (MonadIO m, AuthService m, KatipContext m)
 
 main :: API r m => Config -> (m Response -> IO Response) -> IO ()
 main config runner =

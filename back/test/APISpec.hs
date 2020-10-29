@@ -3,6 +3,8 @@ module APISpec where
 import ClassyPrelude
 import Domain.Types
 import Fixture
+import Katip
+import Log
 import Network.Wai
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
@@ -56,13 +58,14 @@ emptyFixture =
     }
 
 newtype App a = App
-  { unApp :: ReaderT (Fixture IO) IO a
+  { unApp :: ReaderT (Fixture IO) (KatipContextT IO) a
   }
-  deriving (Applicative, Functor, Monad, MonadReader (Fixture IO), MonadIO)
+  deriving (Applicative, Functor, Monad, MonadReader (Fixture IO), MonadIO, Katip, KatipContext)
 
 app :: Fixture IO -> IO Application
 app fixture = do
-  let runner = flip runReaderT fixture . unApp
+  le <- initLogEnv "Notebook" "test"
+  let runner = runKatipContextT le () mempty . flip runReaderT fixture . unApp
   API.app testConfig runner
 
 instance AuthService App where

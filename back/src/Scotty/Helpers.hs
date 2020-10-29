@@ -4,65 +4,78 @@ import ClassyPrelude hiding (delete)
 import Data.Aeson
 import Data.Time.Clock
 import Domain.Types
+import Katip
 import Network.HTTP.Types.Status
 import Web.Cookie
 import Web.Scotty.Cookie
 import Web.Scotty.Trans
 
-parseCode :: (ScottyError e, MonadIO m) => ActionT e m VerificationCode
+parseCode :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m VerificationCode
 parseCode =
   rescueTo400 $ param "code"
 
-parseEmail :: (ScottyError e, MonadIO m) => ActionT e m Email
+parseEmail :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m Email
 parseEmail = do
   emailStr <- rescueTo400 $ param "email"
   case mkEmail emailStr of
-    Left _ ->
+    Left msg -> do
+      lift $ $(logTM) WarningS $ "Could not parse email: " <> ls msg
       status' status400
     Right email ->
       return email
 
-parse' :: (ScottyError e, MonadIO m, FromJSON a) => ActionT e m a
+parse' :: (ScottyError e, MonadIO m, FromJSON a, KatipContext m) => ActionT e m a
 parse' = do
   result <- rescueTo400 jsonData
   return result
 
-rescueTo400 :: (ScottyError e, MonadIO m) => ActionT e m a -> ActionT e m a
+rescueTo400 :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m a -> ActionT e m a
 rescueTo400 action =
   rescue
     action
     ( \e -> do
-        traceM $ unpack $ showError e
+        lift $ $(logTM) WarningS $ ls $ showError e
         status' status400
     )
 
-getSession :: (MonadIO m) => ActionT LText m (Email, SessionId)
+getSession :: (MonadIO m, KatipContext m) => ActionT LText m (Email, SessionId)
 getSession = do
   email <- getCookieParse "email" mkEmail
-  sId <- getCookieOr "session_id" (status' status400)
+  sId <- getCookie' "session_id"
   return (email, SessionId sId)
 
-getCookieOr :: (Monad m, ScottyError e) => Text -> ActionT e m Text -> ActionT e m Text
-getCookieOr key fallback = do
+status' :: (Monad m, ScottyError e) => Status -> ActionT e m b
+status' s = status s >> finish
+
+-- cookies
+
+getCookie' :: (Monad m, ScottyError e, KatipContext m) => Text -> ActionT e m Text
+getCookie' key = do
   res <- getCookie key
   case res of
     Just val ->
       return val
-    Nothing ->
-      fallback
+    Nothing -> do
+      lift $ $(logTM) InfoS $ "Could not get cookie " <> ls key
+      status' status400
 
-getCookieParse :: (MonadIO m) => Text -> (Text -> Either b a) -> ActionT LText m a
+getCookieParse :: (MonadIO m, KatipContext m) => Text -> (Text -> Either Text a) -> ActionT LText m a
 getCookieParse key parse = do
-  value <- getCookie key
-  case fmap parse value of
-    Just (Right a) ->
+  value <- getCookie' key
+  case parse value of
+    Right a ->
       return a
-    _ ->
+    Left e -> do
+      lift $ $(logTM) InfoS $ "Could not parse cookie " <> ls key <> ": " <> ls e
       status' status400
 
 expireCookie :: (Monad m, ScottyError e) => Text -> Text -> Bool -> ActionT e m ()
 expireCookie name value secure =
   setCookie' name value Nothing secure
+
+setCookie'' :: (Monad m, ScottyError e) => Text -> Text -> DiffTime -> Bool -> ActionT e m ()
+setCookie'' name value age secure =
+  setCookie' name value (Just age) secure
 
 setCookie' :: (Monad m, ScottyError e) => Text -> Text -> Maybe DiffTime -> Bool -> ActionT e m ()
 setCookie' name value maxAge secure =
@@ -76,10 +89,3 @@ setCookie' name value maxAge secure =
         setCookieDomain = Just "",
         setCookieSecure = secure
       }
-
-setCookie'' :: (Monad m, ScottyError e) => Text -> Text -> DiffTime -> Bool -> ActionT e m ()
-setCookie'' name value age secure =
-  setCookie' name value (Just age) secure
-
-status' :: (Monad m, ScottyError e) => Status -> ActionT e m b
-status' s = status s >> finish
