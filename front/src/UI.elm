@@ -5,6 +5,7 @@ module UI exposing
     , red
     , shadowLg
     , textButtonAttributes
+    , white
     )
 
 import Element

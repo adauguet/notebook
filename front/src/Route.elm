@@ -13,7 +13,7 @@ type Route
     | CreateAccount
     | Login
     | ForgotPassword
-    | Verify (Maybe VerificationCode) (Maybe Email)
+    | VerifyEmail (Maybe VerificationCode) (Maybe Email)
     | ResetPassword (Maybe ResetToken) (Maybe Email)
 
 
@@ -24,7 +24,7 @@ parser =
         , map CreateAccount (s "create")
         , map ForgotPassword (s "login" </> s "forgot-password")
         , map Login (s "login")
-        , map Verify (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> Email.parser "email")
+        , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> Email.parser "email")
         , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> Email.parser "email")
         ]
 
@@ -49,7 +49,7 @@ toPieces route =
         ForgotPassword ->
             [ "login", "forgot-password" ]
 
-        Verify _ _ ->
+        VerifyEmail _ _ ->
             [ "account", "verify" ]
 
         ResetPassword _ _ ->

@@ -29,6 +29,7 @@ import Route exposing (Route)
 import Session exposing (Session(..))
 import UI
 import Url exposing (Url)
+import User exposing (User)
 
 
 type alias Model =
@@ -52,10 +53,6 @@ type Page
 
 init : String -> Url -> Key -> ( Model, Cmd Msg )
 init host url key =
-    let
-        _ =
-            Debug.log "route" <| Route.parse url
-    in
     ( { key = key
       , host = host
       , page = Redirect
@@ -66,7 +63,7 @@ init host url key =
 
 
 type Msg
-    = DidConnect (Maybe Route) (Result Error ())
+    = DidConnect (Maybe Route) (Result Error User)
     | UrlChanged Url
     | ClickedLink UrlRequest
     | GotLandingMsg Landing.Msg
@@ -86,8 +83,8 @@ update msg model =
             Debug.log "msg" msg
     in
     case ( model.page, msg ) of
-        ( _, DidConnect mRoute (Ok _) ) ->
-            changeRoute mRoute { model | session = In }
+        ( _, DidConnect mRoute (Ok user) ) ->
+            changeRoute mRoute { model | session = In user }
 
         ( _, DidConnect mRoute (Err _) ) ->
             changeRoute mRoute model
@@ -132,21 +129,13 @@ update msg model =
                 |> updateWith model ResetPassword GotResetPasswordMsg
 
         ( Home subModel, GotHomeMsg subMsg ) ->
-            let
-                ( m, session, cmd ) =
-                    Home.update subMsg subModel model.session
-            in
-            ( m, cmd )
-                |> updateWith { model | session = session } Home GotHomeMsg
+            Home.update subMsg subModel model.session
+                |> updateWithSession model Home GotHomeMsg
 
         ( _, DidVerifyEmail (Ok _) ) ->
             ( { model | page = EmailVerification }, Cmd.none )
 
-        ( _, DidVerifyEmail (Err error) ) ->
-            let
-                _ =
-                    Debug.log "error" error
-            in
+        ( _, DidVerifyEmail (Err _) ) ->
             ( model, Route.push model.key Route.Home )
 
         ( _, ClickedLogIn ) ->
@@ -166,10 +155,10 @@ changeRoute mRoute model =
             model.host
     in
     case model.session of
-        In ->
+        In user ->
             case mRoute of
                 Just Route.Home ->
-                    ( { model | page = Home <| Home.init key host }, Cmd.none )
+                    ( { model | page = Home <| Home.init key host user }, Cmd.none )
 
                 _ ->
                     ( { model | page = Redirect }, Route.push key Route.Home )
@@ -188,7 +177,7 @@ changeRoute mRoute model =
                 Just Route.ForgotPassword ->
                     ( { model | page = ForgotPassword <| ForgotPassword.init host }, Cmd.none )
 
-                Just (Route.Verify (Just token) (Just email)) ->
+                Just (Route.VerifyEmail (Just token) (Just email)) ->
                     ( { model | page = Redirect }, Api.verifyEmail model.host email token DidVerifyEmail )
 
                 Just (Route.ResetPassword (Just token) (Just email)) ->
@@ -203,20 +192,19 @@ updateWith model toPage toMsg ( m, cmd ) =
     ( { model | page = toPage m }, Cmd.map toMsg cmd )
 
 
+updateWithSession : Model -> (m -> Page) -> (msg -> Msg) -> ( m, Session, Cmd msg ) -> ( Model, Cmd Msg )
+updateWithSession model toPage toMsg ( m, session, cmd ) =
+    ( { model | page = toPage m, session = session }, Cmd.map toMsg cmd )
+
+
 view : Model -> Document Msg
 view model =
-    document model
-        |> (\{ title, body } ->
-                { title = title
-                , body =
-                    [ layout
-                        [ width fill
-                        , height fill
-                        ]
-                        body
-                    ]
-                }
-           )
+    wrap <| document model
+
+
+wrap : { title : String, body : Element Msg } -> Document Msg
+wrap { title, body } =
+    { title = title, body = [ layout [ width fill, height fill ] body ] }
 
 
 document : Model -> { title : String, body : Element Msg }

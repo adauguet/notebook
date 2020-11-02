@@ -1,29 +1,40 @@
 module CreateAccount exposing (Model, Msg, init, update, view)
 
+import AccountData
 import Api
-import Auth
 import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Element
         , alignRight
+        , centerX
+        , centerY
         , column
         , el
+        , fill
+        , height
         , none
+        , padding
         , paragraph
+        , row
+        , shrink
+        , spacing
         , text
+        , width
         )
+import Element.Background as Background
+import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Email_ as Email
 import Http
-import Password
 import UI
 
 
 type alias Model =
     { key : Key
     , host : String
+    , firstName : String
+    , lastName : String
     , email : String
     , password : String
     , confirmPassword : String
@@ -35,9 +46,11 @@ init : Key -> String -> Model
 init key host =
     { key = key
     , host = host
-    , email = ""
-    , password = ""
-    , confirmPassword = ""
+    , firstName = "Antoine"
+    , lastName = "DAUGUET"
+    , email = "person19@example.com"
+    , password = "abcdefghijklmnopqrstuvwxyz"
+    , confirmPassword = "abcdefghijklmnopqrstuvwxyz"
     , state = Form Initial
     }
 
@@ -54,7 +67,9 @@ type FormState
 
 
 type Msg
-    = OnInputEmail String
+    = DidInputFirstName String
+    | DidInputLastName String
+    | OnInputEmail String
     | OnInputPassword String
     | OnInputConfirmPassword String
     | OnClickCreateAccount
@@ -104,6 +119,12 @@ makeError error =
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
+        DidInputFirstName firstName ->
+            ( { model | firstName = firstName }, Cmd.none )
+
+        DidInputLastName lastName ->
+            ( { model | lastName = lastName }, Cmd.none )
+
         OnInputEmail email ->
             ( { model | email = email }, Cmd.none )
 
@@ -118,20 +139,16 @@ update msg model =
                 ( { model | state = Form <| Error PasswordsDoNotMatch }, Cmd.none )
 
             else
-                case ( Email.make model.email, Password.make model.password ) of
-                    ( Ok email, Ok password ) ->
+                case AccountData.make model.firstName model.lastName model.email model.password of
+                    Ok data ->
                         ( { model | state = Loading }
-                        , Api.createAccount model.host (Auth.Auth email password) (Result.mapError makeError >> DidCreateAccount)
+                        , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
                         )
 
-                    ( Ok _, Err error ) ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
-
-                    ( Err error, Ok _ ) ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
-
-                    ( Err error1, Err error2 ) ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid <| String.join " " [ error1, error2 ] }, Cmd.none )
+                    Err errors ->
+                        ( { model | state = Form <| Error <| AuthIsInvalid <| String.join "\n" errors }
+                        , Cmd.none
+                        )
 
         DidCreateAccount (Ok _) ->
             ( { model | state = Success }, Cmd.none )
@@ -144,7 +161,16 @@ view : Model -> Element Msg
 view model =
     case model.state of
         Form formState ->
-            column UI.cardAttributes
+            column
+                [ centerX
+                , centerY
+                , spacing 30
+                , Border.rounded 5
+                , UI.shadowLg
+                , padding 50
+                , Background.color UI.white
+                , height shrink
+                ]
                 [ text "Create your account"
                 , case formState of
                     Initial ->
@@ -152,26 +178,42 @@ view model =
 
                     Error error ->
                         el [ Font.color UI.red ] <| text <| errorDescription error
+                , row [ spacing 10 ]
+                    [ Input.text []
+                        { onChange = DidInputFirstName
+                        , text = model.firstName
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text "First Name"
+                        }
+                    , Input.text []
+                        { onChange = DidInputLastName
+                        , text = model.lastName
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text "Last Name"
+                        }
+                    ]
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email
                     , placeholder = Nothing
                     , label = Input.labelAbove [] <| text "Email"
                     }
-                , Input.newPassword []
-                    { onChange = OnInputPassword
-                    , text = model.password
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Password"
-                    , show = False
-                    }
-                , Input.newPassword []
-                    { onChange = OnInputConfirmPassword
-                    , text = model.confirmPassword
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Confirm your password"
-                    , show = False
-                    }
+                , row [ width fill, spacing 10 ]
+                    [ Input.newPassword [ width fill ]
+                        { onChange = OnInputPassword
+                        , text = model.password
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text "Password"
+                        , show = False
+                        }
+                    , Input.newPassword [ width fill ]
+                        { onChange = OnInputConfirmPassword
+                        , text = model.confirmPassword
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text "Confirm your password"
+                        , show = False
+                        }
+                    ]
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just OnClickCreateAccount

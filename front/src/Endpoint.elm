@@ -7,6 +7,8 @@ module Endpoint exposing
     , login
     , post
     , reset
+    , user
+    , users
     , verify
     )
 
@@ -41,6 +43,16 @@ forgot host =
 reset : String -> Endpoint
 reset host =
     url host [ "login", "reset" ] []
+
+
+user : String -> Endpoint
+user host =
+    url host [ "user" ] []
+
+
+users : String -> Endpoint
+users host =
+    url host [ "users" ] []
 
 
 

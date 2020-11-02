@@ -7,6 +7,8 @@ import Element
     exposing
         ( Element
         , alignRight
+        , centerX
+        , centerY
         , column
         , el
         , fill
@@ -14,6 +16,7 @@ import Element
         , inFront
         , none
         , padding
+        , paragraph
         , row
         , spacing
         , text
@@ -27,6 +30,7 @@ import Password
 import Route
 import Session exposing (Session(..))
 import UI
+import User exposing (User)
 
 
 type alias Model =
@@ -35,16 +39,18 @@ type alias Model =
     , state : State
     , email : String
     , password : String
+    , user : User
     }
 
 
-init : Key -> String -> Model
-init key host =
+init : Key -> String -> User -> Model
+init key host user =
     { key = key
     , host = host
     , state = Initial
     , email = ""
     , password = ""
+    , user = user
     }
 
 
@@ -61,6 +67,7 @@ type Msg
     | DidInputEmail String
     | DidInputPassword String
     | ClickedConfirmDeleteAccount
+    | ClickedCancel
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -99,6 +106,9 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        ClickedCancel ->
+            ( { model | state = Initial }, session, Cmd.none )
+
 
 view : Model -> Element Msg
 view model =
@@ -122,6 +132,17 @@ view model =
                 , label = text "Log out"
                 }
             ]
+        , column [ height fill, width fill ]
+            [ el
+                [ centerX
+                , centerY
+                ]
+              <|
+                text <|
+                    "Bienvenue "
+                        ++ model.user.firstName
+                        ++ " !"
+            ]
         ]
 
 
@@ -134,7 +155,15 @@ modal model =
         ]
     <|
         column UI.cardAttributes
-            [ text "Are you sure to delete your account?"
+            [ row [ width fill ]
+                [ text "Are your absolutely sure?"
+                , el [ alignRight ] <|
+                    Input.button UI.textButtonAttributes
+                        { onPress = Just ClickedCancel
+                        , label = text "X"
+                        }
+                ]
+            , paragraph [] [ text "Please enter your email and password to confirm." ]
             , Input.email []
                 { onChange = DidInputEmail
                 , text = model.email
@@ -151,6 +180,6 @@ modal model =
             , el [ alignRight ] <|
                 Input.button UI.buttonAttributes
                     { onPress = Just ClickedConfirmDeleteAccount
-                    , label = text "Delete Account"
+                    , label = text "Delete my account"
                     }
             ]

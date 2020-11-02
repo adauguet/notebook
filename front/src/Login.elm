@@ -26,11 +26,12 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email_ as Email
-import Http
+import Http exposing (Error)
 import Password
 import Route
-import Session exposing (Session)
+import Session exposing (Session(..))
 import UI
+import User exposing (User)
 
 
 type alias Model =
@@ -81,7 +82,7 @@ type Msg
     | DidInputCurrentPassword String
     | ClickedForgotPassword
     | ClickedLogIn
-    | DidLogin (Result LoginError ())
+    | DidLogin (Result LoginError User)
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -108,11 +109,11 @@ update msg model session =
                 _ ->
                     ( { model | state = Error InvalidAuth }, session, Cmd.none )
 
-        DidLogin (Ok _) ->
-            ( model, Session.In, Route.push model.key Route.Home )
+        DidLogin (Ok user) ->
+            ( model, In user, Route.push model.key Route.Home )
 
         DidLogin (Err error) ->
-            ( { model | state = Error error }, session, Cmd.none )
+            ( { model | state = Error error }, session, Route.push model.key Route.Home )
 
 
 view : Model -> Element Msg
