@@ -6,6 +6,7 @@ import Data.Time.Clock
 import Domain.Types
 import Katip
 import Network.HTTP.Types.Status
+import Text.Read (reads)
 import Web.Cookie
 import Web.Scotty.Cookie
 import Web.Scotty.Trans
@@ -38,11 +39,24 @@ rescueTo400 action =
         status' status400
     )
 
-getSession :: (MonadIO m, KatipContext m) => ActionT LText m (Email, SessionId)
+getSession :: (MonadIO m, KatipContext m) => ActionT LText m (UserId, SessionId)
 getSession = do
-  email <- getCookieParse "email" mkEmail
+  userId <- getCookieParse "id" read'
   sId <- getCookie' "session_id"
-  return (email, SessionId sId)
+  return (UserId userId, SessionId sId)
+
+read' :: Text -> Either Text Int
+read' value =
+  case readMaybe (unpack value) of
+    Just int ->
+      Right int
+    Nothing ->
+      Left "Could not parse int"
+
+readMaybe :: Read a => String -> Maybe a
+readMaybe s = case reads s of
+  [(val, "")] -> Just val
+  _ -> Nothing
 
 status' :: (Monad m, ScottyError e) => Status -> ActionT e m b
 status' s = status s >> finish

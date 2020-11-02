@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: e5b221851e32ddd9ea52acd0b23e54d84e3430eca3b02fbcb21f7f2c611d6b31
+-- hash: 53bad42f80a89c964a7a05c67a6d1005c6edc21ddc68e738f2cde1b875512cc2
 
 name:           notebook
 version:        0.1.0.0
@@ -30,23 +30,29 @@ library
       Config
       Domain.Service
       Domain.Types
+      Domain.User
       Lib
       Log
       PostgreSQL.Auth
+      PostgreSQL.Common
       PostgreSQL.Config
-      Redis.Main
+      PostgreSQL.User
+      Redis.Common
+      Redis.ResetTokenRepo
+      Redis.SessionRepo
       Scotty.Account
       Scotty.API
       Scotty.Config
       Scotty.CORS
       Scotty.Helpers
       Scotty.Login
+      Scotty.User
       SendGrid
   other-modules:
       Paths_notebook
   hs-source-dirs:
       src
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
@@ -91,7 +97,7 @@ executable notebook-exe
       Paths_notebook
   hs-source-dirs:
       app
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -144,7 +150,7 @@ test-suite notebook-test
       Paths_notebook
   hs-source-dirs:
       test
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson

@@ -12,7 +12,8 @@ import Web.Scotty.Trans
 create :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 create = do
   auth <- parse'
-  result <- lift $ D.register auth
+  user <- parse'
+  result <- lift $ D.register auth user
   case result of
     Left (D.RegistrationErrorUnknown e) -> do
       lift $ $(logTM) InfoS $ "Error unknown" <> ls (show e)
@@ -20,20 +21,23 @@ create = do
     Left D.RegistrationErrorEmailTaken -> do
       lift $ $(logTM) InfoS $ "Email taken"
       status' status403
+    Left (D.RegistrationErrorSqlError err) -> do
+      lift $ $(logTM) WarningS $ "Coult not register user: " <> ls err
+      status' status500
     Right _ -> do
       status' status200
 
 delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
-  (email_, D.SessionId sessionId) <- getSession
+  (D.UserId userId, D.SessionId sessionId) <- getSession
   let secure = configSecure conf
-  expireCookie "email" (D.rawEmail email_) secure
+  expireCookie "id" (tshow userId) secure
   expireCookie "session_id" sessionId secure
 
   -- delete account and session
   auth <- parse'
-  result <- lift $ D.deleteAccount auth
+  result <- lift $ D.deleteAccount (D.UserId userId) auth
 
   case result of
     Left D.AccountDeletionErrorInvalidAccount -> do

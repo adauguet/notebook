@@ -13,6 +13,7 @@ import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
 import Scotty.Config
 import qualified Scotty.Login as Login
+import qualified Scotty.User as User
 import Web.Scotty.Trans
 
 type API r m = (MonadIO m, AuthService m, KatipContext m)
@@ -41,3 +42,6 @@ routes conf = do
   delete "/login" $ Login.logout conf
   post "/login/forgot" Login.forgot
   post "/login/reset" Login.resetPassword
+
+  get "/user" User.getCurrentUser
+  get "/users" User.getUsers

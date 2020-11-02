@@ -2,13 +2,18 @@ module Lib (main, runKatip) where
 
 import ClassyPrelude hiding (Builder)
 import Config
+import Control.Exception.Safe
 import Data.Composition
 import qualified Domain.Service as D
 import Domain.Types
 import Katip
 import Log
 import qualified PostgreSQL.Auth as PG
-import qualified Redis.Main as RE
+import qualified PostgreSQL.Common as PG
+import qualified PostgreSQL.User as PG
+import qualified Redis.Common as RE
+import qualified Redis.ResetTokenRepo as RE
+import qualified Redis.SessionRepo as RE
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
 import qualified SendGrid as SG
@@ -18,14 +23,7 @@ type State = (PG.State, SG.Config, RE.State, API.Config)
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
   }
-  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO, KatipContext, Katip)
-
-instance AuthRepo App where
-  addAuth = PG.addAuth
-  setEmailVerified = PG.setEmailVerified
-  findUserByAuth = PG.findUserByAuth
-  deleteAuth = PG.deleteAuth
-  updatePassword = PG.updatePassword
+  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO, KatipContext, Katip, MonadCatch, MonadThrow)
 
 instance AuthService App where
   register = D.register
@@ -36,6 +34,15 @@ instance AuthService App where
   logout = D.logout
   forgotPassword = D.forgotPassword
   resetPassword = D.resetPassword
+  getUsers = D.getUsers
+  getUser = D.getUser
+
+instance AuthRepo App where
+  insertUser = PG.insertUser
+  setEmailVerified = PG.setEmailVerified
+  findUserByAuth = PG.findUserByAuth
+  deleteAuth = PG.deleteAuth
+  updatePassword = PG.updatePassword
 
 instance EmailNotifier App where
   notifyEmailVerification = SG.send .: SG.verificationEmail
@@ -50,6 +57,10 @@ instance ResetPasswordRepo App where
   newResetToken = RE.newResetToken
   checkResetToken = RE.checkResetToken
   deleteResetToken = RE.deleteResetToken
+
+instance UserRepo App where
+  selectUsers = PG.selectUsers
+  selectUser = PG.selectUser
 
 main :: IO ()
 main = do

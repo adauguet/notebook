@@ -30,6 +30,6 @@ read file = do
   let parsedContent = Y.decodeEither' content
   case parsedContent of
     Left exception -> do
-      putStrLn $ pack $ show exception
+      putStrLn $ tshow exception
       error "Could not parse config file."
     Right config -> return config

@@ -7,8 +7,13 @@ import Text.StringRandom
 unimplemented :: a
 unimplemented = error "unimplemented"
 
-dispatch :: (MonadIO m, MonadReader r m) => (r -> a -> IO b) -> (a -> m b)
-dispatch getter param = do
+dispatch0 :: (MonadIO m, MonadReader r m) => (r -> IO b) -> (m b)
+dispatch0 getter = do
+  func <- asks getter
+  liftIO $ func
+
+dispatch1 :: (MonadIO m, MonadReader r m) => (r -> a -> IO b) -> (a -> m b)
+dispatch1 getter param = do
   func <- asks getter
   liftIO $ func param
 
@@ -16,6 +21,11 @@ dispatch2 :: (MonadIO m, MonadReader r m) => (r -> a -> b -> IO c) -> (a -> b ->
 dispatch2 getter param1 param2 = do
   func <- asks getter
   liftIO $ func param1 param2
+
+dispatch3 :: (MonadIO m, MonadReader r m) => (r -> a -> b -> c -> IO d) -> (a -> b -> c -> m d)
+dispatch3 getter param1 param2 param3 = do
+  func <- asks getter
+  liftIO $ func param1 param2 param3
 
 randomAuth :: IO Auth
 randomAuth = do

@@ -19,6 +19,7 @@ default-extensions:
 - FlexibleContexts
 - QuasiQuotes
 - TemplateHaskell
+- ScopedTypeVariables
 
 ghc-options:
 - -Wall

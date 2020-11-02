@@ -3,28 +3,30 @@ module Domain.ServiceSpec where
 import ClassyPrelude
 import Domain.Service
 import Domain.Types hiding (AuthService (..))
+import Domain.User
 import Fixture
 import Test.Hspec
 
 spec :: Spec
 spec = do
   let auth = either (error . show) id $ Auth <$> mkEmail "abc@123.com" <*> mkPassword "abcDEF123abcDEF123abcDEF123"
+      user = User "Antoine" "DAUGUET"
   describe "register" $ do
     it "should notify email verification upon successful registration" $ do
       tvar <- newTVarIO Nothing
       let fixture =
             emptyFixture
-              { _addAuth = \_ -> return $ Right "vcode",
+              { _insertUser = \_ _ -> return $ Right "vcode",
                 _notifyEmailVerification = \email vCode -> atomically . writeTVar tvar $ Just (email, vCode)
               }
-      runApp fixture (register auth) `shouldReturn` Right ()
+      runApp fixture (register auth user) `shouldReturn` Right ()
       readTVarIO tvar `shouldReturn` Just (authEmail auth, "vcode")
     it "should return failure and not notify any email verification" $ do
       let fixture =
             emptyFixture
-              { _addAuth = \_ -> return $ Left RegistrationErrorEmailTaken
+              { _insertUser = \_ _ -> return $ Left RegistrationErrorEmailTaken
               }
-      runApp fixture (register auth) `shouldReturn` Left RegistrationErrorEmailTaken
+      runApp fixture (register auth user) `shouldReturn` Left RegistrationErrorEmailTaken
 
   describe "verifyEmail" $ do
     it "should call the correct repo function" $ do
@@ -54,41 +56,47 @@ spec = do
     it "should fail if the email has not been verified" $ do
       let fixture =
             emptyFixture
-              { _findUserByAuth = \_ -> return $ Just (UserId 1, False)
+              { _findUserByAuth = \_ -> return $ Just (UserId 1, User "Edouard" "PHILIPPE", False)
               }
       runApp fixture (login auth) `shouldReturn` Left LoginErrorEmailNotVerified
     it "should return a session if the login is successful" $ do
       let fixture =
             emptyFixture
-              { _findUserByAuth = \_ -> return $ Just (UserId 1, True),
+              { _findUserByAuth = \_ -> return $ Just (UserId 1, User "Edouard" "PHILIPPE", True),
                 _newSession = \_ -> return $ Just (SessionId "sId")
               }
-      runApp fixture (login auth) `shouldReturn` Right (SessionId "sId")
+      runApp fixture (login auth) `shouldReturn` Right (UserId 1, User "Edouard" "PHILIPPE", SessionId "sId")
 
 runApp :: Fixture IO -> App a -> IO a
 runApp fixture action = do
   runReaderT (unApp action) fixture
 
 data Fixture m = Fixture
-  { _addAuth :: Auth -> m (Either RegistrationError VerificationCode),
+  { _insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode),
     _setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ()),
-    _findUserByAuth :: Auth -> m (Maybe (UserId, Bool)),
-    _findEmailFromUserId :: UserId -> m (Maybe Email),
+    _findUserByAuth :: Auth -> m (Maybe (UserId, User, Bool)),
+    _deleteAuth :: Auth -> m (Either AccountDeletionError ()),
+    _updatePassword :: Email -> Password -> m (Either ResetPasswordError ()),
     _notifyEmailVerification :: Email -> VerificationCode -> m (),
-    _newSession :: Email -> m (Maybe SessionId),
-    _isSessionValid :: Email -> SessionId -> m (Maybe Bool)
+    _notifyPasswordReset :: Email -> ResetToken -> m (),
+    _newSession :: UserId -> m (Maybe SessionId),
+    _isSessionValid :: UserId -> SessionId -> m (Maybe Bool),
+    _deleteSession :: UserId -> m (Either LogoutError ())
   }
 
 emptyFixture :: Fixture m
 emptyFixture =
   Fixture
-    { _addAuth = const unimplemented,
+    { _insertUser = const unimplemented,
       _setEmailVerified = const unimplemented,
       _findUserByAuth = const unimplemented,
-      _findEmailFromUserId = const unimplemented,
-      _notifyEmailVerification = \_ _ -> unimplemented,
+      _deleteAuth = const unimplemented,
+      _updatePassword = const unimplemented,
+      _notifyEmailVerification = const unimplemented,
+      _notifyPasswordReset = const unimplemented,
       _newSession = const unimplemented,
-      _isSessionValid = const unimplemented
+      _isSessionValid = const unimplemented,
+      _deleteSession = const unimplemented
     }
 
 newtype App a = App
@@ -97,13 +105,17 @@ newtype App a = App
   deriving (Applicative, Functor, Monad, MonadReader (Fixture IO), MonadIO)
 
 instance AuthRepo App where
-  addAuth = dispatch _addAuth
+  insertUser = dispatch2 _insertUser
   setEmailVerified = dispatch2 _setEmailVerified
-  findUserByAuth = dispatch _findUserByAuth
+  findUserByAuth = dispatch1 _findUserByAuth
+  deleteAuth = dispatch1 _deleteAuth
+  updatePassword = dispatch2 _updatePassword
 
 instance EmailNotifier App where
   notifyEmailVerification = dispatch2 _notifyEmailVerification
+  notifyPasswordReset = dispatch2 _notifyPasswordReset
 
 instance SessionRepo App where
-  newSession = dispatch _newSession
+  newSession = dispatch1 _newSession
   isSessionValid = dispatch2 _isSessionValid
+  deleteSession = dispatch1 _deleteSession

@@ -1,16 +1,11 @@
-CREATE TABLE auths (
+CREATE TABLE users (
     id bigserial PRIMARY KEY NOT NULL,
     email text UNIQUE NOT NULL,
     password text NOT NULL,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
     email_verification_code text NOT NULL,
     is_email_verified boolean NOT NULL
-);
-
-CREATE TABLE users (
-    id bigserial PRIMARY KEY NOT NULL,
-    auth_id bigint NOT NULL UNIQUE,
-    first_name text NOT NULL,
-    last_name text NOT NULL
 );
 
 CREATE TABLE addresses (
@@ -21,20 +16,23 @@ CREATE TABLE addresses (
     postal_code text,
     city text,
     country text,
-    label text
+    label text,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE email_addresses (
     id bigserial PRIMARY KEY NOT NULL,
     user_id bigint NOT NULL,
     email_address text,
-    label text
+    label text,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
 CREATE TABLE phone_number (
     id bigserial PRIMARY KEY NOT NULL,
     user_id bigint NOT NULL,
     phone_number text,
-    label text
+    label text,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 

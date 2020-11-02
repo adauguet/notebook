@@ -3,24 +3,27 @@ module PostgreSQL.AuthSpec where
 import ClassyPrelude
 import Database.PostgreSQL.Simple
 import qualified Domain.Types as D
+import Domain.User
 import Fixture
 import Katip
 import PostgreSQL.Auth
+import PostgreSQL.Common
 import qualified PostgreSQL.Config as PG
 import Test.Hspec
 import Text.StringRandom
 
 spec :: Spec
 spec = beforeAll initDB $ do
-  describe "addAuth" $ do
+  let user = User "Antoine" "DAUGUET"
+  describe "insertUser" $ do
     it "should return email taken if the email already exists" $ do
       auth <- randomAuth
-      runTestApp (addAuth auth >> addAuth auth) `shouldReturn` Left D.RegistrationErrorEmailTaken
+      runTestApp (insertUser auth user >> insertUser auth user) `shouldReturn` Left D.RegistrationErrorEmailTaken
 
     it "should return nothing if everything is ok" $ do
       auth <- randomAuth
       runTestApp $ do
-        val <- addAuth auth
+        val <- insertUser auth user
         liftIO $
           val
             `shouldSatisfy` ( \res -> case res of
@@ -33,7 +36,7 @@ spec = beforeAll initDB $ do
       auth <- randomAuth
       let email = D.authEmail auth
       runTestApp $ do
-        Right vCode <- addAuth auth
+        Right vCode <- insertUser auth user
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Right ()
 
@@ -41,7 +44,7 @@ spec = beforeAll initDB $ do
       auth <- randomAuth
       let email = D.authEmail auth
       runTestApp $ do
-        Right vCode <- addAuth auth
+        Right vCode <- insertUser auth user
         _ <- setEmailVerified email vCode
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorEmailAlreadyVerified
@@ -50,13 +53,13 @@ spec = beforeAll initDB $ do
       invalidCode <- stringRandomIO "[A-Za-z0-9]{20}"
       auth <- randomAuth
       let email = D.authEmail auth
-      runTestApp (addAuth auth >> setEmailVerified email invalidCode) `shouldReturn` Left D.EmailVerificationErrorInvalidCode
+      runTestApp (insertUser auth user >> setEmailVerified email invalidCode) `shouldReturn` Left D.EmailVerificationErrorInvalidCode
 
     it "should return invalid email" $ do
       auth <- randomAuth
       invalidEmail <- randomEmail
       runTestApp $ do
-        Right vCode <- addAuth auth
+        Right vCode <- insertUser auth user
         val <- setEmailVerified invalidEmail vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorInvalidEmail
 
@@ -78,6 +81,6 @@ testConfig =
 initDB :: IO ()
 initDB = do
   conn <- connectPostgreSQL "host='localhost' dbname='notebook_test_auth'"
-  void $ execute_ conn $ "TRUNCATE TABLE auths RESTART IDENTITY"
+  void $ execute_ conn $ "TRUNCATE TABLE users RESTART IDENTITY"
   close conn
   withState testConfig (const $ return ())

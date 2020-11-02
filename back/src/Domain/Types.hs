@@ -5,6 +5,7 @@ import Control.Monad
 import Data.Aeson
 import Data.Aeson.Casing
 import Data.Aeson.Types
+import Domain.User
 import Text.Regex.PCRE.Heavy
 
 -- Auth
@@ -14,6 +15,18 @@ data Auth = Auth
     authPassword :: Password
   }
   deriving (Show, Eq, Generic)
+
+-- data Username = Username
+--   { usernameFirstName :: Text,
+--     usernameLastName :: Text
+--   }
+
+-- data User = User
+--   { userId :: UserId,
+--     userFirstName :: Text,
+--     userLastName :: Text,
+--     userEmail :: Email
+--   }
 
 instance ToJSON Auth where
   toJSON = genericToJSON $ aesonPrefix snakeCase
@@ -53,41 +66,42 @@ type VerificationCode = Text
 
 type ResetToken = Text
 
--- AuthService
 class (Monad m) => AuthService m where
-  register :: Auth -> m (Either RegistrationError ())
+  register :: Auth -> User -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  login :: Auth -> m (Either LoginError SessionId)
-  connect :: Email -> SessionId -> m (Either ConnectionError ())
-  deleteAccount :: Auth -> m (Either AccountDeletionError ())
-  logout :: Email -> SessionId -> m (Either LogoutError ())
+  login :: Auth -> m (Either LoginError (UserId, User, SessionId))
+  connect :: UserId -> SessionId -> m (Either ConnectionError User)
+  deleteAccount :: UserId -> Auth -> m (Either AccountDeletionError ())
+  logout :: UserId -> SessionId -> m (Either LogoutError ())
   forgotPassword :: Email -> m (Either ForgotPasswordError ())
   resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
+  getUsers :: m (Either () [User])
+  getUser :: UserId -> m (Either () User)
 
--- AuthRepo
 class (Monad m) => AuthRepo m where
-  addAuth :: Auth -> m (Either RegistrationError VerificationCode)
+  insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode)
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  findUserByAuth :: Auth -> m (Maybe (UserId, Bool))
+  findUserByAuth :: Auth -> m (Maybe (UserId, User, Bool))
   deleteAuth :: Auth -> m (Either AccountDeletionError ())
   updatePassword :: Email -> Password -> m (Either ResetPasswordError ())
 
--- EmailVerificationNotif
 class (Monad m) => EmailNotifier m where
   notifyEmailVerification :: Email -> VerificationCode -> m ()
   notifyPasswordReset :: Email -> ResetToken -> m ()
 
--- SessionRepo
 class (Monad m) => SessionRepo m where
-  newSession :: Email -> m (Maybe SessionId)
-  isSessionValid :: Email -> SessionId -> m (Maybe Bool)
-  deleteSession :: Email -> m (Either LogoutError ())
+  newSession :: UserId -> User -> m (Maybe SessionId)
+  isSessionValid :: UserId -> SessionId -> m (Maybe User)
+  deleteSession :: UserId -> m (Either LogoutError ())
 
--- ResetPasswordRepo
 class (Monad m) => ResetPasswordRepo m where
   newResetToken :: Email -> m (Either ForgotPasswordError ResetToken)
   checkResetToken :: Email -> ResetToken -> m Bool
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
+
+class (Monad m) => UserRepo m where
+  selectUsers :: m (Either () [User])
+  selectUser :: UserId -> m (Either () User)
 
 -- Errors
 
@@ -101,6 +115,7 @@ data EmailVerificationError
 data RegistrationError
   = RegistrationErrorEmailTaken
   | RegistrationErrorUnknown Text
+  | RegistrationErrorSqlError Text
   deriving (Show, Eq)
 
 data LoginError
