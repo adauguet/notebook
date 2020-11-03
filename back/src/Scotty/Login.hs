@@ -31,7 +31,7 @@ login conf = do
 
 connect :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 connect = do
-  (email, sessionId) <- getSession
+  (email, sessionId) <- requestSession
   res <- lift $ D.connect email sessionId
   case res of
     Left D.ConnectionErrorInvalidSessionId -> do
@@ -43,7 +43,7 @@ connect = do
 
 logout :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 logout conf = do
-  (D.UserId userId, D.SessionId sId) <- getSession
+  (D.UserId userId, D.SessionId sId) <- requestSession
   res <- lift $ D.logout (D.UserId userId) (D.SessionId sId)
   let secure = configSecure conf
   expireCookie "id" (tshow userId) secure

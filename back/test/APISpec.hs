@@ -1,8 +1,7 @@
 module APISpec where
 
 import ClassyPrelude
-import Domain.Types
-import Domain.User
+import qualified Domain.Types as D
 import Fixture
 import Katip
 import Network.Wai
@@ -42,16 +41,16 @@ spec = do
           `shouldRespondWith` 200
 
 data AuthServiceFixture m = Fixture
-  { _register :: Auth -> User -> m (Either RegistrationError ()),
-    _verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ()),
-    _login :: Auth -> m (Either LoginError (UserId, User, SessionId)),
-    _connect :: UserId -> SessionId -> m (Either ConnectionError ()),
-    _deleteAccount :: UserId -> Auth -> m (Either AccountDeletionError ()),
-    _logout :: UserId -> SessionId -> m (Either LogoutError ()),
-    _forgotPassword :: Email -> m (Either ForgotPasswordError ()),
-    _resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ()),
-    _getUsers :: m (Either () [User]),
-    _getUser :: UserId -> m (Either () User)
+  { _register :: D.Auth -> D.User -> m (Either D.RegistrationError ()),
+    _verifyEmail :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
+    _login :: D.Auth -> m (Either D.LoginError (D.UserId, D.User, D.SessionId)),
+    _connect :: D.UserId -> D.SessionId -> m (Either D.ConnectionError D.User),
+    _deleteAccount :: D.UserId -> D.Auth -> m (Either D.AccountDeletionError ()),
+    _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
+    _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
+    _resetPassword :: D.Email -> D.Password -> D.ResetToken -> m (Either D.ResetPasswordError ()),
+    _getPersons :: D.UserId -> m (Either () [D.Person]),
+    _getUser :: D.UserId -> m (Either () D.User)
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -65,7 +64,7 @@ emptyFixture =
       _logout = const unimplemented,
       _forgotPassword = const unimplemented,
       _resetPassword = const unimplemented,
-      _getUsers = unimplemented,
+      _getPersons = unimplemented,
       _getUser = const unimplemented
     }
 
@@ -80,7 +79,7 @@ app fixture = do
   let runner = runKatipContextT le () mempty . flip runReaderT fixture . unApp
   API.app testConfig runner
 
-instance AuthService App where
+instance D.AuthService App where
   register = dispatch2 _register
   verifyEmail = dispatch2 _verifyEmail
   login = dispatch1 _login
@@ -89,7 +88,7 @@ instance AuthService App where
   logout = dispatch2 _logout
   forgotPassword = dispatch1 _forgotPassword
   resetPassword = dispatch3 _resetPassword
-  getUsers = dispatch0 _getUsers
+  getPersons = dispatch1 _getPersons
   getUser = dispatch1 _getUser
 
 testConfig :: API.Config

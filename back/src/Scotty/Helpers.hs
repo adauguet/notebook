@@ -3,7 +3,7 @@ module Scotty.Helpers where
 import ClassyPrelude hiding (delete)
 import Data.Aeson
 import Data.Time.Clock
-import Domain.Types
+import qualified Domain.Types as D
 import Katip
 import Network.HTTP.Types.Status
 import Text.Read (reads)
@@ -11,14 +11,14 @@ import Web.Cookie
 import Web.Scotty.Cookie
 import Web.Scotty.Trans
 
-parseCode :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m VerificationCode
+parseCode :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m D.VerificationCode
 parseCode =
   rescueTo400 $ param "code"
 
-parseEmail :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m Email
+parseEmail :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m D.Email
 parseEmail = do
   emailStr <- rescueTo400 $ param "email"
-  case mkEmail emailStr of
+  case D.mkEmail emailStr of
     Left msg -> do
       lift $ $(logTM) WarningS $ "Could not parse email: " <> ls msg
       status' status400
@@ -39,11 +39,11 @@ rescueTo400 action =
         status' status400
     )
 
-getSession :: (MonadIO m, KatipContext m) => ActionT LText m (UserId, SessionId)
-getSession = do
+requestSession :: (MonadIO m, KatipContext m) => ActionT LText m (D.UserId, D.SessionId)
+requestSession = do
   userId <- getCookieParse "id" read'
   sId <- getCookie' "session_id"
-  return (UserId userId, SessionId sId)
+  return (D.UserId userId, D.SessionId sId)
 
 read' :: Text -> Either Text Int
 read' value =

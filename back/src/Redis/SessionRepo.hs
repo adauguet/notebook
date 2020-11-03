@@ -3,13 +3,12 @@ module Redis.SessionRepo where
 import ClassyPrelude
 import Database.Redis
 import qualified Domain.Types as D
-import Domain.User
 import Redis.Common
 import Text.StringRandom
 
 -- SessionRepo
 
-newSession :: RE r m => D.UserId -> User -> m (Maybe D.SessionId)
+newSession :: RE r m => D.UserId -> D.User -> m (Maybe D.SessionId)
 newSession userId user = do
   sId <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   withConnection $ do
@@ -17,8 +16,8 @@ newSession userId user = do
     res2 <-
       hmset
         (userKey userId)
-        [ ("first_name", encodeUtf8 $ userFirstName user),
-          ("last_name", encodeUtf8 $ userLastName user)
+        [ ("first_name", encodeUtf8 $ D.userFirstName user),
+          ("last_name", encodeUtf8 $ D.userLastName user)
         ]
     case (res1, res2) of
       (Right 1, Right Ok) ->
@@ -26,14 +25,14 @@ newSession userId user = do
       _ ->
         return Nothing
 
-isSessionValid :: RE r m => D.UserId -> D.SessionId -> m (Maybe User)
+isSessionValid :: RE r m => D.UserId -> D.SessionId -> m (Maybe D.User)
 isSessionValid userId (D.SessionId sId) =
   withConnection $ do
     res1 <- sismember (sessionIDsKey userId) (encodeUtf8 sId)
     res2 <- hmget (userKey userId) ["first_name", "last_name"]
     case (res1, res2) of
       (Right True, Right [Just firstName, Just lastName]) ->
-        return $ Just $ User (decodeUtf8 firstName) (decodeUtf8 lastName)
+        return $ Just $ D.User (decodeUtf8 firstName) (decodeUtf8 lastName)
       _ ->
         return Nothing
 

@@ -3,7 +3,6 @@ module Domain.ServiceSpec where
 import ClassyPrelude
 import Domain.Service
 import Domain.Types hiding (AuthService (..))
-import Domain.User
 import Fixture
 import Test.Hspec
 
@@ -63,7 +62,7 @@ spec = do
       let fixture =
             emptyFixture
               { _findUserByAuth = \_ -> return $ Just (UserId 1, User "Edouard" "PHILIPPE", True),
-                _newSession = \_ -> return $ Just (SessionId "sId")
+                _newSession = \_ _ -> return $ Just (SessionId "sId")
               }
       runApp fixture (login auth) `shouldReturn` Right (UserId 1, User "Edouard" "PHILIPPE", SessionId "sId")
 
@@ -79,8 +78,8 @@ data Fixture m = Fixture
     _updatePassword :: Email -> Password -> m (Either ResetPasswordError ()),
     _notifyEmailVerification :: Email -> VerificationCode -> m (),
     _notifyPasswordReset :: Email -> ResetToken -> m (),
-    _newSession :: UserId -> m (Maybe SessionId),
-    _isSessionValid :: UserId -> SessionId -> m (Maybe Bool),
+    _newSession :: UserId -> User -> m (Maybe SessionId),
+    _isSessionValid :: UserId -> SessionId -> m (Maybe User),
     _deleteSession :: UserId -> m (Either LogoutError ())
   }
 
@@ -116,6 +115,6 @@ instance EmailNotifier App where
   notifyPasswordReset = dispatch2 _notifyPasswordReset
 
 instance SessionRepo App where
-  newSession = dispatch1 _newSession
+  newSession = dispatch2 _newSession
   isSessionValid = dispatch2 _isSessionValid
   deleteSession = dispatch1 _deleteSession

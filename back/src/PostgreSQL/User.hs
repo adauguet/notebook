@@ -2,8 +2,8 @@ module PostgreSQL.User where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
+import Database.PostgreSQL.Simple.SqlQQ
 import Domain.Types
-import Domain.User
 import Katip
 import PostgreSQL.Common
 
@@ -21,11 +21,11 @@ selectUser (UserId userId) = do
       $(logTM) WarningS "Expected one result at most."
       return $ Left ()
   where
-    q = "SELECT first_name, last_name FROM users WHERE auth_id = ?"
+    q = [sql|SELECT first_name, last_name FROM users WHERE auth_id = ?|]
 
-selectUsers :: PG r m => m (Either () [User])
-selectUsers = do
-  result <- withConn $ \connection -> try $ query_ connection q
+selectUsers :: PG r m => UserId -> m (Either () [User])
+selectUsers (UserId userId) = do
+  result <- withConn $ \connection -> try $ query connection q (Only userId)
   case result of
     Left (e :: SomeException) -> do
       $(logTM) InfoS $ "Could not execute query: " <> ls (show e)
@@ -33,5 +33,5 @@ selectUsers = do
     Right users ->
       return $ Right users
   where
-    -- q = "SELECT first_name, last_name FROM users WHERE first_name = '?%' OR last_name = '?%'"
-    q = "SELECT first_name, last_name FROM users"
+    -- q = [sql|SELECT first_name, last_name FROM users WHERE first_name = '?%' OR last_name = '?%'|]
+    q = [sql|SELECT first_name, last_name FROM users WHERE id != ?|]

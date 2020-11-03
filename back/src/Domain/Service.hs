@@ -3,7 +3,6 @@ module Domain.Service where
 import ClassyPrelude
 import Control.Monad.Except
 import Domain.Types
-import Domain.User
 
 register :: (AuthRepo m, EmailNotifier m) => Auth -> User -> m (Either RegistrationError ())
 register auth user = runExceptT $ do
@@ -89,8 +88,17 @@ resetPassword email password token = do
           return res''
     else return $ Left ResetPasswordErrorInvalidToken
 
-getUsers :: (UserRepo m) => m (Either () [User])
-getUsers = selectUsers
+getPersons :: (UserRepo m) => UserId -> m (Either () [Person])
+getPersons = selectPersons
 
 getUser :: (UserRepo m) => UserId -> m (Either () User)
 getUser = selectUser
+
+createRequest :: (RequestRepo m) => UserId -> UserId -> m (Either RequestError ())
+createRequest = insertRequest
+
+fetchAllRequestsBy :: (RequestRepo m) => UserId -> m [Request]
+fetchAllRequestsBy = getAllRequestsBy
+
+fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [Request]
+fetchAllRequestsReceived = getAllRequestsReceived

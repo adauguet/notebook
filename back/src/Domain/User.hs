@@ -20,3 +20,5 @@ instance FromJSON User where
 
 instance FromRow User where
   fromRow = User <$> field <*> field
+
+newtype UserId = UserId Int deriving (Show, Eq, ToJSON, FromJSON)

@@ -30,7 +30,7 @@ create = do
 delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
-  (D.UserId userId, D.SessionId sessionId) <- getSession
+  (D.UserId userId, D.SessionId sessionId) <- requestSession
   let secure = configSecure conf
   expireCookie "id" (tshow userId) secure
   expireCookie "session_id" sessionId secure

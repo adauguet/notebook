@@ -13,6 +13,8 @@ import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
 import Scotty.Config
 import qualified Scotty.Login as Login
+import qualified Scotty.Person as Person
+import qualified Scotty.Request as Request
 import qualified Scotty.User as User
 import Web.Scotty.Trans
 
@@ -44,4 +46,9 @@ routes conf = do
   post "/login/reset" Login.resetPassword
 
   get "/user" User.getCurrentUser
-  get "/users" User.getUsers
+
+  get "/persons" Person.getAll
+
+  post "/requests" Request.create
+  get "/requests/sent" Request.fetchAllBy
+  get "/requests/received" Request.fetchAllReceived

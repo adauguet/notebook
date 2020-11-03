@@ -10,6 +10,8 @@ import Katip
 import Log
 import qualified PostgreSQL.Auth as PG
 import qualified PostgreSQL.Common as PG
+import qualified PostgreSQL.Person as PG
+import qualified PostgreSQL.RequestRepo as PG
 import qualified PostgreSQL.User as PG
 import qualified Redis.Common as RE
 import qualified Redis.ResetTokenRepo as RE
@@ -34,8 +36,9 @@ instance AuthService App where
   logout = D.logout
   forgotPassword = D.forgotPassword
   resetPassword = D.resetPassword
-  getUsers = D.getUsers
+  getPersons = D.getPersons
   getUser = D.getUser
+  createRequest = D.createRequest
 
 instance AuthRepo App where
   insertUser = PG.insertUser
@@ -59,8 +62,13 @@ instance ResetPasswordRepo App where
   deleteResetToken = RE.deleteResetToken
 
 instance UserRepo App where
-  selectUsers = PG.selectUsers
+  selectPersons = PG.selectPersons
   selectUser = PG.selectUser
+
+instance RequestRepo App where
+  insertRequest = PG.insertRequest
+  getAllRequestsBy = PG.getAllRequestsBy
+  getAllRequestsReceived = PG.getAllRequestsReceived
 
 main :: IO ()
 main = do
