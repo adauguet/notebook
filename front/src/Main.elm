@@ -158,7 +158,8 @@ changeRoute mRoute model =
         In user ->
             case mRoute of
                 Just Route.Home ->
-                    ( { model | page = Home <| Home.init key host user }, Cmd.none )
+                    Home.init key host user
+                        |> updateWith model Home GotHomeMsg
 
                 _ ->
                     ( { model | page = Redirect }, Route.push key Route.Home )

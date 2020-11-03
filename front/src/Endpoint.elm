@@ -5,10 +5,13 @@ module Endpoint exposing
     , forgot
     , get
     , login
+    , persons
     , post
+    , requests
+    , requestsReceived
+    , requestsSend
     , reset
     , user
-    , users
     , verify
     )
 
@@ -50,9 +53,24 @@ user host =
     url host [ "user" ] []
 
 
-users : String -> Endpoint
-users host =
-    url host [ "users" ] []
+persons : String -> Endpoint
+persons host =
+    url host [ "persons" ] []
+
+
+requests : String -> Endpoint
+requests host =
+    url host [ "requests" ] []
+
+
+requestsSend : String -> Endpoint
+requestsSend host =
+    url host [ "requests", "send" ] []
+
+
+requestsReceived : String -> Endpoint
+requestsReceived host =
+    url host [ "requests", "received" ] []
 
 
 

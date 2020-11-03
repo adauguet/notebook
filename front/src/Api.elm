@@ -1,13 +1,13 @@
 module Api exposing
     ( connect
     , createAccount
-    , createUser
     , deleteAccount
     , forgotPassword
+    , getPersons
     , getUser
-    , getUsers
     , login
     , logout
+    , postRequest
     , resetPassword
     , verifyEmail
     )
@@ -20,6 +20,7 @@ import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
+import Person exposing (Person, PersonId)
 import ResetToken exposing (ResetToken)
 import User exposing (User)
 import VerificationCode exposing (VerificationCode)
@@ -107,20 +108,11 @@ resetPassword host email password token msg =
         }
 
 
-createUser : String -> User -> (Result Error () -> msg) -> Cmd msg
-createUser host user msg =
-    post
-        { endpoint = Endpoint.user host
-        , body = jsonBody <| User.encode user
-        , expect = expectWhatever msg
-        }
-
-
-getUsers : String -> (Result Error (List User) -> msg) -> Cmd msg
-getUsers host msg =
+getPersons : String -> (Result Error (List Person) -> msg) -> Cmd msg
+getPersons host msg =
     get
-        { endpoint = Endpoint.users host
-        , expect = expectJson msg (D.list User.decoder)
+        { endpoint = Endpoint.persons host
+        , expect = expectJson msg (D.list Person.decoder)
         }
 
 
@@ -129,4 +121,17 @@ getUser host msg =
     get
         { endpoint = Endpoint.user host
         , expect = expectJson msg User.decoder
+        }
+
+
+
+-- request
+
+
+postRequest : String -> PersonId -> (Result Error () -> msg) -> Cmd msg
+postRequest host id msg =
+    post
+        { endpoint = Endpoint.requests host
+        , body = jsonBody <| Person.toValue id
+        , expect = expectWhatever msg
         }
