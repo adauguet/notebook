@@ -136,7 +136,7 @@ update msg model =
             ( { model | page = EmailVerification }, Cmd.none )
 
         ( _, DidVerifyEmail (Err _) ) ->
-            ( model, Route.push model.key Route.Home )
+            ( model, Route.pushHome model.key )
 
         ( _, ClickedLogIn ) ->
             ( model, Route.push model.key Route.Login )
@@ -153,20 +153,23 @@ changeRoute mRoute model =
 
         host =
             model.host
+
+        _ =
+            Debug.log "mRoute" mRoute
     in
     case model.session of
         In user ->
             case mRoute of
-                Just Route.Home ->
-                    Home.init key host user
+                Just (Route.Home subRoute) ->
+                    Home.init key host user subRoute
                         |> updateWith model Home GotHomeMsg
 
                 _ ->
-                    ( { model | page = Redirect }, Route.push key Route.Home )
+                    ( { model | page = Redirect }, Route.pushHome key )
 
         Out ->
             case mRoute of
-                Just Route.Home ->
+                Just (Route.Home _) ->
                     ( { model | page = Landing }, Cmd.none )
 
                 Just Route.CreateAccount ->
@@ -185,7 +188,7 @@ changeRoute mRoute model =
                     ( { model | page = ResetPassword <| ResetPassword.init key host email token }, Cmd.none )
 
                 _ ->
-                    ( { model | page = Redirect }, Route.push key Route.Home )
+                    ( { model | page = Redirect }, Route.pushHome key )
 
 
 updateWith : Model -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Cmd Msg )

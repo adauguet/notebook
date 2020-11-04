@@ -1,19 +1,21 @@
 module Search exposing (Model, Msg, init, update, view)
 
 import Api
+import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Element
+        , alignRight
         , column
         , el
         , fill
         , indexedTable
         , none
-        , padding
         , paddingXY
         , rgb255
         , shrink
         , text
+        , width
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -22,21 +24,24 @@ import Element.Input as Input
 import Http exposing (Error)
 import List.Extra as List
 import Person exposing (Person)
+import Route
 import Task
 import Time exposing (Posix)
 import UI
 
 
 type alias Model =
-    { host : String
+    { key : Key
+    , host : String
     , searchString : String
     , persons : List Person
     }
 
 
-init : String -> ( Model, Cmd Msg )
-init host =
-    ( { host = host
+init : Key -> String -> ( Model, Cmd Msg )
+init key host =
+    ( { key = key
+      , host = host
       , searchString = ""
       , persons = []
       }
@@ -49,6 +54,7 @@ type Msg
     | ClickedAddContact Int Person
     | DidPostRequest (Result Error ())
     | GotTime Int Person Posix
+    | ClickedClose
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -71,11 +77,19 @@ update msg model =
         DidPostRequest _ ->
             ( model, Api.getPersons model.host GotPersons )
 
+        ClickedClose ->
+            ( model, Route.pushHome model.key )
+
 
 view : Model -> Element Msg
 view model =
     column UI.cardAttributes
-        [ indexedTable []
+        [ el [ alignRight ] <|
+            Input.button [ paddingXY 0 10 ]
+                { onPress = Just ClickedClose
+                , label = text "X"
+                }
+        , indexedTable []
             { data = model.persons
             , columns =
                 [ { header = el [ paddingXY 0 13 ] <| text <| "Results (" ++ (String.fromInt <| List.length model.persons) ++ ")"
@@ -88,12 +102,12 @@ view model =
                         \index person ->
                             case person.requestedDate of
                                 Just _ ->
-                                    el [ paddingXY 23 13 ] <| text "Asked"
+                                    el [ paddingXY 0 13, width fill ] <| el [ alignRight ] <| text "Asked"
 
                                 Nothing ->
-                                    el [ padding 3 ] <|
+                                    el [ paddingXY 0 3 ] <|
                                         Input.button
-                                            [ Background.color <| rgb255 80 80 255
+                                            [ Background.color <| UI.blue2
                                             , Font.color <| rgb255 255 255 255
                                             , paddingXY 20 10
                                             , Border.rounded 3

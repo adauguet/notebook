@@ -110,10 +110,10 @@ update msg model session =
                     ( { model | state = Error InvalidAuth }, session, Cmd.none )
 
         DidLogin (Ok user) ->
-            ( model, In user, Route.push model.key Route.Home )
+            ( model, In user, Route.pushHome model.key )
 
         DidLogin (Err error) ->
-            ( { model | state = Error error }, session, Route.push model.key Route.Home )
+            ( { model | state = Error error }, session, Route.pushHome model.key )
 
 
 view : Model -> Element Msg

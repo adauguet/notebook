@@ -1,5 +1,7 @@
 module UI exposing
-    ( buttonAttributes
+    ( blue
+    , blue2
+    , buttonAttributes
     , cardAttributes
     , foo
     , red
@@ -38,7 +40,17 @@ textButtonAttributes =
 
 red : Color
 red =
-    rgb255 213 0 0
+    rgb255 204 0 0
+
+
+blue : Color
+blue =
+    rgb255 109 158 235
+
+
+blue2 : Color
+blue2 =
+    rgb255 60 120 216
 
 
 foo : Color

@@ -65,7 +65,7 @@ requests host =
 
 requestsSend : String -> Endpoint
 requestsSend host =
-    url host [ "requests", "send" ] []
+    url host [ "requests", "sent" ] []
 
 
 requestsReceived : String -> Endpoint

@@ -4,6 +4,7 @@ module Api exposing
     , deleteAccount
     , forgotPassword
     , getPersons
+    , getRequestsSend
     , getUser
     , login
     , logout
@@ -15,12 +16,13 @@ module Api exposing
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
 import Email_ as Email exposing (Email)
-import Endpoint exposing (delete, get, post)
+import Endpoint exposing (delete, get, post, requests)
 import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
 import Person exposing (Person, PersonId)
+import Request exposing (Request)
 import ResetToken exposing (ResetToken)
 import User exposing (User)
 import VerificationCode exposing (VerificationCode)
@@ -134,4 +136,12 @@ postRequest host id msg =
         { endpoint = Endpoint.requests host
         , body = jsonBody <| Person.toValue id
         , expect = expectWhatever msg
+        }
+
+
+getRequestsSend : String -> (Result Error (List Request) -> msg) -> Cmd msg
+getRequestsSend host msg =
+    get
+        { endpoint = Endpoint.requestsSend host
+        , expect = expectJson msg (D.list Request.decoder)
         }

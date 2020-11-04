@@ -1,4 +1,4 @@
-module Home exposing (Model, Msg, init, update, view)
+module Home exposing (Model, Msg(..), Page(..), init, update, view)
 
 import Api
 import Auth
@@ -6,6 +6,7 @@ import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Element
+        , alignBottom
         , alignRight
         , alignTop
         , column
@@ -25,8 +26,10 @@ import Element
 import Element.Background as Background
 import Element.Input as Input
 import Email_ as Email
+import Home.Route as Route exposing (Route)
 import Http exposing (Error)
 import Password
+import Requests
 import Route
 import Search
 import Session exposing (Session(..))
@@ -37,36 +40,51 @@ import User exposing (User)
 type alias Model =
     { key : Key
     , host : String
-    , state : State
+    , page : Page
     , email : String
     , password : String
     , user : User
     }
 
 
-init : Key -> String -> User -> ( Model, Cmd Msg )
-init key host user =
+init : Key -> String -> User -> Route -> ( Model, Cmd Msg )
+init key host user route =
     let
-        ( m, cmd ) =
-            Search.init host
+        ( page, cmd ) =
+            case route of
+                Route.Top ->
+                    ( Initial, Cmd.none )
+
+                Route.Search ->
+                    Search.init key host |> lift Search GotSearchMsg
+
+                Route.Requests ->
+                    Requests.init host |> lift Requests GotRequestsMsg
+
+                Route.Delete ->
+                    ( Delete, Cmd.none )
     in
     ( { key = key
       , host = host
-
-      -- , state = Initial
-      , state = Search m
+      , page = page
       , email = ""
       , password = ""
       , user = user
       }
-    , Cmd.map GotSearchMsg cmd
+    , cmd
     )
 
 
-type State
+lift : (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Page, Cmd Msg )
+lift toPage toMsg ( m, cmd ) =
+    ( toPage m, Cmd.map toMsg cmd )
+
+
+type Page
     = Initial
     | Delete
     | Search Search.Model
+    | Requests Requests.Model
 
 
 type Msg
@@ -80,6 +98,8 @@ type Msg
     | ClickedCancel
     | ClickedSearch
     | GotSearchMsg Search.Msg
+    | ClickedRequests
+    | GotRequestsMsg Requests.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -89,16 +109,16 @@ update msg model session =
             ( model, session, Api.logout model.host DidLogout )
 
         DidLogout _ ->
-            ( model, Out, Route.push model.key Route.Home )
+            ( model, Out, Route.pushHome model.key )
 
         ClickedDeleteAccount ->
-            ( { model | state = Delete }, session, Cmd.none )
+            ( { model | page = Delete }, session, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
-            ( model, Out, Route.push model.key Route.Home )
+            ( model, Out, Route.pushHome model.key )
 
         DidDeleteAccount (Err _) ->
-            ( model, Out, Route.push model.key Route.Home )
+            ( model, Out, Route.pushHome model.key )
 
         DidInputEmail email ->
             ( { model | email = email }, session, Cmd.none )
@@ -119,41 +139,54 @@ update msg model session =
                     ( model, session, Cmd.none )
 
         ClickedCancel ->
-            ( { model | state = Initial }, session, Cmd.none )
+            ( { model | page = Initial }, session, Cmd.none )
 
         ClickedSearch ->
-            let
-                ( m, cmd ) =
-                    Search.init model.host
-            in
-            ( { model | state = Search <| m }, session, Cmd.map GotSearchMsg cmd )
+            ( model, session, Route.push model.key <| Route.Home Route.Search )
 
         GotSearchMsg subMsg ->
-            case model.state of
+            case model.page of
                 Search subModel ->
                     let
                         ( m, cmd ) =
                             Search.update subMsg subModel
                     in
-                    ( { model | state = Search m }, session, Cmd.map GotSearchMsg cmd )
+                    ( { model | page = Search m }, session, Cmd.map GotSearchMsg cmd )
 
                 _ ->
                     ( model, session, Cmd.none )
+
+        ClickedRequests ->
+            ( model, session, Route.push model.key <| Route.Home Route.Requests )
+
+        GotRequestsMsg subMsg ->
+            case model.page of
+                Requests subModel ->
+                    Requests.update subMsg subModel
+                        |> updateWith model session Requests GotRequestsMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
+
+updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
+updateWith model session toPage toMsg ( m, cmd ) =
+    ( { model | page = toPage m }, session, Cmd.map toMsg cmd )
 
 
 view : Model -> Element Msg
 view model =
     let
         modal_ =
-            case model.state of
-                Initial ->
-                    none
-
+            case model.page of
                 Delete ->
                     overlay <| deleteView model
 
                 Search m ->
                     overlay <| Element.map GotSearchMsg <| Search.view m
+
+                _ ->
+                    none
     in
     column
         [ width fill
@@ -163,28 +196,36 @@ view model =
         , inFront modal_
         ]
         [ row [ alignRight, spacing 10 ]
-            [ Input.button UI.buttonAttributes
+            [ text model.user.firstName
+            , Input.button UI.buttonAttributes
                 { onPress = Just ClickedLogout
                 , label = text "Log out"
                 }
             ]
-        , row [ spacing 20 ]
-            [ column [ spacing 10 ]
+        , row [ spacing 20, height fill ]
+            [ column [ spacing 10, height fill ]
                 [ Input.button UI.buttonAttributes
                     { onPress = Just ClickedSearch
                     , label = text "New contact"
                     }
                 , el [ paddingXY 20 10 ] <| text "Contacts"
                 , Input.button UI.buttonAttributes
-                    { onPress = Just ClickedDeleteAccount
-                    , label = text "Delete account"
+                    { onPress = Just ClickedRequests
+                    , label = text "Requests"
                     }
+                , el [ alignBottom ] <|
+                    Input.button UI.buttonAttributes
+                        { onPress = Just ClickedDeleteAccount
+                        , label = text "Delete account"
+                        }
                 ]
             , column [ alignTop ]
-                [ text <|
-                    "Bienvenue "
-                        ++ model.user.firstName
-                        ++ " !"
+                [ case model.page of
+                    Requests m ->
+                        Requests.view m |> Element.map GotRequestsMsg
+
+                    _ ->
+                        none
                 ]
             ]
         ]

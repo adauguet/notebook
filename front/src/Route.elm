@@ -1,15 +1,16 @@
-module Route exposing (Route(..), parse, push)
+module Route exposing (Route(..), parse, push, pushHome)
 
 import Browser.Navigation exposing (Key, pushUrl)
 import Email_ as Email exposing (Email)
+import Home.Route as Home
 import ResetToken exposing (ResetToken)
 import Url exposing (Url)
-import Url.Parser exposing ((</>), (<?>), Parser, map, oneOf, s, top)
+import Url.Parser exposing ((</>), (<?>), Parser, map, oneOf, s)
 import VerificationCode exposing (VerificationCode)
 
 
 type Route
-    = Home
+    = Home Home.Route
     | CreateAccount
     | Login
     | ForgotPassword
@@ -20,7 +21,7 @@ type Route
 parser : Parser (Route -> a) a
 parser =
     oneOf
-        [ map Home top
+        [ map Home Home.parser
         , map CreateAccount (s "create")
         , map ForgotPassword (s "login" </> s "forgot-password")
         , map Login (s "login")
@@ -29,16 +30,11 @@ parser =
         ]
 
 
-toString : Route -> String
-toString route =
-    "/" ++ String.join "/" (toPieces route)
-
-
 toPieces : Route -> List String
 toPieces route =
     case route of
-        Home ->
-            []
+        Home subRoute ->
+            Home.toPieces subRoute
 
         CreateAccount ->
             [ "create" ]
@@ -56,6 +52,11 @@ toPieces route =
             [ "login", "reset" ]
 
 
+toString : Route -> String
+toString route =
+    "/" ++ String.join "/" (toPieces route)
+
+
 parse : Url -> Maybe Route
 parse url =
     Url.Parser.parse parser url
@@ -64,3 +65,8 @@ parse url =
 push : Key -> Route -> Cmd msg
 push key route =
     pushUrl key <| toString route
+
+
+pushHome : Key -> Cmd msg
+pushHome key =
+    pushUrl key <| toString <| Home Home.Top
