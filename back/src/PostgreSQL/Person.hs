@@ -36,4 +36,5 @@ selectPersons (UserId userId) = do
         LEFT OUTER JOIN r
         ON users.id = r.recipient_id
         WHERE users.id != ?
+        ORDER BY users.last_name, users.first_name
       |]

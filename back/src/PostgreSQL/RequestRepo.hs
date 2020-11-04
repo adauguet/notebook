@@ -27,9 +27,15 @@ getAllRequestsBy (D.UserId userId) = do
   res <- withConn $ \connection ->
     query
       connection
-      [sql| SELECT (id, sender_id, recipient_id, request_date, is_accepted)
-            FROM requests
-            WHERE sender_id == ? AND is_accepted = false
+      [sql| SELECT
+              requests.id,
+              users.first_name,
+              users.last_name,
+              requests.request_date
+            FROM requests, users
+            WHERE requests.sender_id = ?
+              AND is_accepted = false
+              AND requests.recipient_id = users.id
       |]
       (Only userId)
   return res
@@ -39,9 +45,9 @@ getAllRequestsReceived (D.UserId userId) = do
   res <- withConn $ \connection ->
     query
       connection
-      [sql| SELECT (id, sender_id, recipient_id, request_date, is_accepted)
+      [sql| SELECT id, sender_id, recipient_id, request_date, is_accepted
             FROM requests
-            WHERE recipient_id == ? AND is_accepted = false
+            WHERE recipient_id = ? AND is_accepted = false
       |]
       (Only userId)
   return res

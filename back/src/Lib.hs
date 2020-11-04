@@ -39,6 +39,8 @@ instance AuthService App where
   getPersons = D.getPersons
   getUser = D.getUser
   createRequest = D.createRequest
+  fetchAllRequestsBy = D.fetchAllRequestsBy
+  fetchAllRequestsReceived = D.fetchAllRequestsReceived
 
 instance AuthRepo App where
   insertUser = PG.insertUser
