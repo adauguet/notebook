@@ -2,8 +2,8 @@ run:
 	stack clean
 	stack run
 
-test:
-	stack test --file-watch
-
-build:
+buildf:
 	stack build --file-watch
+
+testf:
+	stack test --file-watch

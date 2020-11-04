@@ -19,14 +19,44 @@ create = do
       lift $ $(logTM) WarningS $ ls $ "Could not create request: " <> show e
       status' status500
 
-fetchAllBy :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
-fetchAllBy = do
+fetchSent :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+fetchSent = do
   (userId, _) <- requestSession
-  res <- lift $ fetchAllRequestsBy userId
+  res <- lift $ fetchAllRequestsSent userId
   json res
 
-fetchAllReceived :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
-fetchAllReceived = do
+fetchReceived :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+fetchReceived = do
   (userId, _) <- requestSession
   res <- lift $ fetchAllRequestsReceived userId
+  json res
+
+accept :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+accept = do
+  (userId, _) <- requestSession
+  rId <- parse'
+  res <- lift $ setRequestAccepted userId rId
+  case res of
+    Right _ ->
+      status' status200
+    Left e -> do
+      lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
+      status' status500
+
+deny :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+deny = do
+  (userId, _) <- requestSession
+  rId <- parse'
+  res <- lift $ setRequestDenied userId rId
+  case res of
+    Right _ ->
+      status' status200
+    Left e -> do
+      lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
+      status' status500
+
+fetchAccepted :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+fetchAccepted = do
+  (userId, _) <- requestSession
+  res <- lift $ fetchAcceptedRequests userId
   json res

@@ -34,8 +34,11 @@ class (Monad m) => AuthService m where
   getPersons :: UserId -> m (Either () [Person])
   getUser :: UserId -> m (Either () User)
   createRequest :: UserId -> UserId -> m (Either RequestError ())
-  fetchAllRequestsBy :: UserId -> m [Request]
+  fetchAllRequestsSent :: UserId -> m [Request]
   fetchAllRequestsReceived :: UserId -> m [Request]
+  setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
+  setRequestDenied :: UserId -> RequestId -> m (Either Text ())
+  fetchAcceptedRequests :: UserId -> m [Request]
 
 class (Monad m) => AuthRepo m where
   insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode)
@@ -64,8 +67,11 @@ class (Monad m) => UserRepo m where
 
 class (Monad m) => RequestRepo m where
   insertRequest :: UserId -> UserId -> m (Either RequestError ())
-  getAllRequestsBy :: UserId -> m [Request]
-  getAllRequestsReceived :: UserId -> m [Request]
+  getPendingSentRequests :: UserId -> m [Request]
+  getPendingReceivedRequests :: UserId -> m [Request]
+  updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
+  updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
+  getAcceptedRequests :: UserId -> m [Request]
 
 -- Errors
 

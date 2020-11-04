@@ -44,14 +44,13 @@ CREATE TABLE requests (
     sender_id bigint NOT NULL,
     recipient_id bigint NOT NULL,
     request_date timestamptz NOT NULL,
-    is_accepted boolean NOT NULL,
+    status request_status NOT NULL,
     FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
     FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
     UNIQUE (sender_id, recipient_id)
 );
 
--- CREATE TYPE request_status AS ENUM (
---     'default', -- no default is needed, the status at request creation is pending
---     'pending',
---     'denied',
---     'accepted')
+CREATE TYPE request_status AS ENUM (
+    'pending',
+    'denied',
+    'accepted')

@@ -12,7 +12,8 @@ insertRequest (D.UserId userId) (D.UserId receipientId) = do
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| INSERT INTO requests (sender_id, recipient_id, request_date, is_accepted)
+      [sql| INSERT INTO requests
+              (sender_id, recipient_id, request_date, is_accepted)
             VALUES (?, ?, ?, false)
       |]
       (userId, receipientId, now)
@@ -22,8 +23,8 @@ insertRequest (D.UserId userId) (D.UserId receipientId) = do
     _ ->
       return $ Left D.RequestError
 
-getAllRequestsBy :: PG r m => D.UserId -> m [D.Request]
-getAllRequestsBy (D.UserId userId) = do
+getPendingSentRequests :: PG r m => D.UserId -> m [D.Request]
+getPendingSentRequests (D.UserId userId) = do
   res <- withConn $ \connection ->
     query
       connection
@@ -31,23 +32,80 @@ getAllRequestsBy (D.UserId userId) = do
               requests.id,
               users.first_name,
               users.last_name,
-              requests.request_date
+              requests.request_date,
+              requests.status
             FROM requests, users
             WHERE requests.sender_id = ?
-              AND is_accepted = false
+              AND requests.status = 'pending'
               AND requests.recipient_id = users.id
       |]
       (Only userId)
   return res
 
-getAllRequestsReceived :: PG r m => D.UserId -> m [D.Request]
-getAllRequestsReceived (D.UserId userId) = do
+getPendingReceivedRequests :: PG r m => D.UserId -> m [D.Request]
+getPendingReceivedRequests (D.UserId userId) = do
   res <- withConn $ \connection ->
     query
       connection
-      [sql| SELECT id, sender_id, recipient_id, request_date, is_accepted
-            FROM requests
-            WHERE recipient_id = ? AND is_accepted = false
+      [sql| SELECT
+              requests.id,
+              users.first_name,
+              users.last_name,
+              requests.request_date,
+              requests.status
+            FROM requests, users
+            WHERE requests.recipient_id = ?
+              AND requests.status = 'pending'
+              AND requests.sender_id = users.id
       |]
       (Only userId)
+  return res
+
+updateRequestAccepted :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
+updateRequestAccepted (D.UserId userId) (D.RequestId requestId) = do
+  res <- withConn $ \connection ->
+    execute
+      connection
+      [sql| UPDATE requests
+            SET status = 'accepted'
+            WHERE id = ?
+              AND recipient_id = ?
+      |]
+      (requestId, userId)
+  case res of
+    1 -> return $ Right ()
+    x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
+
+updateRequestDenied :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
+updateRequestDenied (D.UserId userId) (D.RequestId requestId) = do
+  res <- withConn $ \connection ->
+    execute
+      connection
+      [sql| UPDATE requests
+            SET status = 'denied'
+            WHERE id = ?
+              AND recipient_id = ?
+      |]
+      (requestId, userId)
+  case res of
+    1 -> return $ Right ()
+    x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
+
+getAcceptedRequests :: PG r m => D.UserId -> m [D.Request]
+getAcceptedRequests (D.UserId userId) = do
+  res <- withConn $ \connection ->
+    query
+      connection
+      [sql| SELECT
+              requests.id,
+              users.first_name,
+              users.last_name,
+              requests.request_date,
+              requests.status
+            FROM requests, users
+            WHERE (requests.recipient_id = ? OR requests.sender_id = ?)
+              AND requests.status = 'accepted'
+              AND requests.sender_id = users.id
+      |]
+      (userId, userId)
   return res

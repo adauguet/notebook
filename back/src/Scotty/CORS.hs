@@ -11,6 +11,6 @@ middleware =
       Just $
         simpleCorsResourcePolicy
           { corsOrigins = Just (["http://localhost:8000"], True),
-            corsMethods = ["OPTIONS", "GET", "POST", "DELETE"],
+            corsMethods = ["OPTIONS", "GET", "POST", "DELETE", "PUT"],
             corsRequestHeaders = ["Origin", "Content-Length", "Content-Type", "authorization"]
           }

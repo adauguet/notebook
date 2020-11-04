@@ -50,5 +50,8 @@ routes conf = do
   get "/persons" Person.getAll
 
   post "/requests" Request.create
-  get "/requests/sent" Request.fetchAllBy
-  get "/requests/received" Request.fetchAllReceived
+  get "/requests/sent" Request.fetchSent
+  get "/requests/received" Request.fetchReceived
+  put "/requests/accept" Request.accept
+  put "/requests/deny" Request.deny
+  get "/requests" Request.fetchAccepted

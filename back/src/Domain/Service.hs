@@ -97,8 +97,17 @@ getUser = selectUser
 createRequest :: (RequestRepo m) => UserId -> UserId -> m (Either RequestError ())
 createRequest = insertRequest
 
-fetchAllRequestsBy :: (RequestRepo m) => UserId -> m [Request]
-fetchAllRequestsBy = getAllRequestsBy
+fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [Request]
+fetchAllRequestsSent = getPendingSentRequests
 
 fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [Request]
-fetchAllRequestsReceived = getAllRequestsReceived
+fetchAllRequestsReceived = getPendingReceivedRequests
+
+setRequestAccepted :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
+setRequestAccepted = updateRequestAccepted
+
+setRequestDenied :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
+setRequestDenied = updateRequestDenied
+
+fetchAcceptedRequests :: (RequestRepo m) => UserId -> m [Request]
+fetchAcceptedRequests = getAcceptedRequests

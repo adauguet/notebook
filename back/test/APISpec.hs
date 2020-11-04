@@ -50,7 +50,10 @@ data AuthServiceFixture m = Fixture
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
     _resetPassword :: D.Email -> D.Password -> D.ResetToken -> m (Either D.ResetPasswordError ()),
     _getPersons :: D.UserId -> m (Either () [D.Person]),
-    _getUser :: D.UserId -> m (Either () D.User)
+    _getUser :: D.UserId -> m (Either () D.User),
+    _createRequest :: D.UserId -> D.UserId -> m (Either D.RequestError ()),
+    _fetchAllRequestsBy :: D.UserId -> m [D.Request],
+    _fetchAllRequestsReceived :: D.UserId -> m [D.Request]
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -65,7 +68,10 @@ emptyFixture =
       _forgotPassword = const unimplemented,
       _resetPassword = const unimplemented,
       _getPersons = unimplemented,
-      _getUser = const unimplemented
+      _getUser = const unimplemented,
+      _createRequest = const unimplemented,
+      _fetchAllRequestsBy = const unimplemented,
+      _fetchAllRequestsReceived = const unimplemented
     }
 
 newtype App a = App
@@ -90,6 +96,9 @@ instance D.AuthService App where
   resetPassword = dispatch3 _resetPassword
   getPersons = dispatch1 _getPersons
   getUser = dispatch1 _getUser
+  createRequest = dispatch2 _createRequest
+  fetchAllRequestsBy = dispatch1 _fetchAllRequestsBy
+  fetchAllRequestsReceived = dispatch1 _fetchAllRequestsReceived
 
 testConfig :: API.Config
 testConfig =

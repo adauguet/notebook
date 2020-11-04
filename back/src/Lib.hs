@@ -39,8 +39,11 @@ instance AuthService App where
   getPersons = D.getPersons
   getUser = D.getUser
   createRequest = D.createRequest
-  fetchAllRequestsBy = D.fetchAllRequestsBy
+  fetchAllRequestsSent = D.fetchAllRequestsSent
   fetchAllRequestsReceived = D.fetchAllRequestsReceived
+  setRequestAccepted = D.setRequestAccepted
+  setRequestDenied = D.setRequestDenied
+  fetchAcceptedRequests = D.fetchAcceptedRequests
 
 instance AuthRepo App where
   insertUser = PG.insertUser
@@ -69,8 +72,11 @@ instance UserRepo App where
 
 instance RequestRepo App where
   insertRequest = PG.insertRequest
-  getAllRequestsBy = PG.getAllRequestsBy
-  getAllRequestsReceived = PG.getAllRequestsReceived
+  getPendingSentRequests = PG.getPendingSentRequests
+  getPendingReceivedRequests = PG.getPendingReceivedRequests
+  updateRequestAccepted = PG.updateRequestAccepted
+  updateRequestDenied = PG.updateRequestDenied
+  getAcceptedRequests = PG.getAcceptedRequests
 
 main :: IO ()
 main = do
