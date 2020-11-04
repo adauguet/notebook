@@ -7,7 +7,10 @@ module Endpoint exposing
     , login
     , persons
     , post
+    , put
     , requests
+    , requestsAccept
+    , requestsDeny
     , requestsReceived
     , requestsSend
     , reset
@@ -73,6 +76,16 @@ requestsReceived host =
     url host [ "requests", "received" ] []
 
 
+requestsAccept : String -> Endpoint
+requestsAccept host =
+    url host [ "requests", "accept" ] []
+
+
+requestsDeny : String -> Endpoint
+requestsDeny host =
+    url host [ "requests", "deny" ] []
+
+
 
 -- helpers
 
@@ -118,6 +131,19 @@ delete : { endpoint : Endpoint, body : Body, expect : Expect msg } -> Cmd msg
 delete { endpoint, body, expect } =
     Http.riskyRequest
         { method = "DELETE"
+        , headers = []
+        , url = unwrap endpoint
+        , body = body
+        , expect = expect
+        , timeout = Nothing
+        , tracker = Nothing
+        }
+
+
+put : { endpoint : Endpoint, body : Body, expect : Expect msg } -> Cmd msg
+put { endpoint, body, expect } =
+    Http.riskyRequest
+        { method = "PUT"
         , headers = []
         , url = unwrap endpoint
         , body = body

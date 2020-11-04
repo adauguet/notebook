@@ -6,3 +6,6 @@ run:
 
 analyse:
 	elm-analyse -s
+
+test:
+	elm-test

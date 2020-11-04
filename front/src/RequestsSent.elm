@@ -1,15 +1,21 @@
-module Requests exposing (Model, Msg, init, update, view)
+module RequestsSent exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
     exposing
         ( Element
+        , alignRight
+        , el
         , fill
         , indexedTable
         , none
+        , paddingXY
+        , rgb255
+        , shrink
         , text
         , width
         )
+import Element.Font as Font
 import Http exposing (Error)
 import Language exposing (Language(..))
 import Request exposing (Request)
@@ -53,27 +59,44 @@ update msg model =
             ( { model | time = Just time }, Cmd.none )
 
 
+header : String -> Element msg
+header string =
+    String.toUpper string
+        |> text
+        |> el
+            [ paddingXY 10 10
+            , Font.color <| rgb255 150 150 150
+            ]
+
+
+cell : Element msg -> Element msg
+cell e =
+    el [ paddingXY 10 10, width fill ] <| e
+
+
 view : Model -> Element Msg
 view model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
-            [ { header = text "To"
+            [ { header = header "To"
               , width = fill
               , view =
                     \_ request ->
-                        text <| request.lastName ++ ", " ++ request.firstName
+                        cell <| text <| request.lastName ++ ", " ++ request.firstName
               }
-            , { header = text "Request date"
-              , width = fill
+            , { header = header "Request date"
+              , width = shrink
               , view =
                     \_ request ->
-                        case model.time of
-                            Just time ->
-                                text <| formatTimeIntervalRelative EN request.date time
+                        cell <|
+                            el [ alignRight ] <|
+                                case model.time of
+                                    Just time ->
+                                        text <| formatTimeIntervalRelative EN request.date time
 
-                            Nothing ->
-                                none
+                                    Nothing ->
+                                        none
               }
             ]
         }

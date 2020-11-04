@@ -1,9 +1,12 @@
 module Api exposing
-    ( connect
+    ( acceptRequest
+    , connect
     , createAccount
     , deleteAccount
+    , denyRequest
     , forgotPassword
     , getPersons
+    , getRequestsReceived
     , getRequestsSend
     , getUser
     , login
@@ -16,13 +19,13 @@ module Api exposing
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
 import Email_ as Email exposing (Email)
-import Endpoint exposing (delete, get, post, requests)
+import Endpoint exposing (delete, get, post, put, requests)
 import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
 import Person exposing (Person, PersonId)
-import Request exposing (Request)
+import Request exposing (Request, RequestId)
 import ResetToken exposing (ResetToken)
 import User exposing (User)
 import VerificationCode exposing (VerificationCode)
@@ -144,4 +147,30 @@ getRequestsSend host msg =
     get
         { endpoint = Endpoint.requestsSend host
         , expect = expectJson msg (D.list Request.decoder)
+        }
+
+
+getRequestsReceived : String -> (Result Error (List Request) -> msg) -> Cmd msg
+getRequestsReceived host msg =
+    get
+        { endpoint = Endpoint.requestsReceived host
+        , expect = expectJson msg (D.list Request.decoder)
+        }
+
+
+acceptRequest : String -> RequestId -> (Result Error () -> msg) -> Cmd msg
+acceptRequest host requestId msg =
+    put
+        { endpoint = Endpoint.requestsAccept host
+        , body = jsonBody <| Request.toValue requestId
+        , expect = expectWhatever msg
+        }
+
+
+denyRequest : String -> RequestId -> (Result Error () -> msg) -> Cmd msg
+denyRequest host requestId msg =
+    put
+        { endpoint = Endpoint.requestsDeny host
+        , body = jsonBody <| Request.toValue requestId
+        , expect = expectWhatever msg
         }

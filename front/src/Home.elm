@@ -26,10 +26,11 @@ import Element
 import Element.Background as Background
 import Element.Input as Input
 import Email_ as Email
-import Home.Route as Route exposing (Route)
+import Home.Route as Route exposing (Route(..))
 import Http exposing (Error)
 import Password
-import Requests
+import RequestsReceived
+import RequestsSent
 import Route
 import Search
 import Session exposing (Session(..))
@@ -59,7 +60,10 @@ init key host user route =
                     Search.init key host |> lift Search GotSearchMsg
 
                 Route.Requests ->
-                    Requests.init host |> lift Requests GotRequestsMsg
+                    RequestsSent.init host |> lift RequestsSent GotRequestsSentMsg
+
+                Route.RequestsReceived ->
+                    RequestsReceived.init host |> lift RequestsReceived GotRequestsReceivedMsg
 
                 Route.Delete ->
                     ( Delete, Cmd.none )
@@ -84,7 +88,8 @@ type Page
     = Initial
     | Delete
     | Search Search.Model
-    | Requests Requests.Model
+    | RequestsSent RequestsSent.Model
+    | RequestsReceived RequestsReceived.Model
 
 
 type Msg
@@ -98,8 +103,10 @@ type Msg
     | ClickedCancel
     | ClickedSearch
     | GotSearchMsg Search.Msg
-    | ClickedRequests
-    | GotRequestsMsg Requests.Msg
+    | ClickedRequestsSent
+    | GotRequestsSentMsg RequestsSent.Msg
+    | ClickedRequestsReceived
+    | GotRequestsReceivedMsg RequestsReceived.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -156,14 +163,26 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
-        ClickedRequests ->
+        ClickedRequestsSent ->
             ( model, session, Route.push model.key <| Route.Home Route.Requests )
 
-        GotRequestsMsg subMsg ->
+        GotRequestsSentMsg subMsg ->
             case model.page of
-                Requests subModel ->
-                    Requests.update subMsg subModel
-                        |> updateWith model session Requests GotRequestsMsg
+                RequestsSent subModel ->
+                    RequestsSent.update subMsg subModel
+                        |> updateWith model session RequestsSent GotRequestsSentMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
+        ClickedRequestsReceived ->
+            ( model, session, Route.push model.key <| Route.Home Route.RequestsReceived )
+
+        GotRequestsReceivedMsg subMsg ->
+            case model.page of
+                RequestsReceived subModel ->
+                    RequestsReceived.update subMsg subModel
+                        |> updateWith model session RequestsReceived GotRequestsReceivedMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -202,7 +221,7 @@ view model =
                 , label = text "Log out"
                 }
             ]
-        , row [ spacing 20, height fill ]
+        , row [ spacing 20, height fill, width fill ]
             [ column [ spacing 10, height fill ]
                 [ Input.button UI.buttonAttributes
                     { onPress = Just ClickedSearch
@@ -210,8 +229,12 @@ view model =
                     }
                 , el [ paddingXY 20 10 ] <| text "Contacts"
                 , Input.button UI.buttonAttributes
-                    { onPress = Just ClickedRequests
-                    , label = text "Requests"
+                    { onPress = Just ClickedRequestsSent
+                    , label = text "Requests sent"
+                    }
+                , Input.button UI.buttonAttributes
+                    { onPress = Just ClickedRequestsReceived
+                    , label = text "Requests received"
                     }
                 , el [ alignBottom ] <|
                     Input.button UI.buttonAttributes
@@ -219,10 +242,13 @@ view model =
                         , label = text "Delete account"
                         }
                 ]
-            , column [ alignTop ]
+            , column [ alignTop, width fill ]
                 [ case model.page of
-                    Requests m ->
-                        Requests.view m |> Element.map GotRequestsMsg
+                    RequestsSent m ->
+                        RequestsSent.view m |> Element.map GotRequestsSentMsg
+
+                    RequestsReceived m ->
+                        RequestsReceived.view m |> Element.map GotRequestsReceivedMsg
 
                     _ ->
                         none

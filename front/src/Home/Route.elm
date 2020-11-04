@@ -1,6 +1,6 @@
 module Home.Route exposing (Route(..), parser, toPieces)
 
-import Url.Parser exposing (Parser, map, oneOf, s, top)
+import Url.Parser exposing ((</>), Parser, map, oneOf, s, top)
 
 
 type Route
@@ -8,6 +8,7 @@ type Route
     | Search
     | Requests
     | Delete
+    | RequestsReceived
 
 
 parser : Parser (Route -> a) a
@@ -17,6 +18,7 @@ parser =
         , map Search (s "search")
         , map Requests (s "requests")
         , map Delete (s "delete")
+        , map RequestsReceived (s "requests" </> s "received")
         ]
 
 
@@ -34,3 +36,6 @@ toPieces route =
 
         Delete ->
             [ "delete" ]
+
+        RequestsReceived ->
+            [ "requests", "received" ]
