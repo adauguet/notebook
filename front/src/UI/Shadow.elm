@@ -1,4 +1,4 @@
-module UI.Shadow exposing (shadowToString, shadows)
+module UI.Shadow exposing (shadows, shadowsToString)
 
 import Element exposing (Attribute, Color)
 import Html.Attributes

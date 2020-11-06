@@ -3,7 +3,7 @@ module UI_test exposing (suite)
 import Element exposing (rgba255)
 import Expect
 import Test exposing (Test, describe, test)
-import UI exposing (shadowsToString)
+import UI.Shadow exposing (shadowsToString)
 
 
 suite : Test
@@ -16,12 +16,12 @@ suite =
                         (shadowsToString
                             [ { offset = ( 1, 2 )
                               , blur = 3
-                              , spread = 4
+                              , size = 4
                               , color = rgba255 10 20 30 0.456
                               }
                             , { offset = ( 5, 6 )
                               , blur = 7
-                              , spread = 8
+                              , size = 8
                               , color = rgba255 50 60 70 0.89
                               }
                             ]

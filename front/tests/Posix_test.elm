@@ -11,72 +11,36 @@ import Time
 
 suite : Test
 suite =
+    let
+        intFuzz =
+            fuzz (intRange -1604401623 1604401623)
+    in
     describe "The Posix module"
-        [ describe "Posix.decoder"
-            [ test "decoding 1 second" <|
-                \_ ->
-                    let
-                        result =
-                            D.decodeString Posix.decoder "1"
-                    in
-                    Expect.equal result (Ok <| Time.millisToPosix 1000)
-            , test "decoding 0 second" <|
-                \_ ->
-                    let
-                        result =
-                            D.decodeString Posix.decoder "0"
-                    in
-                    Expect.equal result (Ok <| Time.millisToPosix 0)
-            , test "decoding -1 second" <|
-                \_ ->
-                    let
-                        result =
-                            D.decodeString Posix.decoder "-1"
-                    in
-                    Expect.equal result (Ok <| Time.millisToPosix -1000)
-            , fuzz (intRange -1604401623 1604401623) "decoding a random number of seconds" <|
-                \int ->
-                    let
-                        result =
-                            D.decodeString Posix.decoder (String.fromInt int)
-                    in
-                    Expect.equal result (Ok <| Time.millisToPosix <| int * 1000)
+        [ let
+            decode string =
+                D.decodeString Posix.decoder string
+
+            res int =
+                Ok <| Time.millisToPosix int
+          in
+          describe "Posix.decoder"
+            [ test "decoding 1 second" <| \_ -> Expect.equal (decode "1") (res 1000)
+            , test "decoding 0 second" <| \_ -> Expect.equal (decode "0") (res 0)
+            , test "decoding -1 second" <| \_ -> Expect.equal (decode "-1") (res -1000)
+            , intFuzz "decoding a random number of seconds" <| \int -> Expect.equal (decode <| String.fromInt int) (res <| int * 1000)
             ]
-        , describe "Posix.toValue"
-            [ test "encoding 1 second" <|
-                \_ ->
-                    let
-                        result =
-                            E.encode 0 <| (Posix.toValue <| Time.millisToPosix 1000)
-                    in
-                    Expect.equal result "1"
-            , test "encoding 0 second" <|
-                \_ ->
-                    let
-                        result =
-                            E.encode 0 <| (Posix.toValue <| Time.millisToPosix 0)
-                    in
-                    Expect.equal result "0"
-            , test "encoding -1 second" <|
-                \_ ->
-                    let
-                        result =
-                            E.encode 0 <| (Posix.toValue <| Time.millisToPosix -1000)
-                    in
-                    Expect.equal result "-1"
-            , test "encoding 999 milliseconds" <|
-                \_ ->
-                    let
-                        result =
-                            E.encode 0 <| Posix.toValue <| Time.millisToPosix 999
-                    in
-                    Expect.equal result "0"
-            , fuzz (intRange -1604401623 1604401623) "encoding a random number of seconds" <|
-                \int ->
-                    let
-                        result =
-                            E.encode 0 <| Posix.toValue <| Time.millisToPosix <| int * 1000
-                    in
-                    Expect.equal result <| String.fromInt int
+        , let
+            encode int =
+                int
+                    |> Time.millisToPosix
+                    |> Posix.toValue
+                    |> E.encode 0
+          in
+          describe "Posix.toValue"
+            [ test "encoding 1 second" <| \_ -> Expect.equal (encode 1000) "1"
+            , test "encoding 0 second" <| \_ -> Expect.equal (encode 0) "0"
+            , test "encoding -1 second" <| \_ -> Expect.equal (encode -1000) "-1"
+            , test "encoding 999 milliseconds" <| \_ -> Expect.equal (encode 999) "0"
+            , intFuzz "encoding a random number of seconds" <| \int -> Expect.equal (encode (int * 1000)) (String.fromInt int)
             ]
         ]
