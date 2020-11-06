@@ -17,7 +17,7 @@ getContacts (D.UserId userId) = do
               email
             FROM requests, users
             WHERE (recipient_id = ? OR sender_id = ?)
-              AND status = 'accepted'
+              AND accepted_at IS NOT NULL
               AND sender_id = users.id
             ORDER BY last_name, first_name
       |]

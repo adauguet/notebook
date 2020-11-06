@@ -11,6 +11,18 @@ CREATE TABLE users (
 INSERT INTO users (email, PASSWORD, first_name, last_name, email_verification_code, is_email_verified)
     VALUES ('person24@example.com', 'hd', 'Bernard', 'DAUGUET', 'email_verification_code', TRUE), ('person12@example.com', 'ed', 'Monique', 'DAUGUET', 'email_verification_code', TRUE), ('person22@example.com', 'cd', 'Alice', 'DAUGUET', 'email_verification_code', TRUE), ('person11@example.com', 'lmd', 'Jean-Marc', 'DAUGUET', 'email_verification_code', TRUE), ('person20@example.com', 'ad', 'Julie', 'DAUGUET', 'email_verification_code', TRUE), ('person21@example.com', 'cv', 'Alice', 'ROBERT', 'email_verification_code', TRUE), ('person13@example.com', 'gv', 'Thomas', 'ROBERT', 'email_verification_code', TRUE), ('bénéperson25@example.com', 'bd', 'Sophie', 'DAUGUET', 'email_verification_code', TRUE), ('person9@example.com', 'jbd', 'Pierre-Yves', 'DAUGUET', 'email_verification_code', TRUE);
 
+CREATE TABLE requests (
+    id bigserial PRIMARY KEY NOT NULL,
+    sender_id bigint NOT NULL,
+    recipient_id bigint NOT NULL,
+    created_at timestamptz NOT NULL,
+    accepted_at timestamptz,
+    denied_at timestamptz,
+    FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
+    UNIQUE (sender_id, recipient_id)
+);
+
 CREATE TABLE addresses (
     id bigserial PRIMARY KEY NOT NULL,
     user_id bigint NOT NULL,
@@ -39,18 +51,3 @@ CREATE TABLE phone_number (
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
-CREATE TABLE requests (
-    id bigserial PRIMARY KEY NOT NULL,
-    sender_id bigint NOT NULL,
-    recipient_id bigint NOT NULL,
-    request_date timestamptz NOT NULL,
-    status request_status NOT NULL,
-    FOREIGN KEY (sender_id) REFERENCES users (id) ON DELETE CASCADE,
-    FOREIGN KEY (recipient_id) REFERENCES users (id) ON DELETE CASCADE,
-    UNIQUE (sender_id, recipient_id)
-);
-
-CREATE TYPE request_status AS ENUM (
-    'pending',
-    'denied',
-    'accepted')

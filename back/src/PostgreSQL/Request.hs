@@ -12,9 +12,8 @@ insertRequest (D.UserId userId) (D.UserId receipientId) = do
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| INSERT INTO requests
-              (sender_id, recipient_id, request_date, is_accepted)
-            VALUES (?, ?, ?, false)
+      [sql| INSERT INTO requests (sender_id, recipient_id, request_date)
+            VALUES (?, ?, ?)
       |]
       (userId, receipientId, now)
   case res of
@@ -30,14 +29,16 @@ getPendingSentRequests (D.UserId userId) = do
       connection
       [sql| SELECT
               requests.id,
-              users.first_name,
-              users.last_name,
-              requests.request_date,
-              requests.status
+              first_name,
+              last_name,
+              created_at,
+              accepted_at,
+              denied_at
             FROM requests, users
-            WHERE requests.sender_id = ?
-              AND requests.status = 'pending'
-              AND requests.recipient_id = users.id
+            WHERE sender_id = ?
+              AND accepted_at IS NULL
+              AND denied_at IS NULL
+              AND recipient_id = users.id
       |]
       (Only userId)
   return res
@@ -49,44 +50,50 @@ getPendingReceivedRequests (D.UserId userId) = do
       connection
       [sql| SELECT
               requests.id,
-              users.first_name,
-              users.last_name,
-              requests.request_date,
-              requests.status
+              first_name,
+              last_name,
+              created_at,
+              accepted_at,
+              denied_at
             FROM requests, users
-            WHERE requests.recipient_id = ?
-              AND requests.status = 'pending'
-              AND requests.sender_id = users.id
+            WHERE recipient_id = ?
+              AND accepted_at IS NULL
+              AND denied_at IS NULL
+              AND sender_id = users.id
       |]
       (Only userId)
   return res
 
 updateRequestAccepted :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
 updateRequestAccepted (D.UserId userId) (D.RequestId requestId) = do
+  now <- liftIO $ getCurrentTime
   res <- withConn $ \connection ->
     execute
       connection
       [sql| UPDATE requests
-            SET status = 'accepted'
+            SET accepted_at = ?
             WHERE id = ?
               AND recipient_id = ?
+              AND denied_at IS NULL
       |]
-      (requestId, userId)
+      (now, requestId, userId)
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
 
 updateRequestDenied :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
 updateRequestDenied (D.UserId userId) (D.RequestId requestId) = do
+  now <- liftIO $ getCurrentTime
   res <- withConn $ \connection ->
     execute
       connection
       [sql| UPDATE requests
-            SET status = 'denied'
+            SET denied_at = ?
             WHERE id = ?
               AND recipient_id = ?
+              AND accepted_at IS NULL
       |]
-      (requestId, userId)
+      (now, requestId, userId)
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
