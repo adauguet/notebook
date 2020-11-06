@@ -27,7 +27,8 @@ import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
 import Person exposing (Person, PersonId)
-import Request exposing (Request, RequestId)
+import RequestReceived exposing (RequestReceived, RequestReceivedId)
+import RequestSent exposing (RequestSent)
 import ResetToken exposing (ResetToken)
 import User exposing (User)
 import VerificationCode exposing (VerificationCode)
@@ -144,36 +145,36 @@ postRequest host id msg =
         }
 
 
-getRequestsSend : String -> (Result Error (List Request) -> msg) -> Cmd msg
+getRequestsSend : String -> (Result Error (List RequestSent) -> msg) -> Cmd msg
 getRequestsSend host msg =
     get
         { endpoint = Endpoint.requestsSend host
-        , expect = expectJson msg (D.list Request.decoder)
+        , expect = expectJson msg (D.list RequestSent.decoder)
         }
 
 
-getRequestsReceived : String -> (Result Error (List Request) -> msg) -> Cmd msg
+getRequestsReceived : String -> (Result Error (List RequestReceived) -> msg) -> Cmd msg
 getRequestsReceived host msg =
     get
         { endpoint = Endpoint.requestsReceived host
-        , expect = expectJson msg (D.list Request.decoder)
+        , expect = expectJson msg (D.list RequestReceived.decoder)
         }
 
 
-acceptRequest : String -> RequestId -> (Result Error () -> msg) -> Cmd msg
+acceptRequest : String -> RequestReceivedId -> (Result Error () -> msg) -> Cmd msg
 acceptRequest host requestId msg =
     put
         { endpoint = Endpoint.requestsAccept host
-        , body = jsonBody <| Request.toValue requestId
+        , body = jsonBody <| RequestReceived.toValue requestId
         , expect = expectWhatever msg
         }
 
 
-denyRequest : String -> RequestId -> (Result Error () -> msg) -> Cmd msg
+denyRequest : String -> RequestReceivedId -> (Result Error () -> msg) -> Cmd msg
 denyRequest host requestId msg =
     put
         { endpoint = Endpoint.requestsDeny host
-        , body = jsonBody <| Request.toValue requestId
+        , body = jsonBody <| RequestReceived.toValue requestId
         , expect = expectWhatever msg
         }
 

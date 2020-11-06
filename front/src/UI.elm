@@ -61,7 +61,6 @@ cardAttributes =
     [ centerX
     , centerY
     , spacing 30
-    , width (px 450)
     , Border.rounded 5
     , shadowLg
     , padding 50

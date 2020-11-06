@@ -24,7 +24,7 @@ import Element.Input as Input
 import Http exposing (Error)
 import Language exposing (Language(..))
 import List.Extra as List
-import Request exposing (Request, Status(..))
+import RequestReceived exposing (RequestReceived, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
@@ -33,7 +33,7 @@ import UI
 
 type alias Model =
     { host : String
-    , requests : List Request
+    , requests : List RequestReceived
     , time : Maybe Posix
     }
 
@@ -49,10 +49,10 @@ init host =
 
 
 type Msg
-    = GotRequests (Result Error (List Request))
+    = GotRequests (Result Error (List RequestReceived))
     | GotTime Posix
-    | ClickedAccept Int Request
-    | ClickedDeny Int Request
+    | ClickedAccept Int RequestReceived
+    | ClickedDeny Int RequestReceived
     | DidAccept (Result Error ())
     | DidDeny (Result Error ())
 
@@ -99,7 +99,7 @@ header string =
 
 
 cell : Element msg -> Element msg
-cell e =
+cell element =
     el
         [ paddingEach
             { top = 20
@@ -109,8 +109,7 @@ cell e =
             }
         , width fill
         ]
-    <|
-        e
+        element
 
 
 view : Model -> Element Msg
@@ -118,31 +117,39 @@ view model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
+            let
+                format posix =
+                    model.time
+                        |> Maybe.map (\time -> formatTimeIntervalRelative EN posix time)
+                        |> Maybe.map text
+                        |> Maybe.withDefault none
+            in
             [ { header = header "Name"
               , width = fill
               , view =
                     \_ request ->
                         cell <| text <| request.lastName ++ ", " ++ request.firstName
               }
-            , { header = header "Request sent"
+            , { header = header "Reception date"
               , width = shrink
               , view =
                     \_ request ->
-                        cell <|
-                            el [ alignRight ] <|
-                                case model.time of
-                                    Just time ->
-                                        text <| formatTimeIntervalRelative EN request.date time
+                        case request.status of
+                            Created posix ->
+                                cell <| el [ alignRight ] <| format posix
 
-                                    Nothing ->
-                                        none
+                            Accepted ->
+                                cell <| el [ alignRight ] <| text "Accepted"
+
+                            Denied ->
+                                cell <| el [ alignRight ] <| text "Denied"
               }
             , { header = header " "
               , width = shrink
               , view =
                     \index request ->
                         case request.status of
-                            Pending ->
+                            Created _ ->
                                 row
                                     [ paddingEach
                                         { top = 10

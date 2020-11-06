@@ -4,20 +4,16 @@ import Url.Parser exposing ((</>), Parser, map, oneOf, s, top)
 
 
 type Route
-    = Search
-    | Requests
-    | Delete
+    = Contacts
+    | RequestsSent
     | RequestsReceived
-    | Contacts
 
 
 parser : Parser (Route -> a) a
 parser =
     oneOf
         [ map Contacts top
-        , map Search (s "search")
-        , map Requests (s "requests")
-        , map Delete (s "delete")
+        , map RequestsSent (s "requests" </> s "sent")
         , map RequestsReceived (s "requests" </> s "received")
         ]
 
@@ -28,14 +24,8 @@ toPieces route =
         Contacts ->
             []
 
-        Search ->
-            [ "search" ]
-
-        Requests ->
-            [ "requests" ]
-
-        Delete ->
-            [ "delete" ]
+        RequestsSent ->
+            [ "requests", "sent" ]
 
         RequestsReceived ->
             [ "requests", "received" ]

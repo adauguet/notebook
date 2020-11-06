@@ -2,14 +2,14 @@ module Person exposing (Person, PersonId, decoder, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
-import Time exposing (Posix)
+import Person.Status as Status exposing (Status(..))
 
 
 type alias Person =
     { id : PersonId
     , firstName : String
     , lastName : String
-    , requestedDate : Maybe Posix
+    , status : Status
     }
 
 
@@ -19,7 +19,7 @@ decoder =
         (D.field "id" (D.map PersonId D.int))
         (D.field "first_name" D.string)
         (D.field "last_name" D.string)
-        (D.succeed Nothing)
+        Status.decoder
 
 
 type PersonId

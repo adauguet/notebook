@@ -11,9 +11,12 @@ import Element
         , fill
         , indexedTable
         , none
+        , paddingEach
         , paddingXY
         , rgb255
+        , row
         , shrink
+        , spacing
         , text
         , width
         )
@@ -22,11 +25,14 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Http exposing (Error)
+import Language exposing (Language(..))
 import List.Extra as List
 import Person exposing (Person)
+import Person.Status as PersonStatus
 import Route
 import Task
 import Time exposing (Posix)
+import TimeInterval.Format exposing (formatTimeIntervalRelative)
 import UI
 import UI.Color as UI
 
@@ -36,6 +42,8 @@ type alias Model =
     , host : String
     , searchString : String
     , persons : List Person
+    , language : Language
+    , mTime : Maybe Posix
     }
 
 
@@ -45,6 +53,8 @@ init key host =
       , host = host
       , searchString = ""
       , persons = []
+      , language = EN
+      , mTime = Nothing
       }
     , Api.getPersons host GotPersons
     )
@@ -71,7 +81,7 @@ update msg model =
             ( model, Task.perform (GotTime index person) Time.now )
 
         GotTime index person posix ->
-            ( { model | persons = List.setAt index { person | requestedDate = Just posix } model.persons }
+            ( { model | persons = List.setAt index { person | status = PersonStatus.RequestSent posix } model.persons }
             , Api.postRequest model.host person.id DidPostRequest
             )
 
@@ -101,21 +111,40 @@ view model =
                   , width = shrink
                   , view =
                         \index person ->
-                            case person.requestedDate of
-                                Just _ ->
-                                    el [ paddingXY 0 13, width fill ] <| el [ alignRight ] <| text "Asked"
+                            let
+                                format posix =
+                                    model.mTime
+                                        |> Maybe.map (\time -> formatTimeIntervalRelative model.language posix time ++ " ")
+                                        |> Maybe.withDefault ""
+                            in
+                            case person.status of
+                                PersonStatus.None ->
+                                    el [ paddingEach { top = 3, right = 0, bottom = 3, left = 200 }, width fill ] <|
+                                        el [ alignRight ] <|
+                                            Input.button UI.buttonAttributes
+                                                { onPress = Just <| ClickedAddContact index person
+                                                , label = text "Ask"
+                                                }
 
-                                Nothing ->
-                                    el [ paddingXY 0 3 ] <|
-                                        Input.button
-                                            [ Background.color <| UI.blue2
-                                            , Font.color <| rgb255 255 255 255
-                                            , paddingXY 20 10
-                                            , Border.rounded 3
-                                            ]
-                                            { onPress = Just <| ClickedAddContact index person
-                                            , label = text "Ask"
-                                            }
+                                PersonStatus.RequestSent posix ->
+                                    el [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }, width fill ] <| el [ alignRight ] <| text <| "Asked" ++ format posix
+
+                                PersonStatus.RequestReceived posix ->
+                                    el [ paddingEach { top = 3, right = 0, bottom = 3, left = 200 }, width fill ] <|
+                                        el [ alignRight ] <|
+                                            row []
+                                                [ Input.button UI.textButtonAttributes
+                                                    { onPress = Nothing
+                                                    , label = text "Deny"
+                                                    }
+                                                , Input.button UI.buttonAttributes
+                                                    { onPress = Nothing
+                                                    , label = text "Accept"
+                                                    }
+                                                ]
+
+                                PersonStatus.Connected ->
+                                    el [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }, width fill ] <| el [ alignRight ] <| text "Connected"
                   }
                 ]
             }

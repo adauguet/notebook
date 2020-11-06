@@ -20,7 +20,7 @@ import Element.Border as Border
 import Element.Font as Font
 import Http exposing (Error)
 import Language exposing (Language(..))
-import Request exposing (Request)
+import RequestSent exposing (RequestSent, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
@@ -28,7 +28,7 @@ import TimeInterval.Format exposing (formatTimeIntervalRelative)
 
 type alias Model =
     { host : String
-    , requests : List Request
+    , requests : List RequestSent
     , time : Maybe Posix
     }
 
@@ -44,7 +44,7 @@ init host =
 
 
 type Msg
-    = GotRequests (Result Error (List Request))
+    = GotRequests (Result Error (List RequestSent))
     | GotTime Posix
 
 
@@ -84,7 +84,6 @@ cell element =
             }
         , width fill
         ]
-    <|
         element
 
 
@@ -93,6 +92,13 @@ view model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
+            let
+                format posix =
+                    model.time
+                        |> Maybe.map (\time -> formatTimeIntervalRelative EN posix time)
+                        |> Maybe.map text
+                        |> Maybe.withDefault none
+            in
             [ { header = header "Name"
               , width = fill
               , view =
@@ -103,14 +109,12 @@ view model =
               , width = shrink
               , view =
                     \_ request ->
-                        cell <|
-                            el [ alignRight ] <|
-                                case model.time of
-                                    Just time ->
-                                        text <| formatTimeIntervalRelative EN request.date time
+                        case request.status of
+                            Created posix ->
+                                cell <| el [ alignRight ] <| format posix
 
-                                    Nothing ->
-                                        none
+                            Accepted posix ->
+                                cell <| el [ alignRight ] <| format posix
               }
             ]
         }

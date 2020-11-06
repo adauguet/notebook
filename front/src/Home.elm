@@ -52,15 +52,20 @@ type alias Model =
     , email : String
     , password : String
     , user : User
+    , modal : Modal
     }
 
 
 type Page
-    = Delete
-    | Search Search.Model
-    | RequestsSent RequestsSent.Model
+    = RequestsSent RequestsSent.Model
     | RequestsReceived RequestsReceived.Model
     | Contacts Contacts.Model
+
+
+type Modal
+    = None
+    | Delete
+    | Search Search.Model
 
 
 init : Key -> String -> User -> Route -> ( Model, Cmd Msg )
@@ -71,21 +76,16 @@ init key host user route =
                 Route.Contacts ->
                     Contacts.init host |> lift Contacts GotContactsMsg
 
-                Route.Search ->
-                    Search.init key host |> lift Search GotSearchMsg
-
-                Route.Requests ->
+                Route.RequestsSent ->
                     RequestsSent.init host |> lift RequestsSent GotRequestsSentMsg
 
                 Route.RequestsReceived ->
                     RequestsReceived.init host |> lift RequestsReceived GotRequestsReceivedMsg
-
-                Route.Delete ->
-                    ( Delete, Cmd.none )
     in
     ( { key = key
       , host = host
       , page = page
+      , modal = None
       , email = ""
       , password = ""
       , user = user
@@ -94,7 +94,7 @@ init key host user route =
     )
 
 
-lift : (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Page, Cmd Msg )
+lift : (a -> b) -> (msg -> Msg) -> ( a, Cmd msg ) -> ( b, Cmd Msg )
 lift toPage toMsg ( m, cmd ) =
     ( toPage m, Cmd.map toMsg cmd )
 
@@ -128,7 +128,7 @@ update msg model session =
             ( model, Out, Route.pushHome model.key )
 
         ClickedDeleteAccount ->
-            ( { model | page = Delete }, session, Cmd.none )
+            ( { model | modal = Delete }, session, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
             ( model, Out, Route.pushHome model.key )
@@ -151,23 +151,23 @@ update msg model session =
                     ( model, session, Cmd.none )
 
         ClickedCancel ->
-            Contacts.init model.host
-                |> updateWith model session Contacts GotContactsMsg
+            ( { model | modal = None }, session, Cmd.none )
 
         ClickedSearch ->
-            ( model, session, Route.push model.key <| Route.Home Route.Search )
+            Search.init model.key model.host
+                |> updateModalWith model session Search GotSearchMsg
 
         GotSearchMsg subMsg ->
-            case model.page of
+            case model.modal of
                 Search subModel ->
                     Search.update subMsg subModel
-                        |> updateWith model session Search GotSearchMsg
+                        |> updateModalWith model session Search GotSearchMsg
 
                 _ ->
                     ( model, session, Cmd.none )
 
         ClickedRequestsSent ->
-            ( model, session, Route.push model.key <| Route.Home Route.Requests )
+            ( model, session, Route.push model.key <| Route.Home Route.RequestsSent )
 
         GotRequestsSentMsg subMsg ->
             case model.page of
@@ -208,11 +208,16 @@ updateWith model session toPage toMsg ( m, cmd ) =
     ( { model | page = toPage m }, session, Cmd.map toMsg cmd )
 
 
+updateModalWith : Model -> Session -> (m -> Modal) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
+updateModalWith model session toModal toMsg ( m, cmd ) =
+    ( { model | modal = toModal m }, session, Cmd.map toMsg cmd )
+
+
 view : Model -> Element Msg
 view model =
     let
         modal_ =
-            case model.page of
+            case model.modal of
                 Delete ->
                     overlay <| deleteView model
 
@@ -299,9 +304,6 @@ view model =
 
                     Contacts m ->
                         Contacts.view m |> Element.map GotContactsMsg
-
-                    _ ->
-                        none
                 ]
             ]
         ]
