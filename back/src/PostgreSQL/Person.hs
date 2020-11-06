@@ -8,8 +8,8 @@ import Katip
 import PostgreSQL.Common
 
 selectPersons :: PG r m => UserId -> m (Either () [Person])
-selectPersons (UserId userId) = do
-  result <- withConn $ \connection -> try $ query connection q (userId, userId)
+selectPersons (UserId _) = do
+  result <- withConn $ \connection -> try $ query_ connection q
   case result of
     Left (e :: SomeException) -> do
       $(logTM) InfoS $ "Could not execute query: " <> ls (show e)
@@ -19,22 +19,10 @@ selectPersons (UserId userId) = do
   where
     q =
       [sql|
-        WITH r AS (
-          SELECT
-            recipient_id,
-            request_date,
-            is_accepted
-          FROM requests
-          WHERE sender_id = ?
-        )
         SELECT
-          users.id,
-          users.first_name,
-          users.last_name,
-          r.request_date
+          id,
+          first_name,
+          last_name
         FROM users
-        LEFT OUTER JOIN r
-        ON users.id = r.recipient_id
-        WHERE users.id != ?
-        ORDER BY users.last_name, users.first_name
+        ORDER BY last_name, first_name
       |]

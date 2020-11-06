@@ -5,6 +5,8 @@ import Control.Monad
 import Data.Aeson
 import Data.Aeson.Casing
 import Data.Aeson.Types (Parser, prependFailure, typeMismatch)
+import Database.PostgreSQL.Simple.FromField
+import Database.PostgreSQL.Simple.TypeInfo.Static
 import Text.Regex.PCRE.Heavy
 
 data Auth = Auth
@@ -20,6 +22,20 @@ instance FromJSON Auth where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 newtype Email = Email {rawEmail :: Text} deriving (Show, Eq, Ord, ToJSON)
+
+instance FromField Email where
+  fromField f mdata =
+    if typeOid f /= typoid text
+      then returnError Incompatible f ""
+      else case fmap decodeUtf8 mdata of
+        Nothing ->
+          returnError UnexpectedNull f ""
+        Just t ->
+          case mkEmail t of
+            Left _ ->
+              returnError ConversionFailed f ""
+            Right email ->
+              return email
 
 instance FromJSON Email where
   parseJSON (String s) = return s >>= withSmartConstructor mkEmail

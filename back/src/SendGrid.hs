@@ -2,13 +2,12 @@ module SendGrid where
 
 import ClassyPrelude
 import qualified Clay as C
-import Data.Aeson.Casing (aesonPrefix, snakeCase)
 import Data.Aeson.Types
 import Data.Has
 import qualified Domain.Types as D
 import Network.Mail.Mime hiding (simpleMail)
 import Network.Mail.SMTP (Password, UserName, sendMailWithLogin', simpleMail)
-import Network.Socket (HostName)
+import Network.Socket (HostName, PortNumber)
 import Network.URL
 import qualified Text.Blaze.Html as H
 import Text.Blaze.Html.Renderer.Text
@@ -17,14 +16,19 @@ import qualified Text.Blaze.Html5.Attributes as HA
 
 data Config = Config
   { configServer :: HostName,
-    configPort :: Integer,
+    configPort :: PortNumber,
     configUsername :: UserName,
     configApiKey :: Password
   }
   deriving (Generic, Show)
 
 instance FromJSON Config where
-  parseJSON = genericParseJSON $ aesonPrefix snakeCase
+  parseJSON = withObject "Config" $ \o ->
+    Config
+      <$> o .: "server"
+      <*> fmap fromInteger (o .: "port")
+      <*> o .: "username"
+      <*> o .: "api_key"
 
 type SG r m = (Has Config r, MonadIO m, MonadReader r m)
 
@@ -91,20 +95,6 @@ localhost =
         port = Just 8000
       }
 
--- data MyURL = MyURL URL
-
--- instance FromJSON MyURL where
---   parseJSON =
---     withText
---       "MyURL"
---       ( \urlString ->
---           case importURL $ unpack urlString of
---             Nothing ->
---               fail "could not parse URL string"
---             Just url ->
---               return $ MyURL url
---       )
-
 -- Helpers
 
 from :: Address
@@ -119,7 +109,7 @@ send mail =
     ( \config ->
         sendMailWithLogin'
           (configServer config)
-          (fromInteger $ configPort config)
+          (configPort config)
           (configUsername config)
           (configApiKey config)
           mail

@@ -1,4 +1,4 @@
-module Lib (main, runKatip) where
+module Lib (main) where
 
 import ClassyPrelude hiding (Builder)
 import Config
@@ -8,11 +8,7 @@ import qualified Domain.Service as D
 import Domain.Types
 import Katip
 import Log
-import qualified PostgreSQL.Auth as PG
-import qualified PostgreSQL.Common as PG
-import qualified PostgreSQL.Person as PG
-import qualified PostgreSQL.RequestRepo as PG
-import qualified PostgreSQL.User as PG
+import qualified PostgreSQL.Main as PG
 import qualified Redis.Common as RE
 import qualified Redis.ResetTokenRepo as RE
 import qualified Redis.SessionRepo as RE
@@ -25,7 +21,17 @@ type State = (PG.State, SG.Config, RE.State, API.Config)
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
   }
-  deriving (Applicative, Functor, Monad, MonadReader State, MonadIO, KatipContext, Katip, MonadCatch, MonadThrow)
+  deriving
+    ( Applicative,
+      Functor,
+      Monad,
+      MonadReader State,
+      MonadIO,
+      KatipContext,
+      Katip,
+      MonadCatch,
+      MonadThrow
+    )
 
 instance AuthService App where
   register = D.register
@@ -43,7 +49,7 @@ instance AuthService App where
   fetchAllRequestsReceived = D.fetchAllRequestsReceived
   setRequestAccepted = D.setRequestAccepted
   setRequestDenied = D.setRequestDenied
-  fetchAcceptedRequests = D.fetchAcceptedRequests
+  fetchContacts = D.fetchContacts
 
 instance AuthRepo App where
   insertUser = PG.insertUser
@@ -76,7 +82,9 @@ instance RequestRepo App where
   getPendingReceivedRequests = PG.getPendingReceivedRequests
   updateRequestAccepted = PG.updateRequestAccepted
   updateRequestDenied = PG.updateRequestDenied
-  getAcceptedRequests = PG.getAcceptedRequests
+
+instance ContactRepo App where
+  getContacts = PG.getContacts
 
 main :: IO ()
 main = do
@@ -88,10 +96,10 @@ main = do
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main (configScotty config) runner
 
-runKatip :: IO ()
-runKatip = withKatip "test" $ \le -> runKatipContextT le () mempty logSomething
+-- runKatip :: IO ()
+-- runKatip = withKatip "test" $ \le -> runKatipContextT le () mempty logSomething
 
-logSomething :: (KatipContext m) => m ()
-logSomething = do
-  $(logTM) InfoS "Log in no namespace"
-  $(logTM) WarningS "Log a warning"
+-- logSomething :: (KatipContext m) => m ()
+-- logSomething = do
+--   $(logTM) InfoS "Log in no namespace"
+--   $(logTM) WarningS "Log a warning"

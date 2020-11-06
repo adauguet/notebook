@@ -109,5 +109,5 @@ setRequestAccepted = updateRequestAccepted
 setRequestDenied :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
 setRequestDenied = updateRequestDenied
 
-fetchAcceptedRequests :: (RequestRepo m) => UserId -> m [Request]
-fetchAcceptedRequests = getAcceptedRequests
+fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
+fetchContacts = getContacts

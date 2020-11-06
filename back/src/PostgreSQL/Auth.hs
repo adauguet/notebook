@@ -41,7 +41,7 @@ insertUser auth user =
 setEmailVerified :: PG r m => D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ())
 setEmailVerified email vCode = do
   let rawEmail = D.rawEmail email
-      q_select = "SELECT email_verification_code, is_email_verified FROM users WHERE email = ?"
+      q_select = [sql|SELECT email_verification_code, is_email_verified FROM users WHERE email = ?|]
   result <- withConn $ \c -> try $ query c q_select (Only rawEmail)
   case result of
     Left (e :: SomeException) -> do
@@ -53,7 +53,7 @@ setEmailVerified email vCode = do
       if code /= vCode
         then return $ Left D.EmailVerificationErrorInvalidCode
         else do
-          let q = "UPDATE users SET is_email_verified = 'true' WHERE email = ? AND email_verification_code = ?"
+          let q = [sql|UPDATE users SET is_email_verified = 'true' WHERE email = ? AND email_verification_code = ?|]
           res2 <- withConn $ \connection -> try $ execute connection q (rawEmail, vCode)
           case res2 of
             Left (e :: SomeException) -> do
@@ -70,7 +70,7 @@ findUserByAuth :: PG r m => D.Auth -> m (Maybe (D.UserId, D.User, Bool))
 findUserByAuth (D.Auth email password) = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
-      q = "SELECT id, first_name, last_name, is_email_verified FROM users WHERE email = ? AND password = ?"
+      q = [sql|SELECT id, first_name, last_name, is_email_verified FROM users WHERE email = ? AND password = ?|]
   result <- withConn $ \c -> try $ query c q (rawEmail, rawPassword)
   case result of
     Left (e :: SomeException) -> do
@@ -86,7 +86,7 @@ deleteAuth :: PG r m => D.Auth -> m (Either D.AccountDeletionError ())
 deleteAuth (D.Auth email password) = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
-      q = "DELETE FROM users WHERE email = ? AND password = ?"
+      q = [sql|DELETE FROM users WHERE email = ? AND password = ?|]
   result <- withConn $ \c -> try $ execute c q (rawEmail, rawPassword)
   case result of
     Left (e :: SomeException) -> do
@@ -101,7 +101,7 @@ updatePassword :: PG r m => D.Email -> D.Password -> m (Either D.ResetPasswordEr
 updatePassword email password = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
-      q = "UPDATE users SET password = ? WHERE email = ?"
+      q = [sql|UPDATE users SET password = ? WHERE email = ?|]
   result <- withConn $ \c -> try $ execute c q (rawPassword, rawEmail)
   case result of
     Left (e :: SomeException) -> do

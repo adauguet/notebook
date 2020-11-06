@@ -54,9 +54,3 @@ deny = do
     Left e -> do
       lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
       status' status500
-
-fetchAccepted :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
-fetchAccepted = do
-  (userId, _) <- requestSession
-  res <- lift $ fetchAcceptedRequests userId
-  json res

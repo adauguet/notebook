@@ -12,6 +12,7 @@ import Network.Wai.Middleware.RequestLogger
 import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
 import Scotty.Config
+import qualified Scotty.Contact as Contact
 import qualified Scotty.Login as Login
 import qualified Scotty.Person as Person
 import qualified Scotty.Request as Request
@@ -54,4 +55,5 @@ routes conf = do
   get "/requests/received" Request.fetchReceived
   put "/requests/accept" Request.accept
   put "/requests/deny" Request.deny
-  get "/requests" Request.fetchAccepted
+
+  get "/contacts" Contact.fetchAccepted -- contacts

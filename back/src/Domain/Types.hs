@@ -4,12 +4,14 @@ module Domain.Types
     module Domain.Request,
     module Domain.User,
     module Domain.Auth,
+    module Domain.Contact,
   )
 where
 
 import ClassyPrelude
 import Data.Aeson
 import Domain.Auth
+import Domain.Contact
 import Domain.Person
 import Domain.Request
 import Domain.User
@@ -38,7 +40,7 @@ class (Monad m) => AuthService m where
   fetchAllRequestsReceived :: UserId -> m [Request]
   setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
   setRequestDenied :: UserId -> RequestId -> m (Either Text ())
-  fetchAcceptedRequests :: UserId -> m [Request]
+  fetchContacts :: UserId -> m [Contact]
 
 class (Monad m) => AuthRepo m where
   insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode)
@@ -71,7 +73,9 @@ class (Monad m) => RequestRepo m where
   getPendingReceivedRequests :: UserId -> m [Request]
   updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
   updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
-  getAcceptedRequests :: UserId -> m [Request]
+
+class (Monad m) => ContactRepo m where
+  getContacts :: UserId -> m [Contact]
 
 -- Errors
 

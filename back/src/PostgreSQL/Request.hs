@@ -1,4 +1,4 @@
-module PostgreSQL.RequestRepo where
+module PostgreSQL.Request where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
@@ -90,22 +90,3 @@ updateRequestDenied (D.UserId userId) (D.RequestId requestId) = do
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
-
-getAcceptedRequests :: PG r m => D.UserId -> m [D.Request]
-getAcceptedRequests (D.UserId userId) = do
-  res <- withConn $ \connection ->
-    query
-      connection
-      [sql| SELECT
-              requests.id,
-              users.first_name,
-              users.last_name,
-              requests.request_date,
-              requests.status
-            FROM requests, users
-            WHERE (requests.recipient_id = ? OR requests.sender_id = ?)
-              AND requests.status = 'accepted'
-              AND requests.sender_id = users.id
-      |]
-      (userId, userId)
-  return res
