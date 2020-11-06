@@ -1,4 +1,4 @@
-module Request exposing (Request, RequestId, decoder, toValue)
+module Request exposing (Request, RequestId, Status(..), decoder, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)

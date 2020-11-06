@@ -18,6 +18,7 @@ import Element
         , text
         , width
         )
+import Element.Font as Font
 import Element.Input as Input
 import ForgotPassword
 import Home
@@ -208,7 +209,18 @@ view model =
 
 wrap : { title : String, body : Element Msg } -> Document Msg
 wrap { title, body } =
-    { title = title, body = [ layout [ width fill, height fill ] body ] }
+    { title = title
+    , body =
+        [ layout
+            [ width fill
+            , height fill
+            , Font.size 16
+            , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
+            , Font.letterSpacing 1
+            ]
+            body
+        ]
+    }
 
 
 document : Model -> { title : String, body : Element Msg }

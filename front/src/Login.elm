@@ -31,6 +31,7 @@ import Password
 import Route
 import Session exposing (Session(..))
 import UI
+import UI.Color as UI
 import User exposing (User)
 
 

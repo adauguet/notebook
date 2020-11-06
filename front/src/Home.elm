@@ -3,9 +3,11 @@ module Home exposing (Model, Msg(..), Page(..), init, update, view)
 import Api
 import Auth
 import Browser.Navigation exposing (Key)
+import Contacts
 import Element
     exposing
-        ( Element
+        ( Attribute
+        , Element
         , alignBottom
         , alignRight
         , alignTop
@@ -14,16 +16,20 @@ import Element
         , fill
         , height
         , inFront
+        , mouseOver
         , none
         , padding
         , paddingXY
         , paragraph
+        , rgb255
         , row
         , spacing
         , text
         , width
         )
 import Element.Background as Background
+import Element.Border as Border
+import Element.Font as Font
 import Element.Input as Input
 import Email_ as Email
 import Home.Route as Route exposing (Route(..))
@@ -35,6 +41,7 @@ import Route
 import Search
 import Session exposing (Session(..))
 import UI
+import UI.Color as UI
 import User exposing (User)
 
 
@@ -48,13 +55,21 @@ type alias Model =
     }
 
 
+type Page
+    = Delete
+    | Search Search.Model
+    | RequestsSent RequestsSent.Model
+    | RequestsReceived RequestsReceived.Model
+    | Contacts Contacts.Model
+
+
 init : Key -> String -> User -> Route -> ( Model, Cmd Msg )
 init key host user route =
     let
         ( page, cmd ) =
             case route of
-                Route.Top ->
-                    ( Initial, Cmd.none )
+                Route.Contacts ->
+                    Contacts.init host |> lift Contacts GotContactsMsg
 
                 Route.Search ->
                     Search.init key host |> lift Search GotSearchMsg
@@ -84,14 +99,6 @@ lift toPage toMsg ( m, cmd ) =
     ( toPage m, Cmd.map toMsg cmd )
 
 
-type Page
-    = Initial
-    | Delete
-    | Search Search.Model
-    | RequestsSent RequestsSent.Model
-    | RequestsReceived RequestsReceived.Model
-
-
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
@@ -107,6 +114,8 @@ type Msg
     | GotRequestsSentMsg RequestsSent.Msg
     | ClickedRequestsReceived
     | GotRequestsReceivedMsg RequestsReceived.Msg
+    | ClickedContacts
+    | GotContactsMsg Contacts.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -136,17 +145,14 @@ update msg model session =
         ClickedConfirmDeleteAccount ->
             case ( Email.make model.email, Password.make model.password ) of
                 ( Ok email, Ok password ) ->
-                    let
-                        auth =
-                            Auth.Auth email password
-                    in
-                    ( model, session, Api.deleteAccount model.host auth DidDeleteAccount )
+                    ( model, session, Api.deleteAccount model.host (Auth.Auth email password) DidDeleteAccount )
 
                 _ ->
                     ( model, session, Cmd.none )
 
         ClickedCancel ->
-            ( { model | page = Initial }, session, Cmd.none )
+            Contacts.init model.host
+                |> updateWith model session Contacts GotContactsMsg
 
         ClickedSearch ->
             ( model, session, Route.push model.key <| Route.Home Route.Search )
@@ -154,11 +160,8 @@ update msg model session =
         GotSearchMsg subMsg ->
             case model.page of
                 Search subModel ->
-                    let
-                        ( m, cmd ) =
-                            Search.update subMsg subModel
-                    in
-                    ( { model | page = Search m }, session, Cmd.map GotSearchMsg cmd )
+                    Search.update subMsg subModel
+                        |> updateWith model session Search GotSearchMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -187,6 +190,18 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        ClickedContacts ->
+            ( model, session, Route.push model.key <| Route.Home Route.Contacts )
+
+        GotContactsMsg subMsg ->
+            case model.page of
+                Contacts subModel ->
+                    Contacts.update subMsg subModel
+                        |> updateWith model session Contacts GotContactsMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
@@ -210,11 +225,10 @@ view model =
     column
         [ width fill
         , height fill
-        , padding 10
         , spacing 20
         , inFront modal_
         ]
-        [ row [ alignRight, spacing 10 ]
+        [ row [ alignRight, spacing 30, padding 10 ]
             [ text model.user.firstName
             , Input.button UI.buttonAttributes
                 { onPress = Just ClickedLogout
@@ -222,27 +236,60 @@ view model =
                 }
             ]
         , row [ spacing 20, height fill, width fill ]
-            [ column [ spacing 10, height fill ]
-                [ Input.button UI.buttonAttributes
-                    { onPress = Just ClickedSearch
-                    , label = text "New contact"
-                    }
-                , el [ paddingXY 20 10 ] <| text "Contacts"
-                , Input.button UI.buttonAttributes
-                    { onPress = Just ClickedRequestsSent
-                    , label = text "Requests sent"
-                    }
-                , Input.button UI.buttonAttributes
-                    { onPress = Just ClickedRequestsReceived
-                    , label = text "Requests received"
-                    }
-                , el [ alignBottom ] <|
+            [ column [ spacing 20, height fill ]
+                [ el [ paddingXY 10 0 ] <|
+                    Input.button UI.buttonAttributes
+                        { onPress = Just ClickedSearch
+                        , label = text "New contact"
+                        }
+                , column [ spacing 5 ]
+                    [ Input.button
+                        (menuButtonAttributes
+                            (case model.page of
+                                Contacts _ ->
+                                    True
+
+                                _ ->
+                                    False
+                            )
+                        )
+                        { onPress = Just ClickedContacts
+                        , label = text "Contacts"
+                        }
+                    , Input.button
+                        (menuButtonAttributes
+                            (case model.page of
+                                RequestsSent _ ->
+                                    True
+
+                                _ ->
+                                    False
+                            )
+                        )
+                        { onPress = Just ClickedRequestsSent
+                        , label = text "Requests sent"
+                        }
+                    , Input.button
+                        (menuButtonAttributes
+                            (case model.page of
+                                RequestsReceived _ ->
+                                    True
+
+                                _ ->
+                                    False
+                            )
+                        )
+                        { onPress = Just ClickedRequestsReceived
+                        , label = text "Requests received"
+                        }
+                    ]
+                , el [ alignBottom, paddingXY 10 10 ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedDeleteAccount
                         , label = text "Delete account"
                         }
                 ]
-            , column [ alignTop, width fill ]
+            , column [ alignTop, width fill, padding 20 ]
                 [ case model.page of
                     RequestsSent m ->
                         RequestsSent.view m |> Element.map GotRequestsSentMsg
@@ -250,10 +297,32 @@ view model =
                     RequestsReceived m ->
                         RequestsReceived.view m |> Element.map GotRequestsReceivedMsg
 
+                    Contacts m ->
+                        Contacts.view m |> Element.map GotContactsMsg
+
                     _ ->
                         none
                 ]
             ]
+        ]
+
+
+menuButtonAttributes : Bool -> List (Attribute msg)
+menuButtonAttributes isSelected =
+    if isSelected then
+        [ paddingXY 30 10
+        , Font.color <| rgb255 32 33 36
+        , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
+        , width fill
+        , Background.color <| rgb255 244 242 240
+        ]
+
+    else
+        [ paddingXY 30 10
+        , Font.color <| rgb255 32 33 36
+        , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
+        , width fill
+        , mouseOver [ Background.color <| rgb255 244 242 240 ]
         ]
 
 

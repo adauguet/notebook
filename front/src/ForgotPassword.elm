@@ -15,6 +15,7 @@ import Element.Input as Input
 import Email_ as Email
 import Http exposing (Error)
 import UI
+import UI.Color as UI
 
 
 type alias Model =

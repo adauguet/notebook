@@ -1,4 +1,4 @@
-module TimeFormatTest exposing (suite)
+module TimeFormat_test exposing (suite)
 
 import Expect
 import Language exposing (Language(..))

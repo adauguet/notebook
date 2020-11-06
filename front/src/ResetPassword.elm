@@ -20,6 +20,7 @@ import Password
 import ResetToken exposing (ResetToken)
 import Route
 import UI
+import UI.Color as UI
 
 
 type alias Model =

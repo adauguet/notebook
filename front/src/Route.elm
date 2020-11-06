@@ -69,4 +69,4 @@ push key route =
 
 pushHome : Key -> Cmd msg
 pushHome key =
-    pushUrl key <| toString <| Home Home.Top
+    pushUrl key <| toString <| Home Home.Contacts

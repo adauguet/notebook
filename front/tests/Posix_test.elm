@@ -1,4 +1,4 @@
-module PosixTest exposing (suite)
+module Posix_test exposing (suite)
 
 import Expect
 import Fuzz exposing (intRange)

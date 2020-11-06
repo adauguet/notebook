@@ -1,6 +1,7 @@
 module Endpoint exposing
     ( Endpoint(..)
     , account
+    , contacts
     , delete
     , forgot
     , get
@@ -84,6 +85,11 @@ requestsAccept host =
 requestsDeny : String -> Endpoint
 requestsDeny host =
     url host [ "requests", "deny" ] []
+
+
+contacts : String -> Endpoint
+contacts host =
+    url host [ "contacts" ] []
 
 
 

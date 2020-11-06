@@ -9,12 +9,14 @@ import Element
         , fill
         , indexedTable
         , none
+        , paddingEach
         , paddingXY
         , rgb255
         , shrink
         , text
         , width
         )
+import Element.Border as Border
 import Element.Font as Font
 import Http exposing (Error)
 import Language exposing (Language(..))
@@ -61,17 +63,29 @@ update msg model =
 
 header : String -> Element msg
 header string =
-    String.toUpper string
-        |> text
-        |> el
-            [ paddingXY 10 10
-            , Font.color <| rgb255 150 150 150
-            ]
+    el
+        [ paddingXY 10 10
+        , Font.color <| rgb255 150 150 150
+        , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
+        , Border.color <| rgb255 200 200 200
+        ]
+    <|
+        text string
 
 
 cell : Element msg -> Element msg
-cell e =
-    el [ paddingXY 10 10, width fill ] <| e
+cell element =
+    el
+        [ paddingEach
+            { top = 20
+            , right = 10
+            , bottom = 0
+            , left = 10
+            }
+        , width fill
+        ]
+    <|
+        element
 
 
 view : Model -> Element Msg
@@ -79,7 +93,7 @@ view model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
-            [ { header = header "To"
+            [ { header = header "Name"
               , width = fill
               , view =
                     \_ request ->

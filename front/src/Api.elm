@@ -5,6 +5,7 @@ module Api exposing
     , deleteAccount
     , denyRequest
     , forgotPassword
+    , getContacts
     , getPersons
     , getRequestsReceived
     , getRequestsSend
@@ -18,6 +19,7 @@ module Api exposing
 
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
+import Contact exposing (Contact)
 import Email_ as Email exposing (Email)
 import Endpoint exposing (delete, get, post, put, requests)
 import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
@@ -173,4 +175,12 @@ denyRequest host requestId msg =
         { endpoint = Endpoint.requestsDeny host
         , body = jsonBody <| Request.toValue requestId
         , expect = expectWhatever msg
+        }
+
+
+getContacts : String -> (Result Error (List Contact) -> msg) -> Cmd msg
+getContacts host msg =
+    get
+        { endpoint = Endpoint.contacts host
+        , expect = expectJson msg (D.list Contact.decoder)
         }

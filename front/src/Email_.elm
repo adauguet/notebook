@@ -1,6 +1,7 @@
-module Email_ exposing (Email, encode, make, parser, raw)
+module Email_ exposing (Email, decoder, encode, make, parser, raw)
 
 import Email
+import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
 import Url.Parser.Query as Query
 
@@ -31,3 +32,17 @@ encode =
 parser : String -> Query.Parser (Maybe Email)
 parser =
     Query.string >> Query.map (Maybe.andThen <| make >> Result.toMaybe)
+
+
+decoder : Decoder Email
+decoder =
+    D.string
+        |> D.andThen
+            (\string ->
+                case make string of
+                    Ok email ->
+                        D.succeed email
+
+                    Err error ->
+                        D.fail <| "Could not decode email: " ++ error
+            )

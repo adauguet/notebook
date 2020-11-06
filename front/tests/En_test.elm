@@ -1,4 +1,4 @@
-module EnTest exposing (suite)
+module En_test exposing (suite)
 
 import Expect
 import Language exposing (Language(..))
