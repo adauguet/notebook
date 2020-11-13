@@ -3,25 +3,31 @@ module Profile exposing (Model, Msg, init, modal, update, view)
 import Api
 import Element
     exposing
-        ( Element
+        ( Attribute
+        , Element
         , alignBottom
         , alignRight
+        , centerX
+        , centerY
         , column
         , el
         , fill
         , height
         , none
         , paragraph
+        , px
         , row
         , spacing
         , text
         , width
         )
-import Element.Background as Background
+import Element.Border as Border
 import Element.Input as Input
 import Email
 import Host exposing (Host)
 import Http exposing (Error)
+import List.Extra as List
+import PhoneNumber
 import UI
 import UI.Color as UI
 import User exposing (User)
@@ -32,8 +38,8 @@ type alias Model =
     { host : Host
     , firstName : String
     , lastName : String
-    , email : String
-    , phoneNumber : String
+    , emails : List String
+    , phoneNumbers : List String
     , modal : Modal
     }
 
@@ -54,8 +60,8 @@ init host user =
     ( { host = host
       , firstName = user.firstName
       , lastName = user.lastName
-      , email = ""
-      , phoneNumber = ""
+      , emails = []
+      , phoneNumbers = []
       , modal = None
       }
     , Api.getUserDetails host GotUserDetails
@@ -66,14 +72,18 @@ type Msg
     = GotUserDetails (Result Error UserDetails)
     | DidInputFirstName String
     | DidInputLastName String
-    | DidInputEmail String
-    | DidInputPhoneNumber String
+    | DidInputEmail Int String
+    | DidInputPhoneNumber Int String
     | ClickedCancel
     | ClickedSaveChanges
     | ClickedDeleteAccount
     | DidUpdateUserDetails (Result Error ())
     | GotDeleteAccountMsg DeleteAccountMsg
     | DeleteAccountMsgClickedCancel
+    | ClickedDeleteEmail Int
+    | ClickedAddEmail
+    | ClickedDeletePhoneNumber Int
+    | ClickedAddPhoneNumber
 
 
 type DeleteAccountMsg
@@ -91,17 +101,17 @@ update msg model =
         DidInputLastName lastName ->
             ( { model | lastName = lastName }, Cmd.none )
 
-        DidInputEmail email ->
-            ( { model | email = email }, Cmd.none )
+        DidInputEmail index email ->
+            ( { model | emails = List.setAt index email model.emails }, Cmd.none )
 
-        DidInputPhoneNumber phoneNumber ->
-            ( { model | phoneNumber = phoneNumber }, Cmd.none )
+        DidInputPhoneNumber index phoneNumber ->
+            ( { model | phoneNumbers = List.setAt index phoneNumber model.phoneNumbers }, Cmd.none )
 
         ClickedCancel ->
             ( model, Cmd.none )
 
         ClickedSaveChanges ->
-            case UserDetails.make model.firstName model.lastName model.email model.phoneNumber of
+            case UserDetails.make model.firstName model.lastName model.emails model.phoneNumbers of
                 Ok details ->
                     ( model, Api.putUserDetails model.host details DidUpdateUserDetails )
 
@@ -115,13 +125,8 @@ update msg model =
             ( { model
                 | firstName = details.firstName
                 , lastName = details.lastName
-                , email =
-                    List.head details.emails
-                        |> Maybe.map Email.raw
-                        |> Maybe.withDefault ""
-                , phoneNumber =
-                    List.head details.phoneNumbers
-                        |> Maybe.withDefault ""
+                , emails = preventEmpty <| List.map Email.raw details.emails
+                , phoneNumbers = preventEmpty <| List.map PhoneNumber.raw details.phoneNumbers
               }
             , Cmd.none
             )
@@ -145,6 +150,28 @@ update msg model =
 
         DeleteAccountMsgClickedCancel ->
             ( { model | modal = None }, Cmd.none )
+
+        ClickedDeleteEmail index ->
+            ( { model | emails = List.removeAt index model.emails }, Cmd.none )
+
+        ClickedAddEmail ->
+            ( { model | emails = model.emails ++ [ "" ] }, Cmd.none )
+
+        ClickedDeletePhoneNumber index ->
+            ( { model | phoneNumbers = List.removeAt index model.phoneNumbers }, Cmd.none )
+
+        ClickedAddPhoneNumber ->
+            ( { model | phoneNumbers = model.phoneNumbers ++ [ "" ] }, Cmd.none )
+
+
+preventEmpty : List String -> List String
+preventEmpty list =
+    case list of
+        [] ->
+            [ "" ]
+
+        other ->
+            other
 
 
 updateDeleteAccount : DeleteAccountMsg -> DeleteAccountModel -> DeleteAccountModel
@@ -172,50 +199,130 @@ modal model =
 
 view : Model -> Element Msg
 view model =
+    let
+        rightColumnWidth =
+            100
+    in
     column [ spacing 20, height fill ]
-        [ row [ spacing 10 ]
-            [ Input.text []
-                { onChange = DidInputFirstName
-                , text = model.firstName
-                , placeholder = Nothing
-                , label = Input.labelAbove [] <| text "First name"
-                }
-            , Input.text []
-                { onChange = DidInputLastName
-                , text = model.lastName
-                , placeholder = Nothing
-                , label = Input.labelAbove [] <| text "Last name"
-                }
-            ]
-        , Input.text []
-            { onChange = DidInputEmail
-            , text = model.email
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Email"
-            }
-        , Input.text []
-            { onChange = DidInputPhoneNumber
-            , text = model.phoneNumber
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Phone number"
-            }
-        , el [ width fill ] <|
-            row [ alignRight ]
-                [ Input.button UI.textButtonAttributes
-                    { onPress = Just ClickedCancel
-                    , label = text "Cancel"
+        [ row [ width fill, spacing 10 ]
+            [ row [ width fill, spacing 10 ]
+                [ Input.text []
+                    { onChange = DidInputFirstName
+                    , text = model.firstName
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text "First name"
                     }
-                , Input.button UI.buttonAttributes
-                    { onPress = Just ClickedSaveChanges
-                    , label = text "Save"
+                , Input.text []
+                    { onChange = DidInputLastName
+                    , text = model.lastName
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text "Last name"
                     }
                 ]
+            , el [ width <| px rightColumnWidth ] none
+            ]
+        , column [ width fill, spacing 5 ]
+            [ text "Emails"
+            , column [ width fill, spacing 5 ]
+                (List.indexedMap
+                    (\index email ->
+                        row [ width fill, spacing 10 ]
+                            [ Input.text [ width fill ]
+                                { onChange = DidInputEmail index
+                                , text = email
+                                , placeholder = Nothing
+                                , label = Input.labelHidden "Email"
+                                }
+                            , if shouldDisplayAdd model.emails index then
+                                row [ width <| px rightColumnWidth, spacing 5 ]
+                                    [ Input.button actionButtonAttributes
+                                        { onPress = Just <| ClickedDeleteEmail index
+                                        , label = el [ centerX, centerY ] <| text "-"
+                                        }
+                                    , Input.button actionButtonAttributes
+                                        { onPress = Just ClickedAddEmail
+                                        , label = el [ centerX, centerY ] <| text "+"
+                                        }
+                                    ]
+
+                              else
+                                row [ width <| px rightColumnWidth ]
+                                    [ Input.button actionButtonAttributes
+                                        { onPress = Just <| ClickedDeleteEmail index
+                                        , label = el [ centerX, centerY ] <| text "-"
+                                        }
+                                    ]
+                            ]
+                    )
+                    model.emails
+                )
+            ]
+        , column [ width fill, spacing 5 ]
+            [ text "Phone numbers"
+            , column [ width fill, spacing 5 ]
+                (List.indexedMap
+                    (\index phoneNumber ->
+                        row [ width fill, spacing 10 ]
+                            [ Input.text [ width fill ]
+                                { onChange = DidInputPhoneNumber index
+                                , text = phoneNumber
+                                , placeholder = Nothing
+                                , label = Input.labelHidden "Phone number"
+                                }
+                            , if shouldDisplayAdd model.phoneNumbers index then
+                                row [ width <| px rightColumnWidth, spacing 5 ]
+                                    [ Input.button actionButtonAttributes
+                                        { onPress = Just <| ClickedDeletePhoneNumber index
+                                        , label = el [ centerX, centerY ] <| text "-"
+                                        }
+                                    , Input.button actionButtonAttributes
+                                        { onPress = Just ClickedAddPhoneNumber
+                                        , label = el [ centerX, centerY ] <| text "+"
+                                        }
+                                    ]
+
+                              else
+                                row [ width <| px rightColumnWidth, spacing 10 ]
+                                    [ Input.button actionButtonAttributes
+                                        { onPress = Just <| ClickedDeletePhoneNumber index
+                                        , label = el [ centerX, centerY ] <| text "-"
+                                        }
+                                    ]
+                            ]
+                    )
+                    model.phoneNumbers
+                )
+            ]
+        , row [ width fill, spacing 10 ]
+            [ el [ width fill ] <|
+                row [ alignRight, spacing 5 ]
+                    [ Input.button UI.textButtonAttributes
+                        { onPress = Just ClickedCancel
+                        , label = text "Cancel"
+                        }
+                    , Input.button UI.buttonAttributes
+                        { onPress = Just ClickedSaveChanges
+                        , label = text "Save"
+                        }
+                    ]
+            , el [ width <| px rightColumnWidth ] none
+            ]
         , el [ alignBottom ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just ClickedDeleteAccount
                 , label = text "Delete my account"
                 }
         ]
+
+
+actionButtonAttributes : List (Attribute msg)
+actionButtonAttributes =
+    [ Border.width 1, Border.rounded 100, width <| px 20, height <| px 20 ]
+
+
+shouldDisplayAdd : List String -> Int -> Bool
+shouldDisplayAdd strings index =
+    List.length strings == index + 1 && List.all (String.isEmpty >> not) strings
 
 
 deleteView : DeleteAccountModel -> Element Msg

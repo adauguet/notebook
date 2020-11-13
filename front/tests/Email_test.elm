@@ -41,9 +41,14 @@ suite =
                 Expect.equal
                     (runMap "person17@example.com")
                     (Err [ { col = 17, problem = UnexpectedChar, row = 1 } ])
-        , test "should fail if not dot in domain" <|
+        , test "should fail if domain does not contain a dot" <|
             \_ ->
                 Expect.equal
                     (runMap "dauguet.antoine@gmail")
                     (Err [ { col = 22, problem = UnexpectedChar, row = 1 } ])
+        , test "should fail if empty" <|
+            \_ ->
+                Expect.equal
+                    (runMap "")
+                    (Err [ { col = 1, problem = UnexpectedChar, row = 1 } ])
         ]

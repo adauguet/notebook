@@ -31,6 +31,7 @@ import Element.Input as Input
 import Email
 import Host exposing (Host)
 import Http exposing (Error)
+import PhoneNumber
 import UI
 
 
@@ -132,6 +133,7 @@ view model =
                         let
                             email =
                                 contact.phoneNumber
+                                    |> Maybe.map PhoneNumber.raw
                                     |> Maybe.withDefault ""
                         in
                         cell <| text email
@@ -180,6 +182,6 @@ detailsView details =
             ]
         , row [ spacing 10 ]
             [ el [ width <| px 150, alignTop ] <| text "Phone number"
-            , column [ spacing 10 ] <| List.map (\phoneNumber -> text phoneNumber) details.phoneNumbers
+            , column [ spacing 10 ] <| List.map (\phoneNumber -> text <| PhoneNumber.raw phoneNumber) details.phoneNumbers
             ]
         ]

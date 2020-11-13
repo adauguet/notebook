@@ -1,6 +1,6 @@
 module Home.Route exposing (Route(..), parser, toPieces)
 
-import Url.Parser exposing ((</>), Parser, int, map, oneOf, s, top)
+import Url.Parser exposing ((</>), Parser, map, oneOf, s, top)
 
 
 type Route

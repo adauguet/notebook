@@ -25,14 +25,21 @@ type alias UserDetails =
     }
 
 
-make : String -> String -> String -> String -> Result String UserDetails
-make firstName lastName emailStr phoneNumber =
-    case Email.make emailStr of
-        Ok email ->
-            Ok <| UserDetails firstName lastName [ email ] [ phoneNumber ]
+make : String -> String -> List String -> List String -> Result String UserDetails
+make firstName lastName emailStrings phoneNumberStrings =
+    let
+        filteredEmails =
+            List.filter (String.isEmpty >> not) emailStrings
 
-        Err error ->
-            Err <| "Could not make UserDetails: " ++ error
+        filteredPhoneNumbers =
+            List.filter (String.isEmpty >> not) phoneNumberStrings
+    in
+    case ( partition (List.map Email.make filteredEmails), partition (List.map PhoneNumber.make filteredPhoneNumbers) ) of
+        ( ( emails, [] ), ( phoneNumbers, [] ) ) ->
+            Ok <| UserDetails firstName lastName emails phoneNumbers
+
+        ( ( _, errors1 ), ( _, errors2 ) ) ->
+            Err <| "Could not make UserDetails: " ++ String.join ", " (errors1 ++ errors2)
 
 
 decoder : Decoder UserDetails
@@ -41,7 +48,7 @@ decoder =
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.required "emails" (D.list Email.decoder)
-        |> DP.required "phone_numbers" (D.list D.string)
+        |> DP.required "phone_numbers" (D.list PhoneNumber.decoder)
 
 
 toValue : UserDetails -> Value
@@ -50,5 +57,20 @@ toValue details =
         [ ( "first_name", E.string details.firstName )
         , ( "last_name", E.string details.lastName )
         , ( "emails", E.list Email.toValue details.emails )
-        , ( "phone_numbers", E.list E.string details.phoneNumbers )
+        , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
         ]
+
+
+partition : List (Result e a) -> ( List a, List e )
+partition rs =
+    List.foldr
+        (\r ( succ, err ) ->
+            case r of
+                Ok v ->
+                    ( v :: succ, err )
+
+                Err v ->
+                    ( succ, v :: err )
+        )
+        ( [], [] )
+        rs

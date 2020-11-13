@@ -26,4 +26,4 @@ decoder =
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.required "email" (D.maybe Email.decoder)
-        |> DP.required "phone_number" (D.maybe D.string)
+        |> DP.required "phone_number" (D.maybe PhoneNumber.decoder)
