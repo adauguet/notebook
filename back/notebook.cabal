@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: f2e49663ca7e478e6eebc0c8b9972581858119e2ad3a55d2195c381725ce21bb
+-- hash: 439921a3678c975966ca1dcd1555348cae116d074c8962afec56bd9153266d82
 
 name:           notebook
 version:        0.1.0.0
@@ -30,12 +30,15 @@ library
       Config
       Domain.Auth
       Domain.Contact
-      Domain.Foo
+      Domain.ContactDetails
       Domain.Person
+      Domain.PhoneNumber
       Domain.Request
       Domain.Service
       Domain.Types
       Domain.User
+      Domain.UserDetails
+      Domain.UserId
       Lib
       Log
       PostgreSQL.Auth

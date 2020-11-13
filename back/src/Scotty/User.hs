@@ -1,7 +1,4 @@
-module Scotty.User
-  ( getCurrentUser,
-  )
-where
+module Scotty.User where
 
 import ClassyPrelude
 import qualified Domain.Types as D
@@ -10,10 +7,10 @@ import Network.HTTP.Types.Status
 import Scotty.Helpers
 import Web.Scotty.Trans
 
-getCurrentUser :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
-getCurrentUser = do
+getUserDetails :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+getUserDetails = do
   (userId, _) <- requestSession
-  res <- lift $ D.getUser userId
+  res <- lift $ D.getUserDetails userId
   case res of
     Left _ -> do
       lift $ $(logTM) InfoS "Could not get user"
@@ -21,3 +18,14 @@ getCurrentUser = do
     Right user -> do
       status status200
       json user
+
+putUserDetails :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+putUserDetails = do
+  (userId, _) <- requestSession
+  details <- parse'
+  res <- lift $ D.setUserDetails userId details
+  case res of
+    Left err ->
+      lift $ $(logTM) WarningS $ "Could not update user: " <> ls err
+    Right _ ->
+      status' status200

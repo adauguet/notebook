@@ -66,8 +66,8 @@ setEmailVerified email vCode = do
     Right _ ->
       return $ Left $ D.EmailVerificationErrorInvalidEmail
 
-findUserByAuth :: PG r m => D.Auth -> m (Maybe (D.UserId, D.User, Bool))
-findUserByAuth (D.Auth email password) = do
+getUserByAuth :: PG r m => D.Auth -> m (Maybe (D.UserId, D.User, Bool))
+getUserByAuth (D.Auth email password) = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
       q = [sql|SELECT id, first_name, last_name, is_email_verified FROM users WHERE email = ? AND password = ?|]

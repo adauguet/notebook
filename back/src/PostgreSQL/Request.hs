@@ -22,47 +22,46 @@ insertRequest (D.UserId userId) (D.UserId receipientId) = do
     _ ->
       return $ Left D.RequestError
 
-getPendingSentRequests :: PG r m => D.UserId -> m [D.Request]
+getPendingSentRequests :: PG r m => D.UserId -> m [D.SentRequest]
 getPendingSentRequests (D.UserId userId) = do
-  res <- withConn $ \connection ->
-    query
-      connection
-      [sql| SELECT
+  do
+    withConn $ \connection ->
+      query
+        connection
+        [sql| SELECT
               requests.id,
               first_name,
               last_name,
               created_at,
-              accepted_at,
-              denied_at
+              accepted_at
             FROM requests, users
             WHERE sender_id = ?
               AND accepted_at IS NULL
               AND denied_at IS NULL
               AND recipient_id = users.id
       |]
-      (Only userId)
-  return res
+        (Only userId)
 
-getPendingReceivedRequests :: PG r m => D.UserId -> m [D.Request]
+getPendingReceivedRequests :: PG r m => D.UserId -> m [D.ReceivedRequest]
 getPendingReceivedRequests (D.UserId userId) = do
-  res <- withConn $ \connection ->
-    query
-      connection
-      [sql| SELECT
+  do
+    withConn $ \connection ->
+      query
+        connection
+        [sql| SELECT
               requests.id,
               first_name,
               last_name,
               created_at,
-              accepted_at,
-              denied_at
+              denied_at,
+              accepted_at
             FROM requests, users
             WHERE recipient_id = ?
               AND accepted_at IS NULL
               AND denied_at IS NULL
               AND sender_id = users.id
       |]
-      (Only userId)
-  return res
+        (Only userId)
 
 updateRequestAccepted :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
 updateRequestAccepted (D.UserId userId) (D.RequestId requestId) = do

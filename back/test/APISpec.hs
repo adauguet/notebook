@@ -37,7 +37,16 @@ spec = do
             }
     with (app successFixture) $ do
       it "should accept correct JSON" $
-        post "/account" [json|{"email":"person19@example.com","password":"abcdefghijklmnopqrstuvwxyz","first_name":"First","last_name":"LAST"}|]
+        post
+          "/account"
+          [json|{
+            "email":"person19@example.com",
+            "password":"abcdefghijklmnopqrstuvwxyz",
+            "first_name":"First",
+            "last_name":"LAST",
+            "emails":[],
+            "phone_numbers":[]
+          }|]
           `shouldRespondWith` 200
 
 data AuthServiceFixture m = Fixture
@@ -49,11 +58,11 @@ data AuthServiceFixture m = Fixture
     _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
     _resetPassword :: D.Email -> D.Password -> D.ResetToken -> m (Either D.ResetPasswordError ()),
-    _getPersons :: D.UserId -> m (Either () [D.Person]),
-    _getUser :: D.UserId -> m (Either () D.User),
+    _getPersons :: D.UserId -> m [D.Person],
+    _getUserDetails :: D.UserId -> m (Either () D.UserDetails),
     _createRequest :: D.UserId -> D.UserId -> m (Either D.RequestError ()),
-    _fetchAllRequestsBy :: D.UserId -> m [D.Request],
-    _fetchAllRequestsReceived :: D.UserId -> m [D.Request]
+    _fetchAllRequestsSent :: D.UserId -> m [D.SentRequest],
+    _fetchAllRequestsReceived :: D.UserId -> m [D.ReceivedRequest]
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -68,9 +77,9 @@ emptyFixture =
       _forgotPassword = const unimplemented,
       _resetPassword = const unimplemented,
       _getPersons = unimplemented,
-      _getUser = const unimplemented,
+      _getUserDetails = const unimplemented,
       _createRequest = const unimplemented,
-      _fetchAllRequestsBy = const unimplemented,
+      _fetchAllRequestsSent = const unimplemented,
       _fetchAllRequestsReceived = const unimplemented
     }
 
@@ -95,9 +104,9 @@ instance D.AuthService App where
   forgotPassword = dispatch1 _forgotPassword
   resetPassword = dispatch3 _resetPassword
   getPersons = dispatch1 _getPersons
-  getUser = dispatch1 _getUser
+  getUserDetails = dispatch1 _getUserDetails
   createRequest = dispatch2 _createRequest
-  fetchAllRequestsBy = dispatch1 _fetchAllRequestsBy
+  fetchAllRequestsSent = dispatch1 _fetchAllRequestsSent
   fetchAllRequestsReceived = dispatch1 _fetchAllRequestsReceived
 
 testConfig :: API.Config

@@ -4,41 +4,32 @@ import ClassyPrelude
 import Database.PostgreSQL.Simple
 import Database.PostgreSQL.Simple.SqlQQ
 import Domain.Types
-import Katip
 import PostgreSQL.Common
 
-selectPersons :: PG r m => UserId -> m (Either () [Person])
+selectPersons :: PG r m => UserId -> m [Person]
 selectPersons (UserId userId) = do
-  result <- withConn $ \connection -> try $ query connection q (Only userId)
-  case result of
-    Left (e :: SomeException) -> do
-      $(logTM) InfoS $ "Could not execute query: " <> ls (show e)
-      return $ Left ()
-    Right users ->
-      return $ Right users
+  do withConn $ \connection -> query connection q (Only userId)
   where
     q =
       [sql|
         SELECT
-          persons.id,
-          persons.first_name,
-          persons.last_name,
-          requests_sent.created_at AS request_sent_at,
-          requests_received.created_at AS request_received_at,
-
-          -- keep only one accepted_at
-          CASE
-            WHEN requests_sent.accepted_at IS NOT NULL
-            THEN requests_sent.accepted_at
-            ELSE requests_received.accepted_at
-          END request_accepted_at
-        FROM users persons
-        LEFT JOIN requests requests_sent ON persons.id = requests_sent.recipient_id
-        LEFT JOIN requests requests_received ON persons.id = requests_received.sender_id
+          users.id,
+          users.first_name,
+          users.last_name,
+          sent_requests.id,
+          sent_requests.created_at,
+          sent_requests.accepted_at,
+          received_requests.id,
+          received_requests.created_at,
+          received_requests.accepted_at,
+          received_requests.denied_at
+        FROM users
+        LEFT JOIN requests sent_requests ON users.id = sent_requests.recipient_id
+        LEFT JOIN requests received_requests ON users.id = received_requests.sender_id
 
         -- hide people denied by the user
         -- do not hide people that have denied the user
-        WHERE requests_received.denied_at IS NULL
-          AND persons.id != ?
-        ORDER BY persons.last_name, persons.first_name
+        WHERE received_requests.denied_at IS NULL
+          AND users.id != ?
+        ORDER BY users.last_name, users.first_name
       |]

@@ -43,18 +43,22 @@ instance AuthService App where
   forgotPassword = D.forgotPassword
   resetPassword = D.resetPassword
   getPersons = D.getPersons
-  getUser = D.getUser
+
+  getUserDetails = D.getUserDetails
+  setUserDetails = D.setUserDetails
+
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
   fetchAllRequestsReceived = D.fetchAllRequestsReceived
   setRequestAccepted = D.setRequestAccepted
   setRequestDenied = D.setRequestDenied
   fetchContacts = D.fetchContacts
+  fetchContactDetails = D.fetchContactDetails
 
 instance AuthRepo App where
   insertUser = PG.insertUser
   setEmailVerified = PG.setEmailVerified
-  findUserByAuth = PG.findUserByAuth
+  getUserByAuth = PG.getUserByAuth
   deleteAuth = PG.deleteAuth
   updatePassword = PG.updatePassword
 
@@ -74,7 +78,8 @@ instance ResetPasswordRepo App where
 
 instance UserRepo App where
   selectPersons = PG.selectPersons
-  selectUser = PG.selectUser
+  selectUserDetails = PG.selectUserDetails
+  updateUserDetails = PG.updateUserDetails
 
 instance RequestRepo App where
   insertRequest = PG.insertRequest
@@ -85,6 +90,7 @@ instance RequestRepo App where
 
 instance ContactRepo App where
   getContacts = PG.getContacts
+  getContactDetails = PG.getContactDetails
 
 main :: IO ()
 main = do
@@ -95,11 +101,3 @@ main = do
         let state = (pgState, configSendGrid config, redisState, configScotty config)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main (configScotty config) runner
-
--- runKatip :: IO ()
--- runKatip = withKatip "test" $ \le -> runKatipContextT le () mempty logSomething
-
--- logSomething :: (KatipContext m) => m ()
--- logSomething = do
---   $(logTM) InfoS "Log in no namespace"
---   $(logTM) WarningS "Log a warning"

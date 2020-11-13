@@ -49,22 +49,22 @@ spec = do
     it "should fail if the auth is incorrect" $ do
       let fixture =
             emptyFixture
-              { _findUserByAuth = \_ -> return Nothing
+              { _getUserByAuth = \_ -> return Nothing
               }
       runApp fixture (login auth) `shouldReturn` Left LoginErrorInvalidAuth
     it "should fail if the email has not been verified" $ do
       let fixture =
             emptyFixture
-              { _findUserByAuth = \_ -> return $ Just (UserId 1, User "Edouard" "PHILIPPE", False)
+              { _getUserByAuth = \_ -> return $ Just (UserId 1, user, False)
               }
       runApp fixture (login auth) `shouldReturn` Left LoginErrorEmailNotVerified
     it "should return a session if the login is successful" $ do
       let fixture =
             emptyFixture
-              { _findUserByAuth = \_ -> return $ Just (UserId 1, User "Edouard" "PHILIPPE", True),
+              { _getUserByAuth = \_ -> return $ Just (UserId 1, user, True),
                 _newSession = \_ _ -> return $ Just (SessionId "sId")
               }
-      runApp fixture (login auth) `shouldReturn` Right (UserId 1, User "Edouard" "PHILIPPE", SessionId "sId")
+      runApp fixture (login auth) `shouldReturn` Right (UserId 1, User "Antoine" "DAUGUET", SessionId "sId")
 
 runApp :: Fixture IO -> App a -> IO a
 runApp fixture action = do
@@ -73,7 +73,7 @@ runApp fixture action = do
 data Fixture m = Fixture
   { _insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode),
     _setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ()),
-    _findUserByAuth :: Auth -> m (Maybe (UserId, User, Bool)),
+    _getUserByAuth :: Auth -> m (Maybe (UserId, User, Bool)),
     _deleteAuth :: Auth -> m (Either AccountDeletionError ()),
     _updatePassword :: Email -> Password -> m (Either ResetPasswordError ()),
     _notifyEmailVerification :: Email -> VerificationCode -> m (),
@@ -88,7 +88,7 @@ emptyFixture =
   Fixture
     { _insertUser = const unimplemented,
       _setEmailVerified = const unimplemented,
-      _findUserByAuth = const unimplemented,
+      _getUserByAuth = const unimplemented,
       _deleteAuth = const unimplemented,
       _updatePassword = const unimplemented,
       _notifyEmailVerification = const unimplemented,
@@ -106,7 +106,7 @@ newtype App a = App
 instance AuthRepo App where
   insertUser = dispatch2 _insertUser
   setEmailVerified = dispatch2 _setEmailVerified
-  findUserByAuth = dispatch1 _findUserByAuth
+  getUserByAuth = dispatch1 _getUserByAuth
   deleteAuth = dispatch1 _deleteAuth
   updatePassword = dispatch2 _updatePassword
 

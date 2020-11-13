@@ -19,7 +19,7 @@ create = do
       lift $ $(logTM) InfoS $ "Error unknown" <> ls (show e)
       status' status500
     Left D.RegistrationErrorEmailTaken -> do
-      lift $ $(logTM) InfoS $ "Email taken"
+      lift $ $(logTM) InfoS "Email taken"
       status' status403
     Left (D.RegistrationErrorSqlError err) -> do
       lift $ $(logTM) WarningS $ "Coult not register user: " <> ls err

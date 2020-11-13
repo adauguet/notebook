@@ -6,6 +6,8 @@ import Data.Aeson
 import Data.Aeson.Casing
 import Data.Aeson.Types (Parser, prependFailure, typeMismatch)
 import Database.PostgreSQL.Simple.FromField
+import Database.PostgreSQL.Simple.FromRow
+import Database.PostgreSQL.Simple.ToField
 import Database.PostgreSQL.Simple.TypeInfo.Static
 import Text.Regex.PCRE.Heavy
 
@@ -21,7 +23,10 @@ instance ToJSON Auth where
 instance FromJSON Auth where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
-newtype Email = Email {rawEmail :: Text} deriving (Show, Eq, Ord, ToJSON)
+newtype Email = Email {rawEmail :: Text}
+  deriving (Show, Eq, Ord, ToJSON, Generic)
+
+instance FromRow Email
 
 instance FromField Email where
   fromField f mdata =
@@ -37,8 +42,11 @@ instance FromField Email where
             Right email ->
               return email
 
+instance ToField Email where
+  toField email = Escape $ encodeUtf8 $ rawEmail email
+
 instance FromJSON Email where
-  parseJSON (String s) = return s >>= withSmartConstructor mkEmail
+  parseJSON (String s) = withSmartConstructor mkEmail s
   parseJSON invalid = prependFailure "parsing Email failed, " (typeMismatch "String" invalid)
 
 mkEmail :: Text -> Either Text Email
@@ -50,7 +58,7 @@ mkEmail val =
 newtype Password = Password {rawPassword :: Text} deriving (Show, Eq, ToJSON)
 
 instance FromJSON Password where
-  parseJSON (String s) = return s >>= withSmartConstructor mkPassword
+  parseJSON (String s) = withSmartConstructor mkPassword s
   parseJSON invalid = prependFailure "parsing Password failed, " (typeMismatch "String" invalid)
 
 mkPassword :: Text -> Either Text Password

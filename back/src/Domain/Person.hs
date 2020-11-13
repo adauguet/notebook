@@ -3,34 +3,48 @@ module Domain.Person where
 import ClassyPrelude
 import Data.Aeson
 import Data.Aeson.Casing
-import Data.Time.Clock.POSIX
-import Database.PostgreSQL.Simple
 import Database.PostgreSQL.Simple.FromRow
-import Domain.User
+import Domain.Request
+import Domain.UserId
 
 data Person = Person
   { personId :: UserId,
-    personFirstName :: String,
-    personLastName :: String,
-    personRequestSentAt :: Maybe UTCTime,
-    personRequestReceivedAt :: Maybe UTCTime,
-    personRequestAcceptedAt :: Maybe UTCTime
+    personFirstName :: Text,
+    personLastName :: Text,
+    personRequest :: Maybe Request
   }
   deriving (Show, Eq, Generic)
 
 instance ToJSON Person where
-  toJSON (Person pId firstName lastName mSentAt mReceivedAt mAcceptedAt) =
+  toJSON (Person pId firstName lastName mRequest) =
     object
       [ "id" .= pId,
         "first_name" .= firstName,
         "last_name" .= lastName,
-        "request_sent_at" .= fmap utcTimeToPOSIXSeconds mSentAt,
-        "request_received_at" .= fmap utcTimeToPOSIXSeconds mReceivedAt,
-        "request_accepted_at" .= fmap utcTimeToPOSIXSeconds mAcceptedAt
+        "request" .= toJSON mRequest
       ]
 
 instance FromJSON Person where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance FromRow Person where
-  fromRow = Person <$> field <*> field <*> field <*> field <*> field <*> field
+  fromRow = do
+    pId <- field
+    firstName <- field
+    lastName <- field
+    mSRId <- field
+    mSRSentAt <- field
+    mSRAcceptedAt <- field
+    mRRId <- field
+    mRReceivedAt <- field
+    mRRAcceptedAt <- field
+    mRRDeniedAt <- field
+    case (mSRId, mSRSentAt, mRRId, mRReceivedAt) of
+      (Just rId, Just sentAt, Nothing, Nothing) ->
+        let sentRequest = SentRequest rId firstName lastName sentAt mSRAcceptedAt
+         in return $ Person pId firstName lastName (Just $ Sent sentRequest)
+      (Nothing, Nothing, Just rId, Just receivedAt) ->
+        let receivedRequest = ReceivedRequest rId firstName lastName receivedAt mRRDeniedAt mRRAcceptedAt
+         in return $ Person pId firstName lastName (Just $ Received receivedRequest)
+      _ ->
+        return $ Person pId firstName lastName Nothing

@@ -46,7 +46,8 @@ routes conf = do
   post "/login/forgot" Login.forgot
   post "/login/reset" Login.resetPassword
 
-  get "/user" User.getCurrentUser
+  get "/user" User.getUserDetails
+  put "/user" User.putUserDetails
 
   get "/persons" Person.getAll
 
@@ -56,4 +57,5 @@ routes conf = do
   put "/requests/accept" Request.accept
   put "/requests/deny" Request.deny
 
-  get "/contacts" Contact.fetchAccepted -- contacts
+  get "/contacts" Contact.fetchAll
+  get "/contacts/:id" Contact.fetch

@@ -23,6 +23,20 @@ CREATE TABLE requests (
     UNIQUE (sender_id, recipient_id)
 );
 
+CREATE TABLE emails (
+    id bigserial PRIMARY KEY NOT NULL,
+    user_id bigint NOT NULL,
+    email text NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE phone_numbers (
+    id bigserial PRIMARY KEY NOT NULL,
+    user_id bigint NOT NULL,
+    phone_number text NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE TABLE addresses (
     id bigserial PRIMARY KEY NOT NULL,
     user_id bigint NOT NULL,
@@ -35,19 +49,23 @@ CREATE TABLE addresses (
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
-CREATE TABLE email_addresses (
-    id bigserial PRIMARY KEY NOT NULL,
-    user_id bigint NOT NULL,
-    email_address text,
-    label text,
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-);
-
-CREATE TABLE phone_number (
-    id bigserial PRIMARY KEY NOT NULL,
-    user_id bigint NOT NULL,
-    phone_number text,
-    label text,
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-);
+-- This view is designed to simplify requests on table 'requests'.
+-- For example when you want to request all contacts from a given user_id.
+-- SELECT * FROM contacts_view WHERE user_id = ?
+CREATE VIEW contacts_view AS
+SELECT
+    sender_id AS user_id,
+    recipient_id AS contact_id
+FROM
+    requests
+WHERE
+    accepted_at IS NOT NULL
+UNION
+SELECT
+    recipient_id AS user_id,
+    sender_id AS contact_id
+FROM
+    requests
+WHERE
+    accepted_at IS NOT NULL;
 

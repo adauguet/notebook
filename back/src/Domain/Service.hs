@@ -14,7 +14,7 @@ verifyEmail = setEmailVerified
 
 login :: (AuthRepo m, SessionRepo m) => Auth -> m (Either LoginError (UserId, User, SessionId))
 login auth = do
-  result <- findUserByAuth auth
+  result <- getUserByAuth auth
   case result of
     Nothing ->
       return $ Left LoginErrorInvalidAuth
@@ -34,7 +34,7 @@ connect userId sessionId = do
   case res of
     Just user ->
       return $ Right user
-    Nothing ->
+    _ ->
       return $ Left ConnectionErrorInvalidSessionId
 
 deleteAccount :: (AuthRepo m, SessionRepo m) => UserId -> Auth -> m (Either AccountDeletionError ())
@@ -88,19 +88,22 @@ resetPassword email password token = do
           return res''
     else return $ Left ResetPasswordErrorInvalidToken
 
-getPersons :: (UserRepo m) => UserId -> m (Either () [Person])
+getPersons :: (UserRepo m) => UserId -> m [Person]
 getPersons = selectPersons
 
-getUser :: (UserRepo m) => UserId -> m (Either () User)
-getUser = selectUser
+getUserDetails :: (UserRepo m) => UserId -> m (Either () UserDetails)
+getUserDetails = selectUserDetails
+
+setUserDetails :: (UserRepo m) => UserId -> UserDetails -> m (Either Text ())
+setUserDetails = updateUserDetails
 
 createRequest :: (RequestRepo m) => UserId -> UserId -> m (Either RequestError ())
 createRequest = insertRequest
 
-fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [Request]
+fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [SentRequest]
 fetchAllRequestsSent = getPendingSentRequests
 
-fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [Request]
+fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [ReceivedRequest]
 fetchAllRequestsReceived = getPendingReceivedRequests
 
 setRequestAccepted :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
@@ -111,3 +114,6 @@ setRequestDenied = updateRequestDenied
 
 fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
 fetchContacts = getContacts
+
+fetchContactDetails :: (ContactRepo m) => UserId -> ContactId -> m (Either Text ContactDetails)
+fetchContactDetails = getContactDetails

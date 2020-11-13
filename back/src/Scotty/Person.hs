@@ -10,11 +10,6 @@ import Web.Scotty.Trans
 getAll :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 getAll = do
   (userId, _) <- requestSession
-  res <- lift $ D.getPersons userId
-  case res of
-    Left _ -> do
-      lift $ $(logTM) WarningS "Could not get persons"
-      status' status500
-    Right persons -> do
-      status status200
-      json persons
+  persons <- lift $ D.getPersons userId
+  status status200
+  json persons

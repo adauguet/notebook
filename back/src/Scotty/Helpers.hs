@@ -25,10 +25,9 @@ parseEmail = do
     Right email ->
       return email
 
-parse' :: (ScottyError e, MonadIO m, FromJSON a, KatipContext m) => ActionT e m a
+parse' :: (ScottyError e, FromJSON a, KatipContext m) => ActionT e m a
 parse' = do
-  result <- rescueTo400 jsonData
-  return result
+  do rescueTo400 jsonData
 
 rescueTo400 :: (ScottyError e, MonadIO m, KatipContext m) => ActionT e m a -> ActionT e m a
 rescueTo400 action =
@@ -41,7 +40,7 @@ rescueTo400 action =
 
 requestSession :: (MonadIO m, KatipContext m) => ActionT LText m (D.UserId, D.SessionId)
 requestSession = do
-  userId <- getCookieParse "id" read'
+  userId <- getCookieParse "user_id" read'
   sId <- getCookie' "session_id"
   return (D.UserId userId, D.SessionId sId)
 
@@ -84,12 +83,10 @@ getCookieParse key parse = do
       status' status400
 
 expireCookie :: (Monad m, ScottyError e) => Text -> Text -> Bool -> ActionT e m ()
-expireCookie name value secure =
-  setCookie' name value Nothing secure
+expireCookie name value = setCookie' name value Nothing
 
 setCookie'' :: (Monad m, ScottyError e) => Text -> Text -> DiffTime -> Bool -> ActionT e m ()
-setCookie'' name value age secure =
-  setCookie' name value (Just age) secure
+setCookie'' name value age = setCookie' name value (Just age)
 
 setCookie' :: (Monad m, ScottyError e) => Text -> Text -> Maybe DiffTime -> Bool -> ActionT e m ()
 setCookie' name value maxAge secure =

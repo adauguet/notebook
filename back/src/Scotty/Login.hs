@@ -15,24 +15,22 @@ login conf = do
   res <- lift $ D.login auth
   case res of
     Left D.LoginErrorInvalidAuth -> do
-      lift $ $(logTM) InfoS $ "Could not login: invalid auth"
+      lift $ $(logTM) InfoS "Could not login: invalid auth"
       status' status400
     Left D.LoginErrorEmailNotVerified -> do
-      lift $ $(logTM) InfoS $ "Could not login: email not verified"
+      lift $ $(logTM) InfoS "Could not login: email not verified"
       status' status403
     Right (D.UserId userId, user, D.SessionId sessionId) -> do
-      let secure = (configSecure conf)
-          email = D.rawEmail $ D.authEmail auth
-      setCookie'' "id" (tshow userId) 3600 secure
-      setCookie'' "email" email 3600 secure
+      let secure = configSecure conf
+      setCookie'' "user_id" (tshow userId) 3600 secure
       setCookie'' "session_id" sessionId 3600 secure
       status status200
       json user
 
 connect :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 connect = do
-  (email, sessionId) <- requestSession
-  res <- lift $ D.connect email sessionId
+  (userId, sessionId) <- requestSession
+  res <- lift $ D.connect userId sessionId
   case res of
     Left D.ConnectionErrorInvalidSessionId -> do
       lift $ $(logTM) InfoS "Could not connect: invalid session ID"
@@ -46,7 +44,7 @@ logout conf = do
   (D.UserId userId, D.SessionId sId) <- requestSession
   res <- lift $ D.logout (D.UserId userId) (D.SessionId sId)
   let secure = configSecure conf
-  expireCookie "id" (tshow userId) secure
+  expireCookie "user_id" (tshow userId) secure
   expireCookie "session_id" sId secure
   case res of
     Left D.LogoutErrorInvalidSession -> do

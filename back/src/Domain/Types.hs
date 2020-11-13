@@ -5,6 +5,10 @@ module Domain.Types
     module Domain.User,
     module Domain.Auth,
     module Domain.Contact,
+    module Domain.PhoneNumber,
+    module Domain.UserId,
+    module Domain.UserDetails,
+    module Domain.ContactDetails,
   )
 where
 
@@ -12,9 +16,13 @@ import ClassyPrelude
 import Data.Aeson
 import Domain.Auth
 import Domain.Contact
+import Domain.ContactDetails
 import Domain.Person
+import Domain.PhoneNumber
 import Domain.Request
 import Domain.User
+import Domain.UserDetails
+import Domain.UserId
 
 newtype SessionId = SessionId Text deriving (Show, Eq, ToJSON)
 
@@ -33,19 +41,23 @@ class (Monad m) => AuthService m where
   logout :: UserId -> SessionId -> m (Either LogoutError ())
   forgotPassword :: Email -> m (Either ForgotPasswordError ())
   resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
-  getPersons :: UserId -> m (Either () [Person])
-  getUser :: UserId -> m (Either () User)
+  getPersons :: UserId -> m [Person]
+
+  getUserDetails :: UserId -> m (Either () UserDetails)
+  setUserDetails :: UserId -> UserDetails -> m (Either Text ())
+
   createRequest :: UserId -> UserId -> m (Either RequestError ())
-  fetchAllRequestsSent :: UserId -> m [Request]
-  fetchAllRequestsReceived :: UserId -> m [Request]
+  fetchAllRequestsSent :: UserId -> m [SentRequest]
+  fetchAllRequestsReceived :: UserId -> m [ReceivedRequest]
   setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
   setRequestDenied :: UserId -> RequestId -> m (Either Text ())
   fetchContacts :: UserId -> m [Contact]
+  fetchContactDetails :: UserId -> ContactId -> m (Either Text ContactDetails)
 
 class (Monad m) => AuthRepo m where
   insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode)
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  findUserByAuth :: Auth -> m (Maybe (UserId, User, Bool))
+  getUserByAuth :: Auth -> m (Maybe (UserId, User, Bool))
   deleteAuth :: Auth -> m (Either AccountDeletionError ())
   updatePassword :: Email -> Password -> m (Either ResetPasswordError ())
 
@@ -64,18 +76,20 @@ class (Monad m) => ResetPasswordRepo m where
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 class (Monad m) => UserRepo m where
-  selectPersons :: UserId -> m (Either () [Person])
-  selectUser :: UserId -> m (Either () User)
+  selectPersons :: UserId -> m [Person]
+  selectUserDetails :: UserId -> m (Either () UserDetails)
+  updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
 
 class (Monad m) => RequestRepo m where
   insertRequest :: UserId -> UserId -> m (Either RequestError ())
-  getPendingSentRequests :: UserId -> m [Request]
-  getPendingReceivedRequests :: UserId -> m [Request]
+  getPendingSentRequests :: UserId -> m [SentRequest]
+  getPendingReceivedRequests :: UserId -> m [ReceivedRequest]
   updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
   updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]
+  getContactDetails :: UserId -> ContactId -> m (Either Text ContactDetails)
 
 -- Errors
 

@@ -20,3 +20,8 @@ withConn :: PG r m => (Connection -> IO a) -> m a
 withConn action = do
   connection <- asks getter
   liftIO $ action connection
+
+withTrans :: PG r m => (Connection -> IO a) -> m a
+withTrans action = do
+  connection <- asks getter
+  liftIO $ withTransaction connection $ action connection
