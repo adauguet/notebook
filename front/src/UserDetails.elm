@@ -1,5 +1,6 @@
 module UserDetails exposing (UserDetails, decoder, make, toValue)
 
+import Address exposing (Address)
 import Email exposing (Email)
 import FirstName exposing (FirstName)
 import Json.Decode as D exposing (Decoder)
@@ -22,11 +23,12 @@ type alias UserDetails =
     , lastName : LastName
     , emails : List Email
     , phoneNumbers : List PhoneNumber
+    , addresses : List Address
     }
 
 
-make : String -> String -> List String -> List String -> Result String UserDetails
-make firstName lastName emailStrings phoneNumberStrings =
+make : String -> String -> List String -> List String -> List Address -> Result String UserDetails
+make firstName lastName emailStrings phoneNumberStrings addresses =
     let
         filteredEmails =
             List.filter (String.isEmpty >> not) emailStrings
@@ -36,7 +38,7 @@ make firstName lastName emailStrings phoneNumberStrings =
     in
     case ( partition (List.map Email.make filteredEmails), partition (List.map PhoneNumber.make filteredPhoneNumbers) ) of
         ( ( emails, [] ), ( phoneNumbers, [] ) ) ->
-            Ok <| UserDetails firstName lastName emails phoneNumbers
+            Ok <| UserDetails firstName lastName emails phoneNumbers addresses
 
         ( ( _, errors1 ), ( _, errors2 ) ) ->
             Err <| "Could not make UserDetails: " ++ String.join ", " (errors1 ++ errors2)
@@ -49,6 +51,7 @@ decoder =
         |> DP.required "last_name" D.string
         |> DP.required "emails" (D.list Email.decoder)
         |> DP.required "phone_numbers" (D.list PhoneNumber.decoder)
+        |> DP.required "addresses" (D.list Address.decoder)
 
 
 toValue : UserDetails -> Value
@@ -58,6 +61,7 @@ toValue details =
         , ( "last_name", E.string details.lastName )
         , ( "emails", E.list Email.toValue details.emails )
         , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
+        , ( "addresses", E.list Address.toValue details.addresses )
         ]
 
 

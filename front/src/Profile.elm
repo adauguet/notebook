@@ -1,5 +1,6 @@
 module Profile exposing (Model, Msg, init, modal, update, view)
 
+import Address exposing (Address)
 import Api
 import Element
     exposing
@@ -25,6 +26,7 @@ import Element.Border as Border
 import Element.Input as Input
 import Email
 import Host exposing (Host)
+import Html exposing (details)
 import Http exposing (Error)
 import List.Extra as List
 import PhoneNumber
@@ -40,6 +42,7 @@ type alias Model =
     , lastName : String
     , emails : List String
     , phoneNumbers : List String
+    , addresses : List Address
     , modal : Modal
     }
 
@@ -62,6 +65,7 @@ init host user =
       , lastName = user.lastName
       , emails = []
       , phoneNumbers = []
+      , addresses = [ Address "" "" "" "" "" ]
       , modal = None
       }
     , Api.getUserDetails host GotUserDetails
@@ -84,6 +88,11 @@ type Msg
     | ClickedAddEmail
     | ClickedDeletePhoneNumber Int
     | ClickedAddPhoneNumber
+    | DidInputStreet Int Address String
+    | DidInputStreetLine2 Int Address String
+    | DidInputPostalCode Int Address String
+    | DidInputCity Int Address String
+    | DidInputCountry Int Address String
 
 
 type DeleteAccountMsg
@@ -111,7 +120,7 @@ update msg model =
             ( model, Cmd.none )
 
         ClickedSaveChanges ->
-            case UserDetails.make model.firstName model.lastName model.emails model.phoneNumbers of
+            case UserDetails.make model.firstName model.lastName model.emails model.phoneNumbers model.addresses of
                 Ok details ->
                     ( model, Api.putUserDetails model.host details DidUpdateUserDetails )
 
@@ -127,6 +136,7 @@ update msg model =
                 , lastName = details.lastName
                 , emails = preventEmpty <| List.map Email.raw details.emails
                 , phoneNumbers = preventEmpty <| List.map PhoneNumber.raw details.phoneNumbers
+                , addresses = details.addresses
               }
             , Cmd.none
             )
@@ -162,6 +172,21 @@ update msg model =
 
         ClickedAddPhoneNumber ->
             ( { model | phoneNumbers = model.phoneNumbers ++ [ "" ] }, Cmd.none )
+
+        DidInputStreet index address street ->
+            ( { model | addresses = List.setAt index { address | street = street } model.addresses }, Cmd.none )
+
+        DidInputStreetLine2 index address streetLine2 ->
+            ( { model | addresses = List.setAt index { address | streetLine2 = streetLine2 } model.addresses }, Cmd.none )
+
+        DidInputPostalCode index address postalCode ->
+            ( { model | addresses = List.setAt index { address | postalCode = postalCode } model.addresses }, Cmd.none )
+
+        DidInputCity index address city ->
+            ( { model | addresses = List.setAt index { address | city = city } model.addresses }, Cmd.none )
+
+        DidInputCountry index address country ->
+            ( { model | addresses = List.setAt index { address | country = country } model.addresses }, Cmd.none )
 
 
 preventEmpty : List String -> List String
@@ -233,7 +258,7 @@ view model =
                                 , placeholder = Nothing
                                 , label = Input.labelHidden "Email"
                                 }
-                            , if shouldDisplayAdd model.emails index then
+                            , if shouldDisplayAdd model.emails String.isEmpty index then
                                 row [ width <| px rightColumnWidth, spacing 5 ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeleteEmail index
@@ -269,7 +294,7 @@ view model =
                                 , placeholder = Nothing
                                 , label = Input.labelHidden "Phone number"
                                 }
-                            , if shouldDisplayAdd model.phoneNumbers index then
+                            , if shouldDisplayAdd model.phoneNumbers String.isEmpty index then
                                 row [ width <| px rightColumnWidth, spacing 5 ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeletePhoneNumber index
@@ -291,6 +316,52 @@ view model =
                             ]
                     )
                     model.phoneNumbers
+                )
+            ]
+        , column [ width fill, spacing 30 ]
+            [ text "Addresses"
+            , column [ width fill, spacing 5 ]
+                (List.indexedMap
+                    (\index address ->
+                        row [ width fill, spacing 10 ]
+                            [ column [ width fill, spacing 10 ]
+                                [ Input.text [ width fill ]
+                                    { onChange = DidInputStreet index address
+                                    , text = address.street
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text "Address street"
+                                    }
+                                , Input.text [ width fill ]
+                                    { onChange = DidInputStreetLine2 index address
+                                    , text = address.streetLine2
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text "Address street line 2"
+                                    }
+                                , row [ width fill, spacing 10 ]
+                                    [ Input.text [ width fill ]
+                                        { onChange = DidInputPostalCode index address
+                                        , text = address.postalCode
+                                        , placeholder = Nothing
+                                        , label = Input.labelAbove [] <| text "Postal code"
+                                        }
+                                    , Input.text [ width fill ]
+                                        { onChange = DidInputCity index address
+                                        , text = address.city
+                                        , placeholder = Nothing
+                                        , label = Input.labelAbove [] <| text "City"
+                                        }
+                                    ]
+                                , Input.text [ width fill ]
+                                    { onChange = DidInputCountry index address
+                                    , text = address.country
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text "Country"
+                                    }
+                                ]
+                            , el [ width <| px rightColumnWidth ] none
+                            ]
+                    )
+                    model.addresses
                 )
             ]
         , row [ width fill, spacing 10 ]
@@ -320,9 +391,9 @@ actionButtonAttributes =
     [ Border.width 1, Border.rounded 100, width <| px 20, height <| px 20 ]
 
 
-shouldDisplayAdd : List String -> Int -> Bool
-shouldDisplayAdd strings index =
-    List.length strings == index + 1 && List.all (String.isEmpty >> not) strings
+shouldDisplayAdd : List a -> (a -> Bool) -> Int -> Bool
+shouldDisplayAdd list isEmpty index =
+    List.length list == index + 1 && List.all (isEmpty >> not) list
 
 
 deleteView : DeleteAccountModel -> Element Msg

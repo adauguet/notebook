@@ -184,4 +184,21 @@ detailsView details =
             [ el [ width <| px 150, alignTop ] <| text "Phone number"
             , column [ spacing 10 ] <| List.map (\phoneNumber -> text <| PhoneNumber.raw phoneNumber) details.phoneNumbers
             ]
+        , row [ spacing 10 ]
+            [ el [ width <| px 150, alignTop ] <| text "Addresses"
+            , column [ spacing 10 ] <|
+                List.map
+                    (\address ->
+                        column [ spacing 5 ]
+                            [ text address.street
+                            , text address.streetLine2
+                            , row [ spacing 5 ]
+                                [ text address.postalCode
+                                , text address.city
+                                ]
+                            , text address.country
+                            ]
+                    )
+                    details.addresses
+            ]
         ]
