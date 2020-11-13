@@ -1,3 +1,5 @@
+{-# LANGUAGE TupleSections #-}
+
 module PostgreSQL.User where
 
 import ClassyPrelude hiding (try)
@@ -9,19 +11,20 @@ import PostgreSQL.Common
 
 selectUserDetails :: PG r m => UserId -> m (Either () UserDetails)
 selectUserDetails (UserId userId) = do
-  user <- withTrans $ \connection -> do
-    users <- query connection [sql|SELECT first_name, last_name FROM users WHERE id = ?|] (Only userId)
-    emails <- query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only userId)
-    phoneNumbers <- query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only userId)
-    case users of
-      [(firstName, lastName)] ->
-        return $ Right $ UserDetails firstName lastName emails phoneNumbers
-      _ ->
-        return $ Left ()
-  return user
+  do
+    withTrans $ \connection -> do
+      users <- query connection [sql|SELECT first_name, last_name FROM users WHERE id = ?|] (Only userId)
+      emails <- query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only userId)
+      phoneNumbers <- query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only userId)
+      addresses <- query connection [sql|SELECT street, street_line2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only userId)
+      case users of
+        [(firstName, lastName)] ->
+          return $ Right $ UserDetails firstName lastName emails phoneNumbers addresses
+        _ ->
+          return $ Left ()
 
 updateUserDetails :: PG r m => UserId -> UserDetails -> m (Either Text ())
-updateUserDetails userId (UserDetails firstName lastName emails phoneNumbers) = do
+updateUserDetails userId (UserDetails firstName lastName emails phoneNumbers addresses) = do
   res <- try $
     withTrans $ \connection -> do
       -- update user first name and last name
@@ -41,7 +44,7 @@ updateUserDetails userId (UserDetails firstName lastName emails phoneNumbers) = 
         executeMany
           connection
           [sql|INSERT INTO emails (user_id, email) VALUES (?, ?)|]
-          $ map (\email -> (userId, email)) emails
+          $ map (userId,) emails
 
       -- update phone numbers
       _ <-
@@ -53,7 +56,19 @@ updateUserDetails userId (UserDetails firstName lastName emails phoneNumbers) = 
         executeMany
           connection
           [sql|INSERT INTO phone_numbers (user_id, phone_number) VALUES (?, ?)|]
-          $ map (\phoneNumber -> (userId, phoneNumber)) phoneNumbers
+          $ map (userId,) phoneNumbers
+
+      -- update addresses
+      _ <-
+        execute
+          connection
+          [sql|DELETE FROM addresses WHERE user_id = ?|]
+          (Only userId)
+      _ <-
+        executeMany
+          connection
+          [sql|INSERT INTO addresses (user_id, street, street_line2, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?)|]
+          $ map (\(Address street streetLine2 postalCode city country) -> (userId, street, streetLine2, postalCode, city, country)) addresses
 
       return ()
   case res of

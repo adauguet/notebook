@@ -9,11 +9,13 @@ module Domain.Types
     module Domain.UserId,
     module Domain.UserDetails,
     module Domain.ContactDetails,
+    module Domain.Address,
   )
 where
 
 import ClassyPrelude
 import Data.Aeson
+import Domain.Address
 import Domain.Auth
 import Domain.Contact
 import Domain.ContactDetails

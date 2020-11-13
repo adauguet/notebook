@@ -45,7 +45,8 @@ getContactDetails userId contactId = do
     [(firstName, lastName)] -> do
       emails <- getContactEmails contactId
       phoneNumbers <- getContactPhoneNumbers contactId
-      return $ Right $ D.ContactDetails firstName lastName emails phoneNumbers
+      addresses <- getContactAddresses contactId
+      return $ Right $ D.ContactDetails firstName lastName emails phoneNumbers addresses
     more ->
       return $ Left $ "Expected one contact, got more" ++ tshow (length more)
 
@@ -56,3 +57,7 @@ getContactEmails contactId = do
 getContactPhoneNumbers :: PG r m => D.ContactId -> m [D.PhoneNumber]
 getContactPhoneNumbers contactId = do
   do withConn $ \connection -> query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only contactId)
+
+getContactAddresses :: PG r m => D.ContactId -> m [D.Address]
+getContactAddresses contactId = do
+  do withConn $ \connection -> query connection [sql|SELECT street, street_line2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)

@@ -23,9 +23,6 @@ instance ToJSON Request where
   toJSON (Sent sentRequest) = toJSON sentRequest
   toJSON (Received receivedRequest) = toJSON receivedRequest
 
--- instance FromRow Request where
---   fromRow = Request <$> field <*> field <*> field <*> field <*> field
-
 data SentRequest = SentRequest
   { sentRequestId :: Int,
     sentRequestFirstName :: Text,

@@ -2,6 +2,7 @@ module Domain.UserDetails where
 
 import ClassyPrelude
 import Data.Aeson
+import Domain.Address
 import Domain.Auth
 import Domain.PhoneNumber
 
@@ -9,7 +10,8 @@ data UserDetails = UserDetails
   { userDetailsFirstName :: Text,
     userDetailsLastName :: Text,
     userDetailsEmails :: [Email],
-    userDetailsPhoneNumbers :: [PhoneNumber]
+    userDetailsPhoneNumbers :: [PhoneNumber],
+    userDetailsAddresses :: [Address]
   }
   deriving (Show, Eq, Generic)
 
@@ -20,12 +22,14 @@ instance FromJSON UserDetails where
       <*> o .: "last_name"
       <*> o .: "emails"
       <*> o .: "phone_numbers"
+      <*> o .: "addresses"
 
 instance ToJSON UserDetails where
-  toJSON (UserDetails firstName lastName emails phoneNumbers) =
+  toJSON (UserDetails firstName lastName emails phoneNumbers addresses) =
     object
       [ "first_name" .= firstName,
         "last_name" .= lastName,
         "emails" .= emails,
-        "phone_numbers" .= phoneNumbers
+        "phone_numbers" .= phoneNumbers,
+        "addresses" .= addresses
       ]

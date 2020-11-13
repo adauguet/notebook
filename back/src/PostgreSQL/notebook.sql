@@ -40,12 +40,11 @@ CREATE TABLE phone_numbers (
 CREATE TABLE addresses (
     id bigserial PRIMARY KEY NOT NULL,
     user_id bigint NOT NULL,
-    street_address_1 text,
-    street_address_2 text,
+    street text,
+    street_line_2 text,
     postal_code text,
     city text,
     country text,
-    label text,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
