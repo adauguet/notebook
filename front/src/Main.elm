@@ -22,6 +22,7 @@ import Element.Font as Font
 import Element.Input as Input
 import ForgotPassword
 import Home
+import Host exposing (Host)
 import Http exposing (Error)
 import Landing
 import Login
@@ -36,7 +37,7 @@ import User exposing (User)
 type alias Model =
     { key : Key
     , page : Page
-    , host : String
+    , host : Host
     , session : Session
     }
 
@@ -53,7 +54,11 @@ type Page
 
 
 init : String -> Url -> Key -> ( Model, Cmd Msg )
-init host url key =
+init hostString url key =
+    let
+        host =
+            Host.make hostString
+    in
     ( { key = key
       , host = host
       , page = Redirect

@@ -14,7 +14,8 @@ import Element
         )
 import Element.Font as Font
 import Element.Input as Input
-import Email_ exposing (Email)
+import Email exposing (Email)
+import Host exposing (Host)
 import Http exposing (Error)
 import Password
 import ResetToken exposing (ResetToken)
@@ -25,7 +26,7 @@ import UI.Color as UI
 
 type alias Model =
     { key : Key
-    , host : String
+    , host : Host
     , email : Email
     , token : ResetToken
     , password : String
@@ -44,7 +45,7 @@ type FormState
     | Error String
 
 
-init : Key -> String -> Email -> ResetToken -> Model
+init : Key -> Host -> Email -> ResetToken -> Model
 init key host email token =
     { key = key
     , host = host

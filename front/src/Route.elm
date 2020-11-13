@@ -1,11 +1,13 @@
-module Route exposing (Route(..), parse, push, pushHome)
+module Route exposing (Route(..), link, parse, push, pushHome)
 
 import Browser.Navigation exposing (Key, pushUrl)
-import Email_ as Email exposing (Email)
+import Element exposing (Attribute, Element)
+import Email exposing (Email)
 import Home.Route as Home
 import ResetToken exposing (ResetToken)
 import Url exposing (Url)
 import Url.Parser exposing ((</>), (<?>), Parser, map, oneOf, s)
+import Url.Parser.Query as Query
 import VerificationCode exposing (VerificationCode)
 
 
@@ -25,9 +27,14 @@ parser =
         , map CreateAccount (s "create")
         , map ForgotPassword (s "login" </> s "forgot-password")
         , map Login (s "login")
-        , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> Email.parser "email")
-        , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> Email.parser "email")
+        , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> email "email")
+        , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> email "email")
         ]
+
+
+email : String -> Query.Parser (Maybe Email)
+email =
+    Query.string >> Query.map (Maybe.andThen (Email.make >> Result.toMaybe))
 
 
 toPieces : Route -> List String
@@ -70,3 +77,8 @@ push key route =
 pushHome : Key -> Cmd msg
 pushHome key =
     pushUrl key <| toString <| Home Home.Contacts
+
+
+link : List (Attribute msg) -> { route : Route, label : Element msg } -> Element msg
+link attributes { route, label } =
+    Element.link attributes { url = toString route, label = label }

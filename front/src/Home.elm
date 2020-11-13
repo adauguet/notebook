@@ -8,7 +8,6 @@ import Element
     exposing
         ( Attribute
         , Element
-        , alignBottom
         , alignRight
         , alignTop
         , column
@@ -20,7 +19,6 @@ import Element
         , none
         , padding
         , paddingXY
-        , paragraph
         , rgb255
         , row
         , spacing
@@ -31,13 +29,15 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Email_ as Email
+import Email
 import Home.Route as Route exposing (Route(..))
+import Host exposing (Host)
 import Http exposing (Error)
 import Password
+import Profile
 import RequestsReceived
 import RequestsSent
-import Route
+import Route exposing (link)
 import Search
 import Session exposing (Session(..))
 import UI
@@ -47,7 +47,7 @@ import User exposing (User)
 
 type alias Model =
     { key : Key
-    , host : String
+    , host : Host
     , page : Page
     , email : String
     , password : String
@@ -60,27 +60,30 @@ type Page
     = RequestsSent RequestsSent.Model
     | RequestsReceived RequestsReceived.Model
     | Contacts Contacts.Model
+    | Profile Profile.Model
 
 
 type Modal
     = None
-    | Delete
     | Search Search.Model
 
 
-init : Key -> String -> User -> Route -> ( Model, Cmd Msg )
+init : Key -> Host -> User -> Route -> ( Model, Cmd Msg )
 init key host user route =
     let
         ( page, cmd ) =
             case route of
                 Route.Contacts ->
-                    Contacts.init host |> lift Contacts GotContactsMsg
+                    Contacts.init key host |> lift Contacts GotContactsMsg
 
                 Route.RequestsSent ->
                     RequestsSent.init host |> lift RequestsSent GotRequestsSentMsg
 
                 Route.RequestsReceived ->
                     RequestsReceived.init host |> lift RequestsReceived GotRequestsReceivedMsg
+
+                Route.Profile ->
+                    Profile.init host user |> lift Profile GotProfileMsg
     in
     ( { key = key
       , host = host
@@ -102,7 +105,6 @@ lift toPage toMsg ( m, cmd ) =
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
-    | ClickedDeleteAccount
     | DidDeleteAccount (Result Error ())
     | DidInputEmail String
     | DidInputPassword String
@@ -110,12 +112,14 @@ type Msg
     | ClickedCancel
     | ClickedSearch
     | GotSearchMsg Search.Msg
+    | DidCloseSearchModal
     | ClickedRequestsSent
     | GotRequestsSentMsg RequestsSent.Msg
     | ClickedRequestsReceived
     | GotRequestsReceivedMsg RequestsReceived.Msg
     | ClickedContacts
     | GotContactsMsg Contacts.Msg
+    | GotProfileMsg Profile.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -126,9 +130,6 @@ update msg model session =
 
         DidLogout _ ->
             ( model, Out, Route.pushHome model.key )
-
-        ClickedDeleteAccount ->
-            ( { model | modal = Delete }, session, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
             ( model, Out, Route.pushHome model.key )
@@ -154,7 +155,7 @@ update msg model session =
             ( { model | modal = None }, session, Cmd.none )
 
         ClickedSearch ->
-            Search.init model.key model.host
+            Search.init model.host
                 |> updateModalWith model session Search GotSearchMsg
 
         GotSearchMsg subMsg ->
@@ -165,6 +166,9 @@ update msg model session =
 
                 _ ->
                     ( model, session, Cmd.none )
+
+        DidCloseSearchModal ->
+            ( { model | modal = None }, session, Cmd.none )
 
         ClickedRequestsSent ->
             ( model, session, Route.push model.key <| Route.Home Route.RequestsSent )
@@ -202,6 +206,15 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        GotProfileMsg subMsg ->
+            case model.page of
+                Profile subModel ->
+                    Profile.update subMsg subModel
+                        |> updateWith model session Profile GotProfileMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
@@ -213,16 +226,26 @@ updateModalWith model session toModal toMsg ( m, cmd ) =
     ( { model | modal = toModal m }, session, Cmd.map toMsg cmd )
 
 
+modal : Model -> Maybe (Element Msg)
+modal model =
+    case model.page of
+        Profile subModel ->
+            Profile.modal subModel |> Maybe.map (Element.map GotProfileMsg)
+
+        Contacts subModel ->
+            Contacts.modal subModel |> Maybe.map (Element.map GotContactsMsg)
+
+        _ ->
+            Nothing
+
+
 view : Model -> Element Msg
 view model =
     let
         modal_ =
             case model.modal of
-                Delete ->
-                    overlay <| deleteView model
-
                 Search m ->
-                    overlay <| Element.map GotSearchMsg <| Search.view m
+                    overlay <| Search.view GotSearchMsg DidCloseSearchModal m
 
                 _ ->
                     none
@@ -232,9 +255,13 @@ view model =
         , height fill
         , spacing 20
         , inFront modal_
+        , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal model
         ]
         [ row [ alignRight, spacing 30, padding 10 ]
-            [ text model.user.firstName
+            [ link []
+                { route = Route.Home Route.Profile
+                , label = text "Profile"
+                }
             , Input.button UI.buttonAttributes
                 { onPress = Just ClickedLogout
                 , label = text "Log out"
@@ -288,13 +315,8 @@ view model =
                         , label = text "Requests received"
                         }
                     ]
-                , el [ alignBottom, paddingXY 10 10 ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just ClickedDeleteAccount
-                        , label = text "Delete account"
-                        }
                 ]
-            , column [ alignTop, width fill, padding 20 ]
+            , column [ alignTop, width fill, padding 20, height fill ]
                 [ case model.page of
                     RequestsSent m ->
                         RequestsSent.view m |> Element.map GotRequestsSentMsg
@@ -304,6 +326,9 @@ view model =
 
                     Contacts m ->
                         Contacts.view m |> Element.map GotContactsMsg
+
+                    Profile m ->
+                        Profile.view m |> Element.map GotProfileMsg
                 ]
             ]
         ]
@@ -336,36 +361,3 @@ overlay element =
         , Background.color UI.foo
         ]
         element
-
-
-deleteView : Model -> Element Msg
-deleteView model =
-    column UI.cardAttributes
-        [ row [ width fill ]
-            [ text "Are your absolutely sure?"
-            , el [ alignRight ] <|
-                Input.button UI.textButtonAttributes
-                    { onPress = Just ClickedCancel
-                    , label = text "X"
-                    }
-            ]
-        , paragraph [] [ text "Please enter your email and password to confirm." ]
-        , Input.email []
-            { onChange = DidInputEmail
-            , text = model.email
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Email"
-            }
-        , Input.currentPassword []
-            { onChange = DidInputPassword
-            , text = model.password
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Password"
-            , show = False
-            }
-        , el [ alignRight ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just ClickedConfirmDeleteAccount
-                , label = text "Delete my account"
-                }
-        ]

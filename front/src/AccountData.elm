@@ -1,6 +1,6 @@
 module AccountData exposing (AccountData, encode, make)
 
-import Email_ as Email exposing (Email)
+import Email exposing (Email)
 import FirstName exposing (FirstName)
 import Json.Encode as E exposing (Value)
 import LastName exposing (LastName)
@@ -30,6 +30,6 @@ encode data =
     E.object
         [ ( "first_name", FirstName.encode data.firstName )
         , ( "last_name", LastName.encode data.lastName )
-        , ( "email", Email.encode data.email )
+        , ( "email", Email.toValue data.email )
         , ( "password", Password.encode data.password )
         ]

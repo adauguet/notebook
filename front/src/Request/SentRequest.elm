@@ -1,4 +1,4 @@
-module RequestSent exposing (RequestSent, RequestSentId, Status(..), decoder, toValue)
+module Request.SentRequest exposing (SentRequest, SentRequestId, Status(..), decoder, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -7,29 +7,29 @@ import Posix
 import Time exposing (Posix)
 
 
-type RequestSentId
-    = RequestSentId Int
+type SentRequestId
+    = SentRequestId Int
 
 
-type alias RequestSent =
-    { id : RequestSentId
+type alias SentRequest =
+    { id : SentRequestId
     , firstName : String
     , lastName : String
     , status : Status
     }
 
 
-decoder : Decoder RequestSent
+decoder : Decoder SentRequest
 decoder =
-    D.succeed RequestSent
-        |> DP.required "id" (D.map RequestSentId D.int)
+    D.succeed SentRequest
+        |> DP.required "id" (D.map SentRequestId D.int)
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.custom statusDecoder
 
 
-toValue : RequestSentId -> Value
-toValue (RequestSentId id) =
+toValue : SentRequestId -> Value
+toValue (SentRequestId id) =
     E.int id
 
 
@@ -49,6 +49,6 @@ statusDecoder =
                 Nothing ->
                     D.succeed <| Created createdAt
         )
-        |> DP.required "created_at" Posix.decoder
+        |> DP.required "sent_at" Posix.decoder
         |> DP.required "accepted_at" (D.maybe Posix.decoder)
         |> D.andThen identity

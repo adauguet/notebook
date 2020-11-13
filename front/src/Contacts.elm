@@ -1,42 +1,68 @@
-module Contacts exposing (Model, Msg, init, update, view)
+module Contacts exposing (Model, Msg, init, modal, update, view)
 
 import Api
+import Browser.Navigation exposing (Key)
 import Contact exposing (Contact)
+import ContactDetails exposing (ContactDetails)
 import Element
     exposing
         ( Element
+        , alignRight
+        , alignTop
+        , column
         , el
         , fill
         , indexedTable
         , none
         , paddingEach
         , paddingXY
+        , px
         , rgb255
+        , row
         , shrink
+        , spacing
         , text
         , width
         )
 import Element.Border as Border
+import Element.Events exposing (onClick)
 import Element.Font as Font
-import Email_ as Email
+import Element.Input as Input
+import Email
+import Host exposing (Host)
 import Http exposing (Error)
+import UI
 
 
 type alias Model =
-    { host : String
+    { key : Key
+    , host : Host
     , contacts : List Contact
+    , modal : Modal
     }
 
 
-init : String -> ( Model, Cmd Msg )
-init host =
-    ( { host = host, contacts = [] }
+type Modal
+    = None
+    | Details ContactDetails
+
+
+init : Key -> Host -> ( Model, Cmd Msg )
+init key host =
+    ( { key = key
+      , host = host
+      , contacts = []
+      , modal = None
+      }
     , Api.getContacts host GotContacts
     )
 
 
 type Msg
     = GotContacts (Result Error (List Contact))
+    | ClickedContact Contact
+    | GotContactDetails (Result Error ContactDetails)
+    | ClickedCloseDetailsView
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -48,6 +74,28 @@ update msg model =
         GotContacts (Err _) ->
             ( model, Cmd.none )
 
+        ClickedContact contact ->
+            ( model, Api.getContactDetails model.host contact.id GotContactDetails )
+
+        GotContactDetails (Ok details) ->
+            ( { model | modal = Details details }, Cmd.none )
+
+        GotContactDetails (Err _) ->
+            ( model, Cmd.none )
+
+        ClickedCloseDetailsView ->
+            ( { model | modal = None }, Cmd.none )
+
+
+modal : Model -> Maybe (Element Msg)
+modal model =
+    case model.modal of
+        None ->
+            Nothing
+
+        Details details ->
+            Just <| detailsView details
+
 
 view : Model -> Element Msg
 view model =
@@ -57,12 +105,36 @@ view model =
             [ { header = header "Name"
               , width = shrink
               , view =
-                    \_ contact -> cell <| text <| contact.lastName ++ ", " ++ contact.firstName
+                    \_ contact ->
+                        el [ onClick <| ClickedContact contact ] <|
+                            cell <|
+                                text <|
+                                    contact.lastName
+                                        ++ ", "
+                                        ++ contact.firstName
               }
             , { header = header "Email"
               , width = fill
               , view =
-                    \_ contact -> cell <| text <| Email.raw contact.email
+                    \_ contact ->
+                        let
+                            email =
+                                contact.email
+                                    |> Maybe.map Email.raw
+                                    |> Maybe.withDefault ""
+                        in
+                        cell <| text email
+              }
+            , { header = header "Phone number"
+              , width = fill
+              , view =
+                    \_ contact ->
+                        let
+                            email =
+                                contact.phoneNumber
+                                    |> Maybe.withDefault ""
+                        in
+                        cell <| text email
               }
             ]
         }
@@ -81,7 +153,7 @@ header string =
 
 
 cell : Element msg -> Element msg
-cell e =
+cell element =
     el
         [ paddingEach
             { top = 20
@@ -92,4 +164,22 @@ cell e =
         , width fill
         ]
     <|
-        e
+        element
+
+
+detailsView : ContactDetails -> Element Msg
+detailsView details =
+    column UI.cardAttributes
+        [ row [ width fill ]
+            [ text <| details.firstName ++ " " ++ details.lastName
+            , Input.button [ alignRight ] { onPress = Just ClickedCloseDetailsView, label = text "X" }
+            ]
+        , row [ spacing 10 ]
+            [ el [ width <| px 150, alignTop ] <| text "Emails"
+            , column [ spacing 10 ] <| List.map (\email -> text <| Email.raw email) details.emails
+            ]
+        , row [ spacing 10 ]
+            [ el [ width <| px 150, alignTop ] <| text "Phone number"
+            , column [ spacing 10 ] <| List.map (\phoneNumber -> text phoneNumber) details.phoneNumbers
+            ]
+        ]

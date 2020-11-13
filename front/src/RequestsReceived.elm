@@ -21,10 +21,11 @@ import Element
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
 import List.Extra as List
-import RequestReceived exposing (RequestReceived, Status(..))
+import Request.ReceivedRequest exposing (ReceivedRequest, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
@@ -32,13 +33,13 @@ import UI
 
 
 type alias Model =
-    { host : String
-    , requests : List RequestReceived
+    { host : Host
+    , requests : List ReceivedRequest
     , time : Maybe Posix
     }
 
 
-init : String -> ( Model, Cmd Msg )
+init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
       , requests = []
@@ -49,10 +50,10 @@ init host =
 
 
 type Msg
-    = GotRequests (Result Error (List RequestReceived))
+    = GotRequests (Result Error (List ReceivedRequest))
     | GotTime Posix
-    | ClickedAccept Int RequestReceived
-    | ClickedDeny Int RequestReceived
+    | ClickedAccept Int ReceivedRequest
+    | ClickedDeny Int ReceivedRequest
     | DidAccept (Result Error ())
     | DidDeny (Result Error ())
 
@@ -157,15 +158,15 @@ view model =
                                         , bottom = 0
                                         , left = 30
                                         }
-                                    , spacing 10
+                                    , spacing 5
                                     ]
-                                    [ Input.button UI.buttonAttributes
-                                        { onPress = Just <| ClickedAccept index request
-                                        , label = text "Accept"
-                                        }
-                                    , Input.button UI.textButtonAttributes
+                                    [ Input.button UI.textButtonAttributes
                                         { onPress = Just <| ClickedDeny index request
                                         , label = text "Deny"
+                                        }
+                                    , Input.button UI.buttonAttributes
+                                        { onPress = Just <| ClickedAccept index request
+                                        , label = text "Accept"
                                         }
                                     ]
 

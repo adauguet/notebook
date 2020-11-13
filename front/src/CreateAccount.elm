@@ -26,6 +26,7 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Host exposing (Host)
 import Http
 import UI
 import UI.Color as UI
@@ -33,7 +34,7 @@ import UI.Color as UI
 
 type alias Model =
     { key : Key
-    , host : String
+    , host : Host
     , firstName : String
     , lastName : String
     , email : String
@@ -43,7 +44,7 @@ type alias Model =
     }
 
 
-init : Key -> String -> Model
+init : Key -> Host -> Model
 init key host =
     { key = key
     , host = host

@@ -1,19 +1,29 @@
-module Contact exposing (Contact, decoder)
+module Contact exposing (Contact, Id, decoder)
 
-import Email_ as Email exposing (Email)
+import Email exposing (Email)
 import Json.Decode as D exposing (Decoder)
+import Json.Decode.Pipeline as DP
+import PhoneNumber exposing (PhoneNumber)
+
+
+type alias Id =
+    Int
 
 
 type alias Contact =
-    { firstName : String
+    { id : Id
+    , firstName : String
     , lastName : String
-    , email : Email
+    , email : Maybe Email
+    , phoneNumber : Maybe PhoneNumber
     }
 
 
 decoder : Decoder Contact
 decoder =
-    D.map3 Contact
-        (D.field "first_name" D.string)
-        (D.field "last_name" D.string)
-        (D.field "email" Email.decoder)
+    D.succeed Contact
+        |> DP.required "id" D.int
+        |> DP.required "first_name" D.string
+        |> DP.required "last_name" D.string
+        |> DP.required "email" (D.maybe Email.decoder)
+        |> DP.required "phone_number" (D.maybe D.string)

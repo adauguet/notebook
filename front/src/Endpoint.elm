@@ -1,6 +1,7 @@
 module Endpoint exposing
     ( Endpoint(..)
     , account
+    , contact
     , contacts
     , delete
     , forgot
@@ -19,6 +20,8 @@ module Endpoint exposing
     , verify
     )
 
+import Contact exposing (Id)
+import Host exposing (Host, raw)
 import Http exposing (Body, Expect, emptyBody)
 import Url.Builder exposing (QueryParameter, crossOrigin)
 
@@ -27,78 +30,83 @@ type Endpoint
     = Endpoint String
 
 
-account : String -> Endpoint
+account : Host -> Endpoint
 account host =
     url host [ "account" ] []
 
 
-verify : String -> Endpoint
+verify : Host -> Endpoint
 verify host =
     url host [ "account", "verify" ] []
 
 
-login : String -> Endpoint
+login : Host -> Endpoint
 login host =
     url host [ "login" ] []
 
 
-forgot : String -> Endpoint
+forgot : Host -> Endpoint
 forgot host =
     url host [ "login", "forgot" ] []
 
 
-reset : String -> Endpoint
+reset : Host -> Endpoint
 reset host =
     url host [ "login", "reset" ] []
 
 
-user : String -> Endpoint
+user : Host -> Endpoint
 user host =
     url host [ "user" ] []
 
 
-persons : String -> Endpoint
+persons : Host -> Endpoint
 persons host =
     url host [ "persons" ] []
 
 
-requests : String -> Endpoint
+requests : Host -> Endpoint
 requests host =
     url host [ "requests" ] []
 
 
-requestsSend : String -> Endpoint
+requestsSend : Host -> Endpoint
 requestsSend host =
     url host [ "requests", "sent" ] []
 
 
-requestsReceived : String -> Endpoint
+requestsReceived : Host -> Endpoint
 requestsReceived host =
     url host [ "requests", "received" ] []
 
 
-requestsAccept : String -> Endpoint
+requestsAccept : Host -> Endpoint
 requestsAccept host =
     url host [ "requests", "accept" ] []
 
 
-requestsDeny : String -> Endpoint
+requestsDeny : Host -> Endpoint
 requestsDeny host =
     url host [ "requests", "deny" ] []
 
 
-contacts : String -> Endpoint
+contacts : Host -> Endpoint
 contacts host =
     url host [ "contacts" ] []
+
+
+contact : Host -> Id -> Endpoint
+contact host contactId =
+    url host [ "contacts", String.fromInt contactId ] []
 
 
 
 -- helpers
 
 
-url : String -> List String -> List QueryParameter -> Endpoint
+url : Host -> List String -> List QueryParameter -> Endpoint
 url host pathComponents queryParams =
-    crossOrigin host pathComponents queryParams
+    crossOrigin (Host.raw host) pathComponents queryParams
         |> Endpoint
 
 

@@ -3,7 +3,7 @@ module Auth exposing
     , encode
     )
 
-import Email_ exposing (Email)
+import Email exposing (Email)
 import Json.Encode as E exposing (Value)
 import Password exposing (Password)
 
@@ -17,6 +17,6 @@ type alias Auth =
 encode : Auth -> Value
 encode { email, password } =
     E.object
-        [ ( "email", Email_.encode email )
+        [ ( "email", Email.toValue email )
         , ( "password", Password.encode password )
         ]

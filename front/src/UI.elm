@@ -20,11 +20,9 @@ import Element
         , mouseOver
         , padding
         , paddingXY
-        , px
         , rgb255
         , rgba
         , spacing
-        , width
         )
 import Element.Background as Background
 import Element.Border as Border

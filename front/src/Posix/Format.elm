@@ -1,5 +1,5 @@
 module Posix.Format exposing
-    ( c
+    ( char
     , day
     , format
     , formatWithLanguage
@@ -113,6 +113,6 @@ text string =
     \_ _ _ -> string
 
 
-c : Char -> Formatter
-c char =
-    \_ _ _ -> String.fromChar char
+char : Char -> Formatter
+char c =
+    \_ _ _ -> String.fromChar c

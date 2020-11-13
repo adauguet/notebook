@@ -1,12 +1,13 @@
 module Home.Route exposing (Route(..), parser, toPieces)
 
-import Url.Parser exposing ((</>), Parser, map, oneOf, s, top)
+import Url.Parser exposing ((</>), Parser, int, map, oneOf, s, top)
 
 
 type Route
     = Contacts
     | RequestsSent
     | RequestsReceived
+    | Profile
 
 
 parser : Parser (Route -> a) a
@@ -15,6 +16,7 @@ parser =
         [ map Contacts top
         , map RequestsSent (s "requests" </> s "sent")
         , map RequestsReceived (s "requests" </> s "received")
+        , map Profile (s "profile")
         ]
 
 
@@ -29,3 +31,6 @@ toPieces route =
 
         RequestsReceived ->
             [ "requests", "received" ]
+
+        Profile ->
+            [ "profile" ]

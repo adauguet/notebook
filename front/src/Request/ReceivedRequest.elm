@@ -1,4 +1,4 @@
-module RequestReceived exposing (RequestReceived, RequestReceivedId, Status(..), decoder, toValue)
+module Request.ReceivedRequest exposing (ReceivedRequest, ReceivedRequestId, Status(..), decoder, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -7,29 +7,29 @@ import Posix
 import Time exposing (Posix)
 
 
-type RequestReceivedId
-    = RequestReceivedId Int
+type ReceivedRequestId
+    = ReceivedRequestId Int
 
 
-type alias RequestReceived =
-    { id : RequestReceivedId
+type alias ReceivedRequest =
+    { id : ReceivedRequestId
     , firstName : String
     , lastName : String
     , status : Status
     }
 
 
-decoder : Decoder RequestReceived
+decoder : Decoder ReceivedRequest
 decoder =
-    D.succeed RequestReceived
-        |> DP.required "id" (D.map RequestReceivedId D.int)
+    D.succeed ReceivedRequest
+        |> DP.required "id" (D.map ReceivedRequestId D.int)
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.custom statusDecoder
 
 
-toValue : RequestReceivedId -> Value
-toValue (RequestReceivedId id) =
+toValue : ReceivedRequestId -> Value
+toValue (ReceivedRequestId id) =
     E.int id
 
 
@@ -50,6 +50,6 @@ statusDecoder =
                 Nothing ->
                     D.succeed <| Created createdAt
         )
-        |> DP.required "created_at" Posix.decoder
+        |> DP.required "received_at" Posix.decoder
         |> DP.required "accepted_at" (D.maybe Posix.decoder)
         |> D.andThen identity

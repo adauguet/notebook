@@ -4,7 +4,7 @@ import Expect
 import Language exposing (Language(..))
 import Posix.Format
     exposing
-        ( c
+        ( char
         , day
         , formatWithLanguage
         , group
@@ -36,7 +36,7 @@ suite =
                             , month
                             , year
                             ]
-                        , c ' '
+                        , char ' '
                         , group ":"
                             [ hour
                             , minute
@@ -57,7 +57,7 @@ suite =
                             , month
                             , year
                             ]
-                        , c ' '
+                        , char ' '
                         , group ":"
                             [ hour
                             , minute

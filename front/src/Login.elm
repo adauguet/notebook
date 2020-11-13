@@ -25,7 +25,8 @@ import Element
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Email_ as Email
+import Email
+import Host exposing (Host)
 import Http exposing (Error)
 import Password
 import Route
@@ -37,7 +38,7 @@ import User exposing (User)
 
 type alias Model =
     { key : Key
-    , host : String
+    , host : Host
     , email : String
     , currentPassword : String
     , state : State
@@ -68,7 +69,7 @@ makeError error =
             Other error
 
 
-init : Key -> String -> Model
+init : Key -> Host -> Model
 init key host =
     { key = key
     , host = host

@@ -12,14 +12,15 @@ import Element
         )
 import Element.Font as Font
 import Element.Input as Input
-import Email_ as Email
+import Email
+import Host exposing (Host)
 import Http exposing (Error)
 import UI
 import UI.Color as UI
 
 
 type alias Model =
-    { host : String
+    { host : Host
     , email : String
     , state : State
     }
@@ -31,7 +32,7 @@ type State
     | Error String
 
 
-init : String -> Model
+init : Host -> Model
 init host =
     { host = host
     , email = ""

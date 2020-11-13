@@ -18,22 +18,23 @@ import Element
         )
 import Element.Border as Border
 import Element.Font as Font
+import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
-import RequestSent exposing (RequestSent, Status(..))
+import Request.SentRequest exposing (SentRequest, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
 
 
 type alias Model =
-    { host : String
-    , requests : List RequestSent
+    { host : Host
+    , requests : List SentRequest
     , time : Maybe Posix
     }
 
 
-init : String -> ( Model, Cmd Msg )
+init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
       , requests = []
@@ -44,7 +45,7 @@ init host =
 
 
 type Msg
-    = GotRequests (Result Error (List RequestSent))
+    = GotRequests (Result Error (List SentRequest))
     | GotTime Posix
 
 
