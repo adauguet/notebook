@@ -26,7 +26,6 @@ import Element.Border as Border
 import Element.Input as Input
 import Email
 import Host exposing (Host)
-import Html exposing (details)
 import Http exposing (Error)
 import List.Extra as List
 import PhoneNumber

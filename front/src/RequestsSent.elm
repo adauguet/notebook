@@ -25,6 +25,7 @@ import Request.SentRequest exposing (SentRequest, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
+import Tokens exposing (SentRequestsTokens)
 
 
 type alias Model =
@@ -88,8 +89,8 @@ cell element =
         element
 
 
-view : Model -> Element Msg
-view model =
+view : SentRequestsTokens -> Model -> Element Msg
+view tokens model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
@@ -100,13 +101,13 @@ view model =
                         |> Maybe.map text
                         |> Maybe.withDefault none
             in
-            [ { header = header "Name"
+            [ { header = header tokens.name
               , width = fill
               , view =
                     \_ request ->
                         cell <| text <| request.lastName ++ ", " ++ request.firstName
               }
-            , { header = header "Request date"
+            , { header = header tokens.requestDate
               , width = shrink
               , view =
                     \_ request ->

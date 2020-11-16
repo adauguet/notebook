@@ -31,6 +31,7 @@ import Http exposing (Error)
 import Password
 import Route
 import Session exposing (Session(..))
+import Tokens exposing (LoginTokens)
 import UI
 import UI.Color as UI
 import User exposing (User)
@@ -118,8 +119,8 @@ update msg model session =
             ( { model | state = Error error }, session, Route.pushHome model.key )
 
 
-view : Model -> Element Msg
-view model =
+view : LoginTokens -> Model -> Element Msg
+view tokens model =
     column
         [ centerX
         , centerY
@@ -129,41 +130,41 @@ view model =
         , UI.shadowLg
         , padding 50
         ]
-        [ text "Log in"
+        [ text tokens.logIn
         , case model.state of
             Default ->
                 none
 
             Error InvalidAuth ->
-                paragraph [ Font.color UI.red ] [ text "Error: invalid email or password." ]
+                paragraph [ Font.color UI.red ] [ text tokens.errorInvalidEmailOrPassword ]
 
             Error EmailNotVerified ->
-                paragraph [ Font.color UI.red ] [ text "Error: this email is not verified yet." ]
+                paragraph [ Font.color UI.red ] [ text tokens.errorEmailNotVerified ]
 
             Error (Other _) ->
-                paragraph [ Font.color UI.red ] [ text "An unknown error occurred." ]
+                paragraph [ Font.color UI.red ] [ text tokens.errorUnknown ]
         , Input.email []
             { onChange = DidInputEmail
             , text = model.email
             , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Email"
+            , label = Input.labelAbove [] <| text tokens.email
             }
         , Input.currentPassword []
             { onChange = DidInputCurrentPassword
             , text = model.currentPassword
             , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Password"
+            , label = Input.labelAbove [] <| text tokens.password
             , show = False
             }
         , row [ width fill ]
             [ Input.button [ paddingXY 0 10 ]
                 { onPress = Just ClickedForgotPassword
-                , label = text "Forgot password?"
+                , label = text tokens.forgotPassword
                 }
             , el [ alignRight ] <|
                 Input.button UI.buttonAttributes
                     { onPress = Just ClickedLogIn
-                    , label = text "Log in"
+                    , label = text tokens.logIn
                     }
             ]
         ]

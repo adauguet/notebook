@@ -40,6 +40,7 @@ import RequestsSent
 import Route exposing (link)
 import Search
 import Session exposing (Session(..))
+import Tokens exposing (HomeTokens)
 import UI
 import UI.Color as UI
 import User exposing (User)
@@ -226,21 +227,21 @@ updateModalWith model session toModal toMsg ( m, cmd ) =
     ( { model | modal = toModal m }, session, Cmd.map toMsg cmd )
 
 
-modal : Model -> Maybe (Element Msg)
-modal model =
+modal : HomeTokens -> Model -> Maybe (Element Msg)
+modal tokens model =
     case model.page of
         Profile subModel ->
             Profile.modal subModel |> Maybe.map (Element.map GotProfileMsg)
 
         Contacts subModel ->
-            Contacts.modal subModel |> Maybe.map (Element.map GotContactsMsg)
+            Contacts.modal tokens.contactDetailsTokens subModel |> Maybe.map (Element.map GotContactsMsg)
 
         _ ->
             Nothing
 
 
-view : Model -> Element Msg
-view model =
+view : HomeTokens -> Model -> Element Msg
+view tokens model =
     let
         modal_ =
             case model.modal of
@@ -255,16 +256,16 @@ view model =
         , height fill
         , spacing 20
         , inFront modal_
-        , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal model
+        , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
         ]
         [ row [ alignRight, spacing 30, padding 10 ]
             [ link []
                 { route = Route.Home Route.Profile
-                , label = text "Profile"
+                , label = text tokens.profile
                 }
             , Input.button UI.buttonAttributes
                 { onPress = Just ClickedLogout
-                , label = text "Log out"
+                , label = text tokens.logOut
                 }
             ]
         , row [ spacing 20, height fill, width fill ]
@@ -272,7 +273,7 @@ view model =
                 [ el [ paddingXY 10 0 ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedSearch
-                        , label = text "New contact"
+                        , label = text tokens.newContact
                         }
                 , column [ spacing 5 ]
                     [ Input.button
@@ -286,7 +287,7 @@ view model =
                             )
                         )
                         { onPress = Just ClickedContacts
-                        , label = text "Contacts"
+                        , label = text tokens.contacts
                         }
                     , Input.button
                         (menuButtonAttributes
@@ -299,7 +300,7 @@ view model =
                             )
                         )
                         { onPress = Just ClickedRequestsSent
-                        , label = text "Requests sent"
+                        , label = text tokens.requestSent
                         }
                     , Input.button
                         (menuButtonAttributes
@@ -312,20 +313,20 @@ view model =
                             )
                         )
                         { onPress = Just ClickedRequestsReceived
-                        , label = text "Requests received"
+                        , label = text tokens.requestReceived
                         }
                     ]
                 ]
             , column [ alignTop, width fill, padding 20, height fill ]
                 [ case model.page of
                     RequestsSent m ->
-                        RequestsSent.view m |> Element.map GotRequestsSentMsg
+                        RequestsSent.view tokens.sentRequestsTokens m |> Element.map GotRequestsSentMsg
 
                     RequestsReceived m ->
-                        RequestsReceived.view m |> Element.map GotRequestsReceivedMsg
+                        RequestsReceived.view tokens.receivedRequestsTokens m |> Element.map GotRequestsReceivedMsg
 
                     Contacts m ->
-                        Contacts.view m |> Element.map GotContactsMsg
+                        Contacts.view tokens.contactsTokens m |> Element.map GotContactsMsg
 
                     Profile m ->
                         Profile.view m |> Element.map GotProfileMsg

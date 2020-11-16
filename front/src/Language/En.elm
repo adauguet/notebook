@@ -1,10 +1,12 @@
 module Language.En exposing
     ( formatTimeInterval
     , monthToString
+    , tokens
     , weekdayToString
     )
 
 import Time exposing (Month(..), Weekday(..))
+import Tokens exposing (Tokens)
 
 
 weekdayToString : Weekday -> String
@@ -109,3 +111,51 @@ formatTimeInterval seconds minutes hours days months years =
 
     else
         String.fromInt years ++ " years ago"
+
+
+tokens : Tokens
+tokens =
+    { landing =
+        { logIn = "Log in"
+        , createAnAccount = "Create an account"
+        }
+    , login =
+        { logIn = "Log in"
+        , email = "Email"
+        , password = "Password"
+        , forgotPassword = "Forgot password?"
+        , errorInvalidEmailOrPassword = "Error: invalid email or password."
+        , errorEmailNotVerified = "Error: this email is not verified yet."
+        , errorUnknown = "An unknown error occurred."
+        }
+    , home =
+        { profile = "Profile"
+        , logOut = "Log out"
+        , newContact = "New contact"
+        , contacts = "Contacts"
+        , requestSent = "Sent requests"
+        , requestReceived = "Received requests"
+        , contactsTokens =
+            { name = "Name"
+            , email = "Email"
+            , phoneNumber = "Phone number"
+            }
+        , contactDetailsTokens =
+            { emails = "Emails"
+            , phoneNumbers = "Phone numbers"
+            , addresses = "Addresses"
+            }
+        , sentRequestsTokens =
+            { name = "Name"
+            , requestDate = "Request date"
+            }
+        , receivedRequestsTokens =
+            { name = "Name"
+            , receptionDate = "Reception date"
+            , deny = "Deny"
+            , accept = "Accept"
+            , denied = "Denied"
+            , accepted = "Accepted"
+            }
+        }
+    }

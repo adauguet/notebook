@@ -1,10 +1,12 @@
 module Language.Fr exposing
     ( formatTimeInterval
     , monthToString
+    , tokens
     , weekdayToString
     )
 
 import Time exposing (Month(..), Weekday(..))
+import Tokens exposing (Tokens)
 
 
 weekdayToString : Weekday -> String
@@ -109,3 +111,51 @@ formatTimeInterval seconds minutes hours days months years =
 
     else
         "il y a " ++ String.fromInt years ++ " ans"
+
+
+tokens : Tokens
+tokens =
+    { landing =
+        { logIn = "Se connecter"
+        , createAnAccount = "Créer un compte"
+        }
+    , login =
+        { logIn = "Se connecter"
+        , email = "Email"
+        , password = "Mot de passe"
+        , forgotPassword = "Mot de passe oublié ?"
+        , errorInvalidEmailOrPassword = "Erreur: email ou mot de passe invalide."
+        , errorEmailNotVerified = "Erreur : cet email n'est pas encore vérifié."
+        , errorUnknown = "Erreur inconnue."
+        }
+    , home =
+        { profile = "Profil"
+        , logOut = "Se déconnecter"
+        , newContact = "Nouveau contact"
+        , contacts = "Contacts"
+        , requestSent = "Requêtes envoyées"
+        , requestReceived = "Requêtes reçues"
+        , contactsTokens =
+            { name = "Nom"
+            , email = "Email"
+            , phoneNumber = "Numéro de téléphone"
+            }
+        , contactDetailsTokens =
+            { emails = "Emails"
+            , phoneNumbers = "Numéros"
+            , addresses = "Addresses"
+            }
+        , sentRequestsTokens =
+            { name = "Nom"
+            , requestDate = "Requête envoyée"
+            }
+        , receivedRequestsTokens =
+            { name = "Nom"
+            , receptionDate = "Requête reçue"
+            , deny = "Ignorer"
+            , accept = "Accepter"
+            , denied = "Ignorée"
+            , accepted = "Acceptée"
+            }
+        }
+    }

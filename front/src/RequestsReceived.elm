@@ -29,6 +29,7 @@ import Request.ReceivedRequest exposing (ReceivedRequest, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
+import Tokens exposing (ReceivedRequestsTokens)
 import UI
 
 
@@ -113,8 +114,8 @@ cell element =
         element
 
 
-view : Model -> Element Msg
-view model =
+view : ReceivedRequestsTokens -> Model -> Element Msg
+view tokens model =
     indexedTable [ width fill ]
         { data = model.requests
         , columns =
@@ -125,13 +126,13 @@ view model =
                         |> Maybe.map text
                         |> Maybe.withDefault none
             in
-            [ { header = header "Name"
+            [ { header = header tokens.name
               , width = fill
               , view =
                     \_ request ->
                         cell <| text <| request.lastName ++ ", " ++ request.firstName
               }
-            , { header = header "Reception date"
+            , { header = header tokens.receptionDate
               , width = shrink
               , view =
                     \_ request ->
@@ -140,10 +141,10 @@ view model =
                                 cell <| el [ alignRight ] <| format posix
 
                             Accepted ->
-                                cell <| el [ alignRight ] <| text "Accepted"
+                                cell <| el [ alignRight ] <| text tokens.accepted
 
                             Denied ->
-                                cell <| el [ alignRight ] <| text "Denied"
+                                cell <| el [ alignRight ] <| text tokens.denied
               }
             , { header = header " "
               , width = shrink
@@ -162,19 +163,19 @@ view model =
                                     ]
                                     [ Input.button UI.textButtonAttributes
                                         { onPress = Just <| ClickedDeny index request
-                                        , label = text "Deny"
+                                        , label = text tokens.deny
                                         }
                                     , Input.button UI.buttonAttributes
                                         { onPress = Just <| ClickedAccept index request
-                                        , label = text "Accept"
+                                        , label = text tokens.accept
                                         }
                                     ]
 
                             Accepted ->
-                                el [ paddingXY 40 20 ] <| text "Accepted"
+                                none
 
                             Denied ->
-                                el [ paddingXY 40 20 ] <| text "Denied"
+                                none
               }
             ]
         }

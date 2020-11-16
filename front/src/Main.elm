@@ -25,6 +25,7 @@ import Home
 import Host exposing (Host)
 import Http exposing (Error)
 import Landing
+import Language
 import Login
 import ResetPassword
 import Route exposing (Route)
@@ -230,10 +231,14 @@ wrap { title, body } =
 
 document : Model -> { title : String, body : Element Msg }
 document model =
+    let
+        tokens =
+            Language.tokens Language.FR
+    in
     case model.page of
         Landing ->
             { title = "Notebook"
-            , body = Landing.view |> Element.map GotLandingMsg
+            , body = Landing.view tokens.landing |> Element.map GotLandingMsg
             }
 
         CreateAccount m ->
@@ -243,7 +248,7 @@ document model =
 
         Login m ->
             { title = "Login"
-            , body = Login.view m |> Element.map GotLoginMsg
+            , body = Login.view tokens.login m |> Element.map GotLoginMsg
             }
 
         Redirect ->
@@ -253,7 +258,7 @@ document model =
 
         Home m ->
             { title = "Notebook"
-            , body = Home.view m |> Element.map GotHomeMsg
+            , body = Home.view tokens.home m |> Element.map GotHomeMsg
             }
 
         ForgotPassword m ->

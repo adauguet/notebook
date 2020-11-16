@@ -32,6 +32,7 @@ import Email
 import Host exposing (Host)
 import Http exposing (Error)
 import PhoneNumber
+import Tokens exposing (ContactDetailsTokens, ContactsTokens)
 import UI
 
 
@@ -88,22 +89,22 @@ update msg model =
             ( { model | modal = None }, Cmd.none )
 
 
-modal : Model -> Maybe (Element Msg)
-modal model =
+modal : ContactDetailsTokens -> Model -> Maybe (Element Msg)
+modal tokens model =
     case model.modal of
         None ->
             Nothing
 
         Details details ->
-            Just <| detailsView details
+            Just <| detailsView tokens details
 
 
-view : Model -> Element Msg
-view model =
+view : ContactsTokens -> Model -> Element Msg
+view tokens model =
     indexedTable [ width fill ]
         { data = model.contacts
         , columns =
-            [ { header = header "Name"
+            [ { header = header tokens.name
               , width = shrink
               , view =
                     \_ contact ->
@@ -114,7 +115,7 @@ view model =
                                         ++ ", "
                                         ++ contact.firstName
               }
-            , { header = header "Email"
+            , { header = header tokens.email
               , width = fill
               , view =
                     \_ contact ->
@@ -126,7 +127,7 @@ view model =
                         in
                         cell <| text email
               }
-            , { header = header "Phone number"
+            , { header = header tokens.phoneNumber
               , width = fill
               , view =
                     \_ contact ->
@@ -169,23 +170,23 @@ cell element =
         element
 
 
-detailsView : ContactDetails -> Element Msg
-detailsView details =
+detailsView : ContactDetailsTokens -> ContactDetails -> Element Msg
+detailsView tokens details =
     column UI.cardAttributes
         [ row [ width fill ]
             [ text <| details.firstName ++ " " ++ details.lastName
             , Input.button [ alignRight ] { onPress = Just ClickedCloseDetailsView, label = text "X" }
             ]
         , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text "Emails"
+            [ el [ width <| px 150, alignTop ] <| text tokens.emails
             , column [ spacing 10 ] <| List.map (\email -> text <| Email.raw email) details.emails
             ]
         , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text "Phone number"
+            [ el [ width <| px 150, alignTop ] <| text tokens.phoneNumbers
             , column [ spacing 10 ] <| List.map (\phoneNumber -> text <| PhoneNumber.raw phoneNumber) details.phoneNumbers
             ]
         , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text "Addresses"
+            [ el [ width <| px 150, alignTop ] <| text tokens.addresses
             , column [ spacing 10 ] <|
                 List.map
                     (\address ->

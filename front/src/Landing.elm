@@ -15,6 +15,7 @@ import Element
         )
 import Element.Input as Input
 import Route
+import Tokens exposing (LandingTokens)
 import UI
 
 
@@ -33,17 +34,17 @@ update msg key =
             Route.push key Route.CreateAccount
 
 
-view : Element Msg
-view =
+view : LandingTokens -> Element Msg
+view tokens =
     column [ width fill, padding 10 ]
         [ row [ alignRight, spacing 10 ]
             [ Input.button UI.textButtonAttributes
                 { onPress = Just ClickedLogIn
-                , label = text "Log in"
+                , label = text tokens.logIn
                 }
             , Input.button UI.buttonAttributes
                 { onPress = Just ClickedCreateAccount
-                , label = text "Create an account"
+                , label = text tokens.createAnAccount
                 }
             ]
         ]
