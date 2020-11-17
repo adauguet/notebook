@@ -29,6 +29,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra as List
 import PhoneNumber
+import Tokens exposing (DeleteAccountTokens, ProfileTokens)
 import UI
 import UI.Color as UI
 import User exposing (User)
@@ -211,18 +212,18 @@ updateDeleteAccount msg model =
             model
 
 
-modal : Model -> Maybe (Element Msg)
-modal model =
+modal : DeleteAccountTokens -> Model -> Maybe (Element Msg)
+modal tokens model =
     case model.modal of
         DeleteAccount subModel ->
-            Just <| deleteView subModel
+            Just <| deleteView tokens subModel
 
         None ->
             Nothing
 
 
-view : Model -> Element Msg
-view model =
+view : ProfileTokens -> Model -> Element Msg
+view tokens model =
     let
         rightColumnWidth =
             100
@@ -234,19 +235,19 @@ view model =
                     { onChange = DidInputFirstName
                     , text = model.firstName
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "First name"
+                    , label = Input.labelAbove [] <| text tokens.firstName
                     }
                 , Input.text []
                     { onChange = DidInputLastName
                     , text = model.lastName
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Last name"
+                    , label = Input.labelAbove [] <| text tokens.lastName
                     }
                 ]
             , el [ width <| px rightColumnWidth ] none
             ]
         , column [ width fill, spacing 5 ]
-            [ text "Emails"
+            [ text tokens.emails
             , column [ width fill, spacing 5 ]
                 (List.indexedMap
                     (\index email ->
@@ -255,7 +256,7 @@ view model =
                                 { onChange = DidInputEmail index
                                 , text = email
                                 , placeholder = Nothing
-                                , label = Input.labelHidden "Email"
+                                , label = Input.labelHidden tokens.email
                                 }
                             , if shouldDisplayAdd model.emails String.isEmpty index then
                                 row [ width <| px rightColumnWidth, spacing 5 ]
@@ -282,7 +283,7 @@ view model =
                 )
             ]
         , column [ width fill, spacing 5 ]
-            [ text "Phone numbers"
+            [ text tokens.phoneNumbers
             , column [ width fill, spacing 5 ]
                 (List.indexedMap
                     (\index phoneNumber ->
@@ -291,7 +292,7 @@ view model =
                                 { onChange = DidInputPhoneNumber index
                                 , text = phoneNumber
                                 , placeholder = Nothing
-                                , label = Input.labelHidden "Phone number"
+                                , label = Input.labelHidden tokens.phoneNumber
                                 }
                             , if shouldDisplayAdd model.phoneNumbers String.isEmpty index then
                                 row [ width <| px rightColumnWidth, spacing 5 ]
@@ -318,7 +319,7 @@ view model =
                 )
             ]
         , column [ width fill, spacing 30 ]
-            [ text "Addresses"
+            [ text tokens.addresses
             , column [ width fill, spacing 5 ]
                 (List.indexedMap
                     (\index address ->
@@ -328,33 +329,33 @@ view model =
                                     { onChange = DidInputStreet index address
                                     , text = address.street
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text "Address street"
+                                    , label = Input.labelAbove [] <| text tokens.addressStreet
                                     }
                                 , Input.text [ width fill ]
                                     { onChange = DidInputStreetLine2 index address
                                     , text = address.streetLine2
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text "Address street line 2"
+                                    , label = Input.labelAbove [] <| text tokens.addressStreetLine2
                                     }
                                 , row [ width fill, spacing 10 ]
                                     [ Input.text [ width fill ]
                                         { onChange = DidInputPostalCode index address
                                         , text = address.postalCode
                                         , placeholder = Nothing
-                                        , label = Input.labelAbove [] <| text "Postal code"
+                                        , label = Input.labelAbove [] <| text tokens.postalCode
                                         }
                                     , Input.text [ width fill ]
                                         { onChange = DidInputCity index address
                                         , text = address.city
                                         , placeholder = Nothing
-                                        , label = Input.labelAbove [] <| text "City"
+                                        , label = Input.labelAbove [] <| text tokens.city
                                         }
                                     ]
                                 , Input.text [ width fill ]
                                     { onChange = DidInputCountry index address
                                     , text = address.country
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text "Country"
+                                    , label = Input.labelAbove [] <| text tokens.country
                                     }
                                 ]
                             , el [ width <| px rightColumnWidth ] none
@@ -368,11 +369,11 @@ view model =
                 row [ alignRight, spacing 5 ]
                     [ Input.button UI.textButtonAttributes
                         { onPress = Just ClickedCancel
-                        , label = text "Cancel"
+                        , label = text tokens.cancel
                         }
                     , Input.button UI.buttonAttributes
                         { onPress = Just ClickedSaveChanges
-                        , label = text "Save"
+                        , label = text tokens.save
                         }
                     ]
             , el [ width <| px rightColumnWidth ] none
@@ -380,7 +381,7 @@ view model =
         , el [ alignBottom ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just ClickedDeleteAccount
-                , label = text "Delete my account"
+                , label = text tokens.deleteMyAccount
                 }
         ]
 
@@ -395,34 +396,34 @@ shouldDisplayAdd list isEmpty index =
     List.length list == index + 1 && List.all (isEmpty >> not) list
 
 
-deleteView : DeleteAccountModel -> Element Msg
-deleteView model =
+deleteView : DeleteAccountTokens -> DeleteAccountModel -> Element Msg
+deleteView tokens model =
     column UI.cardAttributes
         [ row [ width fill ]
-            [ text "Are your absolutely sure?"
+            [ text tokens.areYouAbsolutelySure
             , el [ alignRight ] <|
                 Input.button UI.textButtonAttributes
                     { onPress = Just DeleteAccountMsgClickedCancel
                     , label = text "X"
                     }
             ]
-        , paragraph [] [ text "Please enter your email and password to confirm." ]
+        , paragraph [] [ text tokens.pleaseEnterYourEmailAndPasswordToConfirm ]
         , Input.email []
             { onChange = DeleteAccountMsgDidInputEmail >> GotDeleteAccountMsg
             , text = model.email
             , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Email"
+            , label = Input.labelAbove [] <| text tokens.email
             }
         , Input.currentPassword []
             { onChange = DeleteAccountMsgDidInputPassword >> GotDeleteAccountMsg
             , text = model.password
             , placeholder = Nothing
-            , label = Input.labelAbove [] <| text "Password"
+            , label = Input.labelAbove [] <| text tokens.password
             , show = False
             }
         , el [ alignRight ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just <| GotDeleteAccountMsg <| DeleteAccountMsgClickedConfirmDeleteAccount
-                , label = text "Delete my account"
+                , label = text tokens.deleteMyAccount
                 }
         ]

@@ -15,6 +15,7 @@ import Element.Input as Input
 import Email
 import Host exposing (Host)
 import Http exposing (Error)
+import Tokens exposing (ForgotPasswordTokens)
 import UI
 import UI.Color as UI
 
@@ -67,43 +68,43 @@ update msg model =
             ( { model | state = Error "An error occurred." }, Cmd.none )
 
 
-view : Model -> Element Msg
-view model =
+view : ForgotPasswordTokens -> Model -> Element Msg
+view tokens model =
     case model.state of
         Initial ->
             column UI.cardAttributes
-                [ text "Reset your password"
+                [ text tokens.resetYourPassword
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Email"
+                    , label = Input.labelAbove [] <| text tokens.email
                     }
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedSend
-                        , label = text "Reset Password"
+                        , label = text tokens.resetPassword
                         }
                 ]
 
         Success ->
             column UI.cardAttributes
-                [ paragraph [] [ text "An email has been sent to reset your password. Please check your inbox." ]
+                [ paragraph [] [ text tokens.anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox ]
                 ]
 
         Error msg ->
             column UI.cardAttributes
-                [ text "Reset your password"
+                [ text tokens.resetYourPassword
                 , el [ Font.color UI.red ] <| text msg
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Email"
+                    , label = Input.labelAbove [] <| text tokens.email
                     }
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedSend
-                        , label = text "Reset Password"
+                        , label = text tokens.resetPassword
                         }
                 ]

@@ -157,5 +157,79 @@ tokens =
             , denied = "Denied"
             , accepted = "Accepted"
             }
+        , profileTokens =
+            { firstName = "First name"
+            , lastName = "Last name"
+            , emails = "Emails"
+            , email = "Email"
+            , phoneNumbers = "Phone numbers"
+            , phoneNumber = "Phone number"
+            , addresses = "Addresses"
+            , addressStreet = "Address street"
+            , addressStreetLine2 = "Address street line 2"
+            , postalCode = "Postal code"
+            , city = "City"
+            , country = "Country"
+            , cancel = "Cancel"
+            , save = "Save"
+            , deleteMyAccount = "Delete my account"
+            }
+        , deleteAccountTokens =
+            { areYouAbsolutelySure = "Are you absolutely sure?"
+            , pleaseEnterYourEmailAndPasswordToConfirm = "Please enter your email and password to confirm."
+            , email = "Email"
+            , password = "Password"
+            , deleteMyAccount = "Delete my account"
+            }
+        , searchTokens =
+            { results = \count -> "Results (" ++ String.fromInt count ++ ")"
+            , asked = "Asked"
+            , connected = "Connected"
+            , deny = "Deny"
+            , accept = "Accept"
+            , denied = "Denied"
+            , ask = "Ask"
+            }
+        }
+    , createAccount =
+        { createYourAccount = "Create your account"
+        , firstName = "First name"
+        , lastName = "Last name"
+        , email = "Email"
+        , password = "Password"
+        , confirmYourPassword = "Confirm your password"
+        , createAccount = "Create account"
+        , creatingYourAccount = "Creating your account..."
+        , weSentYouAConfirmationEmail = "We sent you a confirmation email."
+        , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
+        }
+    , emailVerification =
+        { yourEmailHasBeenSuccessfullyVerified = "Your email has been successfully verified."
+        , logIn = "Log in"
+        }
+    , forgotPassword =
+        { resetYourPassword = "Reset your password"
+        , email = "Email"
+        , resetPassword = "Reset password"
+        , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox =
+            "An email has been sent to reset your password. Please check your inbox."
+        }
+    , resetPassword =
+        { resetYourPassword = "Reset your password"
+        , password = "Password"
+        , confirmYourPassword = "Confirm your password"
+        , resetPassword = "Reset password"
+        , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
+        , logIn = "Log in"
+        }
+    , titles =
+        { notebook = "Notebook"
+        , createAccount = "Create account"
+        , login = "Log in"
+        , redirect = "..."
+        , home = "Notebook"
+        , forgotPassword = "Forgot password"
+        , emailVerification = "Email verification"
+        , resetPassword = "Reset password"
         }
     }

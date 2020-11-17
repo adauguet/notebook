@@ -8,12 +8,12 @@ import Element
         , column
         , el
         , fill
-        , indexedTable
         , none
         , paddingEach
         , paddingXY
         , row
         , shrink
+        , table
         , text
         , width
         )
@@ -26,9 +26,7 @@ import Person exposing (Person)
 import Request
 import Request.ReceivedRequest as ReceivedRequest
 import Request.SentRequest as SentRequest
-import Task
-import Time exposing (Posix)
-import TimeInterval.Format exposing (formatTimeIntervalRelative)
+import Tokens exposing (SearchTokens)
 import UI
 import UI.Color as UI
 
@@ -37,8 +35,6 @@ type alias Model =
     { host : Host
     , searchString : String
     , persons : List Person
-    , language : Language
-    , mTime : Maybe Posix
     }
 
 
@@ -47,8 +43,6 @@ init host =
     ( { host = host
       , searchString = ""
       , persons = []
-      , language = EN
-      , mTime = Nothing
       }
     , Api.getPersons host GotPersons
     )
@@ -56,9 +50,8 @@ init host =
 
 type Msg
     = GotPersons (Result Error (List Person))
-    | ClickedAddContact Int Person
+    | ClickedAddContact Person
     | DidPostRequest (Result Error ())
-    | GotTime Int Person Posix
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -70,57 +63,48 @@ update msg model =
         GotPersons (Ok persons) ->
             ( { model | persons = persons }, Cmd.none )
 
-        ClickedAddContact index person ->
-            ( model, Task.perform (GotTime index person) Time.now )
-
-        GotTime _ person _ ->
+        ClickedAddContact person ->
             ( model, Api.postRequest model.host person.id DidPostRequest )
 
         DidPostRequest _ ->
             ( model, Api.getPersons model.host GotPersons )
 
 
-view : (Msg -> msg) -> msg -> Model -> Element msg
-view toparentMsg closeMsg model =
+view : SearchTokens -> (Msg -> msg) -> msg -> Model -> Element msg
+view tokens toparentMsg closeMsg model =
     column UI.cardAttributes
         [ el [ alignRight ] <|
             Input.button [ paddingXY 0 10 ]
                 { onPress = Just closeMsg
                 , label = text "X"
                 }
-        , indexedTable []
+        , table []
             { data = model.persons
             , columns =
-                [ { header = el [ paddingXY 0 13 ] <| text <| "Results (" ++ (String.fromInt <| List.length model.persons) ++ ")"
+                [ { header = el [ paddingXY 0 13 ] <| text <| tokens.results <| List.length model.persons
                   , width = fill
-                  , view = \_ person -> el [ paddingXY 0 13 ] <| text <| person.lastName ++ ", " ++ person.firstName
+                  , view = \person -> el [ paddingXY 0 13 ] <| text <| person.lastName ++ ", " ++ person.firstName
                   }
                 , { header = none
                   , width = shrink
                   , view =
-                        \index person ->
-                            let
-                                format posix =
-                                    model.mTime
-                                        |> Maybe.map (\time -> formatTimeIntervalRelative model.language posix time ++ " ")
-                                        |> Maybe.withDefault ""
-                            in
+                        \person ->
                             case person.mRequest of
                                 Just (Request.Sent request) ->
                                     case request.status of
-                                        SentRequest.Created posix ->
+                                        SentRequest.Created _ ->
                                             el
                                                 [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }
                                                 , width fill
                                                 ]
-                                                (el [ alignRight ] <| text <| "Asked" ++ format posix)
+                                                (el [ alignRight ] <| text <| tokens.asked)
 
                                         SentRequest.Accepted _ ->
                                             el
                                                 [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }
                                                 , width fill
                                                 ]
-                                                (el [ alignRight ] <| text "Connected")
+                                                (el [ alignRight ] <| text tokens.connected)
 
                                 Just (Request.Received request) ->
                                     case request.status of
@@ -130,11 +114,11 @@ view toparentMsg closeMsg model =
                                                     row []
                                                         [ Input.button UI.textButtonAttributes
                                                             { onPress = Nothing
-                                                            , label = text "Deny"
+                                                            , label = text tokens.deny
                                                             }
                                                         , Input.button UI.buttonAttributes
                                                             { onPress = Nothing
-                                                            , label = text "Accept"
+                                                            , label = text tokens.accept
                                                             }
                                                         ]
 
@@ -143,21 +127,21 @@ view toparentMsg closeMsg model =
                                                 [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }
                                                 , width fill
                                                 ]
-                                                (el [ alignRight ] <| text "Connected")
+                                                (el [ alignRight ] <| text tokens.connected)
 
                                         ReceivedRequest.Denied ->
                                             el
                                                 [ paddingEach { top = 13, right = 0, bottom = 13, left = 200 }
                                                 , width fill
                                                 ]
-                                                (el [ alignRight ] <| text "Denied")
+                                                (el [ alignRight ] <| text tokens.denied)
 
                                 Nothing ->
                                     el [ paddingEach { top = 3, right = 0, bottom = 3, left = 200 }, width fill ] <|
                                         el [ alignRight ] <|
                                             Input.button UI.buttonAttributes
-                                                { onPress = Just <| toparentMsg <| ClickedAddContact index person
-                                                , label = text "Ask"
+                                                { onPress = Just <| toparentMsg <| ClickedAddContact person
+                                                , label = text tokens.ask
                                                 }
                   }
                 ]

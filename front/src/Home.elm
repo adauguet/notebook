@@ -1,4 +1,4 @@
-module Home exposing (Model, Msg(..), Page(..), init, update, view)
+module Home exposing (Model, Msg(..), Page(..), init, modal, update, view)
 
 import Api
 import Auth
@@ -14,7 +14,6 @@ import Element
         , el
         , fill
         , height
-        , inFront
         , mouseOver
         , none
         , padding
@@ -229,34 +228,28 @@ updateModalWith model session toModal toMsg ( m, cmd ) =
 
 modal : HomeTokens -> Model -> Maybe (Element Msg)
 modal tokens model =
-    case model.page of
-        Profile subModel ->
-            Profile.modal subModel |> Maybe.map (Element.map GotProfileMsg)
-
-        Contacts subModel ->
-            Contacts.modal tokens.contactDetailsTokens subModel |> Maybe.map (Element.map GotContactsMsg)
+    case model.modal of
+        Search m ->
+            Just <| Search.view tokens.searchTokens GotSearchMsg DidCloseSearchModal m
 
         _ ->
-            Nothing
+            case model.page of
+                Profile subModel ->
+                    Profile.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotProfileMsg)
+
+                Contacts subModel ->
+                    Contacts.modal tokens.contactDetailsTokens subModel |> Maybe.map (Element.map GotContactsMsg)
+
+                _ ->
+                    Nothing
 
 
 view : HomeTokens -> Model -> Element Msg
 view tokens model =
-    let
-        modal_ =
-            case model.modal of
-                Search m ->
-                    overlay <| Search.view GotSearchMsg DidCloseSearchModal m
-
-                _ ->
-                    none
-    in
     column
         [ width fill
         , height fill
         , spacing 20
-        , inFront modal_
-        , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
         ]
         [ row [ alignRight, spacing 30, padding 10 ]
             [ link []
@@ -329,7 +322,7 @@ view tokens model =
                         Contacts.view tokens.contactsTokens m |> Element.map GotContactsMsg
 
                     Profile m ->
-                        Profile.view m |> Element.map GotProfileMsg
+                        Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
                 ]
             ]
         ]
@@ -352,13 +345,3 @@ menuButtonAttributes isSelected =
         , width fill
         , mouseOver [ Background.color <| rgb255 244 242 240 ]
         ]
-
-
-overlay : Element Msg -> Element Msg
-overlay element =
-    el
-        [ width fill
-        , height fill
-        , Background.color UI.foo
-        ]
-        element

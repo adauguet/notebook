@@ -12,12 +12,14 @@ import Element
         , el
         , fill
         , height
+        , inFront
         , layout
         , none
         , paragraph
         , text
         , width
         )
+import Element.Background as Background
 import Element.Font as Font
 import Element.Input as Input
 import ForgotPassword
@@ -30,7 +32,9 @@ import Login
 import ResetPassword
 import Route exposing (Route)
 import Session exposing (Session(..))
+import Tokens exposing (TitlesTokens, Tokens)
 import UI
+import UI.Color
 import Url exposing (Url)
 import User exposing (User)
 
@@ -210,11 +214,15 @@ updateWithSession model toPage toMsg ( m, session, cmd ) =
 
 view : Model -> Document Msg
 view model =
-    wrap <| document model
+    let
+        tokens =
+            Language.tokens Language.FR
+    in
+    wrap tokens model <| document tokens model
 
 
-wrap : { title : String, body : Element Msg } -> Document Msg
-wrap { title, body } =
+wrap : Tokens -> Model -> { title : String, body : Element Msg } -> Document Msg
+wrap tokens model { title, body } =
     { title = title
     , body =
         [ layout
@@ -223,65 +231,83 @@ wrap { title, body } =
             , Font.size 16
             , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
             , Font.letterSpacing 1
+            , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
             ]
             body
         ]
     }
 
 
-document : Model -> { title : String, body : Element Msg }
-document model =
-    let
-        tokens =
-            Language.tokens Language.FR
-    in
+modal : Tokens -> Model -> Maybe (Element Msg)
+modal tokens model =
+    case model.page of
+        Home subModel ->
+            Home.modal tokens.home subModel
+                |> Maybe.map (Element.map GotHomeMsg)
+
+        _ ->
+            Nothing
+
+
+overlay : Element Msg -> Element Msg
+overlay element =
+    el
+        [ width fill
+        , height fill
+        , Background.color UI.Color.foo
+        ]
+        element
+
+
+document : Tokens -> Model -> { title : String, body : Element Msg }
+document tokens model =
     case model.page of
         Landing ->
-            { title = "Notebook"
+            { title = tokens.titles.notebook
             , body = Landing.view tokens.landing |> Element.map GotLandingMsg
             }
 
         CreateAccount m ->
-            { title = "Create account"
-            , body = CreateAccount.view m |> Element.map GotCreateAccountMsg
+            { title = tokens.titles.createAccount
+            , body = CreateAccount.view tokens.createAccount m |> Element.map GotCreateAccountMsg
             }
 
         Login m ->
-            { title = "Login"
+            { title = tokens.titles.login
             , body = Login.view tokens.login m |> Element.map GotLoginMsg
             }
 
         Redirect ->
-            { title = "..."
+            { title = tokens.titles.redirect
             , body = none
             }
 
         Home m ->
-            { title = "Notebook"
+            { title = tokens.titles.home
             , body = Home.view tokens.home m |> Element.map GotHomeMsg
             }
 
         ForgotPassword m ->
-            { title = "Forgot password"
-            , body = ForgotPassword.view m |> Element.map GotForgotPasswordMsg
+            { title = tokens.titles.forgotPassword
+            , body = ForgotPassword.view tokens.forgotPassword m |> Element.map GotForgotPasswordMsg
             }
 
         EmailVerification ->
-            { title = "Email verification"
+            { title = tokens.titles.emailVerification
             , body =
                 column UI.cardAttributes
-                    [ paragraph [] [ text "Your email has been successfully verified." ]
+                    [ paragraph [] [ text tokens.emailVerification.yourEmailHasBeenSuccessfullyVerified ]
                     , el [ alignRight ] <|
                         Input.button UI.buttonAttributes
                             { onPress = Just ClickedLogIn
-                            , label = text "Log in"
+                            , label = text tokens.emailVerification.logIn
                             }
                     ]
             }
 
         ResetPassword m ->
-            { title = "Reset password"
-            , body = ResetPassword.view m |> Element.map GotResetPasswordMsg
+            { title = tokens.titles.resetPassword
+            , body = ResetPassword.view tokens.resetPassword m |> Element.map GotResetPasswordMsg
             }
 
 

@@ -28,6 +28,7 @@ import Element.Font as Font
 import Element.Input as Input
 import Host exposing (Host)
 import Http
+import Tokens exposing (CreateAccountTokens)
 import UI
 import UI.Color as UI
 
@@ -159,8 +160,8 @@ update msg model =
             ( { model | state = Form <| Error error }, Cmd.none )
 
 
-view : Model -> Element Msg
-view model =
+view : CreateAccountTokens -> Model -> Element Msg
+view tokens model =
     case model.state of
         Form formState ->
             column
@@ -173,7 +174,7 @@ view model =
                 , Background.color UI.white
                 , height shrink
                 ]
-                [ text "Create your account"
+                [ text tokens.createYourAccount
                 , case formState of
                     Initial ->
                         none
@@ -185,50 +186,50 @@ view model =
                         { onChange = DidInputFirstName
                         , text = model.firstName
                         , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text "First Name"
+                        , label = Input.labelAbove [] <| text tokens.firstName
                         }
                     , Input.text []
                         { onChange = DidInputLastName
                         , text = model.lastName
                         , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text "Last Name"
+                        , label = Input.labelAbove [] <| text tokens.lastName
                         }
                     ]
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Email"
+                    , label = Input.labelAbove [] <| text tokens.email
                     }
                 , row [ width fill, spacing 10 ]
                     [ Input.newPassword [ width fill ]
                         { onChange = OnInputPassword
                         , text = model.password
                         , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text "Password"
+                        , label = Input.labelAbove [] <| text tokens.password
                         , show = False
                         }
                     , Input.newPassword [ width fill ]
                         { onChange = OnInputConfirmPassword
                         , text = model.confirmPassword
                         , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text "Confirm your password"
+                        , label = Input.labelAbove [] <| text tokens.confirmYourPassword
                         , show = False
                         }
                     ]
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just OnClickCreateAccount
-                        , label = text "Create account"
+                        , label = text tokens.createAccount
                         }
                 ]
 
         Loading ->
             column UI.cardAttributes
-                [ text "Creating your account ..." ]
+                [ text tokens.creatingYourAccount ]
 
         Success ->
             column UI.cardAttributes
-                [ paragraph [] [ text "We send a confirmation email." ]
-                , paragraph [] [ text "Please check your inbox and confirm your email." ]
+                [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
+                , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]

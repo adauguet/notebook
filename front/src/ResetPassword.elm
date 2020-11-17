@@ -20,6 +20,7 @@ import Http exposing (Error)
 import Password
 import ResetToken exposing (ResetToken)
 import Route
+import Tokens exposing (ResetPasswordTokens)
 import UI
 import UI.Color as UI
 
@@ -96,12 +97,12 @@ update msg model =
             ( model, Route.push model.key Route.Login )
 
 
-view : Model -> Element Msg
-view model =
+view : ResetPasswordTokens -> Model -> Element Msg
+view tokens model =
     case model.state of
         Form state ->
             column UI.cardAttributes
-                [ text "Reset your password"
+                [ text tokens.resetYourPassword
                 , case state of
                     Default ->
                         none
@@ -112,31 +113,31 @@ view model =
                     { onChange = DidInputPassword
                     , text = model.password
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Password"
+                    , label = Input.labelAbove [] <| text tokens.password
                     , show = False
                     }
                 , Input.newPassword []
                     { onChange = DidInputConfirmPassword
                     , text = model.confirmPassword
                     , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text "Confirm your password"
+                    , label = Input.labelAbove [] <| text tokens.confirmYourPassword
                     , show = False
                     }
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedReset
-                        , label = text "Create account"
+                        , label = text tokens.resetPassword
                         }
                 ]
 
         Success ->
             column UI.cardAttributes
                 [ paragraph []
-                    [ text "Your password has been successfully reset."
+                    [ text tokens.yourPasswordHasBeenSuccessfullyReset
                     ]
                 , el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedLogIn
-                        , label = text "Log in"
+                        , label = text tokens.logIn
                         }
                 ]
