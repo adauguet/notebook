@@ -9,9 +9,9 @@ import Web.Scotty.Trans
 
 create :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 create = do
-  (userId, _) <- requestSession
+  (uId, _) <- requestSession
   r <- parse'
-  res <- lift $ createRequest userId r
+  res <- lift $ createRequest uId r
   case res of
     Right _ ->
       status' status200
@@ -21,21 +21,21 @@ create = do
 
 fetchSent :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetchSent = do
-  (userId, _) <- requestSession
-  res <- lift $ fetchAllRequestsSent userId
+  (uId, _) <- requestSession
+  res <- lift $ fetchAllRequestsSent uId
   json res
 
 fetchReceived :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetchReceived = do
-  (userId, _) <- requestSession
-  res <- lift $ fetchAllRequestsReceived userId
+  (uId, _) <- requestSession
+  res <- lift $ fetchAllRequestsReceived uId
   json res
 
 accept :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 accept = do
-  (userId, _) <- requestSession
+  (uId, _) <- requestSession
   rId <- parse'
-  res <- lift $ setRequestAccepted userId rId
+  res <- lift $ setRequestAccepted uId rId
   case res of
     Right _ ->
       status' status200
@@ -45,9 +45,9 @@ accept = do
 
 deny :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 deny = do
-  (userId, _) <- requestSession
+  (uId, _) <- requestSession
   rId <- parse'
-  res <- lift $ setRequestDenied userId rId
+  res <- lift $ setRequestDenied uId rId
   case res of
     Right _ ->
       status' status200

@@ -9,19 +9,19 @@ import Text.StringRandom
 
 spec :: Spec
 spec = do
-  let userId = D.UserId 2
-      user = D.User "Jean-Pierre" "RAFFARIN"
+  let uId = D.CurrentUserId 2
+      user = D.CurrentUser "Jean-Pierre" "RAFFARIN"
   describe "isSessionValid" $ do
     it "should return True if session is valid" $ do
       runTestApp
         ( do
-            Just sessionId <- newSession userId user
-            isSessionValid userId sessionId
+            Just sessionId <- newSession uId user
+            isSessionValid uId sessionId
         )
-        `shouldReturn` (Just $ D.User "Jean-Pierre" "RAFFARIN")
+        `shouldReturn` Just (D.CurrentUser "Jean-Pierre" "RAFFARIN")
     it "should return False if session is invalid" $ do
       let sId = D.SessionId "invalid session"
-      runTestApp (isSessionValid userId sId) `shouldReturn` (Nothing)
+      runTestApp (isSessionValid uId sId) `shouldReturn` Nothing
 
 runTestApp :: ReaderT State IO a -> IO a
 runTestApp action =

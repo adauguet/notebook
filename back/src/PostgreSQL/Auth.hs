@@ -9,12 +9,12 @@ import Katip
 import PostgreSQL.Common
 import Text.StringRandom
 
-insertUser' :: PG r m => D.Auth -> D.User -> m (Either D.RegistrationError D.VerificationCode)
+insertUser' :: PG r m => D.Auth -> D.CurrentUser -> m (Either D.RegistrationError D.VerificationCode)
 insertUser' (D.Auth email password) user = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
-      firstName = D.userFirstName user
-      lastName = D.userLastName user
+      firstName = D.currentUserFirstName user
+      lastName = D.currentUserLastName user
   vCode <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   result <- withConn $ \connection -> execute connection insertUserQ (rawEmail, vCode, rawPassword, firstName, lastName)
   case result of
@@ -26,7 +26,7 @@ insertUser' (D.Auth email password) user = do
             VALUES (?, ?, false, ?, ?, ?)
       |]
 
-insertUser :: (PG r m) => D.Auth -> D.User -> m (Either D.RegistrationError D.VerificationCode)
+insertUser :: (PG r m) => D.Auth -> D.CurrentUser -> m (Either D.RegistrationError D.VerificationCode)
 insertUser auth user =
   insertUser' auth user
     `catches` [ Handler
@@ -64,9 +64,9 @@ setEmailVerified email vCode = do
             Right _ ->
               return $ Left D.EmailVerificationErrorInvalidEmail
     Right _ ->
-      return $ Left $ D.EmailVerificationErrorInvalidEmail
+      return $ Left D.EmailVerificationErrorInvalidEmail
 
-getUserByAuth :: PG r m => D.Auth -> m (Maybe (D.UserId, D.User, Bool))
+getUserByAuth :: PG r m => D.Auth -> m (Maybe (D.CurrentUserId, D.CurrentUser, Bool))
 getUserByAuth (D.Auth email password) = do
   let rawEmail = D.rawEmail email
       rawPassword = D.rawPassword password
@@ -77,7 +77,7 @@ getUserByAuth (D.Auth email password) = do
       $(logTM) WarningS $ "Could not execute select: " <> ls (show e)
       return Nothing
     Right [(uId, firstName, lastName, isEmailVerified)] ->
-      return $ Just (D.UserId uId, D.User firstName lastName, isEmailVerified)
+      return $ Just (uId, D.CurrentUser firstName lastName, isEmailVerified)
     _ -> do
       $(logTM) WarningS $ ls (show result)
       return Nothing

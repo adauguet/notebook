@@ -23,7 +23,7 @@ default-extensions:
 
 ghc-options:
 - -Wall
-# - -Werror
+- -Werror
 - -Wincomplete-record-updates
 - -Wincomplete-uni-patterns
 - -Wredundant-constraints

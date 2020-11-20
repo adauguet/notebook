@@ -50,19 +50,25 @@ spec = do
           `shouldRespondWith` 200
 
 data AuthServiceFixture m = Fixture
-  { _register :: D.Auth -> D.User -> m (Either D.RegistrationError ()),
+  { _register :: D.Auth -> D.CurrentUser -> m (Either D.RegistrationError ()),
     _verifyEmail :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
-    _login :: D.Auth -> m (Either D.LoginError (D.UserId, D.User, D.SessionId)),
-    _connect :: D.UserId -> D.SessionId -> m (Either D.ConnectionError D.User),
-    _deleteAccount :: D.UserId -> D.Auth -> m (Either D.AccountDeletionError ()),
-    _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
+    _login :: D.Auth -> m (Either D.LoginError (D.CurrentUserId, D.CurrentUser, D.SessionId)),
+    _connect :: D.CurrentUserId -> D.SessionId -> m (Either D.ConnectionError D.CurrentUser),
+    _deleteAccount :: D.CurrentUserId -> D.Auth -> m (Either D.AccountDeletionError ()),
+    _logout :: D.CurrentUserId -> D.SessionId -> m (Either D.LogoutError ()),
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
     _resetPassword :: D.Email -> D.Password -> D.ResetToken -> m (Either D.ResetPasswordError ()),
-    _getPersons :: D.UserId -> m [D.Person],
-    _getUserDetails :: D.UserId -> m (Either () D.UserDetails),
-    _createRequest :: D.UserId -> D.UserId -> m (Either D.RequestError ()),
-    _fetchAllRequestsSent :: D.UserId -> m [D.SentRequest],
-    _fetchAllRequestsReceived :: D.UserId -> m [D.ReceivedRequest]
+    _getUserDetails :: D.CurrentUserId -> m (Either () D.UserDetails),
+    _setUserDetails :: D.CurrentUserId -> D.UserDetails -> m (Either Text ()),
+    _searchUsers :: D.CurrentUserId -> Text -> m [D.User],
+    _fetchUser :: D.CurrentUserId -> D.UserId -> m (Either Text D.User),
+    _createRequest :: D.CurrentUserId -> D.UserId -> m (Either D.RequestError ()),
+    _fetchAllRequestsSent :: D.CurrentUserId -> m [D.SentRequest],
+    _fetchAllRequestsReceived :: D.CurrentUserId -> m [D.ReceivedRequest],
+    _setRequestAccepted :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
+    _setRequestDenied :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
+    _fetchContacts :: D.CurrentUserId -> m [D.Contact],
+    _fetchContactDetails :: D.CurrentUserId -> D.ContactId -> m (Either Text D.UserDetails)
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -76,11 +82,17 @@ emptyFixture =
       _logout = const unimplemented,
       _forgotPassword = const unimplemented,
       _resetPassword = const unimplemented,
-      _getPersons = unimplemented,
       _getUserDetails = const unimplemented,
+      _setUserDetails = const unimplemented,
+      _searchUsers = const unimplemented,
+      _fetchUser = const unimplemented,
       _createRequest = const unimplemented,
       _fetchAllRequestsSent = const unimplemented,
-      _fetchAllRequestsReceived = const unimplemented
+      _fetchAllRequestsReceived = const unimplemented,
+      _setRequestAccepted = const unimplemented,
+      _setRequestDenied = const unimplemented,
+      _fetchContacts = const unimplemented,
+      _fetchContactDetails = const unimplemented
     }
 
 newtype App a = App
@@ -103,11 +115,20 @@ instance D.AuthService App where
   logout = dispatch2 _logout
   forgotPassword = dispatch1 _forgotPassword
   resetPassword = dispatch3 _resetPassword
-  getPersons = dispatch1 _getPersons
+
   getUserDetails = dispatch1 _getUserDetails
+  setUserDetails = dispatch2 _setUserDetails
+  searchUsers = dispatch2 _searchUsers
+  fetchUser = dispatch2 _fetchUser
+
   createRequest = dispatch2 _createRequest
   fetchAllRequestsSent = dispatch1 _fetchAllRequestsSent
   fetchAllRequestsReceived = dispatch1 _fetchAllRequestsReceived
+  setRequestAccepted = dispatch2 _setRequestAccepted
+  setRequestDenied = dispatch2 _setRequestDenied
+
+  fetchContacts = dispatch1 _fetchContacts
+  fetchContactDetails = dispatch2 _fetchContactDetails
 
 testConfig :: API.Config
 testConfig =

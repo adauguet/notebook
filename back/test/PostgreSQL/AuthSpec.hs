@@ -1,9 +1,10 @@
+{-# LANGUAGE LambdaCase #-}
+
 module PostgreSQL.AuthSpec where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
 import qualified Domain.Types as D
-import Domain.User
 import Fixture
 import Katip
 import PostgreSQL.Auth
@@ -14,7 +15,7 @@ import Text.StringRandom
 
 spec :: Spec
 spec = beforeAll initDB $ do
-  let user = User "Antoine" "DAUGUET"
+  let user = D.CurrentUser "Antoine" "DAUGUET"
   describe "insertUser" $ do
     it "should return email taken if the email already exists" $ do
       auth <- randomAuth
@@ -26,7 +27,7 @@ spec = beforeAll initDB $ do
         val <- insertUser auth user
         liftIO $
           val
-            `shouldSatisfy` ( \res -> case res of
+            `shouldSatisfy` ( \case
                                 Right _ -> True
                                 Left _ -> False
                             )
@@ -81,6 +82,6 @@ testConfig =
 initDB :: IO ()
 initDB = do
   conn <- connectPostgreSQL "host='localhost' dbname='notebook_test_auth'"
-  void $ execute_ conn $ "TRUNCATE TABLE users RESTART IDENTITY"
+  void $ execute_ conn "TRUNCATE TABLE users RESTART IDENTITY"
   close conn
   withState testConfig (const $ return ())

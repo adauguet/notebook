@@ -23,7 +23,7 @@ instance FromJSON Config where
 
 connectionString :: Config -> ByteString
 connectionString config =
-  fromString . intercalate " " . fmap f $
+  fromString . unwords . fmap f $
     [ ("dbname", configDatabaseName config),
       ("host", configHost config),
       ("port", show $ configPort config),

@@ -14,9 +14,9 @@ import qualified Scotty.CORS as CORS
 import Scotty.Config
 import qualified Scotty.Contact as Contact
 import qualified Scotty.Login as Login
-import qualified Scotty.Person as Person
 import qualified Scotty.Request as Request
 import qualified Scotty.User as User
+import qualified Scotty.Users as Users
 import Web.Scotty.Trans
 
 type API r m = (MonadIO m, AuthService m, KatipContext m)
@@ -49,7 +49,8 @@ routes conf = do
   get "/user" User.getUserDetails
   put "/user" User.putUserDetails
 
-  get "/persons" Person.getAll
+  get "/users/search" Users.search
+  get "/users/:id" Users.fetch
 
   post "/requests" Request.create
   get "/requests/sent" Request.fetchSent

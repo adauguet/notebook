@@ -9,15 +9,15 @@ import Web.Scotty.Trans
 
 fetchAll :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetchAll = do
-  (userId, _) <- requestSession
-  res <- lift $ fetchContacts userId
+  (uId, _) <- requestSession
+  res <- lift $ fetchContacts uId
   json res
 
 fetch :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
-  (userId, _) <- requestSession
+  (uId, _) <- requestSession
   cId <- param "id"
-  res <- lift $ fetchContactDetails userId cId
+  res <- lift $ fetchContactDetails uId cId
   case res of
     Left err -> do
       lift $ $(logTM) WarningS $ ls err

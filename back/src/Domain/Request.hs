@@ -6,11 +6,9 @@ import Data.Aeson.Casing
 import Data.Time.Clock.POSIX
 import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
+import Database.PostgreSQL.Simple.ToField
 
-newtype RequestId = RequestId Int deriving (Show, Eq, ToJSON, FromJSON)
-
-instance FromField RequestId where
-  fromField f mdata = RequestId <$> fromField f mdata
+newtype RequestId = RequestId Int deriving (Show, Eq, ToJSON, FromJSON, FromField, ToField)
 
 data Request
   = Sent SentRequest

@@ -1,32 +1,25 @@
 module Domain.Types
   ( module Domain.Types,
-    module Domain.Person,
-    module Domain.Request,
     module Domain.User,
+    module Domain.Request,
+    module Domain.CurrentUser,
     module Domain.Auth,
     module Domain.Contact,
     module Domain.PhoneNumber,
-    module Domain.UserId,
-    module Domain.UserDetails,
-    module Domain.ContactDetails,
     module Domain.Address,
+    module Domain.SessionId,
   )
 where
 
 import ClassyPrelude
-import Data.Aeson
 import Domain.Address
 import Domain.Auth
 import Domain.Contact
-import Domain.ContactDetails
-import Domain.Person
+import Domain.CurrentUser
 import Domain.PhoneNumber
 import Domain.Request
+import Domain.SessionId
 import Domain.User
-import Domain.UserDetails
-import Domain.UserId
-
-newtype SessionId = SessionId Text deriving (Show, Eq, ToJSON)
 
 type VerificationCode = Text
 
@@ -35,31 +28,36 @@ type ResetToken = Text
 -- typeclasses
 
 class (Monad m) => AuthService m where
-  register :: Auth -> User -> m (Either RegistrationError ())
+  register :: Auth -> CurrentUser -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  login :: Auth -> m (Either LoginError (UserId, User, SessionId))
-  connect :: UserId -> SessionId -> m (Either ConnectionError User)
-  deleteAccount :: UserId -> Auth -> m (Either AccountDeletionError ())
-  logout :: UserId -> SessionId -> m (Either LogoutError ())
+  login :: Auth -> m (Either LoginError (CurrentUserId, CurrentUser, SessionId))
+  connect :: CurrentUserId -> SessionId -> m (Either ConnectionError CurrentUser)
+  deleteAccount :: CurrentUserId -> Auth -> m (Either AccountDeletionError ())
+  logout :: CurrentUserId -> SessionId -> m (Either LogoutError ())
   forgotPassword :: Email -> m (Either ForgotPasswordError ())
   resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
-  getPersons :: UserId -> m [Person]
 
-  getUserDetails :: UserId -> m (Either () UserDetails)
-  setUserDetails :: UserId -> UserDetails -> m (Either Text ())
+  -- user, current
+  getUserDetails :: CurrentUserId -> m (Either () UserDetails)
+  setUserDetails :: CurrentUserId -> UserDetails -> m (Either Text ())
+  searchUsers :: CurrentUserId -> Text -> m [User]
+  fetchUser :: CurrentUserId -> UserId -> m (Either Text User)
 
-  createRequest :: UserId -> UserId -> m (Either RequestError ())
-  fetchAllRequestsSent :: UserId -> m [SentRequest]
-  fetchAllRequestsReceived :: UserId -> m [ReceivedRequest]
-  setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
-  setRequestDenied :: UserId -> RequestId -> m (Either Text ())
-  fetchContacts :: UserId -> m [Contact]
-  fetchContactDetails :: UserId -> ContactId -> m (Either Text ContactDetails)
+  -- request
+  createRequest :: CurrentUserId -> UserId -> m (Either RequestError ())
+  fetchAllRequestsSent :: CurrentUserId -> m [SentRequest]
+  fetchAllRequestsReceived :: CurrentUserId -> m [ReceivedRequest]
+  setRequestAccepted :: CurrentUserId -> RequestId -> m (Either Text ())
+  setRequestDenied :: CurrentUserId -> RequestId -> m (Either Text ())
+
+  -- contact
+  fetchContacts :: CurrentUserId -> m [Contact]
+  fetchContactDetails :: CurrentUserId -> ContactId -> m (Either Text UserDetails)
 
 class (Monad m) => AuthRepo m where
-  insertUser :: Auth -> User -> m (Either RegistrationError VerificationCode)
+  insertUser :: Auth -> CurrentUser -> m (Either RegistrationError VerificationCode)
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  getUserByAuth :: Auth -> m (Maybe (UserId, User, Bool))
+  getUserByAuth :: Auth -> m (Maybe (CurrentUserId, CurrentUser, Bool))
   deleteAuth :: Auth -> m (Either AccountDeletionError ())
   updatePassword :: Email -> Password -> m (Either ResetPasswordError ())
 
@@ -68,9 +66,9 @@ class (Monad m) => EmailNotifier m where
   notifyPasswordReset :: Email -> ResetToken -> m ()
 
 class (Monad m) => SessionRepo m where
-  newSession :: UserId -> User -> m (Maybe SessionId)
-  isSessionValid :: UserId -> SessionId -> m (Maybe User)
-  deleteSession :: UserId -> m (Either LogoutError ())
+  newSession :: CurrentUserId -> CurrentUser -> m (Maybe SessionId)
+  isSessionValid :: CurrentUserId -> SessionId -> m (Maybe CurrentUser)
+  deleteSession :: CurrentUserId -> m (Either LogoutError ())
 
 class (Monad m) => ResetPasswordRepo m where
   newResetToken :: Email -> m (Either ForgotPasswordError ResetToken)
@@ -78,20 +76,21 @@ class (Monad m) => ResetPasswordRepo m where
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 class (Monad m) => UserRepo m where
-  selectPersons :: UserId -> m [Person]
-  selectUserDetails :: UserId -> m (Either () UserDetails)
-  updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
+  selectUserDetails :: CurrentUserId -> m (Either () UserDetails)
+  updateUserDetails :: CurrentUserId -> UserDetails -> m (Either Text ())
+  selectUsers :: CurrentUserId -> Text -> m [User]
+  selectUser :: CurrentUserId -> UserId -> m (Either Text User)
 
 class (Monad m) => RequestRepo m where
-  insertRequest :: UserId -> UserId -> m (Either RequestError ())
-  getPendingSentRequests :: UserId -> m [SentRequest]
-  getPendingReceivedRequests :: UserId -> m [ReceivedRequest]
-  updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
-  updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
+  insertRequest :: CurrentUserId -> UserId -> m (Either RequestError ())
+  getPendingSentRequests :: CurrentUserId -> m [SentRequest]
+  getPendingReceivedRequests :: CurrentUserId -> m [ReceivedRequest]
+  updateRequestAccepted :: CurrentUserId -> RequestId -> m (Either Text ())
+  updateRequestDenied :: CurrentUserId -> RequestId -> m (Either Text ())
 
 class (Monad m) => ContactRepo m where
-  getContacts :: UserId -> m [Contact]
-  getContactDetails :: UserId -> ContactId -> m (Either Text ContactDetails)
+  getContacts :: CurrentUserId -> m [Contact]
+  getContactDetails :: CurrentUserId -> ContactId -> m (Either Text UserDetails)
 
 -- Errors
 

@@ -7,10 +7,10 @@ import Text.StringRandom
 unimplemented :: a
 unimplemented = error "unimplemented"
 
-dispatch0 :: (MonadIO m, MonadReader r m) => (r -> IO b) -> (m b)
+dispatch0 :: (MonadIO m, MonadReader r m) => (r -> IO b) -> m b
 dispatch0 getter = do
   func <- asks getter
-  liftIO $ func
+  liftIO func
 
 dispatch1 :: (MonadIO m, MonadReader r m) => (r -> a -> IO b) -> (a -> m b)
 dispatch1 getter param = do

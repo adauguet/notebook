@@ -35,7 +35,7 @@ type SG r m = (Has Config r, MonadIO m, MonadReader r m)
 withConfig :: SG r m => (Config -> IO a) -> m a
 withConfig action = do
   config <- asks getter
-  liftIO $ action (config)
+  liftIO $ action config
 
 verificationEmail :: D.Email -> D.VerificationCode -> Mail
 verificationEmail email vCode =
@@ -125,7 +125,7 @@ buttonCss =
           C.button C.? do
             C.boxSizing C.borderBox
             C.borderColor color
-            C.fontWeight $ (C.weight 400)
+            C.fontWeight $ C.weight 400
             C.textDecoration C.none
             C.display C.inlineBlock
             margin (C.px 0)

@@ -6,8 +6,8 @@ import Database.PostgreSQL.Simple.SqlQQ
 import qualified Domain.Types as D
 import PostgreSQL.Common
 
-getContacts :: PG r m => D.UserId -> m [D.Contact]
-getContacts (D.UserId userId) = do
+getContacts :: PG r m => D.CurrentUserId -> m [D.Contact]
+getContacts uId = do
   do
     withConn $ \connection ->
       query
@@ -25,9 +25,9 @@ getContacts (D.UserId userId) = do
               WHERE contacts.user_id = ?
               ORDER BY users.id, emails.id
         |]
-        (Only userId)
+        (Only uId)
 
-getContactDetails :: PG r m => D.UserId -> D.ContactId -> m (Either Text D.ContactDetails)
+getContactDetails :: PG r m => D.CurrentUserId -> D.ContactId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do
   res <- withConn $ \connection ->
     query
@@ -46,7 +46,7 @@ getContactDetails userId contactId = do
       emails <- getContactEmails contactId
       phoneNumbers <- getContactPhoneNumbers contactId
       addresses <- getContactAddresses contactId
-      return $ Right $ D.ContactDetails firstName lastName emails phoneNumbers addresses
+      return $ Right $ D.UserDetails firstName lastName emails phoneNumbers addresses
     more ->
       return $ Left $ "Expected one contact, got more" ++ tshow (length more)
 

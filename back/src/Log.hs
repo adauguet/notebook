@@ -10,8 +10,8 @@ import Katip.Format.Time
 import Katip.Scribes.Handle
 
 withKatip :: Environment -> (LogEnv -> IO a) -> IO a
-withKatip environment app =
-  bracket createLogEnv closeScribes app
+withKatip environment =
+  bracket createLogEnv closeScribes
   where
     createLogEnv = do
       logEnv <- initLogEnv "Notebook" environment
@@ -28,7 +28,7 @@ bracketFormat' withColor verb Item {..} =
     <> mconcat ks
     <> maybe mempty (brackets . fromString . locationToString) _itemLoc
     <> fromText " "
-    <> (unLogStr _itemMessage)
+    <> unLogStr _itemMessage
   where
     nowStr = fromText (formatAsLogTime _itemTime)
     ks = map brackets $ getKeys verb _itemPayload

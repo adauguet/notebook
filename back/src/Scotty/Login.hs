@@ -20,7 +20,7 @@ login conf = do
     Left D.LoginErrorEmailNotVerified -> do
       lift $ $(logTM) InfoS "Could not login: email not verified"
       status' status403
-    Right (D.UserId userId, user, D.SessionId sessionId) -> do
+    Right (D.CurrentUserId userId, user, D.SessionId sessionId) -> do
       let secure = configSecure conf
       setCookie'' "user_id" (tshow userId) 3600 secure
       setCookie'' "session_id" sessionId 3600 secure
@@ -41,8 +41,8 @@ connect = do
 
 logout :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 logout conf = do
-  (D.UserId userId, D.SessionId sId) <- requestSession
-  res <- lift $ D.logout (D.UserId userId) (D.SessionId sId)
+  (D.CurrentUserId userId, D.SessionId sId) <- requestSession
+  res <- lift $ D.logout (D.CurrentUserId userId) (D.SessionId sId)
   let secure = configSecure conf
   expireCookie "user_id" (tshow userId) secure
   expireCookie "session_id" sId secure

@@ -4,7 +4,7 @@ import ClassyPrelude
 import Control.Monad.Except
 import Domain.Types
 
-register :: (AuthRepo m, EmailNotifier m) => Auth -> User -> m (Either RegistrationError ())
+register :: (AuthRepo m, EmailNotifier m) => Auth -> CurrentUser -> m (Either RegistrationError ())
 register auth user = runExceptT $ do
   vCode <- ExceptT $ insertUser auth user
   lift $ notifyEmailVerification (authEmail auth) vCode
@@ -12,7 +12,7 @@ register auth user = runExceptT $ do
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
 verifyEmail = setEmailVerified
 
-login :: (AuthRepo m, SessionRepo m) => Auth -> m (Either LoginError (UserId, User, SessionId))
+login :: (AuthRepo m, SessionRepo m) => Auth -> m (Either LoginError (CurrentUserId, CurrentUser, SessionId))
 login auth = do
   result <- getUserByAuth auth
   case result of
@@ -20,32 +20,32 @@ login auth = do
       return $ Left LoginErrorInvalidAuth
     Just (_, _, False) ->
       return $ Left LoginErrorEmailNotVerified
-    Just (userId, user, True) -> do
-      res <- newSession userId user
+    Just (currentUserId, user, True) -> do
+      res <- newSession currentUserId user
       case res of
         Nothing ->
           return $ Left LoginErrorInvalidAuth
         Just sId' ->
-          return $ Right (userId, user, sId')
+          return $ Right (currentUserId, user, sId')
 
-connect :: (SessionRepo m) => UserId -> SessionId -> m (Either ConnectionError User)
-connect userId sessionId = do
-  res <- isSessionValid userId sessionId
+connect :: (SessionRepo m) => CurrentUserId -> SessionId -> m (Either ConnectionError CurrentUser)
+connect currentUserId sessionId = do
+  res <- isSessionValid currentUserId sessionId
   case res of
     Just user ->
       return $ Right user
     _ ->
       return $ Left ConnectionErrorInvalidSessionId
 
-deleteAccount :: (AuthRepo m, SessionRepo m) => UserId -> Auth -> m (Either AccountDeletionError ())
-deleteAccount userId auth = do
+deleteAccount :: (AuthRepo m, SessionRepo m) => CurrentUserId -> Auth -> m (Either AccountDeletionError ())
+deleteAccount currentUserId auth = do
   res <- deleteAuth auth
-  case left (\_ -> AccountDeletionErrorUnknown) res of
+  case left (const AccountDeletionErrorUnknown) res of
     Left err ->
       return $ Left err
     Right _ -> do
-      res' <- deleteSession userId
-      return $ left (\_ -> AccountDeletionErrorDeleteSessionError) res'
+      res' <- deleteSession currentUserId
+      return $ left (const AccountDeletionErrorDeleteSessionError) res'
 
 left :: (a -> c) -> Either a b -> Either c b
 left f value =
@@ -55,12 +55,12 @@ left f value =
     Right b ->
       Right b
 
-logout :: (SessionRepo m) => UserId -> SessionId -> m (Either LogoutError ())
-logout userId sessionId = do
-  res <- isSessionValid userId sessionId
+logout :: (SessionRepo m) => CurrentUserId -> SessionId -> m (Either LogoutError ())
+logout currentUserId sessionId = do
+  res <- isSessionValid currentUserId sessionId
   case res of
     Just _ -> do
-      deleteSession userId
+      deleteSession currentUserId
     Nothing ->
       return $ Left LogoutErrorInvalidSession
 
@@ -84,36 +84,38 @@ resetPassword email password token = do
         Left err ->
           return $ Left err
         Right () -> do
-          res'' <- deleteResetToken email
-          return res''
+          do deleteResetToken email
     else return $ Left ResetPasswordErrorInvalidToken
 
-getPersons :: (UserRepo m) => UserId -> m [Person]
-getPersons = selectPersons
-
-getUserDetails :: (UserRepo m) => UserId -> m (Either () UserDetails)
+getUserDetails :: (UserRepo m) => CurrentUserId -> m (Either () UserDetails)
 getUserDetails = selectUserDetails
 
-setUserDetails :: (UserRepo m) => UserId -> UserDetails -> m (Either Text ())
+setUserDetails :: (UserRepo m) => CurrentUserId -> UserDetails -> m (Either Text ())
 setUserDetails = updateUserDetails
 
-createRequest :: (RequestRepo m) => UserId -> UserId -> m (Either RequestError ())
+searchUsers :: (UserRepo m) => CurrentUserId -> Text -> m [User]
+searchUsers = selectUsers
+
+fetchUser :: (UserRepo m) => CurrentUserId -> UserId -> m (Either Text User)
+fetchUser = selectUser
+
+createRequest :: (RequestRepo m) => CurrentUserId -> UserId -> m (Either RequestError ())
 createRequest = insertRequest
 
-fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [SentRequest]
+fetchAllRequestsSent :: (RequestRepo m) => CurrentUserId -> m [SentRequest]
 fetchAllRequestsSent = getPendingSentRequests
 
-fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [ReceivedRequest]
+fetchAllRequestsReceived :: (RequestRepo m) => CurrentUserId -> m [ReceivedRequest]
 fetchAllRequestsReceived = getPendingReceivedRequests
 
-setRequestAccepted :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
+setRequestAccepted :: (RequestRepo m) => CurrentUserId -> RequestId -> m (Either Text ())
 setRequestAccepted = updateRequestAccepted
 
-setRequestDenied :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
+setRequestDenied :: (RequestRepo m) => CurrentUserId -> RequestId -> m (Either Text ())
 setRequestDenied = updateRequestDenied
 
-fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
+fetchContacts :: (ContactRepo m) => CurrentUserId -> m [Contact]
 fetchContacts = getContacts
 
-fetchContactDetails :: (ContactRepo m) => UserId -> ContactId -> m (Either Text ContactDetails)
+fetchContactDetails :: (ContactRepo m) => CurrentUserId -> ContactId -> m (Either Text UserDetails)
 fetchContactDetails = getContactDetails

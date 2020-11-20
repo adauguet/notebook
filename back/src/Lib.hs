@@ -42,10 +42,11 @@ instance AuthService App where
   logout = D.logout
   forgotPassword = D.forgotPassword
   resetPassword = D.resetPassword
-  getPersons = D.getPersons
 
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
+  searchUsers = D.searchUsers
+  fetchUser = D.fetchUser
 
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
@@ -77,9 +78,10 @@ instance ResetPasswordRepo App where
   deleteResetToken = RE.deleteResetToken
 
 instance UserRepo App where
-  selectPersons = PG.selectPersons
   selectUserDetails = PG.selectUserDetails
   updateUserDetails = PG.updateUserDetails
+  selectUsers = PG.selectUsers
+  selectUser = PG.selectUser
 
 instance RequestRepo App where
   insertRequest = PG.insertRequest

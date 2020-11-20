@@ -8,16 +8,16 @@ import Text.StringRandom
 
 -- SessionRepo
 
-newSession :: RE r m => D.UserId -> D.User -> m (Maybe D.SessionId)
-newSession userId user = do
+newSession :: RE r m => D.CurrentUserId -> D.CurrentUser -> m (Maybe D.SessionId)
+newSession uId user = do
   sId <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   withConnection $ do
-    res1 <- sadd (sessionIDsKey userId) [encodeUtf8 sId]
+    res1 <- sadd (sessionIDsKey uId) [encodeUtf8 sId]
     res2 <-
       hmset
-        (userKey userId)
-        [ ("first_name", encodeUtf8 $ D.userFirstName user),
-          ("last_name", encodeUtf8 $ D.userLastName user)
+        (userKey uId)
+        [ ("first_name", encodeUtf8 $ D.currentUserFirstName user),
+          ("last_name", encodeUtf8 $ D.currentUserLastName user)
         ]
     case (res1, res2) of
       (Right 1, Right Ok) ->
@@ -25,31 +25,31 @@ newSession userId user = do
       _ ->
         return Nothing
 
-isSessionValid :: RE r m => D.UserId -> D.SessionId -> m (Maybe D.User)
-isSessionValid userId (D.SessionId sId) =
+isSessionValid :: RE r m => D.CurrentUserId -> D.SessionId -> m (Maybe D.CurrentUser)
+isSessionValid uId (D.SessionId sId) =
   withConnection $ do
-    res1 <- sismember (sessionIDsKey userId) (encodeUtf8 sId)
-    res2 <- hmget (userKey userId) ["first_name", "last_name"]
+    res1 <- sismember (sessionIDsKey uId) (encodeUtf8 sId)
+    res2 <- hmget (userKey uId) ["first_name", "last_name"]
     case (res1, res2) of
       (Right True, Right [Just firstName, Just lastName]) ->
-        return $ Just $ D.User (decodeUtf8 firstName) (decodeUtf8 lastName)
+        return $ Just $ D.CurrentUser (decodeUtf8 firstName) (decodeUtf8 lastName)
       _ ->
         return Nothing
 
-deleteSession :: RE r m => D.UserId -> m (Either D.LogoutError ())
-deleteSession userId =
+deleteSession :: RE r m => D.CurrentUserId -> m (Either D.LogoutError ())
+deleteSession uId =
   withConnection $ do
-    res <- del [sessionIDsKey userId, userKey userId]
+    res <- del [sessionIDsKey uId, userKey uId]
     case res of
       Left _ ->
         return $ Left D.LogoutErrorUnknown
       Right _ ->
         return $ Right ()
 
-userKey :: D.UserId -> ByteString
-userKey (D.UserId userId) =
-  "user:" ++ (encodeUtf8 $ tshow userId)
+userKey :: D.CurrentUserId -> ByteString
+userKey (D.CurrentUserId uId) =
+  "user:" ++ encodeUtf8 (tshow uId)
 
-sessionIDsKey :: D.UserId -> ByteString
-sessionIDsKey (D.UserId userId) =
-  "user:" ++ (encodeUtf8 $ tshow userId) ++ ":session_ids"
+sessionIDsKey :: D.CurrentUserId -> ByteString
+sessionIDsKey (D.CurrentUserId uId) =
+  "user:" ++ encodeUtf8 (tshow uId) ++ ":session_ids"

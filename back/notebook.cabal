@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 14298d83ee95a4b626d51e77cadd872d2b2f7c9df63cfcffad3348852eb7d11c
+-- hash: 5437b53a272cc163d4b8b7bd8609f5b88c921938391b60a5902cc11a3a2ba2a0
 
 name:           notebook
 version:        0.1.0.0
@@ -31,15 +31,13 @@ library
       Domain.Address
       Domain.Auth
       Domain.Contact
-      Domain.ContactDetails
-      Domain.Person
+      Domain.CurrentUser
       Domain.PhoneNumber
       Domain.Request
       Domain.Service
+      Domain.SessionId
       Domain.Types
       Domain.User
-      Domain.UserDetails
-      Domain.UserId
       Lib
       Log
       PostgreSQL.Auth
@@ -47,7 +45,6 @@ library
       PostgreSQL.Config
       PostgreSQL.Contact
       PostgreSQL.Main
-      PostgreSQL.Person
       PostgreSQL.Request
       PostgreSQL.User
       Redis.Common
@@ -60,16 +57,16 @@ library
       Scotty.CORS
       Scotty.Helpers
       Scotty.Login
-      Scotty.Person
       Scotty.Request
       Scotty.User
+      Scotty.Users
       SendGrid
   other-modules:
       Paths_notebook
   hs-source-dirs:
       src
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
     , aeson-casing
@@ -114,7 +111,7 @@ executable notebook-exe
   hs-source-dirs:
       app
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing
@@ -167,7 +164,7 @@ test-suite notebook-test
   hs-source-dirs:
       test
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing

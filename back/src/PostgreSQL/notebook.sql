@@ -68,3 +68,36 @@ FROM
 WHERE
     accepted_at IS NOT NULL;
 
+-- diacritic insensitive search: https://stackoverflow.com/questions/11005036/does-postgresql-support-accent-insensitive-collations
+CREATE EXTENSION unaccent;
+
+CREATE OR REPLACE FUNCTION public.immutable_unaccent (regdictionary, text)
+    RETURNS text
+    LANGUAGE c
+    IMMUTABLE STRICT
+    AS '$libdir/unaccent'
+,
+    'unaccent_dict';
+
+CREATE OR REPLACE FUNCTION public.f_unaccent (text)
+    RETURNS text
+    LANGUAGE sql
+    IMMUTABLE STRICT
+    AS $func$
+    SELECT
+        public.immutable_unaccent (regdictionary 'public.unaccent', $1)
+$func$;
+
+CREATE INDEX users_unaccent_first_name_idx ON users (public.f_unaccent (first_name));
+
+CREATE INDEX users_unaccent_last_name_idx ON users (public.f_unaccent (last_name));
+
+CREATE INDEX users_unaccent_first_name_trgm_idx ON users USING gist (f_unaccent (first_name) gin_trgm_ops);
+
+CREATE INDEX users_unaccent_last_name_trgm_idx ON users USING gist (f_unaccent (last_name) gin_trgm_ops);
+
+-- finding similar strings: https://stackoverflow.com/questions/11249635/finding-similar-strings-with-postgresql-quickly
+CREATE EXTENSION pg_trgm;
+
+SET pg_trgm.similarity_threshold = 0.8;
+

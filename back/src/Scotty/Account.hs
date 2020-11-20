@@ -30,14 +30,14 @@ create = do
 delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
-  (D.UserId userId, D.SessionId sessionId) <- requestSession
+  (D.CurrentUserId userId, D.SessionId sessionId) <- requestSession
   let secure = configSecure conf
   expireCookie "id" (tshow userId) secure
   expireCookie "session_id" sessionId secure
 
   -- delete account and session
   auth <- parse'
-  result <- lift $ D.deleteAccount (D.UserId userId) auth
+  result <- lift $ D.deleteAccount (D.CurrentUserId userId) auth
 
   case result of
     Left D.AccountDeletionErrorInvalidAccount -> do

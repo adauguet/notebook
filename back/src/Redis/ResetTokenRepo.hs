@@ -47,4 +47,4 @@ deleteResetToken email =
 
 resetTokenKey :: D.Email -> ByteString
 resetTokenKey email =
-  "user:" ++ (encodeUtf8 $ D.rawEmail email) ++ ":reset-token"
+  "user:" ++ encodeUtf8 (D.rawEmail email) ++ ":reset-token"
