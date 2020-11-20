@@ -28,9 +28,9 @@ import Element
         )
 import Element.Background as Background
 import Element.Border as Border
+import Element.Events as Events
 import Element.Font as Font
-import Element.Input as Input
-import GroupFocus exposing (groupIdAttribute, onGroupFocusIn, onGroupFocusOut)
+import Element.Input as Input exposing (focusedOnLoad)
 import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
@@ -75,8 +75,8 @@ type Msg
     | ClickedClearQuery
     | GotUsers (Result Error (List User))
     | DebounceMsg Debounce.Msg
-    | GotFocus String
-    | LoseFocus String
+    | GotFocus
+    | LoseFocus
     | ClickedUser User
     | GotPersonDetails (Result Error Person)
     | ClickedClose
@@ -120,7 +120,7 @@ update msg model =
         GotUsers (Ok users) ->
             ( { model | users = users }, Cmd.none )
 
-        GotFocus _ ->
+        GotFocus ->
             if String.isEmpty model.query then
                 ( model, Cmd.none )
 
@@ -131,7 +131,7 @@ update msg model =
                 in
                 ( { model | debounce = debounce }, cmd )
 
-        LoseFocus _ ->
+        LoseFocus ->
             ( { model | users = [] }, Cmd.none )
 
         ClickedUser user ->
@@ -173,9 +173,8 @@ view searchToken model =
                 [ Background.color UI.Color.white
                 , Border.color Color.gray300
                 ]
-            , onGroupFocusIn GotFocus
-            , onGroupFocusOut LoseFocus
-            , groupIdAttribute "search"
+            , Events.onFocus GotFocus
+            , Events.onLoseFocus LoseFocus
             , below <| results model.users
             ]
             { onChange = DidInputQuery
@@ -201,7 +200,6 @@ results users =
         , Border.rounded 5
         , UI.shadowLg
         , clip
-        , groupIdAttribute "search"
         ]
         { data = users
         , columns =
@@ -209,8 +207,12 @@ results users =
               , width = fill
               , view =
                     \user ->
-                        Input.button [ paddingXY 12 12, mouseOver [ Background.color Color.gray200 ] ]
-                            { onPress = Just <| ClickedUser user
+                        Input.button
+                            [ paddingXY 12 12
+                            , mouseOver [ Background.color Color.gray200 ]
+                            , Events.onMouseDown <| ClickedUser user
+                            ]
+                            { onPress = Nothing
                             , label = text <| user.firstName ++ " " ++ user.lastName
                             }
               }
@@ -240,7 +242,7 @@ userView user =
             }
         , UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
-        , el [ centerX ] <|
+        , el [ centerX, focusedOnLoad ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just <| ClickedConnect user
                 , label = text "Connect"
