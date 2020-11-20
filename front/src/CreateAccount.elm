@@ -30,7 +30,7 @@ import Host exposing (Host)
 import Http
 import Tokens exposing (CreateAccountTokens)
 import UI
-import UI.Color as UI
+import UI.Color
 
 
 type alias Model =
@@ -171,7 +171,7 @@ view tokens model =
                 , Border.rounded 5
                 , UI.shadowLg
                 , padding 50
-                , Background.color UI.white
+                , Background.color UI.Color.white
                 , height shrink
                 ]
                 [ text tokens.createYourAccount
@@ -180,7 +180,7 @@ view tokens model =
                         none
 
                     Error error ->
-                        el [ Font.color UI.red ] <| text <| errorDescription error
+                        el [ Font.color UI.Color.red ] <| text <| errorDescription error
                 , row [ spacing 10 ]
                     [ Input.text []
                         { onChange = DidInputFirstName

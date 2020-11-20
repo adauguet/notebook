@@ -22,7 +22,7 @@ import ResetToken exposing (ResetToken)
 import Route
 import Tokens exposing (ResetPasswordTokens)
 import UI
-import UI.Color as UI
+import UI.Color
 
 
 type alias Model =
@@ -108,7 +108,7 @@ view tokens model =
                         none
 
                     Error errorMessage ->
-                        paragraph [ Font.color UI.red ] [ text errorMessage ]
+                        paragraph [ Font.color UI.Color.red ] [ text errorMessage ]
                 , Input.newPassword []
                     { onChange = DidInputPassword
                     , text = model.password

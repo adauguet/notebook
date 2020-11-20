@@ -4,25 +4,26 @@ module Api exposing
     , createAccount
     , deleteAccount
     , denyRequest
+    , fetchPerson
     , forgotPassword
     , getContactDetails
     , getContacts
-    , getPersons
+    , getCurrentUserDetails
     , getRequestsReceived
     , getRequestsSend
-    , getUserDetails
     , login
     , logout
     , postRequest
-    , putUserDetails
+    , putCurrentUserDetails
     , resetPassword
+    , searchUsers
     , verifyEmail
     )
 
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
 import Contact exposing (Contact)
-import ContactDetails exposing (ContactDetails)
+import CurrentUser exposing (CurrentUser)
 import Email exposing (Email)
 import Endpoint exposing (delete, get, post, put, requests)
 import Host exposing (Host)
@@ -30,7 +31,7 @@ import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
-import Person exposing (Person, PersonId)
+import Person exposing (Person)
 import Request.ReceivedRequest as ReceivedRequest exposing (ReceivedRequest, ReceivedRequestId)
 import Request.SentRequest as SentRequest exposing (SentRequest)
 import ResetToken exposing (ResetToken)
@@ -62,12 +63,12 @@ verifyEmail host email token msg =
         }
 
 
-login : Host -> Auth -> (Result Error User -> msg) -> Cmd msg
+login : Host -> Auth -> (Result Error CurrentUser -> msg) -> Cmd msg
 login host auth msg =
     post
         { endpoint = Endpoint.login host
         , body = jsonBody <| Auth.encode auth
-        , expect = expectJson msg User.decoder
+        , expect = expectJson msg CurrentUser.decoder
         }
 
 
@@ -80,11 +81,11 @@ logout host msg =
         }
 
 
-connect : Host -> (Result Error User -> msg) -> Cmd msg
+connect : Host -> (Result Error CurrentUser -> msg) -> Cmd msg
 connect host msg =
     get
         { endpoint = Endpoint.login host
-        , expect = expectJson msg User.decoder
+        , expect = expectJson msg CurrentUser.decoder
         }
 
 
@@ -121,24 +122,40 @@ resetPassword host email password token msg =
         }
 
 
-getPersons : Host -> (Result Error (List Person) -> msg) -> Cmd msg
-getPersons host msg =
+
+-- users
+
+
+searchUsers : Host -> String -> (Result Error (List User) -> msg) -> Cmd msg
+searchUsers host query msg =
     get
-        { endpoint = Endpoint.persons host
-        , expect = expectJson msg (D.list Person.decoder)
+        { endpoint = Endpoint.searchUsers host query
+        , expect = expectJson msg (D.list User.decoder)
         }
 
 
-getUserDetails : Host -> (Result Error UserDetails -> msg) -> Cmd msg
-getUserDetails host msg =
+fetchPerson : Host -> User.Id -> (Result Error Person -> msg) -> Cmd msg
+fetchPerson host userId msg =
+    get
+        { endpoint = Endpoint.users host userId
+        , expect = expectJson msg Person.decoder
+        }
+
+
+
+-- current user
+
+
+getCurrentUserDetails : Host -> (Result Error UserDetails -> msg) -> Cmd msg
+getCurrentUserDetails host msg =
     get
         { endpoint = Endpoint.user host
         , expect = expectJson msg UserDetails.decoder
         }
 
 
-putUserDetails : Host -> UserDetails -> (Result Error () -> msg) -> Cmd msg
-putUserDetails host userDetails msg =
+putCurrentUserDetails : Host -> UserDetails -> (Result Error () -> msg) -> Cmd msg
+putCurrentUserDetails host userDetails msg =
     put
         { endpoint = Endpoint.user host
         , body = jsonBody <| UserDetails.toValue userDetails
@@ -150,11 +167,11 @@ putUserDetails host userDetails msg =
 -- request
 
 
-postRequest : Host -> PersonId -> (Result Error () -> msg) -> Cmd msg
+postRequest : Host -> User.Id -> (Result Error () -> msg) -> Cmd msg
 postRequest host id msg =
     post
         { endpoint = Endpoint.requests host
-        , body = jsonBody <| Person.toValue id
+        , body = jsonBody <| User.toValue id
         , expect = expectWhatever msg
         }
 
@@ -193,6 +210,10 @@ denyRequest host requestId msg =
         }
 
 
+
+-- contact
+
+
 getContacts : Host -> (Result Error (List Contact) -> msg) -> Cmd msg
 getContacts host msg =
     get
@@ -201,9 +222,9 @@ getContacts host msg =
         }
 
 
-getContactDetails : Host -> Contact.Id -> (Result Error ContactDetails -> msg) -> Cmd msg
+getContactDetails : Host -> Contact.Id -> (Result Error UserDetails -> msg) -> Cmd msg
 getContactDetails host contactId msg =
     get
         { endpoint = Endpoint.contact host contactId
-        , expect = expectJson msg ContactDetails.decoder
+        , expect = expectJson msg UserDetails.decoder
         }

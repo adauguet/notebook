@@ -1,4 +1,4 @@
-module Contact exposing (Contact, Id, decoder)
+module Contact exposing (Contact, Id, decoder, toString)
 
 import Email exposing (Email)
 import Json.Decode as D exposing (Decoder)
@@ -6,8 +6,13 @@ import Json.Decode.Pipeline as DP
 import PhoneNumber exposing (PhoneNumber)
 
 
-type alias Id =
-    Int
+type Id
+    = Id Int
+
+
+toString : Id -> String
+toString (Id id) =
+    String.fromInt id
 
 
 type alias Contact =
@@ -22,7 +27,7 @@ type alias Contact =
 decoder : Decoder Contact
 decoder =
     D.succeed Contact
-        |> DP.required "id" D.int
+        |> DP.required "id" (D.map Id D.int)
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.required "email" (D.maybe Email.decoder)

@@ -181,15 +181,7 @@ tokens =
             , password = "Password"
             , deleteMyAccount = "Delete my account"
             }
-        , searchTokens =
-            { results = \count -> "Results (" ++ String.fromInt count ++ ")"
-            , asked = "Asked"
-            , connected = "Connected"
-            , deny = "Deny"
-            , accept = "Accept"
-            , denied = "Denied"
-            , ask = "Ask"
-            }
+        , search = "Search"
         }
     , createAccount =
         { createYourAccount = "Create your account"

@@ -1,6 +1,9 @@
 module UI exposing
     ( buttonAttributes
+    , call
     , cardAttributes
+    , faIcon
+    , mailTo
     , shadow2xl
     , shadowInner
     , shadowLg
@@ -9,25 +12,37 @@ module UI exposing
     , shadowSm
     , shadowXl
     , shadowXs
+    , stacked
     , textButtonAttributes
     )
 
 import Element
     exposing
         ( Attribute
+        , Element
         , centerX
         , centerY
+        , el
+        , html
+        , link
+        , minimum
         , mouseOver
         , padding
         , paddingXY
-        , rgb255
         , rgba
+        , shrink
         , spacing
+        , width
         )
 import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
+import Email exposing (Email)
+import Html exposing (i, span)
+import Html.Attributes exposing (class, style)
+import PhoneNumber exposing (PhoneNumber)
 import UI.Color as Color
+import UI.Color.Tailwind as Color
 import UI.Shadow
 
 
@@ -35,11 +50,11 @@ buttonAttributes : List (Attribute msg)
 buttonAttributes =
     [ paddingXY 20 10
     , Border.rounded 3
-    , Background.color <| rgb255 102 100 98
+    , Background.color Color.gray500
     , Font.color Color.white
     , shadowLg
     , mouseOver
-        [ Background.color <| rgb255 82 80 78
+        [ Background.color Color.gray600
         ]
     ]
 
@@ -49,7 +64,7 @@ textButtonAttributes =
     [ paddingXY 20 10
     , Border.rounded 3
     , mouseOver
-        [ Background.color <| rgb255 241 243 244
+        [ Background.color Color.gray100
         ]
     ]
 
@@ -63,7 +78,45 @@ cardAttributes =
     , shadowLg
     , padding 50
     , Background.color Color.white
+    , width (shrink |> minimum 400)
     ]
+
+
+
+-- mailTo
+
+
+mailTo : List (Attribute msg) -> { email : Email, label : Element msg } -> Element msg
+mailTo attributes { email, label } =
+    link attributes
+        { url = "mailto:" ++ Email.raw email
+        , label = label
+        }
+
+
+call : List (Attribute msg) -> { phoneNumber : PhoneNumber, label : Element msg } -> Element msg
+call attributes { phoneNumber, label } =
+    link attributes
+        { url = "tel:" ++ PhoneNumber.raw phoneNumber
+        , label = label
+        }
+
+
+
+-- icons
+
+
+faIcon : List (Attribute msg) -> String -> Element msg
+faIcon attributes string =
+    el attributes <| html <| i [ class string ] []
+
+
+stacked : List (Attribute msg) -> List String -> Element msg
+stacked attributes strings =
+    el attributes <|
+        html <|
+            span [ class "fa-stack", style "vertical-align" "top" ]
+                (List.map (\string -> i [ class string ] []) strings)
 
 
 

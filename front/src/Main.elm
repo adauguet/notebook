@@ -4,6 +4,7 @@ import Api
 import Browser exposing (Document, UrlRequest)
 import Browser.Navigation exposing (Key)
 import CreateAccount
+import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Element
@@ -32,11 +33,11 @@ import Login
 import ResetPassword
 import Route exposing (Route)
 import Session exposing (Session(..))
-import Tokens exposing (TitlesTokens, Tokens)
+import Tokens exposing (Tokens)
 import UI
 import UI.Color
+import UI.Color.Tailwind as Color
 import Url exposing (Url)
-import User exposing (User)
 
 
 type alias Model =
@@ -74,7 +75,7 @@ init hostString url key =
 
 
 type Msg
-    = DidConnect (Maybe Route) (Result Error User)
+    = DidConnect (Maybe Route) (Result Error CurrentUser)
     | UrlChanged Url
     | ClickedLink UrlRequest
     | GotLandingMsg Landing.Msg
@@ -216,7 +217,7 @@ view : Model -> Document Msg
 view model =
     let
         tokens =
-            Language.tokens Language.FR
+            Language.tokens Language.EN
     in
     wrap tokens model <| document tokens model
 
@@ -232,6 +233,7 @@ wrap tokens model { title, body } =
             , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
             , Font.letterSpacing 1
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
+            , Background.color Color.gray400
             ]
             body
         ]

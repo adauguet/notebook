@@ -1,8 +1,8 @@
 module Session exposing (Session(..))
 
-import User exposing (User)
+import CurrentUser exposing (CurrentUser)
 
 
 type Session
-    = In User
+    = In CurrentUser
     | Out

@@ -3,6 +3,7 @@ module Login exposing (Model, Msg, init, update, view)
 import Api
 import Auth
 import Browser.Navigation exposing (Key)
+import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Element
@@ -22,6 +23,7 @@ import Element
         , text
         , width
         )
+import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
@@ -33,8 +35,7 @@ import Route
 import Session exposing (Session(..))
 import Tokens exposing (LoginTokens)
 import UI
-import UI.Color as UI
-import User exposing (User)
+import UI.Color
 
 
 type alias Model =
@@ -85,7 +86,7 @@ type Msg
     | DidInputCurrentPassword String
     | ClickedForgotPassword
     | ClickedLogIn
-    | DidLogin (Result LoginError User)
+    | DidLogin (Result LoginError CurrentUser)
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -129,6 +130,7 @@ view tokens model =
         , Border.rounded 5
         , UI.shadowLg
         , padding 50
+        , Background.color UI.Color.white
         ]
         [ text tokens.logIn
         , case model.state of
@@ -136,13 +138,13 @@ view tokens model =
                 none
 
             Error InvalidAuth ->
-                paragraph [ Font.color UI.red ] [ text tokens.errorInvalidEmailOrPassword ]
+                paragraph [ Font.color UI.Color.red ] [ text tokens.errorInvalidEmailOrPassword ]
 
             Error EmailNotVerified ->
-                paragraph [ Font.color UI.red ] [ text tokens.errorEmailNotVerified ]
+                paragraph [ Font.color UI.Color.red ] [ text tokens.errorEmailNotVerified ]
 
             Error (Other _) ->
-                paragraph [ Font.color UI.red ] [ text tokens.errorUnknown ]
+                paragraph [ Font.color UI.Color.red ] [ text tokens.errorUnknown ]
         , Input.email []
             { onChange = DidInputEmail
             , text = model.email

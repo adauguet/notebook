@@ -2,6 +2,7 @@ module Profile exposing (Model, Msg, init, modal, update, view)
 
 import Address exposing (Address)
 import Api
+import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Attribute
@@ -22,7 +23,7 @@ import Element
         , text
         , width
         )
-import Element.Border as Border
+import Element.Font as Font
 import Element.Input as Input
 import Email
 import Host exposing (Host)
@@ -31,8 +32,6 @@ import List.Extra as List
 import PhoneNumber
 import Tokens exposing (DeleteAccountTokens, ProfileTokens)
 import UI
-import UI.Color as UI
-import User exposing (User)
 import UserDetails exposing (UserDetails)
 
 
@@ -58,7 +57,7 @@ type alias DeleteAccountModel =
     }
 
 
-init : Host -> User -> ( Model, Cmd Msg )
+init : Host -> CurrentUser -> ( Model, Cmd Msg )
 init host user =
     ( { host = host
       , firstName = user.firstName
@@ -68,7 +67,7 @@ init host user =
       , addresses = [ Address "" "" "" "" "" ]
       , modal = None
       }
-    , Api.getUserDetails host GotUserDetails
+    , Api.getCurrentUserDetails host GotUserDetails
     )
 
 
@@ -122,7 +121,7 @@ update msg model =
         ClickedSaveChanges ->
             case UserDetails.make model.firstName model.lastName model.emails model.phoneNumbers model.addresses of
                 Ok details ->
-                    ( model, Api.putUserDetails model.host details DidUpdateUserDetails )
+                    ( model, Api.putCurrentUserDetails model.host details DidUpdateUserDetails )
 
                 Err _ ->
                     ( model, Cmd.none )
@@ -262,11 +261,15 @@ view tokens model =
                                 row [ width <| px rightColumnWidth, spacing 5 ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeleteEmail index
-                                        , label = el [ centerX, centerY ] <| text "-"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
                                         }
                                     , Input.button actionButtonAttributes
                                         { onPress = Just ClickedAddEmail
-                                        , label = el [ centerX, centerY ] <| text "+"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
                                         }
                                     ]
 
@@ -274,7 +277,9 @@ view tokens model =
                                 row [ width <| px rightColumnWidth ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeleteEmail index
-                                        , label = el [ centerX, centerY ] <| text "-"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
                                         }
                                     ]
                             ]
@@ -298,11 +303,15 @@ view tokens model =
                                 row [ width <| px rightColumnWidth, spacing 5 ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeletePhoneNumber index
-                                        , label = el [ centerX, centerY ] <| text "-"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
                                         }
                                     , Input.button actionButtonAttributes
                                         { onPress = Just ClickedAddPhoneNumber
-                                        , label = el [ centerX, centerY ] <| text "+"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
                                         }
                                     ]
 
@@ -310,7 +319,9 @@ view tokens model =
                                 row [ width <| px rightColumnWidth, spacing 10 ]
                                     [ Input.button actionButtonAttributes
                                         { onPress = Just <| ClickedDeletePhoneNumber index
-                                        , label = el [ centerX, centerY ] <| text "-"
+                                        , label =
+                                            el [ centerX, centerY, Font.size 10 ] <|
+                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
                                         }
                                     ]
                             ]
@@ -388,7 +399,7 @@ view tokens model =
 
 actionButtonAttributes : List (Attribute msg)
 actionButtonAttributes =
-    [ Border.width 1, Border.rounded 100, width <| px 20, height <| px 20 ]
+    [ width <| px 20, height <| px 20 ]
 
 
 shouldDisplayAdd : List a -> (a -> Bool) -> Int -> Bool

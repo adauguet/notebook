@@ -17,7 +17,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import Tokens exposing (ForgotPasswordTokens)
 import UI
-import UI.Color as UI
+import UI.Color
 
 
 type alias Model =
@@ -95,7 +95,7 @@ view tokens model =
         Error msg ->
             column UI.cardAttributes
                 [ text tokens.resetYourPassword
-                , el [ Font.color UI.red ] <| text msg
+                , el [ Font.color UI.Color.red ] <| text msg
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email

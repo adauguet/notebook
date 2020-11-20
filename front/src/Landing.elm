@@ -7,16 +7,19 @@ import Element
         , alignRight
         , column
         , fill
+        , height
         , padding
         , row
         , spacing
         , text
         , width
         )
+import Element.Background as Background
 import Element.Input as Input
 import Route
 import Tokens exposing (LandingTokens)
 import UI
+import UI.Color
 
 
 type Msg
@@ -36,7 +39,12 @@ update msg key =
 
 view : LandingTokens -> Element Msg
 view tokens =
-    column [ width fill, padding 10 ]
+    column
+        [ width fill
+        , padding 10
+        , Background.color UI.Color.white
+        , height fill
+        ]
         [ row [ alignRight, spacing 10 ]
             [ Input.button UI.textButtonAttributes
                 { onPress = Just ClickedLogIn

@@ -11,7 +11,6 @@ import Element
         , none
         , paddingEach
         , paddingXY
-        , rgb255
         , row
         , shrink
         , spacing
@@ -31,6 +30,7 @@ import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
 import Tokens exposing (ReceivedRequestsTokens)
 import UI
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -92,9 +92,9 @@ header : String -> Element msg
 header string =
     el
         [ paddingXY 10 10
-        , Font.color <| rgb255 150 150 150
+        , Font.color Color.gray400
         , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
-        , Border.color <| rgb255 200 200 200
+        , Border.color Color.gray300
         ]
     <|
         text string

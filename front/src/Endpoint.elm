@@ -7,7 +7,6 @@ module Endpoint exposing
     , forgot
     , get
     , login
-    , persons
     , post
     , put
     , requests
@@ -16,14 +15,17 @@ module Endpoint exposing
     , requestsReceived
     , requestsSend
     , reset
+    , searchUsers
     , user
+    , users
     , verify
     )
 
-import Contact exposing (Id)
+import Contact
 import Host exposing (Host, raw)
 import Http exposing (Body, Expect, emptyBody)
-import Url.Builder exposing (QueryParameter, crossOrigin)
+import Url.Builder exposing (QueryParameter, crossOrigin, string)
+import User
 
 
 type Endpoint
@@ -60,9 +62,14 @@ user host =
     url host [ "user" ] []
 
 
-persons : Host -> Endpoint
-persons host =
-    url host [ "persons" ] []
+searchUsers : Host -> String -> Endpoint
+searchUsers host query =
+    url host [ "users", "search" ] [ string "query" query ]
+
+
+users : Host -> User.Id -> Endpoint
+users host userId =
+    url host [ "users", User.toString userId ] []
 
 
 requests : Host -> Endpoint
@@ -95,9 +102,9 @@ contacts host =
     url host [ "contacts" ] []
 
 
-contact : Host -> Id -> Endpoint
+contact : Host -> Contact.Id -> Endpoint
 contact host contactId =
-    url host [ "contacts", String.fromInt contactId ] []
+    url host [ "contacts", Contact.toString contactId ] []
 
 
 

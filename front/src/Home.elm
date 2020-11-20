@@ -4,6 +4,7 @@ import Api
 import Auth
 import Browser.Navigation exposing (Key)
 import Contacts
+import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Attribute
@@ -18,7 +19,7 @@ import Element
         , none
         , padding
         , paddingXY
-        , rgb255
+        , px
         , row
         , spacing
         , text
@@ -41,8 +42,8 @@ import Search
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
 import UI
-import UI.Color as UI
-import User exposing (User)
+import UI.Color
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -51,8 +52,9 @@ type alias Model =
     , page : Page
     , email : String
     , password : String
-    , user : User
-    , modal : Modal
+    , user : CurrentUser
+    , query : String
+    , searchModel : Search.Model
     }
 
 
@@ -63,12 +65,30 @@ type Page
     | Profile Profile.Model
 
 
-type Modal
-    = None
-    | Search Search.Model
+type Tab
+    = TabRequestsSent
+    | TabRequestReceived
+    | TabContacts
+    | None
 
 
-init : Key -> Host -> User -> Route -> ( Model, Cmd Msg )
+tabForPage : Page -> Tab
+tabForPage page =
+    case page of
+        RequestsSent _ ->
+            TabRequestsSent
+
+        RequestsReceived _ ->
+            TabRequestReceived
+
+        Contacts _ ->
+            TabContacts
+
+        Profile _ ->
+            None
+
+
+init : Key -> Host -> CurrentUser -> Route -> ( Model, Cmd Msg )
 init key host user route =
     let
         ( page, cmd ) =
@@ -84,16 +104,20 @@ init key host user route =
 
                 Route.Profile ->
                     Profile.init host user |> lift Profile GotProfileMsg
+
+        ( searchModel, searchCmd ) =
+            Search.init host
     in
     ( { key = key
       , host = host
       , page = page
-      , modal = None
       , email = ""
       , password = ""
       , user = user
+      , query = ""
+      , searchModel = searchModel
       }
-    , cmd
+    , Cmd.batch [ cmd, Cmd.map GotSearchMsg searchCmd ]
     )
 
 
@@ -109,10 +133,7 @@ type Msg
     | DidInputEmail String
     | DidInputPassword String
     | ClickedConfirmDeleteAccount
-    | ClickedCancel
-    | ClickedSearch
     | GotSearchMsg Search.Msg
-    | DidCloseSearchModal
     | ClickedRequestsSent
     | GotRequestsSentMsg RequestsSent.Msg
     | ClickedRequestsReceived
@@ -120,6 +141,8 @@ type Msg
     | ClickedContacts
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
+    | DidInputSearchQuery String
+    | ClickedClearQuery
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -151,24 +174,12 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
-        ClickedCancel ->
-            ( { model | modal = None }, session, Cmd.none )
-
-        ClickedSearch ->
-            Search.init model.host
-                |> updateModalWith model session Search GotSearchMsg
-
         GotSearchMsg subMsg ->
-            case model.modal of
-                Search subModel ->
-                    Search.update subMsg subModel
-                        |> updateModalWith model session Search GotSearchMsg
-
-                _ ->
-                    ( model, session, Cmd.none )
-
-        DidCloseSearchModal ->
-            ( { model | modal = None }, session, Cmd.none )
+            let
+                ( searchModel, searchCmd ) =
+                    Search.update subMsg model.searchModel
+            in
+            ( { model | searchModel = searchModel }, session, Cmd.map GotSearchMsg searchCmd )
 
         ClickedRequestsSent ->
             ( model, session, Route.push model.key <| Route.Home Route.RequestsSent )
@@ -215,24 +226,29 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        DidInputSearchQuery string ->
+            ( { model | query = string }, session, Cmd.none )
+
+        ClickedClearQuery ->
+            ( { model | query = "" }, session, Cmd.none )
+
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
     ( { model | page = toPage m }, session, Cmd.map toMsg cmd )
 
 
-updateModalWith : Model -> Session -> (m -> Modal) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
-updateModalWith model session toModal toMsg ( m, cmd ) =
-    ( { model | modal = toModal m }, session, Cmd.map toMsg cmd )
-
-
 modal : HomeTokens -> Model -> Maybe (Element Msg)
 modal tokens model =
-    case model.modal of
-        Search m ->
-            Just <| Search.view tokens.searchTokens GotSearchMsg DidCloseSearchModal m
+    let
+        searchModal =
+            Search.modal model.searchModel
+    in
+    case searchModal of
+        Just searchModal_ ->
+            Just <| Element.map GotSearchMsg <| searchModal_
 
-        _ ->
+        Nothing ->
             case model.page of
                 Profile subModel ->
                     Profile.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotProfileMsg)
@@ -250,65 +266,35 @@ view tokens model =
         [ width fill
         , height fill
         , spacing 20
+        , Background.color UI.Color.white
         ]
-        [ row [ alignRight, spacing 30, padding 10 ]
-            [ link []
+        [ row [ spacing 30, padding 10, width fill ]
+            [ el [ width <| px 250 ] none
+            , Search.view tokens.search model.searchModel |> Element.map GotSearchMsg
+            , link [ alignRight ]
                 { route = Route.Home Route.Profile
                 , label = text tokens.profile
                 }
-            , Input.button UI.buttonAttributes
-                { onPress = Just ClickedLogout
-                , label = text tokens.logOut
-                }
+            , el [ alignRight ] <|
+                Input.button UI.buttonAttributes
+                    { onPress = Just ClickedLogout
+                    , label = text tokens.logOut
+                    }
             ]
         , row [ spacing 20, height fill, width fill ]
-            [ column [ spacing 20, height fill ]
-                [ el [ paddingXY 10 0 ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just ClickedSearch
-                        , label = text tokens.newContact
-                        }
-                , column [ spacing 5 ]
-                    [ Input.button
-                        (menuButtonAttributes
-                            (case model.page of
-                                Contacts _ ->
-                                    True
-
-                                _ ->
-                                    False
-                            )
-                        )
-                        { onPress = Just ClickedContacts
-                        , label = text tokens.contacts
-                        }
-                    , Input.button
-                        (menuButtonAttributes
-                            (case model.page of
-                                RequestsSent _ ->
-                                    True
-
-                                _ ->
-                                    False
-                            )
-                        )
-                        { onPress = Just ClickedRequestsSent
-                        , label = text tokens.requestSent
-                        }
-                    , Input.button
-                        (menuButtonAttributes
-                            (case model.page of
-                                RequestsReceived _ ->
-                                    True
-
-                                _ ->
-                                    False
-                            )
-                        )
-                        { onPress = Just ClickedRequestsReceived
-                        , label = text tokens.requestReceived
-                        }
-                    ]
+            [ column [ spacing 5, height fill, width <| px 250 ]
+                [ Input.button (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                    { onPress = Just ClickedContacts
+                    , label = text tokens.contacts
+                    }
+                , Input.button (menuButtonAttributes <| tabForPage model.page == TabRequestsSent)
+                    { onPress = Just ClickedRequestsSent
+                    , label = text tokens.requestSent
+                    }
+                , Input.button (menuButtonAttributes <| tabForPage model.page == TabRequestReceived)
+                    { onPress = Just ClickedRequestsReceived
+                    , label = text tokens.requestReceived
+                    }
                 ]
             , column [ alignTop, width fill, padding 20, height fill ]
                 [ case model.page of
@@ -331,17 +317,17 @@ view tokens model =
 menuButtonAttributes : Bool -> List (Attribute msg)
 menuButtonAttributes isSelected =
     if isSelected then
-        [ paddingXY 30 10
-        , Font.color <| rgb255 32 33 36
+        [ paddingXY 30 15
+        , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
-        , Background.color <| rgb255 244 242 240
+        , Background.color Color.gray200
         ]
 
     else
-        [ paddingXY 30 10
-        , Font.color <| rgb255 32 33 36
+        [ paddingXY 30 15
+        , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
-        , mouseOver [ Background.color <| rgb255 244 242 240 ]
+        , mouseOver [ Background.color Color.gray100 ]
         ]

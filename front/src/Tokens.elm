@@ -10,7 +10,6 @@ module Tokens exposing
     , ProfileTokens
     , ReceivedRequestsTokens
     , ResetPasswordTokens
-    , SearchTokens
     , SentRequestsTokens
     , TitlesTokens
     , Tokens
@@ -71,7 +70,7 @@ type alias HomeTokens =
     , receivedRequestsTokens : ReceivedRequestsTokens
     , profileTokens : ProfileTokens
     , deleteAccountTokens : DeleteAccountTokens
-    , searchTokens : SearchTokens
+    , search : String
     }
 
 
@@ -168,15 +167,4 @@ type alias ResetPasswordTokens =
     , resetPassword : String
     , yourPasswordHasBeenSuccessfullyReset : String
     , logIn : String
-    }
-
-
-type alias SearchTokens =
-    { results : Int -> String
-    , asked : String
-    , connected : String
-    , deny : String
-    , accept : String
-    , denied : String
-    , ask : String
     }

@@ -1,4 +1,4 @@
-module UserDetails exposing (UserDetails, decoder, make, toValue)
+module UserDetails exposing (UserDetails, decoder, isEmpty, make, toValue)
 
 import Address exposing (Address)
 import Email exposing (Email)
@@ -44,6 +44,13 @@ make firstName lastName emailStrings phoneNumberStrings addresses =
             Err <| "Could not make UserDetails: " ++ String.join ", " (errors1 ++ errors2)
 
 
+isEmpty : UserDetails -> Bool
+isEmpty details =
+    List.isEmpty details.emails
+        && List.isEmpty details.phoneNumbers
+        && List.isEmpty details.addresses
+
+
 decoder : Decoder UserDetails
 decoder =
     D.succeed UserDetails
@@ -63,6 +70,10 @@ toValue details =
         , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
         , ( "addresses", E.list Address.toValue details.addresses )
         ]
+
+
+
+-- helpers
 
 
 partition : List (Result e a) -> ( List a, List e )

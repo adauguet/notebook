@@ -1,31 +1,18 @@
-module Person exposing (Person, PersonId, decoder, toValue)
+module Person exposing (Person(..), decoder)
 
 import Json.Decode as D exposing (Decoder)
-import Json.Encode as E exposing (Value)
-import Request exposing (Request(..))
+import User exposing (User)
+import UserDetails exposing (UserDetails)
 
 
-type alias Person =
-    { id : PersonId
-    , firstName : String
-    , lastName : String
-    , mRequest : Maybe Request
-    }
+type Person
+    = UserDetails UserDetails
+    | User User
 
 
 decoder : Decoder Person
 decoder =
-    D.map4 Person
-        (D.field "id" (D.map PersonId D.int))
-        (D.field "first_name" D.string)
-        (D.field "last_name" D.string)
-        (D.field "request" <| D.maybe Request.decoder)
-
-
-type PersonId
-    = PersonId Int
-
-
-toValue : PersonId -> Value
-toValue (PersonId id) =
-    E.int id
+    D.oneOf
+        [ D.map UserDetails UserDetails.decoder
+        , D.map User User.decoder
+        ]

@@ -3,37 +3,31 @@ module Contacts exposing (Model, Msg, init, modal, update, view)
 import Api
 import Browser.Navigation exposing (Key)
 import Contact exposing (Contact)
-import ContactDetails exposing (ContactDetails)
 import Element
     exposing
         ( Element
-        , alignRight
-        , alignTop
-        , column
         , el
         , fill
         , indexedTable
         , none
         , paddingEach
         , paddingXY
-        , px
-        , rgb255
-        , row
         , shrink
-        , spacing
         , text
         , width
         )
 import Element.Border as Border
 import Element.Events exposing (onClick)
 import Element.Font as Font
-import Element.Input as Input
 import Email
 import Host exposing (Host)
 import Http exposing (Error)
 import PhoneNumber
 import Tokens exposing (ContactDetailsTokens, ContactsTokens)
 import UI
+import UI.Color.Tailwind as Color
+import UI.ContactView as UI
+import UserDetails exposing (UserDetails)
 
 
 type alias Model =
@@ -46,7 +40,7 @@ type alias Model =
 
 type Modal
     = None
-    | Details ContactDetails
+    | Details UserDetails
 
 
 init : Key -> Host -> ( Model, Cmd Msg )
@@ -63,7 +57,7 @@ init key host =
 type Msg
     = GotContacts (Result Error (List Contact))
     | ClickedContact Contact
-    | GotContactDetails (Result Error ContactDetails)
+    | GotContactDetails (Result Error UserDetails)
     | ClickedCloseDetailsView
 
 
@@ -90,13 +84,13 @@ update msg model =
 
 
 modal : ContactDetailsTokens -> Model -> Maybe (Element Msg)
-modal tokens model =
+modal _ model =
     case model.modal of
         None ->
             Nothing
 
         Details details ->
-            Just <| detailsView tokens details
+            Just <| UI.contactView ClickedCloseDetailsView details
 
 
 view : ContactsTokens -> Model -> Element Msg
@@ -108,12 +102,8 @@ view tokens model =
               , width = shrink
               , view =
                     \_ contact ->
-                        el [ onClick <| ClickedContact contact ] <|
-                            cell <|
-                                text <|
-                                    contact.lastName
-                                        ++ ", "
-                                        ++ contact.firstName
+                        el [ onClick <| ClickedContact contact ]
+                            (cell <| text <| contact.lastName ++ ", " ++ contact.firstName)
               }
             , { header = header tokens.email
               , width = fill
@@ -147,9 +137,9 @@ header : String -> Element msg
 header string =
     el
         [ paddingXY 10 10
-        , Font.color <| rgb255 150 150 150
+        , Font.color Color.gray400
         , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
-        , Border.color <| rgb255 200 200 200
+        , Border.color Color.gray300
         ]
     <|
         text string
@@ -168,38 +158,3 @@ cell element =
         ]
     <|
         element
-
-
-detailsView : ContactDetailsTokens -> ContactDetails -> Element Msg
-detailsView tokens details =
-    column UI.cardAttributes
-        [ row [ width fill ]
-            [ text <| details.firstName ++ " " ++ details.lastName
-            , Input.button [ alignRight ] { onPress = Just ClickedCloseDetailsView, label = text "X" }
-            ]
-        , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text tokens.emails
-            , column [ spacing 10 ] <| List.map (\email -> text <| Email.raw email) details.emails
-            ]
-        , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text tokens.phoneNumbers
-            , column [ spacing 10 ] <| List.map (\phoneNumber -> text <| PhoneNumber.raw phoneNumber) details.phoneNumbers
-            ]
-        , row [ spacing 10 ]
-            [ el [ width <| px 150, alignTop ] <| text tokens.addresses
-            , column [ spacing 10 ] <|
-                List.map
-                    (\address ->
-                        column [ spacing 5 ]
-                            [ text address.street
-                            , text address.streetLine2
-                            , row [ spacing 5 ]
-                                [ text address.postalCode
-                                , text address.city
-                                ]
-                            , text address.country
-                            ]
-                    )
-                    details.addresses
-            ]
-        ]
