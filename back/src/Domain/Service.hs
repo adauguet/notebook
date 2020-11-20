@@ -96,8 +96,19 @@ setUserDetails = updateUserDetails
 searchUsers :: (UserRepo m) => CurrentUserId -> Text -> m [User]
 searchUsers = selectUsers
 
-fetchUser :: (UserRepo m) => CurrentUserId -> UserId -> m (Either Text User)
-fetchUser = selectUser
+fetchPerson :: (UserRepo m, ContactRepo m) => CurrentUserId -> UserId -> m (Either Text Person)
+fetchPerson currentUserId uId = do
+  res <- getContactDetails currentUserId uId
+  case res of
+    Left _ -> do
+      res2 <- selectUser currentUserId uId
+      case res2 of
+        Left err ->
+          return $ Left err
+        Right user ->
+          return $ Right $ PersonUser user
+    Right details ->
+      return $ Right $ PersonContactDetails details
 
 createRequest :: (RequestRepo m) => CurrentUserId -> UserId -> m (Either RequestError ())
 createRequest = insertRequest
@@ -117,5 +128,5 @@ setRequestDenied = updateRequestDenied
 fetchContacts :: (ContactRepo m) => CurrentUserId -> m [Contact]
 fetchContacts = getContacts
 
-fetchContactDetails :: (ContactRepo m) => CurrentUserId -> ContactId -> m (Either Text UserDetails)
+fetchContactDetails :: (ContactRepo m) => CurrentUserId -> UserId -> m (Either Text UserDetails)
 fetchContactDetails = getContactDetails

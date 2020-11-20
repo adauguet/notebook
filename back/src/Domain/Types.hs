@@ -8,6 +8,7 @@ module Domain.Types
     module Domain.PhoneNumber,
     module Domain.Address,
     module Domain.SessionId,
+    module Domain.Person,
   )
 where
 
@@ -16,6 +17,7 @@ import Domain.Address
 import Domain.Auth
 import Domain.Contact
 import Domain.CurrentUser
+import Domain.Person
 import Domain.PhoneNumber
 import Domain.Request
 import Domain.SessionId
@@ -41,7 +43,7 @@ class (Monad m) => AuthService m where
   getUserDetails :: CurrentUserId -> m (Either () UserDetails)
   setUserDetails :: CurrentUserId -> UserDetails -> m (Either Text ())
   searchUsers :: CurrentUserId -> Text -> m [User]
-  fetchUser :: CurrentUserId -> UserId -> m (Either Text User)
+  fetchPerson :: CurrentUserId -> UserId -> m (Either Text Person)
 
   -- request
   createRequest :: CurrentUserId -> UserId -> m (Either RequestError ())
@@ -52,7 +54,7 @@ class (Monad m) => AuthService m where
 
   -- contact
   fetchContacts :: CurrentUserId -> m [Contact]
-  fetchContactDetails :: CurrentUserId -> ContactId -> m (Either Text UserDetails)
+  fetchContactDetails :: CurrentUserId -> UserId -> m (Either Text UserDetails)
 
 class (Monad m) => AuthRepo m where
   insertUser :: Auth -> CurrentUser -> m (Either RegistrationError VerificationCode)
@@ -90,7 +92,7 @@ class (Monad m) => RequestRepo m where
 
 class (Monad m) => ContactRepo m where
   getContacts :: CurrentUserId -> m [Contact]
-  getContactDetails :: CurrentUserId -> ContactId -> m (Either Text UserDetails)
+  getContactDetails :: CurrentUserId -> UserId -> m (Either Text UserDetails)
 
 -- Errors
 

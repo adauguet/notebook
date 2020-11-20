@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 5437b53a272cc163d4b8b7bd8609f5b88c921938391b60a5902cc11a3a2ba2a0
+-- hash: 3ba702ed848f691dab1da362a0f86b7445f2a80ed83dab3826c72d76696e9eb2
 
 name:           notebook
 version:        0.1.0.0
@@ -32,6 +32,7 @@ library
       Domain.Auth
       Domain.Contact
       Domain.CurrentUser
+      Domain.Person
       Domain.PhoneNumber
       Domain.Request
       Domain.Service

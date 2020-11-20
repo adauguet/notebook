@@ -27,7 +27,7 @@ getContacts uId = do
         |]
         (Only uId)
 
-getContactDetails :: PG r m => D.CurrentUserId -> D.ContactId -> m (Either Text D.UserDetails)
+getContactDetails :: PG r m => D.CurrentUserId -> D.UserId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do
   res <- withConn $ \connection ->
     query
@@ -50,14 +50,14 @@ getContactDetails userId contactId = do
     more ->
       return $ Left $ "Expected one contact, got more" ++ tshow (length more)
 
-getContactEmails :: PG r m => D.ContactId -> m [D.Email]
+getContactEmails :: PG r m => D.UserId -> m [D.Email]
 getContactEmails contactId = do
   do withConn $ \connection -> query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only contactId)
 
-getContactPhoneNumbers :: PG r m => D.ContactId -> m [D.PhoneNumber]
+getContactPhoneNumbers :: PG r m => D.UserId -> m [D.PhoneNumber]
 getContactPhoneNumbers contactId = do
   do withConn $ \connection -> query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only contactId)
 
-getContactAddresses :: PG r m => D.ContactId -> m [D.Address]
+getContactAddresses :: PG r m => D.UserId -> m [D.Address]
 getContactAddresses contactId = do
   do withConn $ \connection -> query connection [sql|SELECT street, street_line2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)

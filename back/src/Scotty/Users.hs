@@ -19,11 +19,11 @@ fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
   (currentUserId, _) <- requestSession
   userId <- param "id"
-  res <- lift $ D.fetchUser currentUserId (D.UserId userId)
+  res <- lift $ D.fetchPerson currentUserId (D.UserId userId)
   case res of
     Left err -> do
-      lift $ $(logTM) InfoS $ ls err
+      lift $ $(logTM) WarningS $ ls err
       status' status500
-    Right user -> do
+    Right person -> do
       status status200
-      json user
+      json person

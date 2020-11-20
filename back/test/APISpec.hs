@@ -61,14 +61,14 @@ data AuthServiceFixture m = Fixture
     _getUserDetails :: D.CurrentUserId -> m (Either () D.UserDetails),
     _setUserDetails :: D.CurrentUserId -> D.UserDetails -> m (Either Text ()),
     _searchUsers :: D.CurrentUserId -> Text -> m [D.User],
-    _fetchUser :: D.CurrentUserId -> D.UserId -> m (Either Text D.User),
+    _fetchPerson :: D.CurrentUserId -> D.UserId -> m (Either Text D.Person),
     _createRequest :: D.CurrentUserId -> D.UserId -> m (Either D.RequestError ()),
     _fetchAllRequestsSent :: D.CurrentUserId -> m [D.SentRequest],
     _fetchAllRequestsReceived :: D.CurrentUserId -> m [D.ReceivedRequest],
     _setRequestAccepted :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
     _setRequestDenied :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
     _fetchContacts :: D.CurrentUserId -> m [D.Contact],
-    _fetchContactDetails :: D.CurrentUserId -> D.ContactId -> m (Either Text D.UserDetails)
+    _fetchContactDetails :: D.CurrentUserId -> D.UserId -> m (Either Text D.UserDetails)
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -85,7 +85,7 @@ emptyFixture =
       _getUserDetails = const unimplemented,
       _setUserDetails = const unimplemented,
       _searchUsers = const unimplemented,
-      _fetchUser = const unimplemented,
+      _fetchPerson = const unimplemented,
       _createRequest = const unimplemented,
       _fetchAllRequestsSent = const unimplemented,
       _fetchAllRequestsReceived = const unimplemented,
@@ -119,7 +119,7 @@ instance D.AuthService App where
   getUserDetails = dispatch1 _getUserDetails
   setUserDetails = dispatch2 _setUserDetails
   searchUsers = dispatch2 _searchUsers
-  fetchUser = dispatch2 _fetchUser
+  fetchPerson = dispatch2 _fetchPerson
 
   createRequest = dispatch2 _createRequest
   fetchAllRequestsSent = dispatch1 _fetchAllRequestsSent

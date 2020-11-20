@@ -46,7 +46,7 @@ instance AuthService App where
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
   searchUsers = D.searchUsers
-  fetchUser = D.fetchUser
+  fetchPerson = D.fetchPerson
 
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
