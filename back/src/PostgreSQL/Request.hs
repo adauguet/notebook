@@ -12,7 +12,7 @@ insertRequest uId receipientId = do
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| INSERT INTO requests (sender_id, recipient_id, request_date)
+      [sql| INSERT INTO requests (sender_id, recipient_id, created_at)
             VALUES (?, ?, ?)
       |]
       (uId, receipientId, now)
@@ -29,16 +29,14 @@ getPendingSentRequests uId = do
       query
         connection
         [sql| SELECT
-              requests.id,
-              first_name,
-              last_name,
-              created_at,
-              accepted_at
-            FROM requests, users
-            WHERE sender_id = ?
-              AND accepted_at IS NULL
-              AND denied_at IS NULL
-              AND recipient_id = users.id
+                requests.id,
+                first_name,
+                last_name,
+                created_at
+              FROM requests, users
+              WHERE sender_id = ?
+                AND accepted_at IS NULL
+                AND recipient_id = users.id
       |]
         (Only uId)
 
@@ -49,17 +47,16 @@ getPendingReceivedRequests uId = do
       query
         connection
         [sql| SELECT
-              requests.id,
-              first_name,
-              last_name,
-              created_at,
-              denied_at,
-              accepted_at
-            FROM requests, users
-            WHERE recipient_id = ?
-              AND accepted_at IS NULL
-              AND denied_at IS NULL
-              AND sender_id = users.id
+                requests.id,
+                first_name,
+                last_name,
+                created_at,
+                denied_at
+              FROM requests, users
+              WHERE recipient_id = ?
+                AND accepted_at IS NULL
+                AND denied_at IS NULL
+                AND sender_id = users.id
       |]
         (Only uId)
 
@@ -96,3 +93,50 @@ updateRequestDenied uId requestId = do
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
+
+selectSentRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Maybe D.SentRequest)
+selectSentRequest currentUserId userId = do
+  res <- withConn $ \connection -> query connection q (currentUserId, userId)
+  case res of
+    [req] ->
+      return $ Just req
+    _ ->
+      return Nothing
+  where
+    q =
+      [sql|
+          SELECT
+              requests.id,
+              users.first_name,
+              users.last_name,
+              requests.created_at
+            FROM requests
+            INNER JOIN users ON users.id = requests.recipient_id
+            WHERE sender_id = ?
+              AND accepted_at IS NULL
+              AND recipient_id = ?
+          |]
+
+selectReceivedRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Maybe D.ReceivedRequest)
+selectReceivedRequest currentUserId userId = do
+  res <- withConn $ \connection -> query connection q (currentUserId, userId)
+  case res of
+    [req] ->
+      return $ Just req
+    _ ->
+      return Nothing
+  where
+    q =
+      [sql|
+          SELECT
+            requests.id,
+            users.first_name,
+            users.last_name,
+            requests.created_at,
+            requests.denied_at
+          FROM requests
+          INNER JOIN users ON users.id = requests.sender_id
+          WHERE recipient_id = ?
+            AND accepted_at IS NULL
+            AND sender_id = ?
+          |]

@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 3ba702ed848f691dab1da362a0f86b7445f2a80ed83dab3826c72d76696e9eb2
+-- hash: 2eea2ac2e9d165dce8cd272c8525b2b446639a39750bbb09a235bb785bd7ad6e
 
 name:           notebook
 version:        0.1.0.0
@@ -67,7 +67,7 @@ library
   hs-source-dirs:
       src
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
     , aeson-casing
@@ -112,7 +112,7 @@ executable notebook-exe
   hs-source-dirs:
       app
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing
@@ -165,7 +165,7 @@ test-suite notebook-test
   hs-source-dirs:
       test
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
-  ghc-options: -Wall -Werror -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
     , aeson-casing

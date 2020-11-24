@@ -43,8 +43,8 @@ accept = do
       lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
       status' status500
 
-deny :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
-deny = do
+ignore :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
+ignore = do
   (uId, _) <- requestSession
   rId <- parse'
   res <- lift $ setRequestDenied uId rId

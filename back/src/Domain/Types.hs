@@ -89,6 +89,8 @@ class (Monad m) => RequestRepo m where
   getPendingReceivedRequests :: CurrentUserId -> m [ReceivedRequest]
   updateRequestAccepted :: CurrentUserId -> RequestId -> m (Either Text ())
   updateRequestDenied :: CurrentUserId -> RequestId -> m (Either Text ())
+  selectSentRequest :: CurrentUserId -> UserId -> m (Maybe SentRequest)
+  selectReceivedRequest :: CurrentUserId -> UserId -> m (Maybe ReceivedRequest)
 
 class (Monad m) => ContactRepo m where
   getContacts :: CurrentUserId -> m [Contact]

@@ -56,7 +56,7 @@ routes conf = do
   get "/requests/sent" Request.fetchSent
   get "/requests/received" Request.fetchReceived
   put "/requests/accept" Request.accept
-  put "/requests/deny" Request.deny
+  put "/requests/ignore" Request.ignore
 
   get "/contacts" Contact.fetchAll
   get "/contacts/:id" Contact.fetch

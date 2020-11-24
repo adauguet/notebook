@@ -96,7 +96,7 @@ setUserDetails = updateUserDetails
 searchUsers :: (UserRepo m) => CurrentUserId -> Text -> m [User]
 searchUsers = selectUsers
 
-fetchPerson :: (UserRepo m, ContactRepo m) => CurrentUserId -> UserId -> m (Either Text Person)
+fetchPerson :: (UserRepo m, ContactRepo m, RequestRepo m) => CurrentUserId -> UserId -> m (Either Text Person)
 fetchPerson currentUserId uId = do
   res <- getContactDetails currentUserId uId
   case res of
@@ -105,10 +105,22 @@ fetchPerson currentUserId uId = do
       case res2 of
         Left err ->
           return $ Left err
-        Right user ->
-          return $ Right $ PersonUser user
+        Right user -> do
+          mSentRequest <- selectSentRequest currentUserId uId
+          traceShowM mSentRequest
+          mReceivedRequest <- selectReceivedRequest currentUserId uId
+          traceShowM mReceivedRequest
+          case (mSentRequest, mReceivedRequest) of
+            (Just sentRequest, Nothing) ->
+              return $ Right $ PersonAskedUser sentRequest
+            (Nothing, Just receivedRequest) ->
+              return $ Right $ PersonAskingUser receivedRequest
+            (Nothing, Nothing) ->
+              return $ Right $ PersonUser user
+            (Just _, Just _) ->
+              return $ Left "Could not create person"
     Right details ->
-      return $ Right $ PersonContactDetails details
+      return $ Right $ PersonContact details
 
 createRequest :: (RequestRepo m) => CurrentUserId -> UserId -> m (Either RequestError ())
 createRequest = insertRequest

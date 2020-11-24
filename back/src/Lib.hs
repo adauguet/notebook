@@ -89,6 +89,8 @@ instance RequestRepo App where
   getPendingReceivedRequests = PG.getPendingReceivedRequests
   updateRequestAccepted = PG.updateRequestAccepted
   updateRequestDenied = PG.updateRequestDenied
+  selectSentRequest = PG.selectSentRequest
+  selectReceivedRequest = PG.selectReceivedRequest
 
 instance ContactRepo App where
   getContacts = PG.getContacts
