@@ -17,9 +17,10 @@ import Element
         , mouseOver
         , none
         , paddingXY
+        , pointer
         , px
+        , rgba255
         , row
-        , spacing
         , table
         , text
         , transparent
@@ -49,6 +50,7 @@ type alias Model =
     , query : String
     , users : List User
     , debounce : Debounce String
+    , isSearchFocused : Bool
     }
 
 
@@ -59,6 +61,7 @@ init key host =
     , query = ""
     , users = []
     , debounce = Debounce.init
+    , isSearchFocused = False
     }
 
 
@@ -110,17 +113,17 @@ update msg model =
 
         GotFocus ->
             if String.isEmpty model.query then
-                ( model, Cmd.none )
+                ( { model | isSearchFocused = True }, Cmd.none )
 
             else
                 let
                     ( debounce, cmd ) =
                         Debounce.push debounceConfig model.query model.debounce
                 in
-                ( { model | debounce = debounce }, cmd )
+                ( { model | isSearchFocused = True, debounce = debounce }, cmd )
 
         LoseFocus ->
-            ( { model | users = [] }, Cmd.none )
+            ( { model | isSearchFocused = False, users = [] }, Cmd.none )
 
         ClickedUser user ->
             ( model, Route.push model.key <| Route.Home <| Route.Person user.id )
@@ -129,36 +132,58 @@ update msg model =
 view : String -> Model -> Element Msg
 view searchToken model =
     row
-        [ spacing 5
+        [ width <| px 500
+        , Border.color Color.gray200
+        , Border.width 1
+        , Border.roundEach
+            (if List.isEmpty model.users then
+                { topLeft = 5, topRight = 5, bottomLeft = 5, bottomRight = 5 }
+
+             else
+                { topLeft = 5, topRight = 5, bottomLeft = 0, bottomRight = 0 }
+            )
+        , Background.color
+            (if model.isSearchFocused then
+                Color.white
+
+             else
+                Color.gray200
+            )
+        , Border.color
+            (if model.isSearchFocused then
+                Color.gray300
+
+             else
+                Color.gray200
+            )
+        , below <| results model.users
         ]
-        [ Input.text
-            [ width <| px 500
-            , Background.color Color.gray200
-            , Border.color Color.gray200
-            , Border.width 1
-            , focused
-                [ Background.color Color.white
-                , Border.color Color.gray300
-                ]
+        [ el [ width <| px 50 ] <| UI.faIcon [ Font.color Color.gray500, centerX ] "fas fa-search"
+        , Input.text
+            [ Background.color <| rgba255 0 0 0 0
+            , Border.width 0
+            , focused [ Border.glow Color.white 0 ]
             , Events.onFocus GotFocus
             , Events.onLoseFocus LoseFocus
-            , below <| results model.users
+            , paddingXY 0 12
             ]
             { onChange = DidInputQuery
             , text = model.query
-            , placeholder = Just <| Input.placeholder [] <| text searchToken
+            , placeholder = Just <| Input.placeholder [ Font.color Color.gray500 ] <| text searchToken
             , label = Input.labelHidden searchToken
             }
-        , Input.button
-            [ Border.rounded 100
-            , height <| px 30
-            , width <| px 30
-            , mouseOver [ Background.color Color.gray100 ]
-            , transparent (String.isEmpty model.query)
-            ]
-            { onPress = Just ClickedClearQuery
-            , label = el [ centerX, centerY ] <| UI.faIcon [ Font.color Color.gray500 ] "fas fa-times"
-            }
+        , el [ width <| px 40 ] <|
+            Input.button
+                [ Border.rounded 100
+                , height <| px 30
+                , width <| px 30
+                , centerX
+                , mouseOver [ Background.color Color.gray100 ]
+                , transparent (String.isEmpty model.query)
+                ]
+                { onPress = Just ClickedClearQuery
+                , label = el [ centerX, centerY ] <| UI.faIcon [ Font.color Color.gray500 ] "fas fa-times"
+                }
         ]
 
 
@@ -176,16 +201,15 @@ results users =
               , width = fill
               , view =
                     \user ->
-                        el
-                            [ paddingXY 12 12
+                        row
+                            [ paddingXY 0 12
                             , mouseOver [ Background.color Color.gray200 ]
                             , Events.onMouseDown <| ClickedUser user
+                            , pointer
                             ]
-                        <|
-                            text <|
-                                user.firstName
-                                    ++ " "
-                                    ++ user.lastName
+                            [ el [ width <| px 50 ] <| faIcon [ centerX, Font.color Color.gray300 ] "fas fa-user-circle fa-2x"
+                            , text <| user.firstName ++ " " ++ user.lastName
+                            ]
               }
             ]
         }

@@ -11,14 +11,11 @@ import Element
         , height
         , indexedTable
         , none
-        , paddingEach
-        , paddingXY
         , px
         , shrink
         , text
         , width
         )
-import Element.Border as Border
 import Element.Font as Font
 import Host exposing (Host)
 import Http exposing (Error)
