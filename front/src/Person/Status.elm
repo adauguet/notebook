@@ -8,8 +8,8 @@ import Time exposing (Posix)
 
 type Status
     = None
-    | RequestSent Posix
-    | RequestReceived Posix
+    | SentRequest Posix
+    | ReceivedRequest Posix
     | Connected
 
 
@@ -22,10 +22,10 @@ decoder =
                     D.succeed Connected
 
                 ( Just sentAt, Nothing, Nothing ) ->
-                    D.succeed <| RequestSent sentAt
+                    D.succeed <| SentRequest sentAt
 
                 ( Nothing, Just receivedAt, Nothing ) ->
-                    D.succeed <| RequestReceived receivedAt
+                    D.succeed <| ReceivedRequest receivedAt
 
                 ( Nothing, Nothing, Nothing ) ->
                     D.succeed None

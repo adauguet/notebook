@@ -1,4 +1,4 @@
-module UI.ContactView exposing (..)
+module UI.ContactView exposing (contactView)
 
 import Address exposing (Address)
 import Element
@@ -25,7 +25,7 @@ import UserDetails exposing (UserDetails)
 
 contactView : msg -> UserDetails -> Element msg
 contactView clickedClose details =
-    column UI.cardAttributes
+    column UI.modalAttributes
         [ row [ width fill, spacing 20 ]
             [ text <| details.firstName ++ " " ++ details.lastName
             , Input.button [ alignRight ]

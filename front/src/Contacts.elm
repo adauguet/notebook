@@ -1,4 +1,4 @@
-module Contacts exposing (Model, Msg, init, modal, update, view)
+module Contacts exposing (Model, Msg, init, update, view)
 
 import Api
 import Browser.Navigation exposing (Key)
@@ -6,41 +6,43 @@ import Contact exposing (Contact)
 import Element
     exposing
         ( Element
+        , centerY
         , el
         , fill
+        , height
         , indexedTable
+        , link
+        , minimum
         , none
+        , padding
         , paddingEach
-        , paddingXY
+        , pointer
+        , px
         , shrink
         , text
         , width
         )
+import Element.Background as Background
 import Element.Border as Border
-import Element.Events exposing (onClick)
-import Element.Font as Font
+import Element.Events exposing (onMouseEnter, onMouseLeave)
 import Email
+import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import PhoneNumber
-import Tokens exposing (ContactDetailsTokens, ContactsTokens)
+import Route
+import Tokens exposing (ContactsTokens)
 import UI
+import UI.Color as Color
 import UI.Color.Tailwind as Color
-import UI.ContactView as UI
-import UserDetails exposing (UserDetails)
 
 
 type alias Model =
     { key : Key
     , host : Host
     , contacts : List Contact
-    , modal : Modal
+    , currentIndex : Int
     }
-
-
-type Modal
-    = None
-    | Details UserDetails
 
 
 init : Key -> Host -> ( Model, Cmd Msg )
@@ -48,7 +50,7 @@ init key host =
     ( { key = key
       , host = host
       , contacts = []
-      , modal = None
+      , currentIndex = -1
       }
     , Api.getContacts host GotContacts
     )
@@ -56,9 +58,8 @@ init key host =
 
 type Msg
     = GotContacts (Result Error (List Contact))
-    | ClickedContact Contact
-    | GotContactDetails (Result Error UserDetails)
-    | ClickedCloseDetailsView
+    | DidEnterRow Int
+    | DidLeaveRow
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -70,91 +71,75 @@ update msg model =
         GotContacts (Err _) ->
             ( model, Cmd.none )
 
-        ClickedContact contact ->
-            ( model, Api.getContactDetails model.host contact.id GotContactDetails )
+        DidEnterRow index ->
+            ( { model | currentIndex = index }, Cmd.none )
 
-        GotContactDetails (Ok details) ->
-            ( { model | modal = Details details }, Cmd.none )
-
-        GotContactDetails (Err _) ->
-            ( model, Cmd.none )
-
-        ClickedCloseDetailsView ->
-            ( { model | modal = None }, Cmd.none )
-
-
-modal : ContactDetailsTokens -> Model -> Maybe (Element Msg)
-modal _ model =
-    case model.modal of
-        None ->
-            Nothing
-
-        Details details ->
-            Just <| UI.contactView ClickedCloseDetailsView details
+        DidLeaveRow ->
+            ( { model | currentIndex = -1 }, Cmd.none )
 
 
 view : ContactsTokens -> Model -> Element Msg
 view tokens model =
-    indexedTable [ width fill ]
+    indexedTable
+        [ width fill
+        , Border.rounded 10
+        , padding 50
+        , Background.color Color.white
+        , Border.width 1
+        , Border.color Color.gray300
+        ]
         { data = model.contacts
         , columns =
-            [ { header = header tokens.name
-              , width = shrink
-              , view =
-                    \_ contact ->
-                        el [ onClick <| ClickedContact contact ]
-                            (cell <| text <| contact.lastName ++ ", " ++ contact.firstName)
-              }
-            , { header = header tokens.email
+            [ { header = UI.header 0 tokens.name
               , width = fill
               , view =
-                    \_ contact ->
+                    \index contact ->
+                        cell 0 contact model.currentIndex index <| text <| contact.lastName ++ ", " ++ contact.firstName
+              }
+            , { header = UI.header 50 tokens.email
+              , width = shrink |> minimum 150
+              , view =
+                    \index contact ->
                         let
                             email =
                                 contact.email
                                     |> Maybe.map Email.raw
                                     |> Maybe.withDefault ""
                         in
-                        cell <| text email
+                        cell 50 contact model.currentIndex index <| text email
               }
-            , { header = header tokens.phoneNumber
-              , width = fill
+            , { header = UI.header 50 tokens.phoneNumber
+              , width = shrink |> minimum 150
               , view =
-                    \_ contact ->
+                    \index contact ->
                         let
-                            email =
+                            phoneNumber =
                                 contact.phoneNumber
                                     |> Maybe.map PhoneNumber.raw
                                     |> Maybe.withDefault ""
                         in
-                        cell <| text email
+                        cell 50 contact model.currentIndex index <| text phoneNumber
               }
             ]
         }
 
 
-header : String -> Element msg
-header string =
-    el
-        [ paddingXY 10 10
-        , Font.color Color.gray400
-        , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
-        , Border.color Color.gray300
-        ]
-    <|
-        text string
+cell : Int -> Contact -> Int -> Int -> Element Msg -> Element Msg
+cell leftPadding contact currentIndex index content =
+    Route.link
+        [ height <| px 40
+        , paddingEach { top = 0, left = leftPadding, right = 0, bottom = 0 }
+        , pointer
+        , onMouseEnter <| DidEnterRow index
+        , onMouseLeave DidLeaveRow
+        , Background.color
+            (if currentIndex == index then
+                Color.gray50
 
-
-cell : Element msg -> Element msg
-cell element =
-    el
-        [ paddingEach
-            { top = 20
-            , right = 30
-            , bottom = 0
-            , left = 10
-            }
-        , width fill
+             else
+                Color.white
+            )
         ]
-    <|
-        element
+        { route = Route.Home <| Route.Person contact.id
+        , label = el [ centerY ] <| content
+        }

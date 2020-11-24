@@ -30,7 +30,8 @@ import Host exposing (Host)
 import Http
 import Tokens exposing (CreateAccountTokens)
 import UI
-import UI.Color
+import UI.Color as Color
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -171,7 +172,7 @@ view tokens model =
                 , Border.rounded 5
                 , UI.shadowLg
                 , padding 50
-                , Background.color UI.Color.white
+                , Background.color Color.white
                 , height shrink
                 ]
                 [ text tokens.createYourAccount
@@ -180,7 +181,7 @@ view tokens model =
                         none
 
                     Error error ->
-                        el [ Font.color UI.Color.red ] <| text <| errorDescription error
+                        el [ Font.color Color.red600 ] <| text <| errorDescription error
                 , row [ spacing 10 ]
                     [ Input.text []
                         { onChange = DidInputFirstName
@@ -225,11 +226,11 @@ view tokens model =
                 ]
 
         Loading ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ text tokens.creatingYourAccount ]
 
         Success ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]

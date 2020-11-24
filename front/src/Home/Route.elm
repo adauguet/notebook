@@ -1,23 +1,25 @@
 module Home.Route exposing (Route(..), parser, toPieces)
 
 import Url.Parser exposing ((</>), Parser, int, map, oneOf, s, top)
-import User exposing (Id(..))
+import UserId exposing (UserId)
 
 
 type Route
     = Contacts
-    | RequestsSent
-    | RequestsReceived
+    | SentRequests
+    | ReceivedRequests
     | Profile
+    | Person UserId
 
 
 parser : Parser (Route -> a) a
 parser =
     oneOf
         [ map Contacts top
-        , map RequestsSent (s "requests" </> s "sent")
-        , map RequestsReceived (s "requests" </> s "received")
+        , map SentRequests (s "requests" </> s "sent")
+        , map ReceivedRequests (s "requests" </> s "received")
         , map Profile (s "profile")
+        , map Person (s "user" </> map UserId.new int)
         ]
 
 
@@ -27,11 +29,14 @@ toPieces route =
         Contacts ->
             []
 
-        RequestsSent ->
+        SentRequests ->
             [ "requests", "sent" ]
 
-        RequestsReceived ->
+        ReceivedRequests ->
             [ "requests", "received" ]
 
         Profile ->
             [ "profile" ]
+
+        Person id ->
+            [ "user", UserId.toString id ]

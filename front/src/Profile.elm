@@ -7,8 +7,8 @@ import Element
     exposing
         ( Attribute
         , Element
-        , alignBottom
         , alignRight
+        , alignTop
         , centerX
         , centerY
         , column
@@ -25,24 +25,28 @@ import Element
         )
 import Element.Font as Font
 import Element.Input as Input
-import Email
+import Email exposing (Email)
 import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra as List
-import PhoneNumber
+import PhoneNumber exposing (PhoneNumber)
 import Tokens exposing (DeleteAccountTokens, ProfileTokens)
 import UI
+import UI.Color as Color
+import UI.Color.Tailwind as Color
 import UserDetails exposing (UserDetails)
 
 
 type alias Model =
     { host : Host
+    , mDetails : Maybe UserDetails
     , firstName : String
     , lastName : String
     , emails : List String
     , phoneNumbers : List String
     , addresses : List Address
     , modal : Modal
+    , isEditing : Bool
     }
 
 
@@ -60,12 +64,14 @@ type alias DeleteAccountModel =
 init : Host -> CurrentUser -> ( Model, Cmd Msg )
 init host user =
     ( { host = host
+      , mDetails = Nothing
       , firstName = user.firstName
       , lastName = user.lastName
       , emails = []
       , phoneNumbers = []
       , addresses = [ Address "" "" "" "" "" ]
       , modal = None
+      , isEditing = False
       }
     , Api.getCurrentUserDetails host GotUserDetails
     )
@@ -92,6 +98,7 @@ type Msg
     | DidInputPostalCode Int Address String
     | DidInputCity Int Address String
     | DidInputCountry Int Address String
+    | ClickedEdit
 
 
 type DeleteAccountMsg
@@ -116,7 +123,7 @@ update msg model =
             ( { model | phoneNumbers = List.setAt index phoneNumber model.phoneNumbers }, Cmd.none )
 
         ClickedCancel ->
-            ( model, Cmd.none )
+            ( { model | isEditing = False }, Cmd.none )
 
         ClickedSaveChanges ->
             case UserDetails.make model.firstName model.lastName model.emails model.phoneNumbers model.addresses of
@@ -136,6 +143,7 @@ update msg model =
                 , emails = preventEmpty <| List.map Email.raw details.emails
                 , phoneNumbers = preventEmpty <| List.map PhoneNumber.raw details.phoneNumbers
                 , addresses = details.addresses
+                , mDetails = Just details
               }
             , Cmd.none
             )
@@ -144,7 +152,7 @@ update msg model =
             ( model, Cmd.none )
 
         DidUpdateUserDetails (Ok _) ->
-            ( model, Cmd.none )
+            ( { model | isEditing = False }, Api.getCurrentUserDetails model.host GotUserDetails )
 
         DidUpdateUserDetails (Err _) ->
             ( model, Cmd.none )
@@ -187,6 +195,9 @@ update msg model =
         DidInputCountry index address country ->
             ( { model | addresses = List.setAt index { address | country = country } model.addresses }, Cmd.none )
 
+        ClickedEdit ->
+            ( { model | isEditing = True }, Cmd.none )
+
 
 preventEmpty : List String -> List String
 preventEmpty list =
@@ -223,178 +234,240 @@ modal tokens model =
 
 view : ProfileTokens -> Model -> Element Msg
 view tokens model =
-    let
-        rightColumnWidth =
-            100
-    in
-    column [ spacing 20, height fill ]
-        [ row [ width fill, spacing 10 ]
-            [ row [ width fill, spacing 10 ]
-                [ Input.text []
-                    { onChange = DidInputFirstName
-                    , text = model.firstName
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.firstName
-                    }
-                , Input.text []
-                    { onChange = DidInputLastName
-                    , text = model.lastName
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.lastName
-                    }
+    if model.isEditing then
+        let
+            rightColumnWidth =
+                100
+        in
+        column (UI.cardAttributes ++ [ spacing 20, height fill ])
+            [ row [ width fill, spacing 30 ]
+                [ el [ width <| px 20 ] none
+                , row [ width fill, spacing 10 ]
+                    [ row [ width fill, spacing 10 ]
+                        [ Input.text []
+                            { onChange = DidInputFirstName
+                            , text = model.firstName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.firstName
+                            }
+                        , Input.text []
+                            { onChange = DidInputLastName
+                            , text = model.lastName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.lastName
+                            }
+                        ]
+                    , el [ width <| px rightColumnWidth ] none
+                    ]
                 ]
-            , el [ width <| px rightColumnWidth ] none
-            ]
-        , column [ width fill, spacing 5 ]
-            [ text tokens.emails
-            , column [ width fill, spacing 5 ]
-                (List.indexedMap
-                    (\index email ->
-                        row [ width fill, spacing 10 ]
-                            [ Input.text [ width fill ]
-                                { onChange = DidInputEmail index
-                                , text = email
-                                , placeholder = Nothing
-                                , label = Input.labelHidden tokens.email
-                                }
-                            , if shouldDisplayAdd model.emails String.isEmpty index then
-                                row [ width <| px rightColumnWidth, spacing 5 ]
-                                    [ Input.button actionButtonAttributes
-                                        { onPress = Just <| ClickedDeleteEmail index
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
-                                        }
-                                    , Input.button actionButtonAttributes
-                                        { onPress = Just ClickedAddEmail
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
-                                        }
-                                    ]
-
-                              else
-                                row [ width <| px rightColumnWidth ]
-                                    [ Input.button actionButtonAttributes
-                                        { onPress = Just <| ClickedDeleteEmail index
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
-                                        }
-                                    ]
-                            ]
-                    )
-                    model.emails
-                )
-            ]
-        , column [ width fill, spacing 5 ]
-            [ text tokens.phoneNumbers
-            , column [ width fill, spacing 5 ]
-                (List.indexedMap
-                    (\index phoneNumber ->
-                        row [ width fill, spacing 10 ]
-                            [ Input.text [ width fill ]
-                                { onChange = DidInputPhoneNumber index
-                                , text = phoneNumber
-                                , placeholder = Nothing
-                                , label = Input.labelHidden tokens.phoneNumber
-                                }
-                            , if shouldDisplayAdd model.phoneNumbers String.isEmpty index then
-                                row [ width <| px rightColumnWidth, spacing 5 ]
-                                    [ Input.button actionButtonAttributes
-                                        { onPress = Just <| ClickedDeletePhoneNumber index
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
-                                        }
-                                    , Input.button actionButtonAttributes
-                                        { onPress = Just ClickedAddPhoneNumber
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
-                                        }
-                                    ]
-
-                              else
-                                row [ width <| px rightColumnWidth, spacing 10 ]
-                                    [ Input.button actionButtonAttributes
-                                        { onPress = Just <| ClickedDeletePhoneNumber index
-                                        , label =
-                                            el [ centerX, centerY, Font.size 10 ] <|
-                                                UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
-                                        }
-                                    ]
-                            ]
-                    )
-                    model.phoneNumbers
-                )
-            ]
-        , column [ width fill, spacing 30 ]
-            [ text tokens.addresses
-            , column [ width fill, spacing 5 ]
-                (List.indexedMap
-                    (\index address ->
-                        row [ width fill, spacing 10 ]
-                            [ column [ width fill, spacing 10 ]
+            , row [ width fill, spacing 30 ]
+                [ el [ width <| px 20 ] <| UI.faIcon [ Font.color Color.gray400 ] "fas fa-at"
+                , column [ width fill, spacing 5 ]
+                    (List.indexedMap
+                        (\index email ->
+                            row [ width fill, spacing 10 ]
                                 [ Input.text [ width fill ]
-                                    { onChange = DidInputStreet index address
-                                    , text = address.street
+                                    { onChange = DidInputEmail index
+                                    , text = email
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.addressStreet
+                                    , label = Input.labelHidden tokens.email
                                     }
-                                , Input.text [ width fill ]
-                                    { onChange = DidInputStreetLine2 index address
-                                    , text = address.streetLine2
+                                , if shouldDisplayAdd model.emails String.isEmpty index then
+                                    row [ width <| px rightColumnWidth, spacing 5 ]
+                                        [ Input.button actionButtonAttributes
+                                            { onPress = Just <| ClickedDeleteEmail index
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                                            }
+                                        , Input.button actionButtonAttributes
+                                            { onPress = Just ClickedAddEmail
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
+                                            }
+                                        ]
+
+                                  else
+                                    row [ width <| px rightColumnWidth ]
+                                        [ Input.button actionButtonAttributes
+                                            { onPress = Just <| ClickedDeleteEmail index
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                                            }
+                                        ]
+                                ]
+                        )
+                        model.emails
+                    )
+                ]
+            , row [ width fill, spacing 30 ]
+                [ el [ width <| px 20 ] <| UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
+                , column [ width fill, spacing 5 ]
+                    (List.indexedMap
+                        (\index phoneNumber ->
+                            row [ width fill, spacing 10 ]
+                                [ Input.text [ width fill ]
+                                    { onChange = DidInputPhoneNumber index
+                                    , text = phoneNumber
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.addressStreetLine2
+                                    , label = Input.labelHidden tokens.phoneNumber
                                     }
-                                , row [ width fill, spacing 10 ]
+                                , if shouldDisplayAdd model.phoneNumbers String.isEmpty index then
+                                    row [ width <| px rightColumnWidth, spacing 5 ]
+                                        [ Input.button actionButtonAttributes
+                                            { onPress = Just <| ClickedDeletePhoneNumber index
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                                            }
+                                        , Input.button actionButtonAttributes
+                                            { onPress = Just ClickedAddPhoneNumber
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
+                                            }
+                                        ]
+
+                                  else
+                                    row [ width <| px rightColumnWidth, spacing 10 ]
+                                        [ Input.button actionButtonAttributes
+                                            { onPress = Just <| ClickedDeletePhoneNumber index
+                                            , label =
+                                                el [ centerX, centerY, Font.size 10 ] <|
+                                                    UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                                            }
+                                        ]
+                                ]
+                        )
+                        model.phoneNumbers
+                    )
+                ]
+            , row [ width fill, spacing 30 ]
+                [ el [ width <| px 20 ] <| UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
+                , column [ width fill, spacing 5 ]
+                    (List.indexedMap
+                        (\index address ->
+                            row [ width fill, spacing 10 ]
+                                [ column [ width fill, spacing 10 ]
                                     [ Input.text [ width fill ]
-                                        { onChange = DidInputPostalCode index address
-                                        , text = address.postalCode
+                                        { onChange = DidInputStreet index address
+                                        , text = address.street
                                         , placeholder = Nothing
-                                        , label = Input.labelAbove [] <| text tokens.postalCode
+                                        , label = Input.labelAbove [] <| text tokens.addressStreet
                                         }
                                     , Input.text [ width fill ]
-                                        { onChange = DidInputCity index address
-                                        , text = address.city
+                                        { onChange = DidInputStreetLine2 index address
+                                        , text = address.streetLine2
                                         , placeholder = Nothing
-                                        , label = Input.labelAbove [] <| text tokens.city
+                                        , label = Input.labelAbove [] <| text tokens.addressStreetLine2
+                                        }
+                                    , row [ width fill, spacing 10 ]
+                                        [ Input.text [ width fill ]
+                                            { onChange = DidInputPostalCode index address
+                                            , text = address.postalCode
+                                            , placeholder = Nothing
+                                            , label = Input.labelAbove [] <| text tokens.postalCode
+                                            }
+                                        , Input.text [ width fill ]
+                                            { onChange = DidInputCity index address
+                                            , text = address.city
+                                            , placeholder = Nothing
+                                            , label = Input.labelAbove [] <| text tokens.city
+                                            }
+                                        ]
+                                    , Input.text [ width fill ]
+                                        { onChange = DidInputCountry index address
+                                        , text = address.country
+                                        , placeholder = Nothing
+                                        , label = Input.labelAbove [] <| text tokens.country
                                         }
                                     ]
-                                , Input.text [ width fill ]
-                                    { onChange = DidInputCountry index address
-                                    , text = address.country
-                                    , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.country
+                                , el [ width <| px rightColumnWidth ] none
+                                ]
+                        )
+                        model.addresses
+                    )
+                ]
+            , row [ width fill, spacing 10 ]
+                [ el [ width fill ] <|
+                    row [ alignRight, spacing 5 ]
+                        [ Input.button UI.textButtonAttributes
+                            { onPress = Just ClickedCancel
+                            , label = text tokens.cancel
+                            }
+                        , Input.button UI.buttonAttributes
+                            { onPress = Just ClickedSaveChanges
+                            , label = text tokens.save
+                            }
+                        ]
+                , el [ width <| px rightColumnWidth ] none
+                ]
+            ]
+
+    else
+        case model.mDetails of
+            Just details ->
+                column [ spacing 20 ]
+                    [ column (spacing 40 :: UI.cardAttributes)
+                        [ text <| details.firstName ++ " " ++ details.lastName
+                        , if UserDetails.isEmpty details then
+                            text "No contact info"
+
+                          else
+                            column [ spacing 40 ]
+                                [ case details.emails of
+                                    [] ->
+                                        none
+
+                                    emails ->
+                                        row [ spacing 30 ]
+                                            [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
+                                            , column [ spacing 20 ]
+                                                (List.map emailView emails)
+                                            ]
+                                , case details.phoneNumbers of
+                                    [] ->
+                                        none
+
+                                    phoneNumbers ->
+                                        row [ spacing 30 ]
+                                            [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
+                                            , column [ spacing 20 ]
+                                                (List.map phoneNumberView phoneNumbers)
+                                            ]
+                                , case details.addresses of
+                                    [] ->
+                                        none
+
+                                    addresses ->
+                                        row [ spacing 30 ]
+                                            [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
+                                            , column [ spacing 20 ]
+                                                (List.map addressView addresses)
+                                            ]
+                                , Input.button UI.buttonAttributes
+                                    { onPress = Just ClickedEdit
+                                    , label = text tokens.editMyAccount
                                     }
                                 ]
-                            , el [ width <| px rightColumnWidth ] none
-                            ]
-                    )
-                    model.addresses
-                )
-            ]
-        , row [ width fill, spacing 10 ]
-            [ el [ width fill ] <|
-                row [ alignRight, spacing 5 ]
-                    [ Input.button UI.textButtonAttributes
-                        { onPress = Just ClickedCancel
-                        , label = text tokens.cancel
-                        }
-                    , Input.button UI.buttonAttributes
-                        { onPress = Just ClickedSaveChanges
-                        , label = text tokens.save
-                        }
+                        ]
+                    , column
+                        (UI.cardAttributes
+                            ++ [ spacing 40
+                               ]
+                        )
+                        [ el [ Font.color Color.red600 ] <| text "Danger zone"
+                        , Input.button UI.buttonAttributes
+                            { onPress = Just ClickedDeleteAccount
+                            , label = text tokens.deleteMyAccount
+                            }
+                        ]
                     ]
-            , el [ width <| px rightColumnWidth ] none
-            ]
-        , el [ alignBottom ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just ClickedDeleteAccount
-                , label = text tokens.deleteMyAccount
-                }
-        ]
+
+            Nothing ->
+                none
 
 
 actionButtonAttributes : List (Attribute msg)
@@ -409,7 +482,7 @@ shouldDisplayAdd list isEmpty index =
 
 deleteView : DeleteAccountTokens -> DeleteAccountModel -> Element Msg
 deleteView tokens model =
-    column UI.cardAttributes
+    column UI.modalAttributes
         [ row [ width fill ]
             [ text tokens.areYouAbsolutelySure
             , el [ alignRight ] <|
@@ -437,4 +510,37 @@ deleteView tokens model =
                 { onPress = Just <| GotDeleteAccountMsg <| DeleteAccountMsgClickedConfirmDeleteAccount
                 , label = text tokens.deleteMyAccount
                 }
+        ]
+
+
+emailView : Email -> Element msg
+emailView email =
+    UI.mailTo [ Font.color Color.blue600 ]
+        { email = email
+        , label = text <| Email.raw email
+        }
+
+
+phoneNumberView : PhoneNumber -> Element msg
+phoneNumberView phoneNumber =
+    UI.call [ Font.color Color.blue600 ]
+        { phoneNumber = phoneNumber
+        , label = text <| PhoneNumber.raw phoneNumber
+        }
+
+
+addressView : Address -> Element msg
+addressView address =
+    column [ spacing 10 ]
+        [ text address.street
+        , if String.isEmpty address.streetLine2 then
+            none
+
+          else
+            text address.streetLine2
+        , row [ spacing 5 ]
+            [ text address.postalCode
+            , text address.city
+            ]
+        , text address.country
         ]

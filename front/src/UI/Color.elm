@@ -2,16 +2,10 @@ module UI.Color exposing
     ( black
     , foo
     , hexToColor
-    , red
     , white
     )
 
 import Element exposing (Color, rgb255, rgba255)
-
-
-red : Color
-red =
-    rgb255 204 0 0
 
 
 foo : Color

@@ -3,7 +3,9 @@ module UI exposing
     , call
     , cardAttributes
     , faIcon
+    , header
     , mailTo
+    , modalAttributes
     , shadow2xl
     , shadowInner
     , shadowLg
@@ -23,15 +25,19 @@ import Element
         , centerX
         , centerY
         , el
+        , fill
+        , height
         , html
         , link
         , minimum
         , mouseOver
         , padding
+        , paddingEach
         , paddingXY
         , rgba
         , shrink
         , spacing
+        , text
         , width
         )
 import Element.Background as Background
@@ -69,8 +75,8 @@ textButtonAttributes =
     ]
 
 
-cardAttributes : List (Attribute msg)
-cardAttributes =
+modalAttributes : List (Attribute msg)
+modalAttributes =
     [ centerX
     , centerY
     , spacing 30
@@ -80,6 +86,35 @@ cardAttributes =
     , Background.color Color.white
     , width (shrink |> minimum 400)
     ]
+
+
+cardAttributes : List (Attribute msg)
+cardAttributes =
+    [ Border.rounded 10
+    , padding 50
+    , Background.color Color.white
+    , Border.width 1
+    , Border.color Color.gray300
+    ]
+
+
+header : Int -> String -> Element msg
+header paddingLeft string =
+    el
+        [ width fill
+        , height fill
+        , paddingEach { top = 0, right = 0, bottom = 20, left = 0 }
+        ]
+        (el
+            [ Font.color Color.gray400
+            , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
+            , Border.color Color.gray300
+            , width fill
+            , height fill
+            , paddingEach { top = 0, right = 0, bottom = 10, left = paddingLeft }
+            ]
+            (text string)
+        )
 
 
 

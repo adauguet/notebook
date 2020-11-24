@@ -19,6 +19,16 @@ module UI.Color.Tailwind exposing
     , gray700
     , gray800
     , gray900
+    , red100
+    , red200
+    , red300
+    , red400
+    , red50
+    , red500
+    , red600
+    , red700
+    , red800
+    , red900
     , trueGray100
     , trueGray200
     , trueGray300
@@ -243,3 +253,53 @@ warmGray800 =
 warmGray900 : Color
 warmGray900 =
     hexToColor 0x001C1917
+
+
+red50 : Color
+red50 =
+    hexToColor 0x00FEF2F2
+
+
+red100 : Color
+red100 =
+    hexToColor 0x00FEE2E2
+
+
+red200 : Color
+red200 =
+    hexToColor 0x00FECACA
+
+
+red300 : Color
+red300 =
+    hexToColor 0x00FCA5A5
+
+
+red400 : Color
+red400 =
+    hexToColor 0x00F87171
+
+
+red500 : Color
+red500 =
+    hexToColor 0x00EF4444
+
+
+red600 : Color
+red600 =
+    hexToColor 0x00DC2626
+
+
+red700 : Color
+red700 =
+    hexToColor 0x00B91C1C
+
+
+red800 : Color
+red800 =
+    hexToColor 0x00991B1B
+
+
+red900 : Color
+red900 =
+    hexToColor 0x007F1D1D

@@ -1,4 +1,4 @@
-module RequestsReceived exposing (Model, Msg, init, update, view)
+module ReceivedRequests exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
@@ -24,7 +24,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
 import List.Extra as List
-import Request.ReceivedRequest exposing (ReceivedRequest, Status(..))
+import ReceivedRequest exposing (ReceivedRequest, Status(..))
 import Task
 import Time exposing (Posix)
 import TimeInterval.Format exposing (formatTimeIntervalRelative)
@@ -46,7 +46,7 @@ init host =
       , requests = []
       , time = Nothing
       }
-    , Cmd.batch [ Api.getRequestsReceived host GotRequests, Task.perform GotTime Time.now ]
+    , Cmd.batch [ Api.getReceivedRequests host GotRequests, Task.perform GotTime Time.now ]
     )
 
 
@@ -78,7 +78,7 @@ update msg model =
 
         ClickedDeny index request ->
             ( { model | requests = List.setAt index { request | status = Denied } model.requests }
-            , Api.denyRequest model.host request.id DidDeny
+            , Api.ignoreRequest model.host request.id DidDeny
             )
 
         DidAccept _ ->
@@ -163,7 +163,7 @@ view tokens model =
                                     ]
                                     [ Input.button UI.textButtonAttributes
                                         { onPress = Just <| ClickedDeny index request
-                                        , label = text tokens.deny
+                                        , label = text tokens.ignore
                                         }
                                     , Input.button UI.buttonAttributes
                                         { onPress = Just <| ClickedAccept index request

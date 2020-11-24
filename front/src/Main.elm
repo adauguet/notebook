@@ -9,6 +9,7 @@ import Element
     exposing
         ( Element
         , alignRight
+        , clip
         , column
         , el
         , fill
@@ -234,6 +235,7 @@ wrap tokens model { title, body } =
             , Font.letterSpacing 1
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
             , Background.color Color.gray400
+            , clip
             ]
             body
         ]
@@ -297,7 +299,7 @@ document tokens model =
         EmailVerification ->
             { title = tokens.titles.emailVerification
             , body =
-                column UI.cardAttributes
+                column UI.modalAttributes
                     [ paragraph [] [ text tokens.emailVerification.yourEmailHasBeenSuccessfullyVerified ]
                     , el [ alignRight ] <|
                         Input.button UI.buttonAttributes

@@ -62,8 +62,8 @@ type alias HomeTokens =
     , logOut : String
     , newContact : String
     , contacts : String
-    , requestSent : String
-    , requestReceived : String
+    , sentRequest : String
+    , receivedRequest : String
     , contactsTokens : ContactsTokens
     , contactDetailsTokens : ContactDetailsTokens
     , sentRequestsTokens : SentRequestsTokens
@@ -91,16 +91,19 @@ type alias ContactDetailsTokens =
 type alias SentRequestsTokens =
     { name : String
     , requestDate : String
+    , noSentRequests : String
     }
 
 
 type alias ReceivedRequestsTokens =
     { name : String
     , receptionDate : String
-    , deny : String
+    , ignore : String
     , accept : String
-    , denied : String
+    , ignored : String
     , accepted : String
+    , response : String
+    , noReceivedRequests : String
     }
 
 
@@ -120,6 +123,7 @@ type alias ProfileTokens =
     , cancel : String
     , save : String
     , deleteMyAccount : String
+    , editMyAccount : String
     }
 
 

@@ -9,23 +9,22 @@ module Endpoint exposing
     , login
     , post
     , put
+    , receivedRequests
     , requests
     , requestsAccept
-    , requestsDeny
-    , requestsReceived
-    , requestsSend
+    , requestsIgnore
     , reset
     , searchUsers
+    , sentRequests
     , user
     , users
     , verify
     )
 
-import Contact
 import Host exposing (Host, raw)
 import Http exposing (Body, Expect, emptyBody)
 import Url.Builder exposing (QueryParameter, crossOrigin, string)
-import User
+import UserId exposing (UserId)
 
 
 type Endpoint
@@ -67,9 +66,9 @@ searchUsers host query =
     url host [ "users", "search" ] [ string "query" query ]
 
 
-users : Host -> User.Id -> Endpoint
+users : Host -> UserId -> Endpoint
 users host userId =
-    url host [ "users", User.toString userId ] []
+    url host [ "users", UserId.toString userId ] []
 
 
 requests : Host -> Endpoint
@@ -77,13 +76,13 @@ requests host =
     url host [ "requests" ] []
 
 
-requestsSend : Host -> Endpoint
-requestsSend host =
+sentRequests : Host -> Endpoint
+sentRequests host =
     url host [ "requests", "sent" ] []
 
 
-requestsReceived : Host -> Endpoint
-requestsReceived host =
+receivedRequests : Host -> Endpoint
+receivedRequests host =
     url host [ "requests", "received" ] []
 
 
@@ -92,9 +91,9 @@ requestsAccept host =
     url host [ "requests", "accept" ] []
 
 
-requestsDeny : Host -> Endpoint
-requestsDeny host =
-    url host [ "requests", "deny" ] []
+requestsIgnore : Host -> Endpoint
+requestsIgnore host =
+    url host [ "requests", "ignore" ] []
 
 
 contacts : Host -> Endpoint
@@ -102,9 +101,9 @@ contacts host =
     url host [ "contacts" ] []
 
 
-contact : Host -> Contact.Id -> Endpoint
+contact : Host -> UserId -> Endpoint
 contact host contactId =
-    url host [ "contacts", Contact.toString contactId ] []
+    url host [ "contacts", UserId.toString contactId ] []
 
 
 

@@ -21,6 +21,7 @@ import Element
         , paddingXY
         , px
         , row
+        , scrollbars
         , spacing
         , text
         , width
@@ -34,15 +35,15 @@ import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
 import Password
+import PersonDetails
 import Profile
-import RequestsReceived
-import RequestsSent
+import ReceivedRequests
 import Route exposing (link)
 import Search
+import SentRequests
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
 import UI
-import UI.Color
 import UI.Color.Tailwind as Color
 
 
@@ -59,15 +60,17 @@ type alias Model =
 
 
 type Page
-    = RequestsSent RequestsSent.Model
-    | RequestsReceived RequestsReceived.Model
+    = SentRequests SentRequests.Model
+    | ReceivedRequests ReceivedRequests.Model
     | Contacts Contacts.Model
     | Profile Profile.Model
+    | PersonDetails PersonDetails.Model
 
 
 type Tab
-    = TabRequestsSent
-    | TabRequestReceived
+    = TabProfile
+    | TabSentRequests
+    | TabReceivedRequest
     | TabContacts
     | None
 
@@ -75,16 +78,19 @@ type Tab
 tabForPage : Page -> Tab
 tabForPage page =
     case page of
-        RequestsSent _ ->
-            TabRequestsSent
+        SentRequests _ ->
+            TabSentRequests
 
-        RequestsReceived _ ->
-            TabRequestReceived
+        ReceivedRequests _ ->
+            TabReceivedRequest
 
         Contacts _ ->
             TabContacts
 
         Profile _ ->
+            TabProfile
+
+        PersonDetails _ ->
             None
 
 
@@ -96,17 +102,17 @@ init key host user route =
                 Route.Contacts ->
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
-                Route.RequestsSent ->
-                    RequestsSent.init host |> lift RequestsSent GotRequestsSentMsg
+                Route.SentRequests ->
+                    SentRequests.init host |> lift SentRequests GotSentRequestsMsg
 
-                Route.RequestsReceived ->
-                    RequestsReceived.init host |> lift RequestsReceived GotRequestsReceivedMsg
+                Route.ReceivedRequests ->
+                    ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
                     Profile.init host user |> lift Profile GotProfileMsg
 
-        ( searchModel, searchCmd ) =
-            Search.init host
+                Route.Person id ->
+                    PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
     in
     ( { key = key
       , host = host
@@ -115,9 +121,9 @@ init key host user route =
       , password = ""
       , user = user
       , query = ""
-      , searchModel = searchModel
+      , searchModel = Search.init key host
       }
-    , Cmd.batch [ cmd, Cmd.map GotSearchMsg searchCmd ]
+    , cmd
     )
 
 
@@ -134,15 +140,13 @@ type Msg
     | DidInputPassword String
     | ClickedConfirmDeleteAccount
     | GotSearchMsg Search.Msg
-    | ClickedRequestsSent
-    | GotRequestsSentMsg RequestsSent.Msg
-    | ClickedRequestsReceived
-    | GotRequestsReceivedMsg RequestsReceived.Msg
-    | ClickedContacts
+    | GotSentRequestsMsg SentRequests.Msg
+    | GotReceivedRequestsMsg ReceivedRequests.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
     | DidInputSearchQuery String
     | ClickedClearQuery
+    | GotPersonDetailsMsg PersonDetails.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -181,32 +185,23 @@ update msg model session =
             in
             ( { model | searchModel = searchModel }, session, Cmd.map GotSearchMsg searchCmd )
 
-        ClickedRequestsSent ->
-            ( model, session, Route.push model.key <| Route.Home Route.RequestsSent )
-
-        GotRequestsSentMsg subMsg ->
+        GotSentRequestsMsg subMsg ->
             case model.page of
-                RequestsSent subModel ->
-                    RequestsSent.update subMsg subModel
-                        |> updateWith model session RequestsSent GotRequestsSentMsg
+                SentRequests subModel ->
+                    SentRequests.update subMsg subModel
+                        |> updateWith model session SentRequests GotSentRequestsMsg
 
                 _ ->
                     ( model, session, Cmd.none )
 
-        ClickedRequestsReceived ->
-            ( model, session, Route.push model.key <| Route.Home Route.RequestsReceived )
-
-        GotRequestsReceivedMsg subMsg ->
+        GotReceivedRequestsMsg subMsg ->
             case model.page of
-                RequestsReceived subModel ->
-                    RequestsReceived.update subMsg subModel
-                        |> updateWith model session RequestsReceived GotRequestsReceivedMsg
+                ReceivedRequests subModel ->
+                    ReceivedRequests.update subMsg subModel
+                        |> updateWith model session ReceivedRequests GotReceivedRequestsMsg
 
                 _ ->
                     ( model, session, Cmd.none )
-
-        ClickedContacts ->
-            ( model, session, Route.push model.key <| Route.Home Route.Contacts )
 
         GotContactsMsg subMsg ->
             case model.page of
@@ -232,6 +227,15 @@ update msg model session =
         ClickedClearQuery ->
             ( { model | query = "" }, session, Cmd.none )
 
+        GotPersonDetailsMsg subMsg ->
+            case model.page of
+                PersonDetails subModel ->
+                    PersonDetails.update subMsg subModel
+                        |> updateWith model session PersonDetails GotPersonDetailsMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
@@ -240,24 +244,12 @@ updateWith model session toPage toMsg ( m, cmd ) =
 
 modal : HomeTokens -> Model -> Maybe (Element Msg)
 modal tokens model =
-    let
-        searchModal =
-            Search.modal model.searchModel
-    in
-    case searchModal of
-        Just searchModal_ ->
-            Just <| Element.map GotSearchMsg <| searchModal_
+    case model.page of
+        Profile subModel ->
+            Profile.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotProfileMsg)
 
-        Nothing ->
-            case model.page of
-                Profile subModel ->
-                    Profile.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotProfileMsg)
-
-                Contacts subModel ->
-                    Contacts.modal tokens.contactDetailsTokens subModel |> Maybe.map (Element.map GotContactsMsg)
-
-                _ ->
-                    Nothing
+        _ ->
+            Nothing
 
 
 view : HomeTokens -> Model -> Element Msg
@@ -266,15 +258,12 @@ view tokens model =
         [ width fill
         , height fill
         , spacing 20
-        , Background.color UI.Color.white
+        , scrollbars
+        , Background.color Color.gray100
         ]
         [ row [ spacing 30, padding 10, width fill ]
             [ el [ width <| px 250 ] none
             , Search.view tokens.search model.searchModel |> Element.map GotSearchMsg
-            , link [ alignRight ]
-                { route = Route.Home Route.Profile
-                , label = text tokens.profile
-                }
             , el [ alignRight ] <|
                 Input.button UI.buttonAttributes
                     { onPress = Just ClickedLogout
@@ -282,33 +271,45 @@ view tokens model =
                     }
             ]
         , row [ spacing 20, height fill, width fill ]
-            [ column [ spacing 5, height fill, width <| px 250 ]
-                [ Input.button (menuButtonAttributes <| tabForPage model.page == TabContacts)
-                    { onPress = Just ClickedContacts
+            [ column [ height fill, width <| px 250 ]
+                [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                    { route = Route.Home Route.Profile
+                    , label = text tokens.profile
+                    }
+                , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                    { route = Route.Home Route.Contacts
                     , label = text tokens.contacts
                     }
-                , Input.button (menuButtonAttributes <| tabForPage model.page == TabRequestsSent)
-                    { onPress = Just ClickedRequestsSent
-                    , label = text tokens.requestSent
+                , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
+                    { route = Route.Home Route.SentRequests
+                    , label = text tokens.sentRequest
                     }
-                , Input.button (menuButtonAttributes <| tabForPage model.page == TabRequestReceived)
-                    { onPress = Just ClickedRequestsReceived
-                    , label = text tokens.requestReceived
+                , link (menuButtonAttributes <| tabForPage model.page == TabReceivedRequest)
+                    { route = Route.Home Route.ReceivedRequests
+                    , label = text tokens.receivedRequest
                     }
                 ]
-            , column [ alignTop, width fill, padding 20, height fill ]
+            , column
+                [ alignTop
+                , width fill
+                , padding 20
+                , height fill
+                ]
                 [ case model.page of
-                    RequestsSent m ->
-                        RequestsSent.view tokens.sentRequestsTokens m |> Element.map GotRequestsSentMsg
+                    SentRequests m ->
+                        SentRequests.view tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
 
-                    RequestsReceived m ->
-                        RequestsReceived.view tokens.receivedRequestsTokens m |> Element.map GotRequestsReceivedMsg
+                    ReceivedRequests m ->
+                        ReceivedRequests.view tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
 
                     Contacts m ->
                         Contacts.view tokens.contactsTokens m |> Element.map GotContactsMsg
 
                     Profile m ->
                         Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
+
+                    PersonDetails m ->
+                        PersonDetails.view m |> Element.map GotPersonDetailsMsg
                 ]
             ]
         ]

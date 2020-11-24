@@ -1,16 +1,15 @@
-module Search exposing (Model, Msg, init, modal, update, view)
+module Search exposing (Model, Msg(..), init, update, view)
 
 import Api
+import Browser.Navigation exposing (Key)
 import Debounce exposing (Debounce)
 import Element
     exposing
         ( Element
-        , alignRight
         , below
         , centerX
         , centerY
         , clip
-        , column
         , el
         , fill
         , focused
@@ -30,44 +29,37 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Events as Events
 import Element.Font as Font
-import Element.Input as Input exposing (focusedOnLoad)
+import Element.Input as Input
+import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
-import Person exposing (Person)
+import Person exposing (Person(..))
+import Route
 import UI exposing (faIcon)
-import UI.Color
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 import UI.ContactView as UI
 import User exposing (User)
-import UserDetails exposing (UserDetails)
 
 
 type alias Model =
-    { host : Host
+    { key : Key
+    , host : Host
     , query : String
     , users : List User
     , debounce : Debounce String
-    , modal : Modal
     }
 
 
-type Modal
-    = None
-    | User User
-    | Contact UserDetails
-
-
-init : Host -> ( Model, Cmd Msg )
-init host =
-    ( { host = host
-      , query = ""
-      , users = []
-      , debounce = Debounce.init
-      , modal = None
-      }
-    , Cmd.none
-    )
+init : Key -> Host -> Model
+init key host =
+    { key = key
+    , host = host
+    , query = ""
+    , users = []
+    , debounce = Debounce.init
+    }
 
 
 type Msg
@@ -78,10 +70,6 @@ type Msg
     | GotFocus
     | LoseFocus
     | ClickedUser User
-    | GotPersonDetails (Result Error Person)
-    | ClickedClose
-    | ClickedConnect User
-    | DidPostRequest (Result Error ())
 
 
 debounceConfig : Debounce.Config Msg
@@ -135,28 +123,7 @@ update msg model =
             ( { model | users = [] }, Cmd.none )
 
         ClickedUser user ->
-            ( { model | users = [] }, Api.fetchPerson model.host user.id GotPersonDetails )
-
-        GotPersonDetails (Ok (Person.User user)) ->
-            ( { model | modal = User user }, Cmd.none )
-
-        GotPersonDetails (Ok (Person.UserDetails details)) ->
-            ( { model | modal = Contact details }, Cmd.none )
-
-        GotPersonDetails (Err _) ->
-            ( model, Cmd.none )
-
-        ClickedClose ->
-            ( { model | modal = None }, Cmd.none )
-
-        ClickedConnect user ->
-            ( model, Api.postRequest model.host user.id DidPostRequest )
-
-        DidPostRequest (Ok _) ->
-            ( model, Cmd.none )
-
-        DidPostRequest (Err _) ->
-            ( model, Cmd.none )
+            ( model, Route.push model.key <| Route.Home <| Route.Person user.id )
 
 
 view : String -> Model -> Element Msg
@@ -166,11 +133,11 @@ view searchToken model =
         ]
         [ Input.text
             [ width <| px 500
-            , Background.color Color.gray100
-            , Border.color Color.gray100
+            , Background.color Color.gray200
+            , Border.color Color.gray200
             , Border.width 1
             , focused
-                [ Background.color UI.Color.white
+                [ Background.color Color.white
                 , Border.color Color.gray300
                 ]
             , Events.onFocus GotFocus
@@ -189,15 +156,17 @@ view searchToken model =
             , mouseOver [ Background.color Color.gray100 ]
             , transparent (String.isEmpty model.query)
             ]
-            { onPress = Just ClickedClearQuery, label = el [ centerX, centerY ] <| UI.faIcon [ Font.color Color.gray500 ] "fas fa-times" }
+            { onPress = Just ClickedClearQuery
+            , label = el [ centerX, centerY ] <| UI.faIcon [ Font.color Color.gray500 ] "fas fa-times"
+            }
         ]
 
 
 results : List User -> Element Msg
 results users =
     table
-        [ Background.color UI.Color.white
-        , Border.rounded 5
+        [ Background.color Color.white
+        , Border.roundEach { topLeft = 0, topRight = 0, bottomLeft = 5, bottomRight = 5 }
         , UI.shadowLg
         , clip
         ]
@@ -207,44 +176,16 @@ results users =
               , width = fill
               , view =
                     \user ->
-                        Input.button
+                        el
                             [ paddingXY 12 12
                             , mouseOver [ Background.color Color.gray200 ]
                             , Events.onMouseDown <| ClickedUser user
                             ]
-                            { onPress = Nothing
-                            , label = text <| user.firstName ++ " " ++ user.lastName
-                            }
+                        <|
+                            text <|
+                                user.firstName
+                                    ++ " "
+                                    ++ user.lastName
               }
             ]
         }
-
-
-modal : Model -> Maybe (Element Msg)
-modal model =
-    case model.modal of
-        None ->
-            Nothing
-
-        User user ->
-            Just <| userView user
-
-        Contact details ->
-            Just <| UI.contactView ClickedClose details
-
-
-userView : User -> Element Msg
-userView user =
-    column UI.cardAttributes
-        [ Input.button [ alignRight ]
-            { onPress = Just ClickedClose
-            , label = UI.faIcon [] "fas fa-times"
-            }
-        , UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
-        , el [ centerX, focusedOnLoad ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just <| ClickedConnect user
-                , label = text "Connect"
-                }
-        ]

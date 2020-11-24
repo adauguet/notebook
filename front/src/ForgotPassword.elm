@@ -17,7 +17,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import Tokens exposing (ForgotPasswordTokens)
 import UI
-import UI.Color
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -72,7 +72,7 @@ view : ForgotPasswordTokens -> Model -> Element Msg
 view tokens model =
     case model.state of
         Initial ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ text tokens.resetYourPassword
                 , Input.email []
                     { onChange = OnInputEmail
@@ -88,14 +88,14 @@ view tokens model =
                 ]
 
         Success ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ paragraph [] [ text tokens.anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox ]
                 ]
 
         Error msg ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ text tokens.resetYourPassword
-                , el [ Font.color UI.Color.red ] <| text msg
+                , el [ Font.color Color.red600 ] <| text msg
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email

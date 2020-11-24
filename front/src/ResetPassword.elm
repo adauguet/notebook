@@ -22,7 +22,7 @@ import ResetToken exposing (ResetToken)
 import Route
 import Tokens exposing (ResetPasswordTokens)
 import UI
-import UI.Color
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -101,14 +101,14 @@ view : ResetPasswordTokens -> Model -> Element Msg
 view tokens model =
     case model.state of
         Form state ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ text tokens.resetYourPassword
                 , case state of
                     Default ->
                         none
 
                     Error errorMessage ->
-                        paragraph [ Font.color UI.Color.red ] [ text errorMessage ]
+                        paragraph [ Font.color Color.red600 ] [ text errorMessage ]
                 , Input.newPassword []
                     { onChange = DidInputPassword
                     , text = model.password
@@ -131,7 +131,7 @@ view tokens model =
                 ]
 
         Success ->
-            column UI.cardAttributes
+            column UI.modalAttributes
                 [ paragraph []
                     [ text tokens.yourPasswordHasBeenSuccessfullyReset
                     ]

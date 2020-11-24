@@ -36,6 +36,7 @@ import Session exposing (Session(..))
 import Tokens exposing (LoginTokens)
 import UI
 import UI.Color
+import UI.Color.Tailwind as Color
 
 
 type alias Model =
@@ -138,13 +139,13 @@ view tokens model =
                 none
 
             Error InvalidAuth ->
-                paragraph [ Font.color UI.Color.red ] [ text tokens.errorInvalidEmailOrPassword ]
+                paragraph [ Font.color Color.red600 ] [ text tokens.errorInvalidEmailOrPassword ]
 
             Error EmailNotVerified ->
-                paragraph [ Font.color UI.Color.red ] [ text tokens.errorEmailNotVerified ]
+                paragraph [ Font.color Color.red600 ] [ text tokens.errorEmailNotVerified ]
 
             Error (Other _) ->
-                paragraph [ Font.color UI.Color.red ] [ text tokens.errorUnknown ]
+                paragraph [ Font.color Color.red600 ] [ text tokens.errorUnknown ]
         , Input.email []
             { onChange = DidInputEmail
             , text = model.email
