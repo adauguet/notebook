@@ -23,12 +23,12 @@ import Element
         , row
         , table
         , text
-        , transparent
         , width
         )
 import Element.Background as Background
 import Element.Border as Border
 import Element.Events as Events
+import Element.Extra exposing (transparent)
 import Element.Font as Font
 import Element.Input as Input
 import Home.Route as Route

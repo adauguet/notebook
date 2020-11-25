@@ -13,6 +13,7 @@ import Api
 import Browser.Navigation exposing (Key)
 import Contacts
 import CurrentUser exposing (CurrentUser)
+import EditProfile
 import Element
     exposing
         ( Attribute
@@ -72,6 +73,7 @@ type Page
     | Contacts Contacts.Model
     | Profile Profile.Model
     | PersonDetails PersonDetails.Model
+    | EditProfile EditProfile.Model
 
 
 type Tab
@@ -97,6 +99,9 @@ tabForPage page =
         Profile _ ->
             TabProfile
 
+        EditProfile _ ->
+            TabProfile
+
         PersonDetails _ ->
             None
 
@@ -120,6 +125,9 @@ init key host user route =
 
                 Route.Person id ->
                     PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
+
+                Route.EditProfile ->
+                    EditProfile.init key host |> lift EditProfile GotEditProfileMsg
     in
     ( { key = key
       , host = host
@@ -150,6 +158,7 @@ type Msg
     | DidInputSearchQuery String
     | ClickedClearQuery
     | GotPersonDetailsMsg PersonDetails.Msg
+    | GotEditProfileMsg EditProfile.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -159,7 +168,7 @@ update msg model session =
             ( model, session, Api.logout model.host DidLogout )
 
         DidLogout _ ->
-            ( model, Out, Route.pushHome model.key )
+            ( model, Out, Route.pushHome model.key Route.Contacts )
 
         GotSearchMsg subMsg ->
             let
@@ -215,6 +224,15 @@ update msg model session =
                 PersonDetails subModel ->
                     PersonDetails.update subMsg subModel
                         |> updateWith model session PersonDetails GotPersonDetailsMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
+        GotEditProfileMsg subMsg ->
+            case model.page of
+                EditProfile subModel ->
+                    EditProfile.update subMsg subModel
+                        |> updateWith model session EditProfile GotEditProfileMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -300,6 +318,9 @@ view tokens model =
 
                     PersonDetails m ->
                         PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+
+                    EditProfile m ->
+                        EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
                 ]
             ]
         ]

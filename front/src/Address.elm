@@ -1,4 +1,4 @@
-module Address exposing (Address, decoder, toValue)
+module Address exposing (Address, blank, decoder, isBlank, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -12,6 +12,16 @@ type alias Address =
     , city : String
     , country : String
     }
+
+
+blank : Address
+blank =
+    Address "" "" "" "" ""
+
+
+isBlank : Address -> Bool
+isBlank =
+    (==) blank
 
 
 decoder : Decoder Address

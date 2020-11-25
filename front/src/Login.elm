@@ -28,6 +28,7 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email
+import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Password exposing (Password)
@@ -125,10 +126,10 @@ update msg model session =
                     ( { model | state = Error InvalidAuth }, session, Cmd.none )
 
         DidLogin (Ok user) ->
-            ( model, In user, Route.pushHome model.key )
+            ( model, In user, Route.pushHome model.key Route.Contacts )
 
         DidLogin (Err error) ->
-            ( { model | state = Error error }, session, Route.pushHome model.key )
+            ( { model | state = Error error }, session, Route.pushHome model.key Route.Contacts )
 
 
 view : LoginTokens -> Model -> Element Msg

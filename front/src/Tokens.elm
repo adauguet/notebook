@@ -3,6 +3,7 @@ module Tokens exposing
     , ContactsTokens
     , CreateAccountTokens
     , DeleteAccountTokens
+    , EditProfileTokens
     , EmailVerificationTokens
     , ForgotPasswordTokens
     , HomeTokens
@@ -76,6 +77,7 @@ type alias HomeTokens =
     , sentRequestsTokens : SentRequestsTokens
     , receivedRequestsTokens : ReceivedRequestsTokens
     , profileTokens : ProfileTokens
+    , editProfileTokens : EditProfileTokens
     , deleteAccountTokens : DeleteAccountTokens
     , search : String
     , personDetailsTokens : PersonDetailsTokens
@@ -117,13 +119,17 @@ type alias ReceivedRequestsTokens =
 
 
 type alias ProfileTokens =
+    { deleteMyAccount : String
+    , editMyAccount : String
+    , youDoNotHaveAnyInformation : String
+    }
+
+
+type alias EditProfileTokens =
     { firstName : String
     , lastName : String
-    , emails : String
     , email : String
-    , phoneNumbers : String
     , phoneNumber : String
-    , addresses : String
     , addressStreet : String
     , addressStreetLine2 : String
     , postalCode : String
@@ -131,9 +137,6 @@ type alias ProfileTokens =
     , country : String
     , cancel : String
     , save : String
-    , deleteMyAccount : String
-    , editMyAccount : String
-    , youDoNotHaveAnyInformation : String
     }
 
 

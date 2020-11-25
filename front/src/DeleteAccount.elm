@@ -19,6 +19,7 @@ import Element
 import Element.Font as Font
 import Element.Input as Input
 import Email
+import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Password exposing (Password)
@@ -86,7 +87,7 @@ update msg model =
                     ( model, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
-            ( model, Route.pushHome model.key )
+            ( model, Route.pushHome model.key Route.Contacts )
 
         DidDeleteAccount (Err _) ->
             ( model, Cmd.none )

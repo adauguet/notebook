@@ -15,6 +15,7 @@ import Tokens
         , ContactsTokens
         , CreateAccountTokens
         , DeleteAccountTokens
+        , EditProfileTokens
         , EmailVerificationTokens
         , ForgotPasswordTokens
         , HomeTokens
@@ -246,6 +247,23 @@ homeTokens =
     , deleteAccountTokens = deleteAccountTokens
     , search = "Search"
     , personDetailsTokens = personDetailsTokens
+    , editProfileTokens = editProfileTokens
+    }
+
+
+editProfileTokens : EditProfileTokens
+editProfileTokens =
+    { firstName = "First name"
+    , lastName = "Last name"
+    , email = "Email"
+    , phoneNumber = "Phone number"
+    , addressStreet = "Address street"
+    , addressStreetLine2 = "Address street line 2"
+    , postalCode = "Postal code"
+    , city = "City"
+    , country = "Country"
+    , cancel = "Cancel"
+    , save = "Save"
     }
 
 
@@ -336,21 +354,7 @@ receivedRequestsTokens =
 
 profileTokens : ProfileTokens
 profileTokens =
-    { firstName = "First name"
-    , lastName = "Last name"
-    , emails = "Emails"
-    , email = "Email"
-    , phoneNumbers = "Phone numbers"
-    , phoneNumber = "Phone number"
-    , addresses = "Addresses"
-    , addressStreet = "Address street"
-    , addressStreetLine2 = "Address street line 2"
-    , postalCode = "Postal code"
-    , city = "City"
-    , country = "Country"
-    , cancel = "Cancel"
-    , save = "Save"
-    , deleteMyAccount = "Delete my account"
+    { deleteMyAccount = "Delete my account"
     , editMyAccount = "Edit my account"
     , youDoNotHaveAnyInformation = "You do not have any information"
     }

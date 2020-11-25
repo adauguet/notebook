@@ -9,6 +9,7 @@ type Route
     | SentRequests
     | ReceivedRequests
     | Profile
+    | EditProfile
     | Person UserId
 
 
@@ -19,6 +20,7 @@ parser =
         , map SentRequests (s "requests" </> s "sent")
         , map ReceivedRequests (s "requests" </> s "received")
         , map Profile (s "profile")
+        , map EditProfile (s "profile" </> s "edit")
         , map Person (s "user" </> map UserId.new int)
         ]
 
@@ -37,6 +39,9 @@ toPieces route =
 
         Profile ->
             [ "profile" ]
+
+        EditProfile ->
+            [ "profile", "edit" ]
 
         Person id ->
             [ "user", UserId.toString id ]

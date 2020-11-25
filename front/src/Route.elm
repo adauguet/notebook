@@ -74,9 +74,9 @@ push key route =
     pushUrl key <| toString route
 
 
-pushHome : Key -> Cmd msg
-pushHome key =
-    pushUrl key <| toString <| Home Home.Contacts
+pushHome : Key -> Home.Route -> Cmd msg
+pushHome key route =
+    pushUrl key <| toString <| Home route
 
 
 link : List (Attribute msg) -> { route : Route, label : Element msg } -> Element msg

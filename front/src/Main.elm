@@ -26,6 +26,7 @@ import Element.Font as Font
 import Element.Input as Input
 import ForgotPassword
 import Home
+import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Landing
@@ -149,7 +150,7 @@ update msg model =
             ( { model | page = EmailVerification }, Cmd.none )
 
         ( _, DidVerifyEmail (Err _) ) ->
-            ( model, Route.pushHome model.key )
+            ( model, Cmd.none )
 
         ( _, ClickedLogIn ) ->
             ( model, Route.push model.key Route.Login )
@@ -178,7 +179,7 @@ changeRoute mRoute model =
                         |> updateWith model Home GotHomeMsg
 
                 _ ->
-                    ( { model | page = Redirect }, Route.pushHome key )
+                    ( { model | page = Redirect }, Route.pushHome key Route.Contacts )
 
         Out ->
             case mRoute of
@@ -201,7 +202,7 @@ changeRoute mRoute model =
                     ( { model | page = ResetPassword <| ResetPassword.init key host email token }, Cmd.none )
 
                 _ ->
-                    ( { model | page = Redirect }, Route.pushHome key )
+                    ( { model | page = Redirect }, Route.push key Route.Login )
 
 
 updateWith : Model -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Cmd Msg )

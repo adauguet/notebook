@@ -14,6 +14,7 @@ import Tokens
         , ContactsTokens
         , CreateAccountTokens
         , DeleteAccountTokens
+        , EditProfileTokens
         , EmailVerificationTokens
         , ForgotPasswordTokens
         , HomeTokens
@@ -217,21 +218,7 @@ receivedRequestsTokens =
 
 profileTokens : ProfileTokens
 profileTokens =
-    { firstName = "Prénom"
-    , lastName = "Nom"
-    , emails = "Emails"
-    , email = "Email"
-    , phoneNumbers = "Numéros de téléphone"
-    , phoneNumber = "Numéro de téléphone"
-    , addresses = "Addresses"
-    , addressStreet = "Addresse"
-    , addressStreetLine2 = "Addresse ligne 2"
-    , postalCode = "Code postal"
-    , city = "Ville"
-    , country = "Pays"
-    , cancel = "Annuler"
-    , save = "Enregistrer"
-    , deleteMyAccount = "Supprimer mon compte"
+    { deleteMyAccount = "Supprimer mon compte"
     , editMyAccount = "Editer mon profil"
     , youDoNotHaveAnyInformation = "Votre profil est vide."
     }
@@ -264,6 +251,23 @@ homeTokens =
     , deleteAccountTokens = deleteAccountTokens
     , search = "Rechercher"
     , personDetailsTokens = personDetailsTokens
+    , editProfileTokens = editProfileTokens
+    }
+
+
+editProfileTokens : EditProfileTokens
+editProfileTokens =
+    { firstName = "Prénom"
+    , lastName = "Nom"
+    , email = "Email"
+    , phoneNumber = "Numéro de téléphone"
+    , addressStreet = "Addresse"
+    , addressStreetLine2 = "Addresse ligne 2"
+    , postalCode = "Code postal"
+    , city = "Ville"
+    , country = "Pays"
+    , cancel = "Annuler"
+    , save = "Enregistrer"
     }
 
 
