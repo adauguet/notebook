@@ -182,6 +182,7 @@ contactsTokens =
     { name = "Nom"
     , email = "Email"
     , phoneNumber = "Numéro de téléphone"
+    , noContacts = "Aucun contact."
     }
 
 

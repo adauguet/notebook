@@ -25,6 +25,7 @@ import Element
 import Element.Background as Background
 import Element.Border as Border
 import Element.Events exposing (onMouseEnter, onMouseLeave)
+import Element.Font as Font
 import Email
 import Home.Route as Route
 import Host exposing (Host)
@@ -80,48 +81,53 @@ update msg model =
 
 view : ContactsTokens -> Model -> Element Msg
 view tokens model =
-    indexedTable
-        [ width fill
-        , Border.rounded 10
-        , padding 50
-        , Background.color Color.white
-        , Border.width 1
-        , Border.color Color.gray300
-        ]
-        { data = model.contacts
-        , columns =
-            [ { header = UI.header 0 tokens.name
-              , width = fill
-              , view =
-                    \index contact ->
-                        cell 0 contact model.currentIndex index <| text <| contact.lastName ++ ", " ++ contact.firstName
-              }
-            , { header = UI.header 50 tokens.email
-              , width = shrink |> minimum 150
-              , view =
-                    \index contact ->
-                        let
-                            email =
-                                contact.email
-                                    |> Maybe.map Email.raw
-                                    |> Maybe.withDefault ""
-                        in
-                        cell 50 contact model.currentIndex index <| text email
-              }
-            , { header = UI.header 50 tokens.phoneNumber
-              , width = shrink |> minimum 150
-              , view =
-                    \index contact ->
-                        let
-                            phoneNumber =
-                                contact.phoneNumber
-                                    |> Maybe.map PhoneNumber.raw
-                                    |> Maybe.withDefault ""
-                        in
-                        cell 50 contact model.currentIndex index <| text phoneNumber
-              }
-            ]
-        }
+    case model.contacts of
+        [] ->
+            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noContacts
+
+        contacts ->
+            indexedTable
+                [ width fill
+                , Border.rounded 10
+                , padding 50
+                , Background.color Color.white
+                , Border.width 1
+                , Border.color Color.gray300
+                ]
+                { data = contacts
+                , columns =
+                    [ { header = UI.header 0 tokens.name
+                      , width = fill
+                      , view =
+                            \index contact ->
+                                cell 0 contact model.currentIndex index <| text <| contact.lastName ++ ", " ++ contact.firstName
+                      }
+                    , { header = UI.header 50 tokens.email
+                      , width = shrink |> minimum 150
+                      , view =
+                            \index contact ->
+                                let
+                                    email =
+                                        contact.email
+                                            |> Maybe.map Email.raw
+                                            |> Maybe.withDefault ""
+                                in
+                                cell 50 contact model.currentIndex index <| text email
+                      }
+                    , { header = UI.header 50 tokens.phoneNumber
+                      , width = shrink |> minimum 150
+                      , view =
+                            \index contact ->
+                                let
+                                    phoneNumber =
+                                        contact.phoneNumber
+                                            |> Maybe.map PhoneNumber.raw
+                                            |> Maybe.withDefault ""
+                                in
+                                cell 50 contact model.currentIndex index <| text phoneNumber
+                      }
+                    ]
+                }
 
 
 cell : Int -> Contact -> Int -> Int -> Element Msg -> Element Msg

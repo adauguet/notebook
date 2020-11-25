@@ -86,6 +86,7 @@ type alias ContactsTokens =
     { name : String
     , email : String
     , phoneNumber : String
+    , noContacts : String
     }
 
 

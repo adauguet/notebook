@@ -283,6 +283,7 @@ contactsTokens =
     { name = "Name"
     , email = "Email"
     , phoneNumber = "Phone number"
+    , noContacts = "No contacts."
     }
 
 
