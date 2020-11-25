@@ -54,7 +54,8 @@ type alias LandingTokens =
 
 
 type alias LoginTokens =
-    { logIn : String
+    { title : String
+    , logIn : String
     , email : String
     , password : String
     , forgotPassword : String
@@ -151,7 +152,8 @@ type alias DeleteAccountTokens =
 
 
 type alias CreateAccountTokens =
-    { createYourAccount : String
+    { title : String
+    , createYourAccount : String
     , firstName : String
     , lastName : String
     , email : String

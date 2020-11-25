@@ -219,7 +219,7 @@ view : Model -> Document Msg
 view model =
     let
         tokens =
-            Language.tokens Language.EN
+            Language.tokens Language.FR
     in
     wrap tokens model <| document tokens model
 

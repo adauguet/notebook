@@ -37,6 +37,7 @@ import Element.Input as Input
 import Host exposing (Host)
 import Http
 import Password exposing (Password)
+import Route
 import Tokens exposing (CreateAccountTokens)
 import UI
 import UI.Color as Color
@@ -166,7 +167,10 @@ view tokens model =
                 , Background.color Color.white
                 , height shrink
                 ]
-                [ text tokens.createYourAccount
+                [ column [ width fill, spacing 10 ]
+                    [ el [ Font.size 22 ] <| text tokens.title
+                    , el [ Font.size 18 ] <| text tokens.createYourAccount
+                    ]
                 , case formState of
                     Initial ->
                         none
@@ -209,11 +213,16 @@ view tokens model =
                         , show = False
                         }
                     ]
-                , el [ alignRight ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just OnClickCreateAccount
-                        , label = text tokens.createAccount
-                        }
+                , row [ width fill, spacing 10 ]
+                    [ Route.link []
+                        { route = Route.Login, label = text "Log in instead" }
+                    , el [ alignRight ] <|
+                        Input.button
+                            UI.buttonAttributes
+                            { onPress = Just OnClickCreateAccount
+                            , label = text tokens.createAccount
+                            }
+                    ]
                 ]
 
         Loading ->

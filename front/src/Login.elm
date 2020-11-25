@@ -144,7 +144,7 @@ view tokens model =
         , padding 50
         , Background.color UI.Color.white
         ]
-        [ text tokens.logIn
+        [ el [ centerX, Font.size 22 ] <| text tokens.title
         , case model.state of
             Default ->
                 none

@@ -220,7 +220,8 @@ landingTokens =
 
 loginTokens : LoginTokens
 loginTokens =
-    { logIn = "Log in"
+    { title = "Notebook"
+    , logIn = "Log in"
     , email = "Email"
     , password = "Password"
     , forgotPassword = "Forgot password?"
@@ -269,7 +270,8 @@ editProfileTokens =
 
 createAccountTokens : CreateAccountTokens
 createAccountTokens =
-    { createYourAccount = "Create your account"
+    { title = "Notebook"
+    , createYourAccount = "Create your Notebook account"
     , firstName = "First name"
     , lastName = "Last name"
     , email = "Email"

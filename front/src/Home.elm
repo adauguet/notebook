@@ -260,7 +260,7 @@ view tokens model =
         , height fill
         , spacing 20
         , scrollbars
-        , Background.color Color.gray100
+        , Background.color Color.gray50
         ]
         [ row [ spacing 30, padding 10, width fill ]
             [ el [ width <| px 250 ] none
@@ -273,16 +273,9 @@ view tokens model =
             ]
         , row [ spacing 20, height fill, width fill ]
             [ column [ height fill, width <| px 250 ]
-                [ el
-                    [ paddingXY 30 15
-                    , Font.color Color.gray900
-                    , Font.bold
-                    , width fill
-                    ]
-                    (text <| model.user.firstName ++ " " ++ model.user.lastName)
-                , link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
                     { route = Route.Home Route.Profile
-                    , label = text tokens.profile
+                    , label = el [ Font.bold, Font.color Color.gray900 ] <| text <| model.user.firstName ++ " " ++ model.user.lastName
                     }
                 , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
                     { route = Route.Home Route.Contacts

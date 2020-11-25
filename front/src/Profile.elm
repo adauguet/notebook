@@ -11,10 +11,12 @@ import Element
         , alignTop
         , column
         , el
+        , fill
         , none
         , row
         , spacing
         , text
+        , width
         )
 import Element.Font as Font
 import Element.Input as Input
@@ -130,7 +132,7 @@ view tokens model =
 detailsView : ProfileTokens -> UserDetails -> Element Msg
 detailsView tokens details =
     column [ spacing 20 ]
-        [ column (spacing 40 :: UI.cardAttributes)
+        [ column (spacing 40 :: width fill :: UI.cardAttributes)
             [ text <| details.firstName ++ " " ++ details.lastName
             , if UserDetails.isEmpty details then
                 text tokens.youDoNotHaveAnyInformation
@@ -176,6 +178,7 @@ detailsView tokens details =
         , column
             (UI.cardAttributes
                 ++ [ spacing 40
+                   , width fill
                    ]
             )
             [ el [ Font.color Color.red600 ] <| text "Danger zone"

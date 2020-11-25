@@ -202,7 +202,7 @@ results users =
               , view =
                     \user ->
                         row
-                            [ paddingXY 0 12
+                            [ paddingXY 0 10
                             , mouseOver [ Background.color Color.gray200 ]
                             , Events.onMouseDown <| ClickedUser user
                             , pointer
