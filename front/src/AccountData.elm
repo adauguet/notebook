@@ -16,13 +16,13 @@ type alias AccountData =
     }
 
 
-make : String -> String -> String -> String -> Result (List String) AccountData
+make : String -> String -> String -> Password -> Result (List String) AccountData
 make firstName lastName email password =
     Ok AccountData
         |> with (FirstName.make firstName)
         |> with (LastName.make lastName)
         |> with (Email.make email)
-        |> with (Password.make password)
+        |> with (Ok password)
 
 
 encode : AccountData -> Value

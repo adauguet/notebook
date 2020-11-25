@@ -31,6 +31,7 @@ import Person exposing (Person(..), ReceivedRequest)
 import PhoneNumber exposing (PhoneNumber)
 import Route
 import SentRequest exposing (SentRequest)
+import Tokens exposing (PersonDetailsTokens, ReceivedRequestViewTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -105,51 +106,51 @@ update msg model =
             ( model, Cmd.none )
 
 
-view : Model -> Element Msg
-view model =
+view : PersonDetailsTokens -> Model -> Element Msg
+view tokens model =
     case model.mPerson of
         Just person ->
             case person of
                 Person.User user ->
-                    userView user
+                    userView tokens.connect user
 
                 AskedUser sentRequest ->
-                    sentRequestView sentRequest
+                    sentRequestView tokens.invited sentRequest
 
                 AskingUser receivedRequest ->
-                    receivedRequestView receivedRequest
+                    receivedRequestView tokens.receivedRequestViewTokens receivedRequest
 
                 Contact details ->
-                    contactView details
+                    contactView tokens.noContactInfo details
 
         Nothing ->
             none
 
 
-userView : User -> Element Msg
-userView user =
+userView : String -> User -> Element Msg
+userView connectToken user =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
         , el [ centerX ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just <| ClickedConnect user
-                , label = text "Connect"
+                , label = text connectToken
                 }
         ]
 
 
-sentRequestView : SentRequest -> Element Msg
-sentRequestView sentRequest =
+sentRequestView : String -> SentRequest -> Element Msg
+sentRequestView invitedToken sentRequest =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , text <| sentRequest.firstName ++ " " ++ sentRequest.lastName
-        , text "Invited"
+        , text invitedToken
         ]
 
 
-receivedRequestView : ReceivedRequest -> Element Msg
-receivedRequestView receivedRequest =
+receivedRequestView : ReceivedRequestViewTokens -> ReceivedRequest -> Element Msg
+receivedRequestView tokens receivedRequest =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , text <| receivedRequest.firstName ++ " " ++ receivedRequest.lastName
@@ -166,7 +167,7 @@ receivedRequestView receivedRequest =
                         , width fill
                         ]
                         { onPress = Just <| ClickedIgnore receivedRequest
-                        , label = el [ centerX ] <| text "Ignore"
+                        , label = el [ centerX ] <| text tokens.ignore
                         }
                     , Input.button
                         [ paddingXY 20 10
@@ -181,21 +182,21 @@ receivedRequestView receivedRequest =
                         , width fill
                         ]
                         { onPress = Just <| ClickedAccept receivedRequest
-                        , label = el [ centerX ] <| text "Accept"
+                        , label = el [ centerX ] <| text tokens.accept
                         }
                     ]
 
             Just _ ->
-                text "Ignored"
+                text tokens.ignored
         ]
 
 
-contactView : UserDetails -> Element msg
-contactView details =
+contactView : String -> UserDetails -> Element msg
+contactView noContactInfo details =
     column (spacing 40 :: UI.cardAttributes)
         [ text <| details.firstName ++ " " ++ details.lastName
         , if UserDetails.isEmpty details then
-            text "No contact info"
+            text noContactInfo
 
           else
             column [ spacing 40 ]

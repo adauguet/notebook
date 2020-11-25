@@ -1,8 +1,10 @@
-module Profile exposing (Model, Msg, init, modal, update, view)
+module Profile exposing (Model, Msg, init, modal, subscriptions, update, view)
 
 import Address exposing (Address)
 import Api
+import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
+import DeleteAccount
 import Element
     exposing
         ( Attribute
@@ -16,7 +18,6 @@ import Element
         , fill
         , height
         , none
-        , paragraph
         , px
         , row
         , spacing
@@ -38,7 +39,8 @@ import UserDetails exposing (UserDetails)
 
 
 type alias Model =
-    { host : Host
+    { key : Key
+    , host : Host
     , mDetails : Maybe UserDetails
     , firstName : String
     , lastName : String
@@ -52,18 +54,13 @@ type alias Model =
 
 type Modal
     = None
-    | DeleteAccount DeleteAccountModel
+    | DeleteAccount DeleteAccount.Model
 
 
-type alias DeleteAccountModel =
-    { email : String
-    , password : String
-    }
-
-
-init : Host -> CurrentUser -> ( Model, Cmd Msg )
-init host user =
-    ( { host = host
+init : Key -> Host -> CurrentUser -> ( Model, Cmd Msg )
+init key host user =
+    ( { key = key
+      , host = host
       , mDetails = Nothing
       , firstName = user.firstName
       , lastName = user.lastName
@@ -87,7 +84,7 @@ type Msg
     | ClickedSaveChanges
     | ClickedDeleteAccount
     | DidUpdateUserDetails (Result Error ())
-    | GotDeleteAccountMsg DeleteAccountMsg
+    | GotDeleteAccountMsg DeleteAccount.Msg
     | DeleteAccountMsgClickedCancel
     | ClickedDeleteEmail Int
     | ClickedAddEmail
@@ -99,12 +96,6 @@ type Msg
     | DidInputCity Int Address String
     | DidInputCountry Int Address String
     | ClickedEdit
-
-
-type DeleteAccountMsg
-    = DeleteAccountMsgDidInputEmail String
-    | DeleteAccountMsgDidInputPassword String
-    | DeleteAccountMsgClickedConfirmDeleteAccount
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -134,7 +125,9 @@ update msg model =
                     ( model, Cmd.none )
 
         ClickedDeleteAccount ->
-            ( { model | modal = DeleteAccount { email = "", password = "" } }, Cmd.none )
+            ( { model | modal = DeleteAccount <| DeleteAccount.init model.key model.host }
+            , Cmd.none
+            )
 
         GotUserDetails (Ok details) ->
             ( { model
@@ -160,7 +153,11 @@ update msg model =
         GotDeleteAccountMsg subMsg ->
             case model.modal of
                 DeleteAccount subModel ->
-                    ( { model | modal = DeleteAccount <| updateDeleteAccount subMsg subModel }, Cmd.none )
+                    let
+                        ( m, cmd ) =
+                            DeleteAccount.update subMsg subModel
+                    in
+                    ( { model | modal = DeleteAccount m }, Cmd.map GotDeleteAccountMsg cmd )
 
                 None ->
                     ( model, Cmd.none )
@@ -209,24 +206,11 @@ preventEmpty list =
             other
 
 
-updateDeleteAccount : DeleteAccountMsg -> DeleteAccountModel -> DeleteAccountModel
-updateDeleteAccount msg model =
-    case msg of
-        DeleteAccountMsgDidInputEmail email ->
-            { model | email = email }
-
-        DeleteAccountMsgDidInputPassword password ->
-            { model | password = password }
-
-        DeleteAccountMsgClickedConfirmDeleteAccount ->
-            model
-
-
 modal : DeleteAccountTokens -> Model -> Maybe (Element Msg)
 modal tokens model =
     case model.modal of
         DeleteAccount subModel ->
-            Just <| deleteView tokens subModel
+            Just <| DeleteAccount.view tokens GotDeleteAccountMsg DeleteAccountMsgClickedCancel subModel
 
         None ->
             Nothing
@@ -239,7 +223,7 @@ view tokens model =
             rightColumnWidth =
                 100
         in
-        column (UI.cardAttributes ++ [ spacing 20, height fill ])
+        column (UI.cardAttributes ++ [ spacing 20 ])
             [ row [ width fill, spacing 30 ]
                 [ el [ width <| px 20 ] none
                 , row [ width fill, spacing 10 ]
@@ -413,7 +397,7 @@ view tokens model =
                     [ column (spacing 40 :: UI.cardAttributes)
                         [ text <| details.firstName ++ " " ++ details.lastName
                         , if UserDetails.isEmpty details then
-                            text "No contact info"
+                            text tokens.youDoNotHaveAnyInformation
 
                           else
                             column [ spacing 40 ]
@@ -480,39 +464,6 @@ shouldDisplayAdd list isEmpty index =
     List.length list == index + 1 && List.all (isEmpty >> not) list
 
 
-deleteView : DeleteAccountTokens -> DeleteAccountModel -> Element Msg
-deleteView tokens model =
-    column UI.modalAttributes
-        [ row [ width fill ]
-            [ text tokens.areYouAbsolutelySure
-            , el [ alignRight ] <|
-                Input.button UI.textButtonAttributes
-                    { onPress = Just DeleteAccountMsgClickedCancel
-                    , label = text "X"
-                    }
-            ]
-        , paragraph [] [ text tokens.pleaseEnterYourEmailAndPasswordToConfirm ]
-        , Input.email []
-            { onChange = DeleteAccountMsgDidInputEmail >> GotDeleteAccountMsg
-            , text = model.email
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text tokens.email
-            }
-        , Input.currentPassword []
-            { onChange = DeleteAccountMsgDidInputPassword >> GotDeleteAccountMsg
-            , text = model.password
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text tokens.password
-            , show = False
-            }
-        , el [ alignRight ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just <| GotDeleteAccountMsg <| DeleteAccountMsgClickedConfirmDeleteAccount
-                , label = text tokens.deleteMyAccount
-                }
-        ]
-
-
 emailView : Email -> Element msg
 emailView email =
     UI.mailTo [ Font.color Color.blue600 ]
@@ -544,3 +495,13 @@ addressView address =
             ]
         , text address.country
         ]
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.modal of
+        DeleteAccount _ ->
+            DeleteAccount.subscriptions |> Sub.map GotDeleteAccountMsg
+
+        _ ->
+            Sub.none

@@ -1,8 +1,16 @@
-module CreateAccount exposing (Model, Msg, init, update, view)
+module CreateAccount exposing
+    ( Model
+    , Msg
+    , init
+    , subscriptions
+    , update
+    , view
+    )
 
 import AccountData
 import Api
 import Browser.Navigation exposing (Key)
+import CreateAccount.Error exposing (Error(..))
 import Element
     exposing
         ( Element
@@ -28,6 +36,7 @@ import Element.Font as Font
 import Element.Input as Input
 import Host exposing (Host)
 import Http
+import Password exposing (Password)
 import Tokens exposing (CreateAccountTokens)
 import UI
 import UI.Color as Color
@@ -67,7 +76,7 @@ type State
 
 type FormState
     = Initial
-    | Error CreateAccountError
+    | Error Error
 
 
 type Msg
@@ -77,37 +86,11 @@ type Msg
     | OnInputPassword String
     | OnInputConfirmPassword String
     | OnClickCreateAccount
-    | DidCreateAccount (Result CreateAccountError ())
+    | DidCreateAccount (Result Error ())
+    | GotPassword Password
 
 
-type CreateAccountError
-    = UserAlreadyExists
-    | BadRequest
-    | Other Http.Error
-    | PasswordsDoNotMatch
-    | AuthIsInvalid String
-
-
-errorDescription : CreateAccountError -> String
-errorDescription error =
-    case error of
-        UserAlreadyExists ->
-            "An error occurred: user already exists."
-
-        BadRequest ->
-            "An error occurred: bad request."
-
-        Other _ ->
-            "An unknown error occurred."
-
-        PasswordsDoNotMatch ->
-            "Passwords do not match."
-
-        AuthIsInvalid msg ->
-            msg
-
-
-makeError : Http.Error -> CreateAccountError
+makeError : Http.Error -> Error
 makeError error =
     case error of
         Http.BadStatus 403 ->
@@ -140,19 +123,27 @@ update msg model =
 
         OnClickCreateAccount ->
             if model.password /= model.confirmPassword then
-                ( { model | state = Form <| Error PasswordsDoNotMatch }, Cmd.none )
+                ( { model | state = Form <| Error <| AuthIsInvalid Password.PasswordsDoNotMatch }, Cmd.none )
 
             else
-                case AccountData.make model.firstName model.lastName model.email model.password of
-                    Ok data ->
-                        ( { model | state = Loading }
-                        , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
-                        )
+                case Password.make model.email model.password of
+                    Ok cmd ->
+                        ( model, cmd )
 
-                    Err errors ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid <| String.join "\n" errors }
-                        , Cmd.none
-                        )
+                    Err error ->
+                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
+
+        GotPassword password ->
+            case AccountData.make model.firstName model.lastName model.email password of
+                Ok data ->
+                    ( { model | state = Loading }
+                    , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
+                    )
+
+                Err errors ->
+                    ( { model | state = Form <| Error <| AccountDataIdInvalid errors }
+                    , Cmd.none
+                    )
 
         DidCreateAccount (Ok _) ->
             ( { model | state = Success }, Cmd.none )
@@ -181,7 +172,7 @@ view tokens model =
                         none
 
                     Error error ->
-                        el [ Font.color Color.red600 ] <| text <| errorDescription error
+                        el [ Font.color Color.red600 ] <| text <| tokens.createAccountErrorDescription error
                 , row [ spacing 10 ]
                     [ Input.text []
                         { onChange = DidInputFirstName
@@ -234,3 +225,8 @@ view tokens model =
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]
+
+
+subscriptions : Sub Msg
+subscriptions =
+    Password.subscription GotPassword

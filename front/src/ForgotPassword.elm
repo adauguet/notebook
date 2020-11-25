@@ -29,6 +29,7 @@ type alias Model =
 
 type State
     = Initial
+    | Loading
     | Success
     | Error String
 
@@ -56,7 +57,7 @@ update msg model =
         ClickedSend ->
             case Email.make model.email of
                 Ok email ->
-                    ( model, Api.forgotPassword model.host email DidForgotPassword )
+                    ( { model | state = Loading }, Api.forgotPassword model.host email DidForgotPassword )
 
                 Err error ->
                     ( { model | state = Error error }, Cmd.none )
@@ -86,6 +87,10 @@ view tokens model =
                         , label = text tokens.resetPassword
                         }
                 ]
+
+        Loading ->
+            column UI.modalAttributes
+                [ text tokens.resettingYourPassword ]
 
         Success ->
             column UI.modalAttributes

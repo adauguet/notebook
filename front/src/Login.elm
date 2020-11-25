@@ -1,4 +1,4 @@
-module Login exposing (Model, Msg, init, update, view)
+module Login exposing (Model, Msg, init, subscriptions, update, view)
 
 import Api
 import Auth
@@ -30,7 +30,7 @@ import Element.Input as Input
 import Email
 import Host exposing (Host)
 import Http exposing (Error)
-import Password
+import Password exposing (Password)
 import Route
 import Session exposing (Session(..))
 import Tokens exposing (LoginTokens)
@@ -54,7 +54,8 @@ type State
 
 
 type LoginError
-    = InvalidAuth
+    = PasswordError Password.Error
+    | InvalidAuth
     | EmailNotVerified
     | Other Http.Error
 
@@ -88,6 +89,7 @@ type Msg
     | ClickedForgotPassword
     | ClickedLogIn
     | DidLogin (Result LoginError CurrentUser)
+    | GotPassword Password
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -103,8 +105,16 @@ update msg model session =
             ( model, session, Route.push model.key Route.ForgotPassword )
 
         ClickedLogIn ->
-            case ( Email.make model.email, Password.make model.currentPassword ) of
-                ( Ok email, Ok password ) ->
+            case Password.make model.email model.currentPassword of
+                Ok cmd ->
+                    ( model, session, cmd )
+
+                Err error ->
+                    ( { model | state = Error <| PasswordError error }, session, Cmd.none )
+
+        GotPassword password ->
+            case Email.make model.email of
+                Ok email ->
                     let
                         auth =
                             Auth.Auth email password
@@ -144,6 +154,9 @@ view tokens model =
             Error EmailNotVerified ->
                 paragraph [ Font.color Color.red600 ] [ text tokens.errorEmailNotVerified ]
 
+            Error (PasswordError error) ->
+                paragraph [ Font.color Color.red600 ] [ text <| tokens.passwordErrorDescription error ]
+
             Error (Other _) ->
                 paragraph [ Font.color Color.red600 ] [ text tokens.errorUnknown ]
         , Input.email []
@@ -171,3 +184,8 @@ view tokens model =
                     }
             ]
         ]
+
+
+subscriptions : Sub Msg
+subscriptions =
+    Password.subscription GotPassword

@@ -246,7 +246,7 @@ modal : Tokens -> Model -> Maybe (Element Msg)
 modal tokens model =
     case model.page of
         Home subModel ->
-            Home.modal tokens.home subModel
+            Home.modal tokens.homeTokens subModel
                 |> Maybe.map (Element.map GotHomeMsg)
 
         _ ->
@@ -267,52 +267,71 @@ document : Tokens -> Model -> { title : String, body : Element Msg }
 document tokens model =
     case model.page of
         Landing ->
-            { title = tokens.titles.notebook
-            , body = Landing.view tokens.landing |> Element.map GotLandingMsg
+            { title = tokens.titlesTokens.notebook
+            , body = Landing.view tokens.landingTokens |> Element.map GotLandingMsg
             }
 
         CreateAccount m ->
-            { title = tokens.titles.createAccount
-            , body = CreateAccount.view tokens.createAccount m |> Element.map GotCreateAccountMsg
+            { title = tokens.titlesTokens.createAccount
+            , body = CreateAccount.view tokens.createAccountTokens m |> Element.map GotCreateAccountMsg
             }
 
         Login m ->
-            { title = tokens.titles.login
-            , body = Login.view tokens.login m |> Element.map GotLoginMsg
+            { title = tokens.titlesTokens.login
+            , body = Login.view tokens.loginTokens m |> Element.map GotLoginMsg
             }
 
         Redirect ->
-            { title = tokens.titles.redirect
+            { title = tokens.titlesTokens.redirect
             , body = none
             }
 
         Home m ->
-            { title = tokens.titles.home
-            , body = Home.view tokens.home m |> Element.map GotHomeMsg
+            { title = tokens.titlesTokens.home
+            , body = Home.view tokens.homeTokens m |> Element.map GotHomeMsg
             }
 
         ForgotPassword m ->
-            { title = tokens.titles.forgotPassword
-            , body = ForgotPassword.view tokens.forgotPassword m |> Element.map GotForgotPasswordMsg
+            { title = tokens.titlesTokens.forgotPassword
+            , body = ForgotPassword.view tokens.forgotPasswordTokens m |> Element.map GotForgotPasswordMsg
             }
 
         EmailVerification ->
-            { title = tokens.titles.emailVerification
+            { title = tokens.titlesTokens.emailVerification
             , body =
                 column UI.modalAttributes
-                    [ paragraph [] [ text tokens.emailVerification.yourEmailHasBeenSuccessfullyVerified ]
+                    [ paragraph [] [ text tokens.emailVerificationTokens.yourEmailHasBeenSuccessfullyVerified ]
                     , el [ alignRight ] <|
                         Input.button UI.buttonAttributes
                             { onPress = Just ClickedLogIn
-                            , label = text tokens.emailVerification.logIn
+                            , label = text tokens.emailVerificationTokens.logIn
                             }
                     ]
             }
 
         ResetPassword m ->
-            { title = tokens.titles.resetPassword
-            , body = ResetPassword.view tokens.resetPassword m |> Element.map GotResetPasswordMsg
+            { title = tokens.titlesTokens.resetPassword
+            , body = ResetPassword.view tokens.resetPasswordTokens m |> Element.map GotResetPasswordMsg
             }
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.page of
+        CreateAccount _ ->
+            CreateAccount.subscriptions |> Sub.map GotCreateAccountMsg
+
+        Login _ ->
+            Login.subscriptions |> Sub.map GotLoginMsg
+
+        ResetPassword _ ->
+            ResetPassword.subscriptions |> Sub.map GotResetPasswordMsg
+
+        Home m ->
+            Home.subscriptions m |> Sub.map GotHomeMsg
+
+        _ ->
+            Sub.none
 
 
 main : Program String Model Msg
@@ -321,7 +340,7 @@ main =
         { init = init
         , view = view
         , update = update
-        , subscriptions = \_ -> Sub.none
+        , subscriptions = subscriptions
         , onUrlChange = UrlChanged
         , onUrlRequest = ClickedLink
         }

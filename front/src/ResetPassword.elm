@@ -1,4 +1,4 @@
-module ResetPassword exposing (Model, Msg, init, update, view)
+module ResetPassword exposing (Model, Msg, init, subscriptions, update, view)
 
 import Api
 import Browser.Navigation exposing (Key)
@@ -17,7 +17,7 @@ import Element.Input as Input
 import Email exposing (Email)
 import Host exposing (Host)
 import Http exposing (Error)
-import Password
+import Password exposing (Password)
 import ResetToken exposing (ResetToken)
 import Route
 import Tokens exposing (ResetPasswordTokens)
@@ -44,6 +44,7 @@ type State
 type FormState
     = Default
     | Error String
+    | PasswordError Password.Error
 
 
 init : Key -> Host -> Email -> ResetToken -> Model
@@ -64,6 +65,7 @@ type Msg
     | ClickedReset
     | DidResetPassword (Result Error ())
     | ClickedLogIn
+    | GotPassword Password
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -77,15 +79,18 @@ update msg model =
 
         ClickedReset ->
             if model.password /= model.confirmPassword then
-                ( { model | state = Form <| Error "Passwords do not match." }, Cmd.none )
+                ( { model | state = Form <| PasswordError Password.PasswordsDoNotMatch }, Cmd.none )
 
             else
-                case Password.make model.password of
-                    Ok password ->
-                        ( model, Api.resetPassword model.host model.email password model.token DidResetPassword )
+                case Password.make (Email.raw model.email) model.password of
+                    Ok cmd ->
+                        ( model, cmd )
 
                     Err error ->
-                        ( { model | state = Form <| Error error }, Cmd.none )
+                        ( { model | state = Form <| PasswordError error }, Cmd.none )
+
+        GotPassword password ->
+            ( model, Api.resetPassword model.host model.email password model.token DidResetPassword )
 
         DidResetPassword (Ok _) ->
             ( { model | state = Success }, Cmd.none )
@@ -109,6 +114,9 @@ view tokens model =
 
                     Error errorMessage ->
                         paragraph [ Font.color Color.red600 ] [ text errorMessage ]
+
+                    PasswordError error ->
+                        paragraph [ Font.color Color.red600 ] [ text <| tokens.passwordErrorDescription error ]
                 , Input.newPassword []
                     { onChange = DidInputPassword
                     , text = model.password
@@ -141,3 +149,8 @@ view tokens model =
                         , label = text tokens.logIn
                         }
                 ]
+
+
+subscriptions : Sub Msg
+subscriptions =
+    Password.subscription GotPassword

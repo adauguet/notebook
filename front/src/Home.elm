@@ -1,7 +1,15 @@
-module Home exposing (Model, Msg(..), Page(..), init, modal, update, view)
+module Home exposing
+    ( Model
+    , Msg(..)
+    , Page(..)
+    , init
+    , modal
+    , subscriptions
+    , update
+    , view
+    )
 
 import Api
-import Auth
 import Browser.Navigation exposing (Key)
 import Contacts
 import CurrentUser exposing (CurrentUser)
@@ -18,6 +26,7 @@ import Element
         , mouseOver
         , none
         , padding
+        , paddingEach
         , paddingXY
         , px
         , row
@@ -30,11 +39,9 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Email
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
-import Password
 import PersonDetails
 import Profile
 import ReceivedRequests
@@ -109,7 +116,7 @@ init key host user route =
                     ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
-                    Profile.init host user |> lift Profile GotProfileMsg
+                    Profile.init key host user |> lift Profile GotProfileMsg
 
                 Route.Person id ->
                     PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
@@ -135,10 +142,6 @@ lift toPage toMsg ( m, cmd ) =
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
-    | DidDeleteAccount (Result Error ())
-    | DidInputEmail String
-    | DidInputPassword String
-    | ClickedConfirmDeleteAccount
     | GotSearchMsg Search.Msg
     | GotSentRequestsMsg SentRequests.Msg
     | GotReceivedRequestsMsg ReceivedRequests.Msg
@@ -157,26 +160,6 @@ update msg model session =
 
         DidLogout _ ->
             ( model, Out, Route.pushHome model.key )
-
-        DidDeleteAccount (Ok _) ->
-            ( model, Out, Route.pushHome model.key )
-
-        DidDeleteAccount (Err _) ->
-            ( model, Out, Route.pushHome model.key )
-
-        DidInputEmail email ->
-            ( { model | email = email }, session, Cmd.none )
-
-        DidInputPassword password ->
-            ( { model | password = password }, session, Cmd.none )
-
-        ClickedConfirmDeleteAccount ->
-            case ( Email.make model.email, Password.make model.password ) of
-                ( Ok email, Ok password ) ->
-                    ( model, session, Api.deleteAccount model.host (Auth.Auth email password) DidDeleteAccount )
-
-                _ ->
-                    ( model, session, Cmd.none )
 
         GotSearchMsg subMsg ->
             let
@@ -272,7 +255,14 @@ view tokens model =
             ]
         , row [ spacing 20, height fill, width fill ]
             [ column [ height fill, width <| px 250 ]
-                [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                [ el
+                    [ paddingXY 30 15
+                    , Font.color Color.gray900
+                    , Font.bold
+                    , width fill
+                    ]
+                    (text <| model.user.firstName ++ " " ++ model.user.lastName)
+                , link (menuButtonAttributes <| tabForPage model.page == TabProfile)
                     { route = Route.Home Route.Profile
                     , label = text tokens.profile
                     }
@@ -292,7 +282,7 @@ view tokens model =
             , column
                 [ alignTop
                 , width fill
-                , padding 20
+                , paddingEach { top = 20, left = 20, right = 20, bottom = 100 }
                 , height fill
                 ]
                 [ case model.page of
@@ -309,7 +299,7 @@ view tokens model =
                         Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
 
                     PersonDetails m ->
-                        PersonDetails.view m |> Element.map GotPersonDetailsMsg
+                        PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
                 ]
             ]
         ]
@@ -332,3 +322,13 @@ menuButtonAttributes isSelected =
         , width fill
         , mouseOver [ Background.color Color.gray100 ]
         ]
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.page of
+        Profile m ->
+            Profile.subscriptions m |> Sub.map GotProfileMsg
+
+        _ ->
+            Sub.none

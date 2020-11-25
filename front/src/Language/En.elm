@@ -1,12 +1,34 @@
 module Language.En exposing
-    ( formatTimeInterval
+    ( createAccountErrorDescription
+    , formatTimeInterval
     , monthToString
     , tokens
     , weekdayToString
     )
 
+import CreateAccount.Error as CreateAccount
+import Password
 import Time exposing (Month(..), Weekday(..))
-import Tokens exposing (Tokens)
+import Tokens
+    exposing
+        ( ContactDetailsTokens
+        , ContactsTokens
+        , CreateAccountTokens
+        , DeleteAccountTokens
+        , EmailVerificationTokens
+        , ForgotPasswordTokens
+        , HomeTokens
+        , LandingTokens
+        , LoginTokens
+        , PersonDetailsTokens
+        , ProfileTokens
+        , ReceivedRequestViewTokens
+        , ReceivedRequestsTokens
+        , ResetPasswordTokens
+        , SentRequestsTokens
+        , TitlesTokens
+        , Tokens
+        )
 
 
 weekdayToString : Weekday -> String
@@ -115,117 +137,230 @@ formatTimeInterval seconds minutes hours days months years =
 
 tokens : Tokens
 tokens =
-    { landing =
-        { logIn = "Log in"
-        , createAnAccount = "Create an account"
-        }
-    , login =
-        { logIn = "Log in"
-        , email = "Email"
-        , password = "Password"
-        , forgotPassword = "Forgot password?"
-        , errorInvalidEmailOrPassword = "Error: invalid email or password."
-        , errorEmailNotVerified = "Error: this email is not verified yet."
-        , errorUnknown = "An unknown error occurred."
-        }
-    , home =
-        { profile = "Profile"
-        , logOut = "Log out"
-        , newContact = "New contact"
-        , contacts = "Contacts"
-        , sentRequest = "Sent requests"
-        , receivedRequest = "Received requests"
-        , contactsTokens =
-            { name = "Name"
-            , email = "Email"
-            , phoneNumber = "Phone number"
-            }
-        , contactDetailsTokens =
-            { emails = "Emails"
-            , phoneNumbers = "Phone numbers"
-            , addresses = "Addresses"
-            }
-        , sentRequestsTokens =
-            { name = "Name"
-            , requestDate = "Request date"
-            , noSentRequests = "No sent requests."
-            }
-        , receivedRequestsTokens =
-            { name = "Name"
-            , receptionDate = "Reception date"
-            , ignore = "Ignore"
-            , accept = "Accept"
-            , ignored = "Ignored"
-            , accepted = "Accepted"
-            , response = "Response"
-            , noReceivedRequests = "No received requests."
-            }
-        , profileTokens =
-            { firstName = "First name"
-            , lastName = "Last name"
-            , emails = "Emails"
-            , email = "Email"
-            , phoneNumbers = "Phone numbers"
-            , phoneNumber = "Phone number"
-            , addresses = "Addresses"
-            , addressStreet = "Address street"
-            , addressStreetLine2 = "Address street line 2"
-            , postalCode = "Postal code"
-            , city = "City"
-            , country = "Country"
-            , cancel = "Cancel"
-            , save = "Save"
-            , deleteMyAccount = "Delete my account"
-            , editMyAccount = "Edit my account"
-            }
-        , deleteAccountTokens =
-            { areYouAbsolutelySure = "Are you absolutely sure?"
-            , pleaseEnterYourEmailAndPasswordToConfirm = "Please enter your email and password to confirm."
-            , email = "Email"
-            , password = "Password"
-            , deleteMyAccount = "Delete my account"
-            }
-        , search = "Search"
-        }
-    , createAccount =
-        { createYourAccount = "Create your account"
-        , firstName = "First name"
-        , lastName = "Last name"
-        , email = "Email"
-        , password = "Password"
-        , confirmYourPassword = "Confirm your password"
-        , createAccount = "Create account"
-        , creatingYourAccount = "Creating your account..."
-        , weSentYouAConfirmationEmail = "We sent you a confirmation email."
-        , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
-        }
-    , emailVerification =
-        { yourEmailHasBeenSuccessfullyVerified = "Your email has been successfully verified."
-        , logIn = "Log in"
-        }
-    , forgotPassword =
-        { resetYourPassword = "Reset your password"
-        , email = "Email"
-        , resetPassword = "Reset password"
-        , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox =
-            "An email has been sent to reset your password. Please check your inbox."
-        }
-    , resetPassword =
-        { resetYourPassword = "Reset your password"
-        , password = "Password"
-        , confirmYourPassword = "Confirm your password"
-        , resetPassword = "Reset password"
-        , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
-        , logIn = "Log in"
-        }
-    , titles =
-        { notebook = "Notebook"
-        , createAccount = "Create account"
-        , login = "Log in"
-        , redirect = "..."
-        , home = "Notebook"
-        , forgotPassword = "Forgot password"
-        , emailVerification = "Email verification"
-        , resetPassword = "Reset password"
-        }
+    { landingTokens = landingTokens
+    , loginTokens = loginTokens
+    , homeTokens = homeTokens
+    , createAccountTokens = createAccountTokens
+    , emailVerificationTokens = emailVerificationTokens
+    , forgotPasswordTokens = forgotPasswordTokens
+    , resetPasswordTokens = resetPasswordTokens
+    , titlesTokens = titlesTokens
+    }
+
+
+passwordErrorDescription : Password.Error -> String
+passwordErrorDescription error =
+    case error of
+        Password.PasswordsDoNotMatch ->
+            "Passwords do not match"
+
+        Password.PasswordIsLessThan length ->
+            "Password must be at least " ++ String.fromInt length ++ " characters long."
+
+
+createAccountErrorDescription : CreateAccount.Error -> String
+createAccountErrorDescription error =
+    case error of
+        CreateAccount.UserAlreadyExists ->
+            "User already exists."
+
+        CreateAccount.BadRequest ->
+            "Bad request."
+
+        CreateAccount.Other _ ->
+            "Unknown error."
+
+        CreateAccount.PasswordsDoNotMatch ->
+            "Passwords do not match."
+
+        CreateAccount.AuthIsInvalid e ->
+            passwordErrorDescription e
+
+        CreateAccount.AccountDataIdInvalid errors ->
+            String.join "\n" errors
+
+
+personDetailsTokens : PersonDetailsTokens
+personDetailsTokens =
+    { receivedRequestViewTokens = receivedRequestViewTokens
+    , noContactInfo = "No contact info."
+    , invited = "Invited"
+    , connect = "Connect"
+    }
+
+
+receivedRequestViewTokens : ReceivedRequestViewTokens
+receivedRequestViewTokens =
+    { ignore = "Ignore"
+    , accept = "Accept"
+    , ignored = "Ignored"
+    }
+
+
+titlesTokens : TitlesTokens
+titlesTokens =
+    { notebook = "Notebook"
+    , createAccount = "Create account"
+    , login = "Log in"
+    , redirect = "..."
+    , home = "Notebook"
+    , forgotPassword = "Forgot password"
+    , emailVerification = "Email verification"
+    , resetPassword = "Reset password"
+    }
+
+
+landingTokens : LandingTokens
+landingTokens =
+    { logIn = "Log in"
+    , createAnAccount = "Create an account"
+    }
+
+
+loginTokens : LoginTokens
+loginTokens =
+    { logIn = "Log in"
+    , email = "Email"
+    , password = "Password"
+    , forgotPassword = "Forgot password?"
+    , errorInvalidEmailOrPassword = "Error: invalid email or password."
+    , errorEmailNotVerified = "Error: this email is not verified yet."
+    , errorUnknown = "An unknown error occurred."
+    , passwordErrorDescription = passwordErrorDescription
+    }
+
+
+homeTokens : HomeTokens
+homeTokens =
+    { profile = "Profile"
+    , logOut = "Log out"
+    , newContact = "New contact"
+    , contacts = "Contacts"
+    , sentRequest = "Sent requests"
+    , receivedRequest = "Received requests"
+    , contactsTokens = contactsTokens
+    , contactDetailsTokens = contactDetailsTokens
+    , sentRequestsTokens = sentRequestsTokens
+    , receivedRequestsTokens = receivedRequestsTokens
+    , profileTokens = profileTokens
+    , deleteAccountTokens = deleteAccountTokens
+    , search = "Search"
+    , personDetailsTokens = personDetailsTokens
+    }
+
+
+createAccountTokens : CreateAccountTokens
+createAccountTokens =
+    { createYourAccount = "Create your account"
+    , firstName = "First name"
+    , lastName = "Last name"
+    , email = "Email"
+    , password = "Password"
+    , confirmYourPassword = "Confirm your password"
+    , createAccount = "Create account"
+    , creatingYourAccount = "Creating your account..."
+    , weSentYouAConfirmationEmail = "We sent you a confirmation email."
+    , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
+    , passwordErrorDescription = passwordErrorDescription
+    , createAccountErrorDescription = createAccountErrorDescription
+    }
+
+
+resetPasswordTokens : ResetPasswordTokens
+resetPasswordTokens =
+    { resetYourPassword = "Reset your password"
+    , password = "Password"
+    , confirmYourPassword = "Confirm your password"
+    , resetPassword = "Reset password"
+    , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
+    , logIn = "Log in"
+    , passwordErrorDescription = passwordErrorDescription
+    }
+
+
+contactsTokens : ContactsTokens
+contactsTokens =
+    { name = "Name"
+    , email = "Email"
+    , phoneNumber = "Phone number"
+    }
+
+
+emailVerificationTokens : EmailVerificationTokens
+emailVerificationTokens =
+    { yourEmailHasBeenSuccessfullyVerified = "Your email has been successfully verified."
+    , logIn = "Log in"
+    }
+
+
+forgotPasswordTokens : ForgotPasswordTokens
+forgotPasswordTokens =
+    { resetYourPassword = "Reset your password"
+    , email = "Email"
+    , resetPassword = "Reset password"
+    , resettingYourPassword = "Your password is being reset ..."
+    , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox =
+        "An email has been sent to reset your password. Please check your inbox."
+    }
+
+
+contactDetailsTokens : ContactDetailsTokens
+contactDetailsTokens =
+    { emails = "Emails"
+    , phoneNumbers = "Phone numbers"
+    , addresses = "Addresses"
+    }
+
+
+sentRequestsTokens : SentRequestsTokens
+sentRequestsTokens =
+    { name = "Name"
+    , requestDate = "Request date"
+    , noSentRequests = "No sent requests."
+    }
+
+
+receivedRequestsTokens : ReceivedRequestsTokens
+receivedRequestsTokens =
+    { name = "Name"
+    , receptionDate = "Reception date"
+    , ignore = "Ignore"
+    , accept = "Accept"
+    , ignored = "Ignored"
+    , accepted = "Accepted"
+    , response = "Response"
+    , noReceivedRequests = "No received requests."
+    }
+
+
+profileTokens : ProfileTokens
+profileTokens =
+    { firstName = "First name"
+    , lastName = "Last name"
+    , emails = "Emails"
+    , email = "Email"
+    , phoneNumbers = "Phone numbers"
+    , phoneNumber = "Phone number"
+    , addresses = "Addresses"
+    , addressStreet = "Address street"
+    , addressStreetLine2 = "Address street line 2"
+    , postalCode = "Postal code"
+    , city = "City"
+    , country = "Country"
+    , cancel = "Cancel"
+    , save = "Save"
+    , deleteMyAccount = "Delete my account"
+    , editMyAccount = "Edit my account"
+    , youDoNotHaveAnyInformation = "You do not have any information"
+    }
+
+
+deleteAccountTokens : DeleteAccountTokens
+deleteAccountTokens =
+    { areYouAbsolutelySure = "Are you absolutely sure?"
+    , pleaseEnterYourEmailAndPasswordToConfirm = "Please enter your email and password to confirm."
+    , email = "Email"
+    , password = "Password"
+    , deleteMyAccount = "Delete my account"
+    , passwordErrorDescription = passwordErrorDescription
     }

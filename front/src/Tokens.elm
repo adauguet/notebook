@@ -3,11 +3,14 @@ module Tokens exposing
     , ContactsTokens
     , CreateAccountTokens
     , DeleteAccountTokens
+    , EmailVerificationTokens
     , ForgotPasswordTokens
     , HomeTokens
     , LandingTokens
     , LoginTokens
+    , PersonDetailsTokens
     , ProfileTokens
+    , ReceivedRequestViewTokens
     , ReceivedRequestsTokens
     , ResetPasswordTokens
     , SentRequestsTokens
@@ -15,16 +18,19 @@ module Tokens exposing
     , Tokens
     )
 
+import CreateAccount.Error as CreateAccount
+import Password
+
 
 type alias Tokens =
-    { landing : LandingTokens
-    , login : LoginTokens
-    , home : HomeTokens
-    , createAccount : CreateAccountTokens
-    , emailVerification : EmailVerificationTokens
-    , forgotPassword : ForgotPasswordTokens
-    , resetPassword : ResetPasswordTokens
-    , titles : TitlesTokens
+    { landingTokens : LandingTokens
+    , loginTokens : LoginTokens
+    , homeTokens : HomeTokens
+    , createAccountTokens : CreateAccountTokens
+    , emailVerificationTokens : EmailVerificationTokens
+    , forgotPasswordTokens : ForgotPasswordTokens
+    , resetPasswordTokens : ResetPasswordTokens
+    , titlesTokens : TitlesTokens
     }
 
 
@@ -54,6 +60,7 @@ type alias LoginTokens =
     , errorInvalidEmailOrPassword : String
     , errorEmailNotVerified : String
     , errorUnknown : String
+    , passwordErrorDescription : Password.Error -> String
     }
 
 
@@ -71,6 +78,7 @@ type alias HomeTokens =
     , profileTokens : ProfileTokens
     , deleteAccountTokens : DeleteAccountTokens
     , search : String
+    , personDetailsTokens : PersonDetailsTokens
     }
 
 
@@ -124,6 +132,7 @@ type alias ProfileTokens =
     , save : String
     , deleteMyAccount : String
     , editMyAccount : String
+    , youDoNotHaveAnyInformation : String
     }
 
 
@@ -133,6 +142,7 @@ type alias DeleteAccountTokens =
     , email : String
     , password : String
     , deleteMyAccount : String
+    , passwordErrorDescription : Password.Error -> String
     }
 
 
@@ -147,6 +157,8 @@ type alias CreateAccountTokens =
     , creatingYourAccount : String
     , weSentYouAConfirmationEmail : String
     , pleaseCheckYourInboxAndConfirmYourEmail : String
+    , passwordErrorDescription : Password.Error -> String
+    , createAccountErrorDescription : CreateAccount.Error -> String
     }
 
 
@@ -160,6 +172,7 @@ type alias ForgotPasswordTokens =
     { resetYourPassword : String
     , email : String
     , resetPassword : String
+    , resettingYourPassword : String
     , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox : String
     }
 
@@ -171,4 +184,20 @@ type alias ResetPasswordTokens =
     , resetPassword : String
     , yourPasswordHasBeenSuccessfullyReset : String
     , logIn : String
+    , passwordErrorDescription : Password.Error -> String
+    }
+
+
+type alias PersonDetailsTokens =
+    { receivedRequestViewTokens : ReceivedRequestViewTokens
+    , noContactInfo : String
+    , invited : String
+    , connect : String
+    }
+
+
+type alias ReceivedRequestViewTokens =
+    { ignore : String
+    , accept : String
+    , ignored : String
     }
