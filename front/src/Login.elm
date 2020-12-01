@@ -1,4 +1,4 @@
-module Login exposing (Model, Msg, init, subscriptions, update, view)
+module Login exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth
@@ -27,11 +27,9 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Email
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
-import Password exposing (Password)
 import Route
 import Session exposing (Session(..))
 import Tokens exposing (LoginTokens)
@@ -55,7 +53,7 @@ type State
 
 
 type LoginError
-    = PasswordError Password.Error
+    = AuthError Auth.Error
     | InvalidAuth
     | EmailNotVerified
     | Other Http.Error
@@ -90,7 +88,6 @@ type Msg
     | ClickedForgotPassword
     | ClickedLogIn
     | DidLogin (Result LoginError CurrentUser)
-    | GotPassword Password
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -106,30 +103,18 @@ update msg model session =
             ( model, session, Route.push model.key Route.ForgotPassword )
 
         ClickedLogIn ->
-            case Password.make model.email model.currentPassword of
-                Ok cmd ->
-                    ( model, session, cmd )
-
-                Err error ->
-                    ( { model | state = Error <| PasswordError error }, session, Cmd.none )
-
-        GotPassword password ->
-            case Email.make model.email of
-                Ok email ->
-                    let
-                        auth =
-                            Auth.Auth email password
-                    in
+            case Auth.make model.email model.currentPassword of
+                Ok auth ->
                     ( { model | state = Default }, session, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
 
-                _ ->
-                    ( { model | state = Error InvalidAuth }, session, Cmd.none )
+                Err error ->
+                    ( { model | state = Error <| AuthError error }, session, Cmd.none )
 
         DidLogin (Ok user) ->
             ( model, In user, Route.pushHome model.key Route.Contacts )
 
         DidLogin (Err error) ->
-            ( { model | state = Error error }, session, Route.pushHome model.key Route.Contacts )
+            ( { model | state = Error error }, session, Cmd.none )
 
 
 view : LoginTokens -> Model -> Element Msg
@@ -155,8 +140,8 @@ view tokens model =
             Error EmailNotVerified ->
                 paragraph [ Font.color Color.red600 ] [ text tokens.errorEmailNotVerified ]
 
-            Error (PasswordError error) ->
-                paragraph [ Font.color Color.red600 ] [ text <| tokens.passwordErrorDescription error ]
+            Error (AuthError error) ->
+                paragraph [ Font.color Color.red600 ] [ text <| tokens.authErrorDescription error ]
 
             Error (Other _) ->
                 paragraph [ Font.color Color.red600 ] [ text tokens.errorUnknown ]
@@ -185,8 +170,3 @@ view tokens model =
                     }
             ]
         ]
-
-
-subscriptions : Sub Msg
-subscriptions =
-    Password.subscription GotPassword

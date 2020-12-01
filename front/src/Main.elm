@@ -92,10 +92,6 @@ type Msg
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
-    let
-        _ =
-            Debug.log "msg" msg
-    in
     case ( model.page, msg ) of
         ( _, DidConnect mRoute (Ok user) ) ->
             changeRoute mRoute { model | session = In user }
@@ -167,9 +163,6 @@ changeRoute mRoute model =
 
         host =
             model.host
-
-        _ =
-            Debug.log "mRoute" mRoute
     in
     case model.session of
         In user ->
@@ -316,32 +309,13 @@ document tokens model =
             }
 
 
-subscriptions : Model -> Sub Msg
-subscriptions model =
-    case model.page of
-        CreateAccount _ ->
-            CreateAccount.subscriptions |> Sub.map GotCreateAccountMsg
-
-        Login _ ->
-            Login.subscriptions |> Sub.map GotLoginMsg
-
-        ResetPassword _ ->
-            ResetPassword.subscriptions |> Sub.map GotResetPasswordMsg
-
-        Home m ->
-            Home.subscriptions m |> Sub.map GotHomeMsg
-
-        _ ->
-            Sub.none
-
-
 main : Program String Model Msg
 main =
     Browser.application
         { init = init
         , view = view
         , update = update
-        , subscriptions = subscriptions
+        , subscriptions = \_ -> Sub.none
         , onUrlChange = UrlChanged
         , onUrlRequest = ClickedLink
         }

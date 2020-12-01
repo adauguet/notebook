@@ -1,4 +1,4 @@
-module Profile exposing (Model, Msg, init, modal, subscriptions, update, view)
+module Profile exposing (Model, Msg, init, modal, update, view)
 
 import Address exposing (Address)
 import Api
@@ -221,13 +221,3 @@ addressView address =
             ]
         , text address.country
         ]
-
-
-subscriptions : Model -> Sub Msg
-subscriptions model =
-    case model.modal of
-        DeleteAccount _ ->
-            DeleteAccount.subscriptions |> Sub.map GotDeleteAccountMsg
-
-        _ ->
-            Sub.none

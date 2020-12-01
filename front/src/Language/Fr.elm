@@ -5,13 +5,14 @@ module Language.Fr exposing
     , weekdayToString
     )
 
-import CreateAccount.Error as CreateAccount
-import Password
+import Auth exposing (Error(..))
+import Password exposing (Error(..))
 import Time exposing (Month(..), Weekday(..))
 import Tokens
     exposing
         ( ContactDetailsTokens
         , ContactsTokens
+        , CreateAccountErrorDescriptionTokens
         , CreateAccountTokens
         , DeleteAccountTokens
         , EditProfileTokens
@@ -148,14 +149,20 @@ tokens =
     }
 
 
-passwordErrorDescription : Password.Error -> String
-passwordErrorDescription error =
+authErrorDescription : Auth.Error -> String
+authErrorDescription error =
     case error of
-        Password.PasswordsDoNotMatch ->
-            "Les mots de passe doivent être identique."
+        InvalidEmail ->
+            "Email invalide."
 
-        Password.PasswordIsLessThan length ->
+        PasswordError PasswordsDoNotMatch ->
+            "Les mots de passe doivent être identiques."
+
+        PasswordError (PasswordIsLessThan length) ->
             "Le mot de passe doit faire au moins " ++ String.fromInt length ++ " caractères."
+
+        PasswordError (PasswordHashingError _) ->
+            "Une erreur est survenue."
 
 
 landingTokens : LandingTokens
@@ -172,10 +179,10 @@ loginTokens =
     , email = "Email"
     , password = "Mot de passe"
     , forgotPassword = "Mot de passe oublié ?"
-    , errorInvalidEmailOrPassword = "Erreur: email ou mot de passe invalide."
+    , errorInvalidEmailOrPassword = "Erreur : email ou mot de passe invalide."
     , errorEmailNotVerified = "Erreur : cet email n'est pas encore vérifié."
     , errorUnknown = "Erreur inconnue."
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }
 
 
@@ -232,7 +239,7 @@ deleteAccountTokens =
     , email = "Email"
     , password = "Mot de passe"
     , deleteMyAccount = "Supprimer mon compte"
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }
 
 
@@ -285,8 +292,8 @@ createAccountTokens =
     , creatingYourAccount = "Création de votre compte..."
     , weSentYouAConfirmationEmail = "Nous vous avons envoyé un email de confirmation."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de vérifier votre boîte mail et de confirmer votre email."
-    , passwordErrorDescription = passwordErrorDescription
-    , createAccountErrorDescription = createAccountErrorDescription
+    , authErrorDescription = authErrorDescription
+    , errorDescription = createAccountErrorDescriptionTokens
     }
 
 
@@ -316,7 +323,7 @@ resetPasswordTokens =
     , resetPassword = "Réinitialiser mon mot de passe"
     , yourPasswordHasBeenSuccessfullyReset = "Votre mot de passe a été changé avec succès."
     , logIn = "Se connecter"
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }
 
 
@@ -350,23 +357,11 @@ receivedRequestViewTokens =
     }
 
 
-createAccountErrorDescription : CreateAccount.Error -> String
-createAccountErrorDescription error =
-    case error of
-        CreateAccount.UserAlreadyExists ->
-            "Cet email est déjà utilisé."
-
-        CreateAccount.BadRequest ->
-            "Erreur dans la requête."
-
-        CreateAccount.Other _ ->
-            "Erreur inconnue."
-
-        CreateAccount.PasswordsDoNotMatch ->
-            "Les mots de passe ne sont pas identiques."
-
-        CreateAccount.AuthIsInvalid e ->
-            passwordErrorDescription e
-
-        CreateAccount.AccountDataIdInvalid errors ->
-            String.join "\n" errors
+createAccountErrorDescriptionTokens : CreateAccountErrorDescriptionTokens
+createAccountErrorDescriptionTokens =
+    { userAlreadyExists = "Cet email est déjà utilisé."
+    , badRequest = "Erreur dans la requête."
+    , other = \_ -> "Erreur inconnue."
+    , authIsInvalid = \e -> authErrorDescription e
+    , accountDataIsInvalid = \errors -> String.join "\n" errors
+    }

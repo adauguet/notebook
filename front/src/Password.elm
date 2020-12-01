@@ -1,52 +1,51 @@
-port module Password exposing
+module Password exposing
     ( Error(..)
     , Password
     , encode
-    , hash
-    , hashed
     , make
-    , subscription
     )
 
+import Bytes exposing (Bytes)
+import Bytes.Encode as Encode
+import Hex.Convert as Hex
+import HmacSha1
+import HmacSha1.Key as Key
 import Json.Encode as E exposing (Value)
+import PBKDF2 exposing (pbkdf2)
 
 
-port hash_ : E.Value -> Cmd msg
+hmacSha1 : Bytes -> Bytes -> Bytes
+hmacSha1 key message =
+    HmacSha1.fromBytes (Key.fromBytes key) message
+        |> HmacSha1.toBytes
 
 
-hash : String -> String -> Cmd msg
-hash email string =
-    E.object
-        [ ( "password", E.string string )
-        , ( "salt", E.string (email ++ "UQZbWhg2FFJ7da9e") )
-        ]
-        |> hash_
-
-
-make : String -> String -> Result Error (Cmd msg)
+make : String -> String -> Result Error Password
 make email password =
     let
         minimumLength =
             20
     in
     if String.length password >= minimumLength then
-        Ok <| hash email password
+        let
+            p =
+                Encode.encode <| Encode.string password
+
+            s =
+                Encode.encode <| Encode.string <| (email ++ "UQZbWhg2FFJ7da9e")
+        in
+        pbkdf2 ( hmacSha1, 20 ) p s 4096 32
+            |> Result.map (Hex.toString >> String.toLower >> Password)
+            |> Result.mapError PasswordHashingError
 
     else
         Err <| PasswordIsLessThan minimumLength
 
 
 type Error
-    = PasswordsDoNotMatch
-    | PasswordIsLessThan Int
-
-
-port hashed : (String -> msg) -> Sub msg
-
-
-subscription : (Password -> msg) -> Sub msg
-subscription msg =
-    hashed (Password >> msg)
+    = PasswordIsLessThan Int
+    | PasswordHashingError PBKDF2.Error
+    | PasswordsDoNotMatch
 
 
 type Password

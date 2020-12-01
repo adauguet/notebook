@@ -1,18 +1,18 @@
 module Language.En exposing
-    ( createAccountErrorDescription
-    , formatTimeInterval
+    ( formatTimeInterval
     , monthToString
     , tokens
     , weekdayToString
     )
 
-import CreateAccount.Error as CreateAccount
-import Password
+import Auth exposing (Error(..))
+import Password exposing (Error(..))
 import Time exposing (Month(..), Weekday(..))
 import Tokens
     exposing
         ( ContactDetailsTokens
         , ContactsTokens
+        , CreateAccountErrorDescriptionTokens
         , CreateAccountTokens
         , DeleteAccountTokens
         , EditProfileTokens
@@ -149,36 +149,30 @@ tokens =
     }
 
 
-passwordErrorDescription : Password.Error -> String
-passwordErrorDescription error =
+authErrorDescription : Auth.Error -> String
+authErrorDescription error =
     case error of
-        Password.PasswordsDoNotMatch ->
-            "Passwords do not match"
+        InvalidEmail ->
+            "Email is invalid."
 
-        Password.PasswordIsLessThan length ->
+        PasswordError (PasswordIsLessThan length) ->
             "Password must be at least " ++ String.fromInt length ++ " characters long."
 
+        PasswordError (PasswordHashingError _) ->
+            "An error occured."
 
-createAccountErrorDescription : CreateAccount.Error -> String
-createAccountErrorDescription error =
-    case error of
-        CreateAccount.UserAlreadyExists ->
-            "User already exists."
-
-        CreateAccount.BadRequest ->
-            "Bad request."
-
-        CreateAccount.Other _ ->
-            "Unknown error."
-
-        CreateAccount.PasswordsDoNotMatch ->
+        PasswordError PasswordsDoNotMatch ->
             "Passwords do not match."
 
-        CreateAccount.AuthIsInvalid e ->
-            passwordErrorDescription e
 
-        CreateAccount.AccountDataIdInvalid errors ->
-            String.join "\n" errors
+createAccountErrorDescriptionTokens : CreateAccountErrorDescriptionTokens
+createAccountErrorDescriptionTokens =
+    { userAlreadyExists = "User already exists."
+    , badRequest = "Bad request."
+    , other = \_ -> "Unknown error."
+    , authIsInvalid = \e -> authErrorDescription e
+    , accountDataIsInvalid = \errors -> String.join "\n" errors
+    }
 
 
 personDetailsTokens : PersonDetailsTokens
@@ -228,7 +222,7 @@ loginTokens =
     , errorInvalidEmailOrPassword = "Error: invalid email or password."
     , errorEmailNotVerified = "Error: this email is not verified yet."
     , errorUnknown = "An unknown error occurred."
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }
 
 
@@ -281,8 +275,8 @@ createAccountTokens =
     , creatingYourAccount = "Creating your account..."
     , weSentYouAConfirmationEmail = "We sent you a confirmation email."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
-    , passwordErrorDescription = passwordErrorDescription
-    , createAccountErrorDescription = createAccountErrorDescription
+    , authErrorDescription = authErrorDescription
+    , errorDescription = createAccountErrorDescriptionTokens
     }
 
 
@@ -294,7 +288,7 @@ resetPasswordTokens =
     , resetPassword = "Reset password"
     , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
     , logIn = "Log in"
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }
 
 
@@ -369,5 +363,5 @@ deleteAccountTokens =
     , email = "Email"
     , password = "Password"
     , deleteMyAccount = "Delete my account"
-    , passwordErrorDescription = passwordErrorDescription
+    , authErrorDescription = authErrorDescription
     }

@@ -1,4 +1,4 @@
-module DeleteAccount exposing (Model, Msg, init, subscriptions, update, view)
+module DeleteAccount exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth
@@ -18,11 +18,9 @@ import Element
         )
 import Element.Font as Font
 import Element.Input as Input
-import Email
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
-import Password exposing (Password)
 import Route
 import Tokens exposing (DeleteAccountTokens)
 import UI
@@ -40,7 +38,7 @@ type alias Model =
 
 type State
     = Default
-    | Error Password.Error
+    | Error Auth.Error
 
 
 init : Key -> Host -> Model
@@ -57,7 +55,6 @@ type Msg
     = DidInputEmail String
     | DidInputPassword String
     | ClickedConfirmDeleteAccount
-    | GotPassword Password
     | DidDeleteAccount (Result Error ())
 
 
@@ -71,20 +68,12 @@ update msg model =
             ( { model | password = password }, Cmd.none )
 
         ClickedConfirmDeleteAccount ->
-            case Password.make model.email model.password of
-                Ok cmd ->
-                    ( model, cmd )
+            case Auth.make model.email model.password of
+                Ok auth ->
+                    ( model, Api.deleteAccount model.host auth DidDeleteAccount )
 
                 Err error ->
                     ( { model | state = Error error }, Cmd.none )
-
-        GotPassword password ->
-            case Email.make model.email of
-                Ok email ->
-                    ( model, Api.deleteAccount model.host (Auth.Auth email password) DidDeleteAccount )
-
-                Err _ ->
-                    ( model, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
             ( model, Route.pushHome model.key Route.Contacts )
@@ -110,14 +99,14 @@ view tokens parentMsg clickedCancel model =
                 none
 
             Error error ->
-                paragraph [ Font.color Color.red600 ] [ text <| tokens.passwordErrorDescription error ]
+                paragraph [ Font.color Color.red600 ] [ text <| tokens.authErrorDescription error ]
         , Input.email []
             { onChange = DidInputEmail >> parentMsg
             , text = model.email
             , placeholder = Nothing
             , label = Input.labelAbove [] <| text tokens.email
             }
-        , Input.currentPassword []
+        , Input.newPassword []
             { onChange = DidInputPassword >> parentMsg
             , text = model.password
             , placeholder = Nothing
@@ -130,8 +119,3 @@ view tokens parentMsg clickedCancel model =
                 , label = text tokens.deleteMyAccount
                 }
         ]
-
-
-subscriptions : Sub Msg
-subscriptions =
-    Password.subscription GotPassword

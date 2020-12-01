@@ -4,7 +4,6 @@ module Home exposing
     , Page(..)
     , init
     , modal
-    , subscriptions
     , update
     , view
     )
@@ -336,13 +335,3 @@ menuButtonAttributes isSelected =
         , width fill
         , mouseOver [ Background.color Color.gray100 ]
         ]
-
-
-subscriptions : Model -> Sub Msg
-subscriptions model =
-    case model.page of
-        Profile m ->
-            Profile.subscriptions m |> Sub.map GotProfileMsg
-
-        _ ->
-            Sub.none

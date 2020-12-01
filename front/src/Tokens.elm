@@ -1,6 +1,7 @@
 module Tokens exposing
     ( ContactDetailsTokens
     , ContactsTokens
+    , CreateAccountErrorDescriptionTokens
     , CreateAccountTokens
     , DeleteAccountTokens
     , EditProfileTokens
@@ -19,8 +20,8 @@ module Tokens exposing
     , Tokens
     )
 
-import CreateAccount.Error as CreateAccount
-import Password
+import Auth
+import Http
 
 
 type alias Tokens =
@@ -62,7 +63,7 @@ type alias LoginTokens =
     , errorInvalidEmailOrPassword : String
     , errorEmailNotVerified : String
     , errorUnknown : String
-    , passwordErrorDescription : Password.Error -> String
+    , authErrorDescription : Auth.Error -> String
     }
 
 
@@ -147,7 +148,7 @@ type alias DeleteAccountTokens =
     , email : String
     , password : String
     , deleteMyAccount : String
-    , passwordErrorDescription : Password.Error -> String
+    , authErrorDescription : Auth.Error -> String
     }
 
 
@@ -163,8 +164,17 @@ type alias CreateAccountTokens =
     , creatingYourAccount : String
     , weSentYouAConfirmationEmail : String
     , pleaseCheckYourInboxAndConfirmYourEmail : String
-    , passwordErrorDescription : Password.Error -> String
-    , createAccountErrorDescription : CreateAccount.Error -> String
+    , authErrorDescription : Auth.Error -> String
+    , errorDescription : CreateAccountErrorDescriptionTokens
+    }
+
+
+type alias CreateAccountErrorDescriptionTokens =
+    { userAlreadyExists : String
+    , badRequest : String
+    , other : Http.Error -> String
+    , authIsInvalid : Auth.Error -> String
+    , accountDataIsInvalid : List String -> String
     }
 
 
@@ -190,7 +200,7 @@ type alias ResetPasswordTokens =
     , resetPassword : String
     , yourPasswordHasBeenSuccessfullyReset : String
     , logIn : String
-    , passwordErrorDescription : Password.Error -> String
+    , authErrorDescription : Auth.Error -> String
     }
 
 

@@ -2,15 +2,14 @@ module CreateAccount exposing
     ( Model
     , Msg
     , init
-    , subscriptions
     , update
     , view
     )
 
 import AccountData
 import Api
+import Auth
 import Browser.Navigation exposing (Key)
-import CreateAccount.Error exposing (Error(..))
 import Element
     exposing
         ( Element
@@ -36,9 +35,9 @@ import Element.Font as Font
 import Element.Input as Input
 import Host exposing (Host)
 import Http
-import Password exposing (Password)
+import Password
 import Route
-import Tokens exposing (CreateAccountTokens)
+import Tokens exposing (CreateAccountErrorDescriptionTokens, CreateAccountTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -80,6 +79,33 @@ type FormState
     | Error Error
 
 
+type Error
+    = UserAlreadyExists
+    | BadRequest
+    | Other Http.Error
+    | AuthIsInvalid Auth.Error
+    | AccountDataIdInvalid (List String)
+
+
+errorDescription : CreateAccountErrorDescriptionTokens -> Error -> String
+errorDescription tokens error =
+    case error of
+        UserAlreadyExists ->
+            tokens.userAlreadyExists
+
+        BadRequest ->
+            tokens.badRequest
+
+        Other httpError ->
+            tokens.other httpError
+
+        AuthIsInvalid authError ->
+            tokens.authIsInvalid authError
+
+        AccountDataIdInvalid list ->
+            tokens.accountDataIsInvalid list
+
+
 type Msg
     = DidInputFirstName String
     | DidInputLastName String
@@ -88,7 +114,6 @@ type Msg
     | OnInputConfirmPassword String
     | OnClickCreateAccount
     | DidCreateAccount (Result Error ())
-    | GotPassword Password
 
 
 makeError : Http.Error -> Error
@@ -124,27 +149,24 @@ update msg model =
 
         OnClickCreateAccount ->
             if model.password /= model.confirmPassword then
-                ( { model | state = Form <| Error <| AuthIsInvalid Password.PasswordsDoNotMatch }, Cmd.none )
+                ( { model | state = Form <| Error <| AuthIsInvalid <| Auth.PasswordError Password.PasswordsDoNotMatch }, Cmd.none )
 
             else
                 case Password.make model.email model.password of
-                    Ok cmd ->
-                        ( model, cmd )
+                    Ok password ->
+                        case AccountData.make model.firstName model.lastName model.email password of
+                            Ok data ->
+                                ( { model | state = Loading }
+                                , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
+                                )
+
+                            Err errors ->
+                                ( { model | state = Form <| Error <| AccountDataIdInvalid errors }
+                                , Cmd.none
+                                )
 
                     Err error ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid error }, Cmd.none )
-
-        GotPassword password ->
-            case AccountData.make model.firstName model.lastName model.email password of
-                Ok data ->
-                    ( { model | state = Loading }
-                    , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
-                    )
-
-                Err errors ->
-                    ( { model | state = Form <| Error <| AccountDataIdInvalid errors }
-                    , Cmd.none
-                    )
+                        ( { model | state = Form <| Error <| AuthIsInvalid <| Auth.PasswordError error }, Cmd.none )
 
         DidCreateAccount (Ok _) ->
             ( { model | state = Success }, Cmd.none )
@@ -176,7 +198,7 @@ view tokens model =
                         none
 
                     Error error ->
-                        el [ Font.color Color.red600 ] <| text <| tokens.createAccountErrorDescription error
+                        el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
                 , row [ spacing 10 ]
                     [ Input.text []
                         { onChange = DidInputFirstName
@@ -234,8 +256,3 @@ view tokens model =
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]
-
-
-subscriptions : Sub Msg
-subscriptions =
-    Password.subscription GotPassword
