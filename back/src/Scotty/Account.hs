@@ -11,12 +11,11 @@ import Web.Scotty.Trans
 
 create :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 create = do
-  auth <- parse'
-  user <- parse'
-  result <- lift $ D.register auth user
+  accountData <- parse'
+  result <- lift $ D.register accountData
   case result of
     Left (D.RegistrationErrorUnknown e) -> do
-      lift $ $(logTM) InfoS $ "Error unknown" <> ls (show e)
+      lift $ $(logTM) WarningS $ "Error unknown" <> ls (show e)
       status' status500
     Left D.RegistrationErrorEmailTaken -> do
       lift $ $(logTM) InfoS "Email taken"
@@ -30,24 +29,27 @@ create = do
 delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
   -- expire session
-  (D.CurrentUserId userId, D.SessionId sessionId) <- requestSession
+  (D.UserId userId, D.SessionId sessionId) <- requestSession
   let secure = configSecure conf
   expireCookie "id" (tshow userId) secure
   expireCookie "session_id" sessionId secure
 
   -- delete account and session
   auth <- parse'
-  result <- lift $ D.deleteAccount (D.CurrentUserId userId) auth
+  result <- lift $ D.deleteAccount (D.UserId userId) auth
 
   case result of
-    Left D.AccountDeletionErrorInvalidAccount -> do
-      lift $ $(logTM) InfoS "Account is invalid"
+    Left D.AccountDeletionErrorInvalidAuth -> do
+      lift $ $(logTM) WarningS "Auth is invalid"
       status' status400
-    Left D.AccountDeletionErrorUnknown -> do
-      lift $ $(logTM) InfoS "Error unknown"
+    Left D.AccountDeletionErrorInvalidAccount -> do
+      lift $ $(logTM) WarningS "Account is invalid"
+      status' status400
+    Left (D.AccountDeletionErrorUnknown err) -> do
+      lift $ $(logTM) WarningS $ "Error unknown: " ++ ls err
       status' status500
     Left D.AccountDeletionErrorDeleteSessionError -> do
-      lift $ $(logTM) InfoS "Delete session error"
+      lift $ $(logTM) WarningS "Delete session error"
       status' status500
     Right () ->
       status' status200
@@ -58,17 +60,17 @@ verifyEmail = do
   result <- lift $ D.verifyEmail (email data') (vCode data')
   case result of
     Left e -> do
-      let msg = case e of
+      let (msg, code) = case e of
             D.EmailVerificationErrorInvalidCode ->
-              "Invalid code"
+              ("Invalid code", status400)
             D.EmailVerificationErrorInvalidEmail ->
-              "Invalid email"
+              ("Invalid email", status400)
             D.EmailVerificationErrorEmailAlreadyVerified ->
-              "Email already verified"
+              ("Email already verified", status400)
             D.EmailVerificationErrorUnknown t ->
-              "Error unknown" <> t
-      lift $ $(logTM) InfoS $ ls msg
-      status' status400
+              ("Error unknown" <> t, status500)
+      lift $ $(logTM) WarningS $ ls msg
+      status' code
     Right () ->
       status' status200
 

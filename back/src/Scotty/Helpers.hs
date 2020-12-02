@@ -38,11 +38,11 @@ rescueTo400 action =
         status' status400
     )
 
-requestSession :: (MonadIO m, KatipContext m) => ActionT LText m (D.CurrentUserId, D.SessionId)
+requestSession :: (MonadIO m, KatipContext m) => ActionT LText m (D.UserId, D.SessionId)
 requestSession = do
   userId <- getCookieParse "user_id" read'
   sId <- getCookie' "session_id"
-  return (D.CurrentUserId userId, D.SessionId sId)
+  return (D.UserId userId, D.SessionId sId)
 
 read' :: Text -> Either Text Int
 read' value =

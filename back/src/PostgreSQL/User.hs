@@ -9,7 +9,7 @@ import Database.PostgreSQL.Simple.SqlQQ
 import Domain.Types
 import PostgreSQL.Common
 
-selectUserDetails :: PG r m => CurrentUserId -> m (Either () UserDetails)
+selectUserDetails :: PG r m => UserId -> m (Either () UserDetails)
 selectUserDetails uId = do
   do
     withTrans $ \connection -> do
@@ -23,7 +23,7 @@ selectUserDetails uId = do
         _ ->
           return $ Left ()
 
-updateUserDetails :: PG r m => CurrentUserId -> UserDetails -> m (Either Text ())
+updateUserDetails :: PG r m => UserId -> UserDetails -> m (Either Text ())
 updateUserDetails uId (UserDetails firstName lastName emails phoneNumbers addresses) = do
   res <- try $
     withTrans $ \connection -> do
@@ -77,12 +77,12 @@ updateUserDetails uId (UserDetails firstName lastName emails phoneNumbers addres
     Right _ ->
       return $ Right ()
 
-selectUsers :: PG r m => CurrentUserId -> Text -> m [User]
-selectUsers currentUserId string = do
+selectUsers :: PG r m => UserId -> Text -> m [User]
+selectUsers cUserId string = do
   if string == ""
     then return []
     else do
-      withConn $ \connection -> do query connection q (currentUserId, string)
+      withConn $ \connection -> do query connection q (cUserId, string)
   where
     q =
       [sql|
@@ -95,7 +95,7 @@ selectUsers currentUserId string = do
             LIMIT 5
           |]
 
-selectUser :: PG r m => CurrentUserId -> UserId -> m (Either Text User)
+selectUser :: PG r m => UserId -> UserId -> m (Either Text User)
 selectUser _ pId = do
   res <- withConn $ \connection -> do query connection q (Only pId)
   case res of

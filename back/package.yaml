@@ -72,6 +72,7 @@ dependencies:
 - katip
 - text
 - template-haskell
+- cryptonite
 
 library:
   source-dirs: src

@@ -8,16 +8,16 @@ import Text.StringRandom
 
 -- SessionRepo
 
-newSession :: RE r m => D.CurrentUserId -> D.CurrentUser -> m (Maybe D.SessionId)
-newSession uId user = do
+newSession :: RE r m => D.CurrentUser -> m (Maybe D.SessionId)
+newSession (D.CurrentUser uId firstName lastName _ _ _ _ _) = do
   sId <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   withConnection $ do
     res1 <- sadd (sessionIDsKey uId) [encodeUtf8 sId]
     res2 <-
       hmset
         (userKey uId)
-        [ ("first_name", encodeUtf8 $ D.currentUserFirstName user),
-          ("last_name", encodeUtf8 $ D.currentUserLastName user)
+        [ ("first_name", encodeUtf8 firstName),
+          ("last_name", encodeUtf8 lastName)
         ]
     case (res1, res2) of
       (Right 1, Right Ok) ->
@@ -25,18 +25,19 @@ newSession uId user = do
       _ ->
         return Nothing
 
-isSessionValid :: RE r m => D.CurrentUserId -> D.SessionId -> m (Maybe D.CurrentUser)
+isSessionValid :: RE r m => D.UserId -> D.SessionId -> m (Maybe D.User)
 isSessionValid uId (D.SessionId sId) =
   withConnection $ do
     res1 <- sismember (sessionIDsKey uId) (encodeUtf8 sId)
     res2 <- hmget (userKey uId) ["first_name", "last_name"]
     case (res1, res2) of
       (Right True, Right [Just firstName, Just lastName]) ->
-        return $ Just $ D.CurrentUser (decodeUtf8 firstName) (decodeUtf8 lastName)
+        return $
+          Just $ D.User uId (decodeUtf8 firstName) (decodeUtf8 lastName)
       _ ->
         return Nothing
 
-deleteSession :: RE r m => D.CurrentUserId -> m (Either D.LogoutError ())
+deleteSession :: RE r m => D.UserId -> m (Either D.LogoutError ())
 deleteSession uId =
   withConnection $ do
     res <- del [sessionIDsKey uId, userKey uId]
@@ -46,10 +47,10 @@ deleteSession uId =
       Right _ ->
         return $ Right ()
 
-userKey :: D.CurrentUserId -> ByteString
-userKey (D.CurrentUserId uId) =
+userKey :: D.UserId -> ByteString
+userKey (D.UserId uId) =
   "user:" ++ encodeUtf8 (tshow uId)
 
-sessionIDsKey :: D.CurrentUserId -> ByteString
-sessionIDsKey (D.CurrentUserId uId) =
+sessionIDsKey :: D.UserId -> ByteString
+sessionIDsKey (D.UserId uId) =
   "user:" ++ encodeUtf8 (tshow uId) ++ ":session_ids"

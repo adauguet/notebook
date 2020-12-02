@@ -74,3 +74,15 @@ withSmartConstructor constructor a =
   case constructor a of
     Left errs -> fail $ unpack errs
     Right val -> return val
+
+newtype HashedPassword = HashedPassword ByteString
+  deriving (Show, Eq, Generic, FromField)
+
+instance ToField HashedPassword where
+  toField (HashedPassword hashedPassword) = EscapeByteA hashedPassword
+
+newtype Salt = Salt ByteString
+  deriving (Show, Eq, Generic, FromField)
+
+instance ToField Salt where
+  toField (Salt salt) = EscapeByteA salt

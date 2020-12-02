@@ -1,76 +1,82 @@
+{-# LANGUAGE MultiParamTypeClasses #-}
+
 module Domain.Types
   ( module Domain.Types,
     module Domain.User,
     module Domain.Request,
-    module Domain.CurrentUser,
     module Domain.Auth,
     module Domain.Contact,
     module Domain.PhoneNumber,
     module Domain.Address,
     module Domain.SessionId,
     module Domain.Person,
+    module Domain.AccountData,
+    module Domain.ResetPasswordData,
   )
 where
 
 import ClassyPrelude
+import Domain.AccountData
 import Domain.Address
 import Domain.Auth
 import Domain.Contact
-import Domain.CurrentUser
 import Domain.Person
 import Domain.PhoneNumber
 import Domain.Request
+import Domain.ResetPasswordData
 import Domain.SessionId
 import Domain.User
-
-type VerificationCode = Text
-
-type ResetToken = Text
 
 -- typeclasses
 
 class (Monad m) => AuthService m where
-  register :: Auth -> CurrentUser -> m (Either RegistrationError ())
+  register :: AccountData -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  login :: Auth -> m (Either LoginError (CurrentUserId, CurrentUser, SessionId))
-  connect :: CurrentUserId -> SessionId -> m (Either ConnectionError CurrentUser)
-  deleteAccount :: CurrentUserId -> Auth -> m (Either AccountDeletionError ())
-  logout :: CurrentUserId -> SessionId -> m (Either LogoutError ())
+  login :: Auth -> m (Either LoginError (CurrentUser, SessionId))
+  connect :: UserId -> SessionId -> m (Either ConnectionError User)
+  deleteAccount :: UserId -> Auth -> m (Either AccountDeletionError ())
+  logout :: UserId -> SessionId -> m (Either LogoutError ())
   forgotPassword :: Email -> m (Either ForgotPasswordError ())
-  resetPassword :: Email -> Password -> ResetToken -> m (Either ResetPasswordError ())
+  resetPassword :: ResetPasswordData -> m (Either ResetPasswordError ())
 
   -- user, current
-  getUserDetails :: CurrentUserId -> m (Either () UserDetails)
-  setUserDetails :: CurrentUserId -> UserDetails -> m (Either Text ())
-  searchUsers :: CurrentUserId -> Text -> m [User]
-  fetchPerson :: CurrentUserId -> UserId -> m (Either Text Person)
+  getUserDetails :: UserId -> m (Either () UserDetails)
+  setUserDetails :: UserId -> UserDetails -> m (Either Text ())
+  searchUsers :: UserId -> Text -> m [User]
+  fetchPerson :: UserId -> UserId -> m (Either Text Person)
 
   -- request
-  createRequest :: CurrentUserId -> UserId -> m (Either RequestError ())
-  fetchAllRequestsSent :: CurrentUserId -> m [SentRequest]
-  fetchAllRequestsReceived :: CurrentUserId -> m [ReceivedRequest]
-  setRequestAccepted :: CurrentUserId -> RequestId -> m (Either Text ())
-  setRequestDenied :: CurrentUserId -> RequestId -> m (Either Text ())
+  createRequest :: UserId -> UserId -> m (Either RequestError ())
+  fetchAllRequestsSent :: UserId -> m [SentRequest]
+  fetchAllRequestsReceived :: UserId -> m [ReceivedRequest]
+  setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
+  setRequestDenied :: UserId -> RequestId -> m (Either Text ())
 
   -- contact
-  fetchContacts :: CurrentUserId -> m [Contact]
-  fetchContactDetails :: CurrentUserId -> UserId -> m (Either Text UserDetails)
+  fetchContacts :: UserId -> m [Contact]
+  fetchContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
 
 class (Monad m) => AuthRepo m where
-  insertUser :: Auth -> CurrentUser -> m (Either RegistrationError VerificationCode)
+  insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError VerificationCode)
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
-  getUserByAuth :: Auth -> m (Maybe (CurrentUserId, CurrentUser, Bool))
-  deleteAuth :: Auth -> m (Either AccountDeletionError ())
-  updatePassword :: Email -> Password -> m (Either ResetPasswordError ())
+  getCurrentUser :: Email -> m (Maybe CurrentUser)
+  deleteAuth :: Email -> HashedPassword -> m (Either AccountDeletionError ())
+  updatePassword :: Email -> HashedPassword -> m (Either ResetPasswordError ())
+
+class (Monad m) => SaltProvider m where
+  generateSalt :: Int -> m Salt
+
+class (Monad m) => PasswordHasher m where
+  hashPassword :: Password -> Salt -> m HashedPassword
 
 class (Monad m) => EmailNotifier m where
   notifyEmailVerification :: Email -> VerificationCode -> m ()
   notifyPasswordReset :: Email -> ResetToken -> m ()
 
 class (Monad m) => SessionRepo m where
-  newSession :: CurrentUserId -> CurrentUser -> m (Maybe SessionId)
-  isSessionValid :: CurrentUserId -> SessionId -> m (Maybe CurrentUser)
-  deleteSession :: CurrentUserId -> m (Either LogoutError ())
+  newSession :: CurrentUser -> m (Maybe SessionId)
+  isSessionValid :: UserId -> SessionId -> m (Maybe User)
+  deleteSession :: UserId -> m (Either LogoutError ())
 
 class (Monad m) => ResetPasswordRepo m where
   newResetToken :: Email -> m (Either ForgotPasswordError ResetToken)
@@ -78,23 +84,23 @@ class (Monad m) => ResetPasswordRepo m where
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 class (Monad m) => UserRepo m where
-  selectUserDetails :: CurrentUserId -> m (Either () UserDetails)
-  updateUserDetails :: CurrentUserId -> UserDetails -> m (Either Text ())
-  selectUsers :: CurrentUserId -> Text -> m [User]
-  selectUser :: CurrentUserId -> UserId -> m (Either Text User)
+  selectUserDetails :: UserId -> m (Either () UserDetails)
+  updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
+  selectUsers :: UserId -> Text -> m [User]
+  selectUser :: UserId -> UserId -> m (Either Text User)
 
 class (Monad m) => RequestRepo m where
-  insertRequest :: CurrentUserId -> UserId -> m (Either RequestError ())
-  getPendingSentRequests :: CurrentUserId -> m [SentRequest]
-  getPendingReceivedRequests :: CurrentUserId -> m [ReceivedRequest]
-  updateRequestAccepted :: CurrentUserId -> RequestId -> m (Either Text ())
-  updateRequestDenied :: CurrentUserId -> RequestId -> m (Either Text ())
-  selectSentRequest :: CurrentUserId -> UserId -> m (Maybe SentRequest)
-  selectReceivedRequest :: CurrentUserId -> UserId -> m (Maybe ReceivedRequest)
+  insertRequest :: UserId -> UserId -> m (Either RequestError ())
+  getPendingSentRequests :: UserId -> m [SentRequest]
+  getPendingReceivedRequests :: UserId -> m [ReceivedRequest]
+  updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
+  updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
+  selectSentRequest :: UserId -> UserId -> m (Maybe SentRequest)
+  selectReceivedRequest :: UserId -> UserId -> m (Maybe ReceivedRequest)
 
 class (Monad m) => ContactRepo m where
-  getContacts :: CurrentUserId -> m [Contact]
-  getContactDetails :: CurrentUserId -> UserId -> m (Either Text UserDetails)
+  getContacts :: UserId -> m [Contact]
+  getContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
 
 -- Errors
 
@@ -122,8 +128,9 @@ data ConnectionError
 
 data AccountDeletionError
   = AccountDeletionErrorInvalidAccount
-  | AccountDeletionErrorUnknown
+  | AccountDeletionErrorUnknown Text
   | AccountDeletionErrorDeleteSessionError
+  | AccountDeletionErrorInvalidAuth
   deriving (Show, Eq)
 
 data LogoutError
@@ -138,6 +145,7 @@ data ForgotPasswordError
 data ResetPasswordError
   = ResetPasswordErrorInvalidToken
   | ResetPasswordErrorUnknwon
+  | ResetPasswordErrorInvalidAuth
   deriving (Show, Eq)
 
 data RequestError

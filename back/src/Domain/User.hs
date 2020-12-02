@@ -2,13 +2,14 @@ module Domain.User where
 
 import ClassyPrelude
 import Data.Aeson
-import Data.Aeson.Casing
 import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
 import Database.PostgreSQL.Simple.ToField
 import Domain.Address
 import Domain.Auth
 import Domain.PhoneNumber
+
+-- User
 
 newtype UserId = UserId Int deriving (Show, Eq, ToJSON, FromJSON, ToField, FromField)
 
@@ -27,11 +28,10 @@ instance ToJSON User where
         "last_name" .= lastName
       ]
 
-instance FromJSON User where
-  parseJSON = genericParseJSON $ aesonPrefix snakeCase
-
 instance FromRow User where
   fromRow = User <$> field <*> field <*> field
+
+-- UserDetails
 
 data UserDetails = UserDetails
   { userDetailsFirstName :: Text,
@@ -59,4 +59,31 @@ instance ToJSON UserDetails where
         "emails" .= emails,
         "phone_numbers" .= phoneNumbers,
         "addresses" .= addresses
+      ]
+
+-- CurrentUser
+
+type VerificationCode = Text
+
+data CurrentUser = CurrentUser
+  { currentUserId :: UserId,
+    currentUserFirstName :: Text,
+    currentUserLastName :: Text,
+    currentUserEmail :: Email,
+    currentUserHashedPassword :: HashedPassword,
+    currentUserSalt :: Salt,
+    currentUserVerificationCode :: VerificationCode,
+    currentUserIsEmailVerified :: Bool
+  }
+  deriving (Show, Eq, Generic)
+
+instance FromRow CurrentUser where
+  fromRow = CurrentUser <$> field <*> field <*> field <*> field <*> field <*> field <*> field <*> field
+
+instance ToJSON CurrentUser where
+  toJSON (CurrentUser uId firstName lastName _ _ _ _ _) =
+    object
+      [ "id" .= uId,
+        "first_name" .= firstName,
+        "last_name" .= lastName
       ]

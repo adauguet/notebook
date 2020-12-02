@@ -27,6 +27,16 @@ dispatch3 getter param1 param2 param3 = do
   func <- asks getter
   liftIO $ func param1 param2 param3
 
+dispatch4 :: (MonadIO m, MonadReader r m) => (r -> a -> b -> c -> d -> IO e) -> (a -> b -> c -> d -> m e)
+dispatch4 getter param1 param2 param3 param4 = do
+  func <- asks getter
+  liftIO $ func param1 param2 param3 param4
+
+dispatch5 :: (MonadIO m, MonadReader r m) => (r -> a -> b -> c -> d -> e -> IO f) -> (a -> b -> c -> d -> e -> m f)
+dispatch5 getter param1 param2 param3 param4 param5 = do
+  func <- asks getter
+  liftIO $ func param1 param2 param3 param4 param5
+
 randomAuth :: IO Auth
 randomAuth = do
   email <- stringRandomIO "[A-Za-z0-9]{16}@test\\.com"

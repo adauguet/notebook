@@ -6,7 +6,7 @@ import Database.PostgreSQL.Simple.SqlQQ
 import qualified Domain.Types as D
 import PostgreSQL.Common
 
-getContacts :: PG r m => D.CurrentUserId -> m [D.Contact]
+getContacts :: PG r m => D.UserId -> m [D.Contact]
 getContacts uId = do
   do
     withConn $ \connection ->
@@ -27,7 +27,7 @@ getContacts uId = do
         |]
         (Only uId)
 
-getContactDetails :: PG r m => D.CurrentUserId -> D.UserId -> m (Either Text D.UserDetails)
+getContactDetails :: PG r m => D.UserId -> D.UserId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do
   res <- withConn $ \connection ->
     query

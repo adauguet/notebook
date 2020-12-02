@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 2eea2ac2e9d165dce8cd272c8525b2b446639a39750bbb09a235bb785bd7ad6e
+-- hash: 550f07ef552201831abcc59bc9165a2a73d445fb08353f4fb9f4be3eec1da042
 
 name:           notebook
 version:        0.1.0.0
@@ -28,13 +28,15 @@ source-repository head
 library
   exposed-modules:
       Config
+      Crypto
+      Domain.AccountData
       Domain.Address
       Domain.Auth
       Domain.Contact
-      Domain.CurrentUser
       Domain.Person
       Domain.PhoneNumber
       Domain.Request
+      Domain.ResetPasswordData
       Domain.Service
       Domain.SessionId
       Domain.Types
@@ -77,6 +79,7 @@ library
     , clay
     , composition
     , cookie
+    , cryptonite
     , data-has
     , digestive-functors
     , digestive-functors-aeson
@@ -122,6 +125,7 @@ executable notebook-exe
     , clay
     , composition
     , cookie
+    , cryptonite
     , data-has
     , digestive-functors
     , digestive-functors-aeson
@@ -156,6 +160,7 @@ test-suite notebook-test
   main-is: Spec.hs
   other-modules:
       APISpec
+      CryptoSpec
       Domain.ServiceSpec
       Fixture
       PostgreSQL.AuthSpec
@@ -175,6 +180,7 @@ test-suite notebook-test
     , clay
     , composition
     , cookie
+    , cryptonite
     , data-has
     , digestive-functors
     , digestive-functors-aeson

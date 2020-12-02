@@ -3,6 +3,7 @@
 module PostgreSQL.AuthSpec where
 
 import ClassyPrelude
+import Data.Either
 import Database.PostgreSQL.Simple
 import qualified Domain.Types as D
 import Fixture
@@ -15,52 +16,47 @@ import Text.StringRandom
 
 spec :: Spec
 spec = beforeAll initDB $ do
-  let user = D.CurrentUser "Antoine" "DAUGUET"
+  let firstName = "Antoine"
+      lastName = "DAUGUET"
+      salt = D.Salt $ encodeUtf8 "salt"
+      hashedPassword = D.HashedPassword $ encodeUtf8 "password"
   describe "insertUser" $ do
     it "should return email taken if the email already exists" $ do
-      auth <- randomAuth
-      runTestApp (insertUser auth user >> insertUser auth user) `shouldReturn` Left D.RegistrationErrorEmailTaken
+      email <- randomEmail
+      runTestApp (insertUser email hashedPassword salt firstName lastName >> insertUser email hashedPassword salt firstName lastName) `shouldReturn` Left D.RegistrationErrorEmailTaken
 
     it "should return nothing if everything is ok" $ do
-      auth <- randomAuth
+      email <- randomEmail
       runTestApp $ do
-        val <- insertUser auth user
-        liftIO $
-          val
-            `shouldSatisfy` ( \case
-                                Right _ -> True
-                                Left _ -> False
-                            )
+        val <- insertUser email hashedPassword salt firstName lastName
+        liftIO $ val `shouldSatisfy` (\e -> isRight e)
 
   describe "setEmailVerified" $ do
     it "should validate verification code" $ do
-      auth <- randomAuth
-      let email = D.authEmail auth
+      email <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser auth user
+        Right vCode <- insertUser email hashedPassword salt firstName lastName
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Right ()
 
     it "should return already verified" $ do
-      auth <- randomAuth
-      let email = D.authEmail auth
+      email <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser auth user
+        Right vCode <- insertUser email hashedPassword salt firstName lastName
         _ <- setEmailVerified email vCode
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorEmailAlreadyVerified
 
     it "should return invalid code" $ do
       invalidCode <- stringRandomIO "[A-Za-z0-9]{20}"
-      auth <- randomAuth
-      let email = D.authEmail auth
-      runTestApp (insertUser auth user >> setEmailVerified email invalidCode) `shouldReturn` Left D.EmailVerificationErrorInvalidCode
+      email <- randomEmail
+      runTestApp (insertUser email hashedPassword salt firstName lastName >> setEmailVerified email invalidCode) `shouldReturn` Left D.EmailVerificationErrorInvalidCode
 
     it "should return invalid email" $ do
-      auth <- randomAuth
+      email <- randomEmail
       invalidEmail <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser auth user
+        Right vCode <- insertUser email hashedPassword salt firstName lastName
         val <- setEmailVerified invalidEmail vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorInvalidEmail
 

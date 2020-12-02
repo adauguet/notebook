@@ -33,7 +33,7 @@ spec = do
 
     let successFixture =
           emptyFixture
-            { _register = \_ _ -> return $ Right ()
+            { _register = \_ -> return $ Right ()
             }
     with (app successFixture) $ do
       it "should accept correct JSON" $
@@ -50,25 +50,25 @@ spec = do
           `shouldRespondWith` 200
 
 data AuthServiceFixture m = Fixture
-  { _register :: D.Auth -> D.CurrentUser -> m (Either D.RegistrationError ()),
+  { _register :: D.AccountData -> m (Either D.RegistrationError ()),
     _verifyEmail :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
-    _login :: D.Auth -> m (Either D.LoginError (D.CurrentUserId, D.CurrentUser, D.SessionId)),
-    _connect :: D.CurrentUserId -> D.SessionId -> m (Either D.ConnectionError D.CurrentUser),
-    _deleteAccount :: D.CurrentUserId -> D.Auth -> m (Either D.AccountDeletionError ()),
-    _logout :: D.CurrentUserId -> D.SessionId -> m (Either D.LogoutError ()),
+    _login :: D.Auth -> m (Either D.LoginError (D.CurrentUser, D.SessionId)),
+    _connect :: D.UserId -> D.SessionId -> m (Either D.ConnectionError D.User),
+    _deleteAccount :: D.UserId -> D.Auth -> m (Either D.AccountDeletionError ()),
+    _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
-    _resetPassword :: D.Email -> D.Password -> D.ResetToken -> m (Either D.ResetPasswordError ()),
-    _getUserDetails :: D.CurrentUserId -> m (Either () D.UserDetails),
-    _setUserDetails :: D.CurrentUserId -> D.UserDetails -> m (Either Text ()),
-    _searchUsers :: D.CurrentUserId -> Text -> m [D.User],
-    _fetchPerson :: D.CurrentUserId -> D.UserId -> m (Either Text D.Person),
-    _createRequest :: D.CurrentUserId -> D.UserId -> m (Either D.RequestError ()),
-    _fetchAllRequestsSent :: D.CurrentUserId -> m [D.SentRequest],
-    _fetchAllRequestsReceived :: D.CurrentUserId -> m [D.ReceivedRequest],
-    _setRequestAccepted :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
-    _setRequestDenied :: D.CurrentUserId -> D.RequestId -> m (Either Text ()),
-    _fetchContacts :: D.CurrentUserId -> m [D.Contact],
-    _fetchContactDetails :: D.CurrentUserId -> D.UserId -> m (Either Text D.UserDetails)
+    _resetPassword :: D.ResetPasswordData -> m (Either D.ResetPasswordError ()),
+    _getUserDetails :: D.UserId -> m (Either () D.UserDetails),
+    _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
+    _searchUsers :: D.UserId -> Text -> m [D.User],
+    _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),
+    _createRequest :: D.UserId -> D.UserId -> m (Either D.RequestError ()),
+    _fetchAllRequestsSent :: D.UserId -> m [D.SentRequest],
+    _fetchAllRequestsReceived :: D.UserId -> m [D.ReceivedRequest],
+    _setRequestAccepted :: D.UserId -> D.RequestId -> m (Either Text ()),
+    _setRequestDenied :: D.UserId -> D.RequestId -> m (Either Text ()),
+    _fetchContacts :: D.UserId -> m [D.Contact],
+    _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails)
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -107,14 +107,14 @@ app fixture = do
   API.app testConfig runner
 
 instance D.AuthService App where
-  register = dispatch2 _register
+  register = dispatch1 _register
   verifyEmail = dispatch2 _verifyEmail
   login = dispatch1 _login
   connect = dispatch2 _connect
   deleteAccount = dispatch2 _deleteAccount
   logout = dispatch2 _logout
   forgotPassword = dispatch1 _forgotPassword
-  resetPassword = dispatch3 _resetPassword
+  resetPassword = dispatch1 _resetPassword
 
   getUserDetails = dispatch1 _getUserDetails
   setUserDetails = dispatch2 _setUserDetails

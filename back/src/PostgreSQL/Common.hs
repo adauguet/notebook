@@ -1,6 +1,6 @@
 module PostgreSQL.Common where
 
-import ClassyPrelude
+import ClassyPrelude (IO, MonadIO (..), MonadReader, asks, ($))
 import Control.Exception.Safe
 import Data.Has
 import Database.PostgreSQL.Simple

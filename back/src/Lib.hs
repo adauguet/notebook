@@ -3,6 +3,7 @@ module Lib (main) where
 import ClassyPrelude hiding (Builder)
 import Config
 import Control.Exception.Safe
+import qualified Crypto as C
 import Data.Composition
 import qualified Domain.Service as D
 import Domain.Types
@@ -59,9 +60,15 @@ instance AuthService App where
 instance AuthRepo App where
   insertUser = PG.insertUser
   setEmailVerified = PG.setEmailVerified
-  getUserByAuth = PG.getUserByAuth
+  getCurrentUser = PG.getCurrentUser
   deleteAuth = PG.deleteAuth
   updatePassword = PG.updatePassword
+
+instance SaltProvider App where
+  generateSalt = C.generateSalt
+
+instance PasswordHasher App where
+  hashPassword = C.hashPassword
 
 instance EmailNotifier App where
   notifyEmailVerification = SG.send .: SG.verificationEmail
