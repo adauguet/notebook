@@ -15,13 +15,13 @@ create = do
   result <- lift $ D.register accountData
   case result of
     Left (D.RegistrationErrorUnknown e) -> do
-      lift $ $(logTM) WarningS $ "Error unknown" <> ls (show e)
+      lift $ logLocM WarningS $ "Error unknown" <> ls (show e)
       status' status500
     Left D.RegistrationErrorEmailTaken -> do
-      lift $ $(logTM) InfoS "Email taken"
+      lift $ logLocM InfoS "Email taken"
       status' status403
     Left (D.RegistrationErrorSqlError err) -> do
-      lift $ $(logTM) WarningS $ "Coult not register user: " <> ls err
+      lift $ logLocM WarningS $ "Coult not register user: " <> ls err
       status' status500
     Right _ -> do
       status' status200
@@ -40,16 +40,16 @@ delete conf = do
 
   case result of
     Left D.AccountDeletionErrorInvalidAuth -> do
-      lift $ $(logTM) WarningS "Auth is invalid"
+      lift $ logLocM WarningS "Auth is invalid"
       status' status400
     Left D.AccountDeletionErrorInvalidAccount -> do
-      lift $ $(logTM) WarningS "Account is invalid"
+      lift $ logLocM WarningS "Account is invalid"
       status' status400
     Left (D.AccountDeletionErrorUnknown err) -> do
-      lift $ $(logTM) WarningS $ "Error unknown: " ++ ls err
+      lift $ logLocM WarningS $ "Error unknown: " ++ ls err
       status' status500
     Left D.AccountDeletionErrorDeleteSessionError -> do
-      lift $ $(logTM) WarningS "Delete session error"
+      lift $ logLocM WarningS "Delete session error"
       status' status500
     Right () ->
       status' status200
@@ -69,7 +69,7 @@ verifyEmail = do
               ("Email already verified", status400)
             D.EmailVerificationErrorUnknown t ->
               ("Error unknown" <> t, status500)
-      lift $ $(logTM) WarningS $ ls msg
+      lift $ logLocM WarningS $ ls msg
       status' code
     Right () ->
       status' status200

@@ -20,7 +20,7 @@ fetch = do
   res <- lift $ fetchContactDetails cUserId (UserId uId)
   case res of
     Left err -> do
-      lift $ $(logTM) WarningS $ ls err
+      lift $ logLocM WarningS $ ls err
       status' status500
     Right details ->
       json details

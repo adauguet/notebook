@@ -18,7 +18,6 @@ default-extensions:
 - ConstraintKinds
 - FlexibleContexts
 - QuasiQuotes
-- TemplateHaskell
 - ScopedTypeVariables
 
 ghc-options:

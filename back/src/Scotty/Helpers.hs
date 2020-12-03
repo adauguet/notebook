@@ -20,7 +20,7 @@ parseEmail = do
   emailStr <- rescueTo400 $ param "email"
   case D.mkEmail emailStr of
     Left msg -> do
-      lift $ $(logTM) WarningS $ "Could not parse email: " <> ls msg
+      lift $ logLocM WarningS $ "Could not parse email: " <> ls msg
       status' status400
     Right email ->
       return email
@@ -34,7 +34,7 @@ rescueTo400 action =
   rescue
     action
     ( \e -> do
-        lift $ $(logTM) WarningS $ ls $ showError e
+        lift $ logLocM WarningS $ ls $ showError e
         status' status400
     )
 
@@ -69,7 +69,7 @@ getCookie' key = do
     Just val ->
       return val
     Nothing -> do
-      lift $ $(logTM) InfoS $ "Could not get cookie " <> ls key
+      lift $ logLocM InfoS $ "Could not get cookie " <> ls key
       status' status400
 
 getCookieParse :: (MonadIO m, KatipContext m) => Text -> (Text -> Either Text a) -> ActionT LText m a
@@ -79,7 +79,7 @@ getCookieParse key parse = do
     Right a ->
       return a
     Left e -> do
-      lift $ $(logTM) InfoS $ "Could not parse cookie " <> ls key <> ": " <> ls e
+      lift $ logLocM InfoS $ "Could not parse cookie " <> ls key <> ": " <> ls e
       status' status400
 
 expireCookie :: (Monad m, ScottyError e) => Text -> Text -> Bool -> ActionT e m ()

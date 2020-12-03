@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 550f07ef552201831abcc59bc9165a2a73d445fb08353f4fb9f4be3eec1da042
+-- hash: 1c37f2563ba6973b40ece1764685d028047f63851df994aa43d1d5685ff098f7
 
 name:           notebook
 version:        0.1.0.0
@@ -68,7 +68,7 @@ library
       Paths_notebook
   hs-source-dirs:
       src
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
@@ -114,7 +114,7 @@ executable notebook-exe
       Paths_notebook
   hs-source-dirs:
       app
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -160,7 +160,6 @@ test-suite notebook-test
   main-is: Spec.hs
   other-modules:
       APISpec
-      CryptoSpec
       Domain.ServiceSpec
       Fixture
       PostgreSQL.AuthSpec
@@ -169,7 +168,7 @@ test-suite notebook-test
       Paths_notebook
   hs-source-dirs:
       test
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes TemplateHaskell ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson

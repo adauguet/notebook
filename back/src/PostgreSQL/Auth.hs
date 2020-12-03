@@ -48,7 +48,7 @@ setEmailVerified email vCode = do
   result <- withConn $ \c -> try $ query c q_select (Only rawEmail)
   case result of
     Left (e :: SomeException) -> do
-      $(logTM) WarningS $ "could not execute select: " <> ls (show e)
+      logLocM WarningS $ "could not execute select: " <> ls (show e)
       return $ Left $ D.EmailVerificationErrorUnknown $ pack (show e)
     Right [(_, True)] ->
       return $ Left D.EmailVerificationErrorEmailAlreadyVerified
@@ -60,7 +60,7 @@ setEmailVerified email vCode = do
           res2 <- withConn $ \connection -> try $ execute connection q (rawEmail, vCode)
           case res2 of
             Left (e :: SomeException) -> do
-              $(logTM) WarningS $ "could not execute update: " <> ls (show e)
+              logLocM WarningS $ "could not execute update: " <> ls (show e)
               return $ Left $ D.EmailVerificationErrorUnknown $ pack $ show e
             Right 1 ->
               return $ Right ()
@@ -74,12 +74,12 @@ getCurrentUser email = do
   result <- withConn $ \c -> try $ query c q (Only email)
   case result of
     Left (e :: SomeException) -> do
-      $(logTM) WarningS $ "Could not execute select: " <> ls (show e)
+      logLocM WarningS $ "Could not execute select: " <> ls (show e)
       return Nothing
     Right [user] ->
       return $ Just user
     _ -> do
-      $(logTM) WarningS $ ls (show result)
+      logLocM WarningS $ ls (show result)
       return Nothing
   where
     q =
@@ -101,7 +101,7 @@ deleteAuth email hashedPassword = do
   result <- withConn $ \c -> try $ execute c q (email, hashedPassword)
   case result of
     Left (e :: SomeException) -> do
-      $(logTM) WarningS $ "Could not execute delete: " <> ls (show e)
+      logLocM WarningS $ "Could not execute delete: " <> ls (show e)
       return $ Left $ D.AccountDeletionErrorUnknown (tshow e)
     Right 1 ->
       return $ Right ()
@@ -116,7 +116,7 @@ updatePassword email hashedPassword = do
   result <- withConn $ \c -> try $ execute c q (hashedPassword, email)
   case result of
     Left (e :: SomeException) -> do
-      $(logTM) WarningS $ "could not execute update: " <> ls (show e)
+      logLocM WarningS $ "could not execute update: " <> ls (show e)
       return $ Left D.ResetPasswordErrorUnknwon
     Right 1 ->
       return $ Right ()

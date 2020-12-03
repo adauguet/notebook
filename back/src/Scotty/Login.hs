@@ -14,10 +14,10 @@ login conf = do
   res <- lift $ D.login auth
   case res of
     Left D.LoginErrorInvalidAuth -> do
-      lift $ $(logTM) InfoS "Could not login: invalid auth"
+      lift $ logLocM InfoS "Could not login: invalid auth"
       status' status400
     Left D.LoginErrorEmailNotVerified -> do
-      lift $ $(logTM) InfoS "Could not login: email not verified"
+      lift $ logLocM InfoS "Could not login: email not verified"
       status' status403
     Right (currentUser, D.SessionId sessionId) -> do
       let secure = configSecure conf
@@ -32,7 +32,7 @@ connect = do
   res <- lift $ D.connect userId sessionId
   case res of
     Left D.ConnectionErrorInvalidSessionId -> do
-      lift $ $(logTM) InfoS "Could not connect: invalid session ID"
+      lift $ logLocM InfoS "Could not connect: invalid session ID"
       status' status401
     Right user -> do
       status status200
@@ -47,10 +47,10 @@ logout conf = do
   expireCookie "session_id" sId secure
   case res of
     Left D.LogoutErrorInvalidSession -> do
-      lift $ $(logTM) InfoS "Could not logout: invalid session"
+      lift $ logLocM InfoS "Could not logout: invalid session"
       status' status401
     Left D.LogoutErrorUnknown -> do
-      lift $ $(logTM) WarningS "Could not logout: error unknown"
+      lift $ logLocM WarningS "Could not logout: error unknown"
       status' status500
     Right _ ->
       status' status200
@@ -61,7 +61,7 @@ forgot = do
   res <- lift $ D.forgotPassword email
   case res of
     Left D.ForgotPasswordErrorCouldNotCreateResetToken -> do
-      lift $ $(logTM) WarningS "Could not create reset token"
+      lift $ logLocM WarningS "Could not create reset token"
       status' status500
     Right _ ->
       status' status200

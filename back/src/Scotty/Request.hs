@@ -16,7 +16,7 @@ create = do
     Right _ ->
       status' status200
     Left e -> do
-      lift $ $(logTM) WarningS $ ls $ "Could not create request: " <> show e
+      lift $ logLocM WarningS $ ls $ "Could not create request: " <> show e
       status' status500
 
 fetchSent :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
@@ -40,7 +40,7 @@ accept = do
     Right _ ->
       status' status200
     Left e -> do
-      lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
+      lift $ logLocM WarningS $ ls $ "Could not accept request: " <> show e
       status' status500
 
 ignore :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
@@ -52,5 +52,5 @@ ignore = do
     Right _ ->
       status' status200
     Left e -> do
-      lift $ $(logTM) WarningS $ ls $ "Could not accept request: " <> show e
+      lift $ logLocM WarningS $ ls $ "Could not accept request: " <> show e
       status' status500

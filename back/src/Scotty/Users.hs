@@ -22,7 +22,7 @@ fetch = do
   res <- lift $ D.fetchPerson currentUserId (D.UserId userId)
   case res of
     Left err -> do
-      lift $ $(logTM) WarningS $ ls err
+      lift $ logLocM WarningS $ ls err
       status' status500
     Right person -> do
       status status200

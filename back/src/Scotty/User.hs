@@ -13,7 +13,7 @@ getUserDetails = do
   res <- lift $ D.getUserDetails userId
   case res of
     Left _ -> do
-      lift $ $(logTM) InfoS "Could not get user"
+      lift $ logLocM InfoS "Could not get user"
       status' status404
     Right user -> do
       status status200
@@ -26,6 +26,6 @@ putUserDetails = do
   res <- lift $ D.setUserDetails userId details
   case res of
     Left err ->
-      lift $ $(logTM) WarningS $ "Could not update user: " <> ls err
+      lift $ logLocM WarningS $ "Could not update user: " <> ls err
     Right _ ->
       status' status200
