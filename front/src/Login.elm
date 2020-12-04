@@ -32,7 +32,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import Route
 import Session exposing (Session(..))
-import Tokens exposing (LoginTokens)
+import Tokens exposing (LoginErrorTokens, LoginTokens)
 import UI
 import UI.Color
 import UI.Color.Tailwind as Color
@@ -53,10 +53,28 @@ type State
 
 
 type LoginError
-    = AuthError Auth.Error
+    = AuthErrors (List Auth.Error)
     | InvalidAuth
     | EmailNotVerified
-    | Other Http.Error
+    | Network Http.Error
+
+
+errorDescription : LoginErrorTokens -> LoginError -> String
+errorDescription tokens error =
+    case error of
+        AuthErrors errors ->
+            errors
+                |> List.map (Auth.errorDescription tokens.authErrorTokens)
+                |> String.join "\n"
+
+        InvalidAuth ->
+            tokens.errorInvalidEmailOrPassword
+
+        EmailNotVerified ->
+            tokens.errorEmailNotVerified
+
+        Network _ ->
+            tokens.errorUnknown
 
 
 makeError : Http.Error -> LoginError
@@ -68,8 +86,8 @@ makeError error =
         Http.BadStatus 403 ->
             EmailNotVerified
 
-        _ ->
-            Other error
+        e ->
+            Network e
 
 
 init : Key -> Host -> Model
@@ -107,8 +125,8 @@ update msg model session =
                 Ok auth ->
                     ( { model | state = Default }, session, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
 
-                Err error ->
-                    ( { model | state = Error <| AuthError error }, session, Cmd.none )
+                Err errors ->
+                    ( { model | state = Error <| AuthErrors errors }, session, Cmd.none )
 
         DidLogin (Ok user) ->
             ( model, In user, Route.pushHome model.key Route.Contacts )
@@ -134,17 +152,8 @@ view tokens model =
             Default ->
                 none
 
-            Error InvalidAuth ->
-                paragraph [ Font.color Color.red600 ] [ text tokens.errorInvalidEmailOrPassword ]
-
-            Error EmailNotVerified ->
-                paragraph [ Font.color Color.red600 ] [ text tokens.errorEmailNotVerified ]
-
-            Error (AuthError error) ->
-                paragraph [ Font.color Color.red600 ] [ text <| tokens.authErrorDescription error ]
-
-            Error (Other _) ->
-                paragraph [ Font.color Color.red600 ] [ text tokens.errorUnknown ]
+            Error error ->
+                paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
         , Input.email []
             { onChange = DidInputEmail
             , text = model.email

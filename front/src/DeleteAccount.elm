@@ -22,7 +22,7 @@ import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Route
-import Tokens exposing (DeleteAccountTokens)
+import Tokens exposing (AuthErrorTokens, DeleteAccountTokens)
 import UI
 import UI.Color.Tailwind as Color
 
@@ -38,7 +38,14 @@ type alias Model =
 
 type State
     = Default
-    | Error Auth.Error
+    | Error (List Auth.Error)
+
+
+errorDescription : AuthErrorTokens -> List Auth.Error -> String
+errorDescription tokens list =
+    list
+        |> List.map (Auth.errorDescription tokens)
+        |> String.join "\n"
 
 
 init : Key -> Host -> Model
@@ -72,8 +79,8 @@ update msg model =
                 Ok auth ->
                     ( model, Api.deleteAccount model.host auth DidDeleteAccount )
 
-                Err error ->
-                    ( { model | state = Error error }, Cmd.none )
+                Err errors ->
+                    ( { model | state = Error errors }, Cmd.none )
 
         DidDeleteAccount (Ok _) ->
             ( model, Route.pushHome model.key Route.Contacts )
@@ -98,8 +105,8 @@ view tokens parentMsg clickedCancel model =
             Default ->
                 none
 
-            Error error ->
-                paragraph [ Font.color Color.red600 ] [ text <| tokens.authErrorDescription error ]
+            Error errors ->
+                paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.authErrorTokens errors ]
         , Input.email []
             { onChange = DidInputEmail >> parentMsg
             , text = model.email

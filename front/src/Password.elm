@@ -2,6 +2,7 @@ module Password exposing
     ( Error(..)
     , Password
     , encode
+    , errorDescription
     , make
     )
 
@@ -12,6 +13,7 @@ import HmacSha1
 import HmacSha1.Key as Key
 import Json.Encode as E exposing (Value)
 import PBKDF2 exposing (pbkdf2)
+import Tokens exposing (PasswordErrorTokens)
 
 
 hmacSha1 : Bytes -> Bytes -> Bytes
@@ -45,7 +47,16 @@ make email password =
 type Error
     = PasswordIsLessThan Int
     | PasswordHashingError PBKDF2.Error
-    | PasswordsDoNotMatch
+
+
+errorDescription : PasswordErrorTokens -> Error -> String
+errorDescription tokens error =
+    case error of
+        PasswordIsLessThan int ->
+            tokens.passwordMustBeAtLeast int
+
+        PasswordHashingError _ ->
+            tokens.hashingError
 
 
 type Password

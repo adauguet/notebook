@@ -51,7 +51,13 @@ type alias Model =
     , emails : NonEmpty String
     , phoneNumbers : NonEmpty String
     , addresses : NonEmpty Address
+    , state : State
     }
+
+
+type State
+    = Default
+    | Error (List UserDetails.Error)
 
 
 init : Key -> Host -> ( Model, Cmd Msg )
@@ -63,6 +69,7 @@ init key host =
       , emails = NonEmpty.fromElement ""
       , phoneNumbers = NonEmpty.fromElement ""
       , addresses = NonEmpty.fromElement Address.blank
+      , state = Default
       }
     , Api.getCurrentUserDetails host GotUserDetails
     )
@@ -144,8 +151,8 @@ update msg model =
                 Ok details ->
                     ( model, Api.putCurrentUserDetails model.host details DidUpdateUserDetails )
 
-                Err _ ->
-                    ( model, Cmd.none )
+                Err errors ->
+                    ( { model | state = Error errors }, Cmd.none )
 
         DidUpdateUserDetails (Ok _) ->
             ( model, Route.pushHome model.key Route.Profile )

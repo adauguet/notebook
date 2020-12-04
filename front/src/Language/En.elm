@@ -1,26 +1,31 @@
 module Language.En exposing
-    ( formatTimeInterval
-    , monthToString
+    ( monthToString
     , tokens
     , weekdayToString
     )
 
 import Auth exposing (Error(..))
 import Password exposing (Error(..))
-import Time exposing (Month(..), Weekday(..))
+import Time exposing (Month(..), Posix, Weekday(..))
 import Tokens
     exposing
-        ( ContactDetailsTokens
+        ( AccountDataErrorTokens
+        , AuthErrorTokens
+        , ContactDetailsTokens
         , ContactsTokens
         , CreateAccountErrorDescriptionTokens
         , CreateAccountTokens
         , DeleteAccountTokens
         , EditProfileTokens
+        , EmailErrorTokens
         , EmailVerificationTokens
+        , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
         , HomeTokens
         , LandingTokens
+        , LoginErrorTokens
         , LoginTokens
+        , PasswordErrorTokens
         , PersonDetailsTokens
         , ProfileTokens
         , ReceivedRequestViewTokens
@@ -97,45 +102,6 @@ monthToString month =
             "December"
 
 
-formatTimeInterval : Int -> Int -> Int -> Int -> Int -> Int -> String
-formatTimeInterval seconds minutes hours days months years =
-    if seconds < 30 then
-        "just now"
-
-    else if minutes < 1 then
-        String.fromInt seconds ++ " seconds ago"
-
-    else if minutes < 2 then
-        "a minute ago"
-
-    else if hours < 1 then
-        String.fromInt minutes ++ " minutes ago"
-
-    else if hours < 2 then
-        "an hour ago"
-
-    else if hours < 24 then
-        String.fromInt hours ++ " hours ago"
-
-    else if days < 2 then
-        "yesterday"
-
-    else if days < 30 then
-        String.fromInt days ++ " days ago"
-
-    else if months < 2 then
-        "last month"
-
-    else if days < 365 then
-        String.fromInt months ++ " months ago"
-
-    else if years < 2 then
-        "last year"
-
-    else
-        String.fromInt years ++ " years ago"
-
-
 tokens : Tokens
 tokens =
     { landingTokens = landingTokens
@@ -149,20 +115,18 @@ tokens =
     }
 
 
-authErrorDescription : Auth.Error -> String
-authErrorDescription error =
-    case error of
-        InvalidEmail ->
-            "Email is invalid."
+passwordErrorTokens : PasswordErrorTokens
+passwordErrorTokens =
+    { passwordMustBeAtLeast = \length -> "Password must be at least " ++ String.fromInt length ++ " characters long."
+    , hashingError = "An error occured."
+    }
 
-        PasswordError (PasswordIsLessThan length) ->
-            "Password must be at least " ++ String.fromInt length ++ " characters long."
 
-        PasswordError (PasswordHashingError _) ->
-            "An error occured."
-
-        PasswordError PasswordsDoNotMatch ->
-            "Passwords do not match."
+authErrorTokens : AuthErrorTokens
+authErrorTokens =
+    { emailErrorTokens = emailErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
+    }
 
 
 createAccountErrorDescriptionTokens : CreateAccountErrorDescriptionTokens
@@ -170,8 +134,8 @@ createAccountErrorDescriptionTokens =
     { userAlreadyExists = "User already exists."
     , badRequest = "Bad request."
     , other = \_ -> "Unknown error."
-    , authIsInvalid = \e -> authErrorDescription e
-    , accountDataIsInvalid = \errors -> String.join "\n" errors
+    , authErrorTokens = authErrorTokens
+    , accountDataErrorTokens = accountDataErrorTokens
     }
 
 
@@ -219,10 +183,16 @@ loginTokens =
     , email = "Email"
     , password = "Password"
     , forgotPassword = "Forgot password?"
-    , errorInvalidEmailOrPassword = "Error: invalid email or password."
+    , errors = loginErrorTokens
+    }
+
+
+loginErrorTokens : LoginErrorTokens
+loginErrorTokens =
+    { errorInvalidEmailOrPassword = "Error: invalid email or password."
     , errorEmailNotVerified = "Error: this email is not verified yet."
     , errorUnknown = "An unknown error occurred."
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
 
 
@@ -275,7 +245,6 @@ createAccountTokens =
     , creatingYourAccount = "Creating your account..."
     , weSentYouAConfirmationEmail = "We sent you a confirmation email."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
-    , authErrorDescription = authErrorDescription
     , errorDescription = createAccountErrorDescriptionTokens
     }
 
@@ -288,7 +257,7 @@ resetPasswordTokens =
     , resetPassword = "Reset password"
     , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
     , logIn = "Log in"
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
 
 
@@ -314,8 +283,16 @@ forgotPasswordTokens =
     , email = "Email"
     , resetPassword = "Reset password"
     , resettingYourPassword = "Your password is being reset ..."
-    , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox =
+    , emailSent =
         "An email has been sent to reset your password. Please check your inbox."
+    , errors = forgotPasswordErrorTokens
+    }
+
+
+forgotPasswordErrorTokens : ForgotPasswordErrorTokens
+forgotPasswordErrorTokens =
+    { email = emailErrorTokens
+    , network = "Network error."
     }
 
 
@@ -332,6 +309,7 @@ sentRequestsTokens =
     { name = "Name"
     , requestDate = "Request date"
     , noSentRequests = "No sent requests."
+    , formatTimeInterval = formatTimeInterval
     }
 
 
@@ -345,6 +323,7 @@ receivedRequestsTokens =
     , accepted = "Accepted"
     , response = "Response"
     , noReceivedRequests = "No received requests."
+    , formatTimeInterval = formatTimeInterval
     }
 
 
@@ -363,5 +342,81 @@ deleteAccountTokens =
     , email = "Email"
     , password = "Password"
     , deleteMyAccount = "Delete my account"
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
+
+
+accountDataErrorTokens : AccountDataErrorTokens
+accountDataErrorTokens =
+    { firstNameIsEmpty = "First name must not be empty."
+    , lastNameIsEmpty = "Last name must not be empty."
+    , emailErrorTokens = emailErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
+    , passwordsDoNotMatch = "Passwords do not match."
+    }
+
+
+emailErrorTokens : EmailErrorTokens
+emailErrorTokens =
+    "Invalid email."
+
+
+formatTimeInterval : Posix -> Posix -> String
+formatTimeInterval from to =
+    let
+        millis =
+            abs <| Time.posixToMillis from - Time.posixToMillis to
+
+        seconds =
+            millis // 1000
+
+        minutes =
+            seconds // 60
+
+        hours =
+            minutes // 60
+
+        days =
+            hours // 24
+
+        months =
+            days // 30
+
+        years =
+            days // 365
+    in
+    if seconds < 30 then
+        "just now"
+
+    else if minutes < 1 then
+        String.fromInt seconds ++ " seconds ago"
+
+    else if minutes < 2 then
+        "a minute ago"
+
+    else if hours < 1 then
+        String.fromInt minutes ++ " minutes ago"
+
+    else if hours < 2 then
+        "an hour ago"
+
+    else if hours < 24 then
+        String.fromInt hours ++ " hours ago"
+
+    else if days < 2 then
+        "yesterday"
+
+    else if days < 30 then
+        String.fromInt days ++ " days ago"
+
+    else if months < 2 then
+        "last month"
+
+    else if days < 365 then
+        String.fromInt months ++ " months ago"
+
+    else if years < 2 then
+        "last year"
+
+    else
+        String.fromInt years ++ " years ago"

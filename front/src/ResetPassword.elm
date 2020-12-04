@@ -79,7 +79,7 @@ update msg model =
 
         ClickedReset ->
             if model.password /= model.confirmPassword then
-                ( { model | state = Form <| AuthError <| Auth.PasswordError Password.PasswordsDoNotMatch }, Cmd.none )
+                ( { model | state = Form <| Error "PasswordsDoNotMatch" }, Cmd.none )
 
             else
                 case Password.make (Email.raw model.email) model.password of
@@ -113,7 +113,7 @@ view tokens model =
                         paragraph [ Font.color Color.red600 ] [ text errorMessage ]
 
                     AuthError error ->
-                        paragraph [ Font.color Color.red600 ] [ text <| tokens.authErrorDescription error ]
+                        paragraph [ Font.color Color.red600 ] [ text <| Auth.errorDescription tokens.authErrorTokens error ]
                 , Input.newPassword []
                     { onChange = DidInputPassword
                     , text = model.password

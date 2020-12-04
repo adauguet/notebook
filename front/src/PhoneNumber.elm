@@ -1,4 +1,4 @@
-module PhoneNumber exposing (PhoneNumber, decoder, make, raw, toValue)
+module PhoneNumber exposing (Error(..), PhoneNumber, decoder, make, raw, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
@@ -13,10 +13,14 @@ raw (PhoneNumber phoneNumber) =
     phoneNumber
 
 
-make : String -> Result String PhoneNumber
+type Error
+    = IsEmpty
+
+
+make : String -> Result Error PhoneNumber
 make string =
     if String.isEmpty string then
-        Err "Phone number is empty"
+        Err IsEmpty
 
     else
         Ok <| PhoneNumber string

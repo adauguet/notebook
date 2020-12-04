@@ -1,13 +1,15 @@
-module UserDetails exposing (UserDetails, decoder, isEmpty, make, toValue)
+module UserDetails exposing (Error, UserDetails, decoder, isEmpty, make, toValue)
 
 import Address exposing (Address)
 import Email exposing (Email)
 import FirstName exposing (FirstName)
-import Json.Decode as D exposing (Decoder)
+import Json.Decode as D exposing (Decoder, list)
 import Json.Decode.Pipeline as DP
 import Json.Encode as E exposing (Value)
 import LastName exposing (LastName)
 import PhoneNumber exposing (PhoneNumber)
+import Result.Extra as Result
+import Validate exposing (with, withError)
 
 
 type alias FirstName =
@@ -27,21 +29,35 @@ type alias UserDetails =
     }
 
 
-make : String -> String -> List String -> List String -> List Address -> Result String UserDetails
+type Error
+    = Email Email.Error
+    | PhoneNumber PhoneNumber.Error
+
+
+make : String -> String -> List String -> List String -> List Address -> Result (List Error) UserDetails
 make firstName lastName emailStrings phoneNumberStrings addresses =
-    let
-        filteredEmails =
-            List.filter (String.isEmpty >> not) emailStrings
+    Ok UserDetails
+        |> with (Ok firstName)
+        |> with (Ok lastName)
+        |> withError Email (emails_ emailStrings)
+        |> withError PhoneNumber (phoneNumbers_ phoneNumberStrings)
+        |> with (Ok addresses)
 
-        filteredPhoneNumbers =
-            List.filter (String.isEmpty >> not) phoneNumberStrings
-    in
-    case ( partition (List.map Email.make filteredEmails), partition (List.map PhoneNumber.make filteredPhoneNumbers) ) of
-        ( ( emails, [] ), ( phoneNumbers, [] ) ) ->
-            Ok <| UserDetails firstName lastName emails phoneNumbers addresses
 
-        ( ( _, errors1 ), ( _, errors2 ) ) ->
-            Err <| "Could not make UserDetails: " ++ String.join ", " (errors1 ++ errors2)
+emails_ : List String -> Result Email.Error (List Email)
+emails_ list =
+    list
+        |> List.filter (String.isEmpty >> not)
+        |> List.map Email.make
+        |> Result.combine
+
+
+phoneNumbers_ : List String -> Result PhoneNumber.Error (List PhoneNumber)
+phoneNumbers_ list =
+    list
+        |> List.filter (String.isEmpty >> not)
+        |> List.map PhoneNumber.make
+        |> Result.combine
 
 
 isEmpty : UserDetails -> Bool
@@ -70,22 +86,3 @@ toValue details =
         , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
         , ( "addresses", E.list Address.toValue details.addresses )
         ]
-
-
-
--- helpers
-
-
-partition : List (Result e a) -> ( List a, List e )
-partition rs =
-    List.foldr
-        (\r ( succ, err ) ->
-            case r of
-                Ok v ->
-                    ( v :: succ, err )
-
-                Err v ->
-                    ( succ, v :: err )
-        )
-        ( [], [] )
-        rs

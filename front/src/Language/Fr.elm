@@ -7,20 +7,26 @@ module Language.Fr exposing
 
 import Auth exposing (Error(..))
 import Password exposing (Error(..))
-import Time exposing (Month(..), Weekday(..))
+import Time exposing (Month(..), Posix, Weekday(..))
 import Tokens
     exposing
-        ( ContactDetailsTokens
+        ( AccountDataErrorTokens
+        , AuthErrorTokens
+        , ContactDetailsTokens
         , ContactsTokens
         , CreateAccountErrorDescriptionTokens
         , CreateAccountTokens
         , DeleteAccountTokens
         , EditProfileTokens
+        , EmailErrorTokens
         , EmailVerificationTokens
+        , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
         , HomeTokens
         , LandingTokens
+        , LoginErrorTokens
         , LoginTokens
+        , PasswordErrorTokens
         , PersonDetailsTokens
         , ProfileTokens
         , ReceivedRequestViewTokens
@@ -97,45 +103,6 @@ monthToString month =
             "Décembre"
 
 
-formatTimeInterval : Int -> Int -> Int -> Int -> Int -> Int -> String
-formatTimeInterval seconds minutes hours days months years =
-    if seconds < 30 then
-        "à l'instant"
-
-    else if minutes < 1 then
-        "il y a " ++ String.fromInt seconds ++ " secondes"
-
-    else if minutes < 2 then
-        "il y a une minute"
-
-    else if hours < 1 then
-        "il y a " ++ String.fromInt minutes ++ " minutes"
-
-    else if hours < 2 then
-        "il y a une heure"
-
-    else if hours < 24 then
-        "il y a " ++ String.fromInt hours ++ " heures"
-
-    else if days < 2 then
-        "hier"
-
-    else if days < 30 then
-        "il y a " ++ String.fromInt days ++ " jours"
-
-    else if months < 2 then
-        "le mois dernier"
-
-    else if days < 365 then
-        "il y a " ++ String.fromInt months ++ " mois"
-
-    else if years < 2 then
-        "l'année dernière"
-
-    else
-        "il y a " ++ String.fromInt years ++ " ans"
-
-
 tokens : Tokens
 tokens =
     { landingTokens = landingTokens
@@ -147,22 +114,6 @@ tokens =
     , resetPasswordTokens = resetPasswordTokens
     , titlesTokens = titlesTokens
     }
-
-
-authErrorDescription : Auth.Error -> String
-authErrorDescription error =
-    case error of
-        InvalidEmail ->
-            "Email invalide."
-
-        PasswordError PasswordsDoNotMatch ->
-            "Les mots de passe doivent être identiques."
-
-        PasswordError (PasswordIsLessThan length) ->
-            "Le mot de passe doit faire au moins " ++ String.fromInt length ++ " caractères."
-
-        PasswordError (PasswordHashingError _) ->
-            "Une erreur est survenue."
 
 
 landingTokens : LandingTokens
@@ -179,10 +130,16 @@ loginTokens =
     , email = "Email"
     , password = "Mot de passe"
     , forgotPassword = "Mot de passe oublié ?"
-    , errorInvalidEmailOrPassword = "Erreur : email ou mot de passe invalide."
+    , errors = loginErrorTokens
+    }
+
+
+loginErrorTokens : LoginErrorTokens
+loginErrorTokens =
+    { errorInvalidEmailOrPassword = "Erreur : email ou mot de passe invalide."
     , errorEmailNotVerified = "Erreur : cet email n'est pas encore vérifié."
     , errorUnknown = "Erreur inconnue."
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
 
 
@@ -208,6 +165,7 @@ sentRequestsTokens =
     { name = "Nom"
     , requestDate = "Requête envoyée"
     , noSentRequests = "Aucune invitation envoyée."
+    , formatTimeInterval = formatTimeInterval
     }
 
 
@@ -221,6 +179,7 @@ receivedRequestsTokens =
     , accepted = "Acceptée"
     , response = "Réponse"
     , noReceivedRequests = "Aucune invitation reçue."
+    , formatTimeInterval = formatTimeInterval
     }
 
 
@@ -239,7 +198,7 @@ deleteAccountTokens =
     , email = "Email"
     , password = "Mot de passe"
     , deleteMyAccount = "Supprimer mon compte"
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
 
 
@@ -292,7 +251,6 @@ createAccountTokens =
     , creatingYourAccount = "Création de votre compte..."
     , weSentYouAConfirmationEmail = "Nous vous avons envoyé un email de confirmation."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de vérifier votre boîte mail et de confirmer votre email."
-    , authErrorDescription = authErrorDescription
     , errorDescription = createAccountErrorDescriptionTokens
     }
 
@@ -310,8 +268,16 @@ forgotPasswordTokens =
     , email = "Email"
     , resetPassword = "Réinitialiser"
     , resettingYourPassword = "Réinitialisation de votre mot de passe ..."
-    , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox =
+    , emailSent =
         "Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de vérifier votre boîte mail."
+    , errors = forgotPasswordErrorTokens
+    }
+
+
+forgotPasswordErrorTokens : ForgotPasswordErrorTokens
+forgotPasswordErrorTokens =
+    { email = emailErrorTokens
+    , network = "Erreur."
     }
 
 
@@ -323,7 +289,7 @@ resetPasswordTokens =
     , resetPassword = "Réinitialiser mon mot de passe"
     , yourPasswordHasBeenSuccessfullyReset = "Votre mot de passe a été changé avec succès."
     , logIn = "Se connecter"
-    , authErrorDescription = authErrorDescription
+    , authErrorTokens = authErrorTokens
     }
 
 
@@ -362,6 +328,96 @@ createAccountErrorDescriptionTokens =
     { userAlreadyExists = "Cet email est déjà utilisé."
     , badRequest = "Erreur dans la requête."
     , other = \_ -> "Erreur inconnue."
-    , authIsInvalid = \e -> authErrorDescription e
-    , accountDataIsInvalid = \errors -> String.join "\n" errors
+    , authErrorTokens = authErrorTokens
+    , accountDataErrorTokens = accountDataErrorTokens
     }
+
+
+passwordErrorTokens : PasswordErrorTokens
+passwordErrorTokens =
+    { passwordMustBeAtLeast = \length -> "Le mot de passe doit faire au moins " ++ String.fromInt length ++ " caractères."
+    , hashingError = "Une erreur est survenue."
+    }
+
+
+authErrorTokens : AuthErrorTokens
+authErrorTokens =
+    { emailErrorTokens = emailErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
+    }
+
+
+accountDataErrorTokens : AccountDataErrorTokens
+accountDataErrorTokens =
+    { firstNameIsEmpty = "Le prénom ne doit pas être vide."
+    , lastNameIsEmpty = "Le nom ne doit pas être vide."
+    , emailErrorTokens = emailErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
+    , passwordsDoNotMatch = "Les mots de passe ne correspondent pas."
+    }
+
+
+emailErrorTokens : EmailErrorTokens
+emailErrorTokens =
+    "Email invalide."
+
+
+formatTimeInterval : Posix -> Posix -> String
+formatTimeInterval from to =
+    let
+        millis =
+            abs <| Time.posixToMillis from - Time.posixToMillis to
+
+        seconds =
+            millis // 1000
+
+        minutes =
+            seconds // 60
+
+        hours =
+            minutes // 60
+
+        days =
+            hours // 24
+
+        months =
+            days // 30
+
+        years =
+            days // 365
+    in
+    if seconds < 30 then
+        "à l'instant"
+
+    else if minutes < 1 then
+        "il y a " ++ String.fromInt seconds ++ " secondes"
+
+    else if minutes < 2 then
+        "il y a une minute"
+
+    else if hours < 1 then
+        "il y a " ++ String.fromInt minutes ++ " minutes"
+
+    else if hours < 2 then
+        "il y a une heure"
+
+    else if hours < 24 then
+        "il y a " ++ String.fromInt hours ++ " heures"
+
+    else if days < 2 then
+        "hier"
+
+    else if days < 30 then
+        "il y a " ++ String.fromInt days ++ " jours"
+
+    else if months < 2 then
+        "le mois dernier"
+
+    else if days < 365 then
+        "il y a " ++ String.fromInt months ++ " mois"
+
+    else if years < 2 then
+        "l'année dernière"
+
+    else
+        "il y a " ++ String.fromInt years ++ " ans"

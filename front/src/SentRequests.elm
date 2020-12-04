@@ -23,7 +23,6 @@ import Language exposing (Language(..))
 import SentRequest exposing (SentRequest)
 import Task
 import Time exposing (Posix)
-import TimeInterval.Format exposing (formatTimeIntervalRelative)
 import Tokens exposing (SentRequestsTokens)
 import UI
 import UI.Color.Tailwind as Color
@@ -77,7 +76,7 @@ view tokens model =
                     let
                         format posix =
                             model.time
-                                |> Maybe.map (\time -> formatTimeIntervalRelative EN posix time)
+                                |> Maybe.map (\time -> tokens.formatTimeInterval posix time)
                                 |> Maybe.map text
                                 |> Maybe.withDefault none
                     in

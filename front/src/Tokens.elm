@@ -1,15 +1,21 @@
 module Tokens exposing
-    ( ContactDetailsTokens
+    ( AccountDataErrorTokens
+    , AuthErrorTokens
+    , ContactDetailsTokens
     , ContactsTokens
     , CreateAccountErrorDescriptionTokens
     , CreateAccountTokens
     , DeleteAccountTokens
     , EditProfileTokens
+    , EmailErrorTokens
     , EmailVerificationTokens
+    , ForgotPasswordErrorTokens
     , ForgotPasswordTokens
     , HomeTokens
     , LandingTokens
+    , LoginErrorTokens
     , LoginTokens
+    , PasswordErrorTokens
     , PersonDetailsTokens
     , ProfileTokens
     , ReceivedRequestViewTokens
@@ -20,8 +26,8 @@ module Tokens exposing
     , Tokens
     )
 
-import Auth
 import Http
+import Time exposing (Posix)
 
 
 type alias Tokens =
@@ -60,10 +66,15 @@ type alias LoginTokens =
     , email : String
     , password : String
     , forgotPassword : String
-    , errorInvalidEmailOrPassword : String
+    , errors : LoginErrorTokens
+    }
+
+
+type alias LoginErrorTokens =
+    { errorInvalidEmailOrPassword : String
     , errorEmailNotVerified : String
     , errorUnknown : String
-    , authErrorDescription : Auth.Error -> String
+    , authErrorTokens : AuthErrorTokens
     }
 
 
@@ -105,6 +116,7 @@ type alias SentRequestsTokens =
     { name : String
     , requestDate : String
     , noSentRequests : String
+    , formatTimeInterval : Posix -> Posix -> String
     }
 
 
@@ -117,6 +129,7 @@ type alias ReceivedRequestsTokens =
     , accepted : String
     , response : String
     , noReceivedRequests : String
+    , formatTimeInterval : Posix -> Posix -> String
     }
 
 
@@ -148,7 +161,7 @@ type alias DeleteAccountTokens =
     , email : String
     , password : String
     , deleteMyAccount : String
-    , authErrorDescription : Auth.Error -> String
+    , authErrorTokens : AuthErrorTokens
     }
 
 
@@ -164,7 +177,6 @@ type alias CreateAccountTokens =
     , creatingYourAccount : String
     , weSentYouAConfirmationEmail : String
     , pleaseCheckYourInboxAndConfirmYourEmail : String
-    , authErrorDescription : Auth.Error -> String
     , errorDescription : CreateAccountErrorDescriptionTokens
     }
 
@@ -173,8 +185,8 @@ type alias CreateAccountErrorDescriptionTokens =
     { userAlreadyExists : String
     , badRequest : String
     , other : Http.Error -> String
-    , authIsInvalid : Auth.Error -> String
-    , accountDataIsInvalid : List String -> String
+    , authErrorTokens : AuthErrorTokens
+    , accountDataErrorTokens : AccountDataErrorTokens
     }
 
 
@@ -189,7 +201,14 @@ type alias ForgotPasswordTokens =
     , email : String
     , resetPassword : String
     , resettingYourPassword : String
-    , anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox : String
+    , emailSent : String
+    , errors : ForgotPasswordErrorTokens
+    }
+
+
+type alias ForgotPasswordErrorTokens =
+    { email : EmailErrorTokens
+    , network : String
     }
 
 
@@ -200,7 +219,7 @@ type alias ResetPasswordTokens =
     , resetPassword : String
     , yourPasswordHasBeenSuccessfullyReset : String
     , logIn : String
-    , authErrorDescription : Auth.Error -> String
+    , authErrorTokens : AuthErrorTokens
     }
 
 
@@ -217,3 +236,28 @@ type alias ReceivedRequestViewTokens =
     , accept : String
     , ignored : String
     }
+
+
+type alias PasswordErrorTokens =
+    { passwordMustBeAtLeast : Int -> String
+    , hashingError : String
+    }
+
+
+type alias AuthErrorTokens =
+    { emailErrorTokens : EmailErrorTokens
+    , passwordErrorTokens : PasswordErrorTokens
+    }
+
+
+type alias AccountDataErrorTokens =
+    { firstNameIsEmpty : String
+    , lastNameIsEmpty : String
+    , emailErrorTokens : EmailErrorTokens
+    , passwordErrorTokens : PasswordErrorTokens
+    , passwordsDoNotMatch : String
+    }
+
+
+type alias EmailErrorTokens =
+    String

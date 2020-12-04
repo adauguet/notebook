@@ -14,8 +14,8 @@ import Element.Font as Font
 import Element.Input as Input
 import Email
 import Host exposing (Host)
-import Http exposing (Error)
-import Tokens exposing (ForgotPasswordTokens)
+import Http
+import Tokens exposing (ForgotPasswordErrorTokens, ForgotPasswordTokens)
 import UI
 import UI.Color.Tailwind as Color
 
@@ -31,7 +31,22 @@ type State
     = Initial
     | Loading
     | Success
-    | Error String
+    | Error Error
+
+
+type Error
+    = Email Email.Error
+    | Network Http.Error
+
+
+errorDescription : ForgotPasswordErrorTokens -> Error -> String
+errorDescription tokens error =
+    case error of
+        Email e ->
+            Email.errorDescription tokens.email e
+
+        Network _ ->
+            tokens.network
 
 
 init : Host -> Model
@@ -45,7 +60,7 @@ init host =
 type Msg
     = OnInputEmail String
     | ClickedSend
-    | DidForgotPassword (Result Error ())
+    | DidForgotPassword (Result Http.Error ())
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -60,13 +75,13 @@ update msg model =
                     ( { model | state = Loading }, Api.forgotPassword model.host email DidForgotPassword )
 
                 Err error ->
-                    ( { model | state = Error error }, Cmd.none )
+                    ( { model | state = Error <| Email error }, Cmd.none )
 
         DidForgotPassword (Ok _) ->
             ( { model | state = Success }, Cmd.none )
 
-        DidForgotPassword (Err _) ->
-            ( { model | state = Error "An error occurred." }, Cmd.none )
+        DidForgotPassword (Err error) ->
+            ( { model | state = Error <| Network error }, Cmd.none )
 
 
 view : ForgotPasswordTokens -> Model -> Element Msg
@@ -94,13 +109,13 @@ view tokens model =
 
         Success ->
             column UI.modalAttributes
-                [ paragraph [] [ text tokens.anEmailHasBeenSentToResetYourPasswordPleaseCheckYourInbox ]
+                [ paragraph [] [ text tokens.emailSent ]
                 ]
 
-        Error msg ->
+        Error error ->
             column UI.modalAttributes
                 [ text tokens.resetYourPassword
-                , el [ Font.color Color.red600 ] <| text msg
+                , el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errors error
                 , Input.email []
                     { onChange = OnInputEmail
                     , text = model.email

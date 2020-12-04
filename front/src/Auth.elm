@@ -2,12 +2,15 @@ module Auth exposing
     ( Auth
     , Error(..)
     , encode
+    , errorDescription
     , make
     )
 
 import Email exposing (Email)
 import Json.Encode as E exposing (Value)
 import Password exposing (Password)
+import Tokens exposing (AuthErrorTokens)
+import Validate exposing (withError)
 
 
 type alias Auth =
@@ -25,20 +28,22 @@ encode { email, password } =
 
 
 type Error
-    = InvalidEmail
+    = EmailError Email.Error
     | PasswordError Password.Error
 
 
-make : String -> String -> Result Error Auth
-make emailString passwordString =
-    case Email.make emailString of
-        Ok email ->
-            case Password.make (Email.raw email) passwordString of
-                Ok password ->
-                    Ok <| Auth email password
+errorDescription : AuthErrorTokens -> Error -> String
+errorDescription tokens error =
+    case error of
+        EmailError e ->
+            Email.errorDescription tokens.emailErrorTokens e
 
-                Err error ->
-                    Err <| PasswordError error
+        PasswordError e ->
+            Password.errorDescription tokens.passwordErrorTokens e
 
-        Err _ ->
-            Err InvalidEmail
+
+make : String -> String -> Result (List Error) Auth
+make email password =
+    Ok Auth
+        |> withError EmailError (Email.make email)
+        |> withError PasswordError (Password.make email password)

@@ -1,4 +1,4 @@
-module Email exposing (Email, decoder, make, parser, raw, toValue)
+module Email exposing (Email, Error(..), decoder, errorDescription, make, parser, raw, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
@@ -29,10 +29,21 @@ raw (Email email) =
     email
 
 
-make : String -> Result String Email
+type Error
+    = Invalid
+
+
+errorDescription : String -> Error -> String
+errorDescription emailIsInvalid error =
+    case error of
+        Invalid ->
+            emailIsInvalid
+
+
+make : String -> Result Error Email
 make string =
     run parser string
-        |> Result.mapError (\_ -> "Email is invalid")
+        |> Result.mapError (\_ -> Invalid)
 
 
 toValue : Email -> Value
@@ -49,8 +60,8 @@ decoder =
                     Ok email ->
                         D.succeed email
 
-                    Err error ->
-                        D.fail <| "Could not decode email: " ++ error
+                    Err _ ->
+                        D.fail <| "Could not decode invalid email."
             )
 
 

@@ -8,7 +8,6 @@ module CreateAccount exposing
 
 import AccountData
 import Api
-import Auth
 import Browser.Navigation exposing (Key)
 import Element
     exposing
@@ -35,9 +34,12 @@ import Element.Font as Font
 import Element.Input as Input
 import Host exposing (Host)
 import Http
-import Password
 import Route
-import Tokens exposing (CreateAccountErrorDescriptionTokens, CreateAccountTokens)
+import Tokens
+    exposing
+        ( CreateAccountErrorDescriptionTokens
+        , CreateAccountTokens
+        )
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -83,8 +85,7 @@ type Error
     = UserAlreadyExists
     | BadRequest
     | Other Http.Error
-    | AuthIsInvalid Auth.Error
-    | AccountDataIdInvalid (List String)
+    | AccountDataIdInvalid (List AccountData.Error)
 
 
 errorDescription : CreateAccountErrorDescriptionTokens -> Error -> String
@@ -99,11 +100,10 @@ errorDescription tokens error =
         Other httpError ->
             tokens.other httpError
 
-        AuthIsInvalid authError ->
-            tokens.authIsInvalid authError
-
         AccountDataIdInvalid list ->
-            tokens.accountDataIsInvalid list
+            list
+                |> List.map (AccountData.errorDescription tokens.accountDataErrorTokens)
+                |> String.join "\n"
 
 
 type Msg
@@ -148,25 +148,16 @@ update msg model =
             ( { model | confirmPassword = confirmPassword }, Cmd.none )
 
         OnClickCreateAccount ->
-            if model.password /= model.confirmPassword then
-                ( { model | state = Form <| Error <| AuthIsInvalid <| Auth.PasswordError Password.PasswordsDoNotMatch }, Cmd.none )
+            case AccountData.make model.firstName model.lastName model.email model.password model.confirmPassword of
+                Ok data ->
+                    ( { model | state = Loading }
+                    , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
+                    )
 
-            else
-                case Password.make model.email model.password of
-                    Ok password ->
-                        case AccountData.make model.firstName model.lastName model.email password of
-                            Ok data ->
-                                ( { model | state = Loading }
-                                , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
-                                )
-
-                            Err errors ->
-                                ( { model | state = Form <| Error <| AccountDataIdInvalid errors }
-                                , Cmd.none
-                                )
-
-                    Err error ->
-                        ( { model | state = Form <| Error <| AuthIsInvalid <| Auth.PasswordError error }, Cmd.none )
+                Err errors ->
+                    ( { model | state = Form <| Error <| AccountDataIdInvalid errors }
+                    , Cmd.none
+                    )
 
         DidCreateAccount (Ok _) ->
             ( { model | state = Success }, Cmd.none )

@@ -1,4 +1,4 @@
-module LastName exposing (LastName, encode, make, toString)
+module LastName exposing (Error(..), LastName, encode, errorDescription, make, toString)
 
 import Json.Encode as E exposing (Value)
 
@@ -7,10 +7,21 @@ type LastName
     = LastName String
 
 
-make : String -> Result String LastName
+type Error
+    = Empty
+
+
+errorDescription : String -> Error -> String
+errorDescription lastNameMustNotBeEmpty error =
+    case error of
+        Empty ->
+            lastNameMustNotBeEmpty
+
+
+make : String -> Result Error LastName
 make string =
     if String.isEmpty string then
-        Err "Last name must not be empty"
+        Err Empty
 
     else
         Ok <| LastName string
