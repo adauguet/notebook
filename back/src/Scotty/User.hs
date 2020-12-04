@@ -29,3 +29,25 @@ putUserDetails = do
       lift $ logLocM WarningS $ "Could not update user: " <> ls err
     Right _ ->
       status' status200
+
+
+search :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+search = do
+  (currentUserId, _) <- requestSession
+  query <- param "query"
+  users <- lift $ D.searchUsers currentUserId query
+  status status200
+  json users
+
+fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+fetch = do
+  (currentUserId, _) <- requestSession
+  userId <- param "id"
+  res <- lift $ D.fetchPerson currentUserId (D.UserId userId)
+  case res of
+    Left err -> do
+      lift $ logLocM WarningS $ ls err
+      status' status500
+    Right person -> do
+      status status200
+      json person

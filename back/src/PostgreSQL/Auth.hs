@@ -38,7 +38,7 @@ insertUser email password salt firstName lastName =
                         then return $ Left D.RegistrationErrorEmailTaken
                         else return $ Left $ D.RegistrationErrorSqlError $ tshow err
                   ),
-                Handler (\(e :: SomeException) -> return $ Left $ D.RegistrationErrorUnknown $ tshow e)
+                Handler (\(e :: SomeException) -> pure $ Left $ D.RegistrationErrorUnknown $ tshow e)
               ]
 
 setEmailVerified :: PG r m => D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ())

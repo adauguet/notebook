@@ -19,6 +19,7 @@ default-extensions:
 - FlexibleContexts
 - QuasiQuotes
 - ScopedTypeVariables
+- DisambiguateRecordFields
 
 ghc-options:
 - -Wall
@@ -70,7 +71,6 @@ dependencies:
 - time
 - katip
 - text
-- template-haskell
 - cryptonite
 
 library:

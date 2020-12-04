@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 1c37f2563ba6973b40ece1764685d028047f63851df994aa43d1d5685ff098f7
+-- hash: d788533e45ae4e799264db846b69f001b543a2893af5394736de82fbbcf32758
 
 name:           notebook
 version:        0.1.0.0
@@ -62,13 +62,12 @@ library
       Scotty.Login
       Scotty.Request
       Scotty.User
-      Scotty.Users
       SendGrid
   other-modules:
       Paths_notebook
   hs-source-dirs:
       src
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
       aeson
@@ -97,7 +96,6 @@ library
     , scotty-cookie
     , smtp-mail
     , string-random
-    , template-haskell
     , text
     , time
     , url
@@ -114,7 +112,7 @@ executable notebook-exe
       Paths_notebook
   hs-source-dirs:
       app
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -144,7 +142,6 @@ executable notebook-exe
     , scotty-cookie
     , smtp-mail
     , string-random
-    , template-haskell
     , text
     , time
     , url
@@ -168,7 +165,7 @@ test-suite notebook-test
       Paths_notebook
   hs-source-dirs:
       test
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables
+  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       aeson
@@ -201,7 +198,6 @@ test-suite notebook-test
     , scotty-cookie
     , smtp-mail
     , string-random
-    , template-haskell
     , text
     , time
     , url

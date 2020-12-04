@@ -21,7 +21,8 @@ login conf = do
       status' status403
     Right (currentUser, D.SessionId sessionId) -> do
       let secure = configSecure conf
-      setCookie'' "user_id" (tshow (D.currentUserId currentUser)) 3600 secure
+          (D.UserId uId) = D.currentUserId currentUser
+      setCookie'' "user_id" (tshow uId) 3600 secure
       setCookie'' "session_id" sessionId 3600 secure
       status status200
       json currentUser

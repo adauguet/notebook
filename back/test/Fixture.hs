@@ -1,7 +1,7 @@
 module Fixture where
 
 import ClassyPrelude
-import Domain.Types
+import qualified Domain.Types as D
 import Text.StringRandom
 
 unimplemented :: a
@@ -37,15 +37,15 @@ dispatch5 getter param1 param2 param3 param4 param5 = do
   func <- asks getter
   liftIO $ func param1 param2 param3 param4 param5
 
-randomAuth :: IO Auth
+randomAuth :: IO D.Auth
 randomAuth = do
   email <- stringRandomIO "[A-Za-z0-9]{16}@test\\.com"
   password <- stringRandomIO "[A-Za-z0-9]{20}"
   return $
     either (error . show) id $
-      Auth <$> mkEmail email <*> mkPassword password
+      D.Auth <$> D.mkEmail email <*> D.mkPassword password
 
-randomEmail :: IO Email
+randomEmail :: IO D.Email
 randomEmail = do
   email <- stringRandomIO "[A-Za-z0-9]{16}@test\\.com"
-  return $ either (error . show) id $ mkEmail email
+  return $ either (error . show) id $ D.mkEmail email

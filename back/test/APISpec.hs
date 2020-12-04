@@ -8,7 +8,7 @@ import Network.Wai
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
 import Test.Hspec
-import Test.Hspec.Wai
+import Test.Hspec.Wai (get, post, shouldRespondWith, with)
 import Test.Hspec.Wai.JSON
 
 spec :: Spec

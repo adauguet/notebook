@@ -7,7 +7,7 @@ import qualified SendGrid as SG
 import Test.Hspec
 
 spec :: Spec
-spec = describe "SendGrid" $ do
+spec = do
   describe "verifyURL" $ do
     it "should be formed correctly" $ do
       let vCode = "test_code"
