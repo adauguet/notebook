@@ -94,8 +94,8 @@ init : Key -> Host -> Model
 init key host =
     { key = key
     , host = host
-    , email = "person19@example.com"
-    , currentPassword = "abcdefghijklmnopqrstuvwxyz"
+    , email = ""
+    , currentPassword = ""
     , state = Default
     }
 

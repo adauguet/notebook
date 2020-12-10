@@ -61,11 +61,11 @@ init : Key -> Host -> Model
 init key host =
     { key = key
     , host = host
-    , firstName = "Antoine"
-    , lastName = "DAUGUET"
-    , email = "person19@example.com"
-    , password = "abcdefghijklmnopqrstuvwxyz"
-    , confirmPassword = "abcdefghijklmnopqrstuvwxyz"
+    , firstName = ""
+    , lastName = ""
+    , email = ""
+    , password = ""
+    , confirmPassword = ""
     , state = Form Initial
     }
 

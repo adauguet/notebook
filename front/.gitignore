@@ -2,4 +2,5 @@ elm-stuff
 .vscode
 conf.js
 elm.min.js
-node_modules
+prod.conf.js
+.DS_Store
