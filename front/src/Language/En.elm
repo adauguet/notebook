@@ -158,11 +158,11 @@ receivedRequestViewTokens =
 
 titlesTokens : TitlesTokens
 titlesTokens =
-    { notebook = "Notebook"
+    { corepertoire = "CoRépertoire"
     , createAccount = "Create account"
     , login = "Log in"
     , redirect = "..."
-    , home = "Notebook"
+    , home = "CoRépertoire"
     , forgotPassword = "Forgot password"
     , emailVerification = "Email verification"
     , resetPassword = "Reset password"
@@ -178,7 +178,7 @@ landingTokens =
 
 loginTokens : LoginTokens
 loginTokens =
-    { title = "Notebook"
+    { title = "CoRépertoire"
     , logIn = "Log in"
     , email = "Email"
     , password = "Password"
@@ -234,8 +234,8 @@ editProfileTokens =
 
 createAccountTokens : CreateAccountTokens
 createAccountTokens =
-    { title = "Notebook"
-    , createYourAccount = "Create your Notebook account"
+    { title = "CoRépertoire"
+    , createYourAccount = "Create your CoRépertoire account"
     , firstName = "First name"
     , lastName = "Last name"
     , email = "Email"
@@ -246,6 +246,7 @@ createAccountTokens =
     , weSentYouAConfirmationEmail = "We sent you a confirmation email."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
     , errorDescription = createAccountErrorDescriptionTokens
+    , logInInstead = "Log in instead"
     }
 
 

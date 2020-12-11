@@ -125,7 +125,7 @@ landingTokens =
 
 loginTokens : LoginTokens
 loginTokens =
-    { title = "Notebook"
+    { title = "CoRépertoire"
     , logIn = "Se connecter"
     , email = "Email"
     , password = "Mot de passe"
@@ -240,8 +240,8 @@ editProfileTokens =
 
 createAccountTokens : CreateAccountTokens
 createAccountTokens =
-    { title = "Notebook"
-    , createYourAccount = "Créer un compte Notebook"
+    { title = "CoRépertoire"
+    , createYourAccount = "Créer un compte CoRépertoire"
     , firstName = "Prénom"
     , lastName = "Nom"
     , email = "Email"
@@ -252,6 +252,7 @@ createAccountTokens =
     , weSentYouAConfirmationEmail = "Nous vous avons envoyé un email de confirmation."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de vérifier votre boîte mail et de confirmer votre email."
     , errorDescription = createAccountErrorDescriptionTokens
+    , logInInstead = "Se connecter"
     }
 
 
@@ -295,11 +296,11 @@ resetPasswordTokens =
 
 titlesTokens : TitlesTokens
 titlesTokens =
-    { notebook = "Notebook"
+    { corepertoire = "CoRépertoire"
     , createAccount = "Création de compte"
     , login = "Se connecter"
     , redirect = "..."
-    , home = "Notebook"
+    , home = "CoRépertoire"
     , forgotPassword = "Mot de passe oublié"
     , emailVerification = "Vérification d'email"
     , resetPassword = "Réinitialisation"

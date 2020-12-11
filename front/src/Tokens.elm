@@ -43,7 +43,7 @@ type alias Tokens =
 
 
 type alias TitlesTokens =
-    { notebook : String
+    { corepertoire : String
     , createAccount : String
     , login : String
     , redirect : String
@@ -178,6 +178,7 @@ type alias CreateAccountTokens =
     , weSentYouAConfirmationEmail : String
     , pleaseCheckYourInboxAndConfirmYourEmail : String
     , errorDescription : CreateAccountErrorDescriptionTokens
+    , logInInstead : String
     }
 
 

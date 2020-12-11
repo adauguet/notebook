@@ -6,7 +6,8 @@ import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
-        ( Element
+        ( Color
+        , Element
         , alignRight
         , centerX
         , centerY
@@ -18,6 +19,7 @@ import Element
         , paddingXY
         , paragraph
         , px
+        , rgb255
         , row
         , spacing
         , text
@@ -147,7 +149,19 @@ view tokens model =
         , padding 50
         , Background.color UI.Color.white
         ]
-        [ el [ centerX, Font.size 22 ] <| text tokens.title
+        [ paragraph
+            [ Font.center
+            , Font.size 24
+            , Font.bold
+            , Font.family
+                [ Font.typeface "Montserrat"
+                , Font.sansSerif
+                ]
+            ]
+            [ el [ Font.color red ] <| text "Co"
+            , el [ Font.color blue ] <| text "Répertoire"
+            , el [ Font.color gray ] <| text ".com"
+            ]
         , case model.state of
             Default ->
                 none
@@ -179,3 +193,18 @@ view tokens model =
                     }
             ]
         ]
+
+
+red : Color
+red =
+    rgb255 235 76 99
+
+
+blue : Color
+blue =
+    rgb255 85 191 209
+
+
+gray : Color
+gray =
+    rgb255 67 67 78

@@ -2,13 +2,16 @@ module Main exposing (main)
 
 import Api
 import Browser exposing (Document, UrlRequest)
+import Browser.Events exposing (onResize)
 import Browser.Navigation exposing (Key)
 import CreateAccount
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
-        ( Element
+        ( Device
+        , Element
         , alignRight
+        , classifyDevice
         , clip
         , column
         , el
@@ -47,6 +50,7 @@ type alias Model =
     , page : Page
     , host : Host
     , session : Session
+    , device : Device
     }
 
 
@@ -61,8 +65,8 @@ type Page
     | ResetPassword ResetPassword.Model
 
 
-init : String -> Url -> Key -> ( Model, Cmd Msg )
-init hostString url key =
+init : Flags -> Url -> Key -> ( Model, Cmd Msg )
+init { hostString, window } url key =
     let
         host =
             Host.make hostString
@@ -71,6 +75,7 @@ init hostString url key =
       , host = host
       , page = Redirect
       , session = Out
+      , device = classifyDevice window
       }
     , Api.connect host <| DidConnect <| Route.parse url
     )
@@ -88,6 +93,7 @@ type Msg
     | GotResetPasswordMsg ResetPassword.Msg
     | DidVerifyEmail (Result Error ())
     | ClickedLogIn
+    | GotDevice Device
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -150,6 +156,9 @@ update msg model =
 
         ( _, ClickedLogIn ) ->
             ( model, Route.push model.key Route.Login )
+
+        ( _, GotDevice device ) ->
+            ( { model | device = device }, Cmd.none )
 
         _ ->
             ( model, Cmd.none )
@@ -261,8 +270,8 @@ document : Tokens -> Model -> { title : String, body : Element Msg }
 document tokens model =
     case model.page of
         Landing ->
-            { title = tokens.titlesTokens.notebook
-            , body = Landing.view tokens.landingTokens |> Element.map GotLandingMsg
+            { title = tokens.titlesTokens.corepertoire
+            , body = Landing.view model.device tokens.landingTokens |> Element.map GotLandingMsg
             }
 
         CreateAccount m ->
@@ -309,13 +318,32 @@ document tokens model =
             }
 
 
-main : Program String Model Msg
+type alias Flags =
+    { hostString : String
+    , window :
+        { height : Int
+        , width : Int
+        }
+    }
+
+
+main : Program Flags Model Msg
 main =
     Browser.application
         { init = init
         , view = view
         , update = update
-        , subscriptions = \_ -> Sub.none
+        , subscriptions = \_ -> onDevice GotDevice
         , onUrlChange = UrlChanged
         , onUrlRequest = ClickedLink
         }
+
+
+
+-- responsiveness
+
+
+onDevice : (Device -> msg) -> Sub msg
+onDevice msg =
+    onResize (\w h -> classifyDevice { width = w, height = h })
+        |> Sub.map msg

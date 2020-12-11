@@ -11,7 +11,8 @@ import Api
 import Browser.Navigation exposing (Key)
 import Element
     exposing
-        ( Element
+        ( Color
+        , Element
         , alignRight
         , centerX
         , centerY
@@ -22,6 +23,7 @@ import Element
         , none
         , padding
         , paragraph
+        , rgb255
         , row
         , shrink
         , spacing
@@ -180,8 +182,20 @@ view tokens model =
                 , Background.color Color.white
                 , height shrink
                 ]
-                [ column [ width fill, spacing 10 ]
-                    [ el [ Font.size 22 ] <| text tokens.title
+                [ column [ width fill, spacing 50 ]
+                    [ paragraph
+                        [ Font.center
+                        , Font.size 24
+                        , Font.bold
+                        , Font.family
+                            [ Font.typeface "Montserrat"
+                            , Font.sansSerif
+                            ]
+                        ]
+                        [ el [ Font.color red ] <| text "Co"
+                        , el [ Font.color blue ] <| text "Répertoire"
+                        , el [ Font.color gray ] <| text ".com"
+                        ]
                     , el [ Font.size 18 ] <| text tokens.createYourAccount
                     ]
                 , case formState of
@@ -228,7 +242,7 @@ view tokens model =
                     ]
                 , row [ width fill, spacing 10 ]
                     [ Route.link []
-                        { route = Route.Login, label = text "Log in instead" }
+                        { route = Route.Login, label = text tokens.logInInstead }
                     , el [ alignRight ] <|
                         Input.button
                             UI.buttonAttributes
@@ -247,3 +261,18 @@ view tokens model =
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]
+
+
+red : Color
+red =
+    rgb255 235 76 99
+
+
+blue : Color
+blue =
+    rgb255 85 191 209
+
+
+gray : Color
+gray =
+    rgb255 67 67 78
