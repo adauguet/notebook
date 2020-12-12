@@ -40,8 +40,8 @@ deleteResetToken email =
   withConnection $ do
     res <- del [resetTokenKey email]
     case res of
-      Left _ ->
-        return $ Left D.ResetPasswordErrorUnknwon
+      Left _ -> do
+        return $ Left D.ResetPasswordErrorCouldNotDeleteResetToken
       Right _ ->
         return $ Right ()
 

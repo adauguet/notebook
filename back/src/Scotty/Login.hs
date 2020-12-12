@@ -72,7 +72,8 @@ resetPassword = do
   d <- parse'
   res <- lift $ D.resetPassword d
   case res of
-    Left _ ->
+    Left resetPasswordError -> do
+      lift $ logLocM WarningS $ ls $ "Could not reset token: " <> tshow resetPasswordError
       status' status400
     Right () ->
       status' status200

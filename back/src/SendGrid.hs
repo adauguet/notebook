@@ -18,7 +18,14 @@ data Config = Config
   { configServer :: HostName,
     configPort :: PortNumber,
     configUsername :: UserName,
-    configApiKey :: Password
+    configApiKey :: Password,
+    configFrom :: From
+  }
+  deriving (Generic, Show)
+
+data From = From
+  { fromName :: Text,
+    fromEmail :: Text
   }
   deriving (Generic, Show)
 
@@ -29,6 +36,13 @@ instance FromJSON Config where
       <*> fmap fromInteger (o .: "port")
       <*> o .: "username"
       <*> o .: "api_key"
+      <*> o .: "from"
+
+instance FromJSON From where
+  parseJSON = withObject "From" $ \o ->
+    From
+      <$> o .: "name"
+      <*> o .: "email"
 
 type SG r m = (Has Config r, MonadIO m, MonadReader r m)
 
@@ -37,8 +51,8 @@ withConfig action = do
   config <- asks getter
   liftIO $ action config
 
-verificationEmail :: D.Email -> D.VerificationCode -> Mail
-verificationEmail email vCode =
+verificationEmail :: D.Email -> D.VerificationCode -> From -> Mail
+verificationEmail email vCode from =
   let subject = "Verify your email"
       body = plainPart $ fromStrict $ "Here is your verification code: " ++ vCode
       url = verifyURL email vCode
@@ -47,7 +61,7 @@ verificationEmail email vCode =
           H.style $ H.toHtml buttonCss
           H.a H.! HA.href (H.textValue $ pack url) H.! HA.target "_blank" $ do
             H.button "Verify Email"
-   in simpleMail from (to email) [] [] subject [body, html]
+   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
 verifyURL :: D.Email -> D.VerificationCode -> String
 verifyURL email vCode =
@@ -61,18 +75,17 @@ verifyURL email vCode =
           ]
       }
 
-resetPasswordEmail :: D.Email -> D.ResetToken -> Mail
-resetPasswordEmail email token =
+resetPasswordEmail :: D.Email -> D.ResetToken -> From -> Mail
+resetPasswordEmail email token from =
   let subject = "Reset your password"
       body = plainPart $ fromStrict $ "Here is your reset token: " ++ token
       url = resetURL email token
-
       html = htmlPart $
         renderHtml $ do
           H.style $ H.toHtml buttonCss
           H.a H.! HA.href (H.textValue $ pack url) H.! HA.target "_blank" $ do
             H.button "Reset password"
-   in simpleMail from (to email) [] [] subject [body, html]
+   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
 resetURL :: D.Email -> D.ResetToken -> String
 resetURL email token =
@@ -97,13 +110,13 @@ localhost =
 
 -- Helpers
 
-from :: Address
-from = Address (Just "Notebook") "person19@example.com"
+fromAddress :: From -> Address
+fromAddress (From name email) = Address (Just name) email
 
 to :: D.Email -> [Address]
 to email = [Address Nothing (D.rawEmail email)]
 
-send :: (SG r m) => Mail -> m ()
+send :: (SG r m) => (From -> Mail) -> m ()
 send mail =
   withConfig
     ( \config ->
@@ -112,7 +125,7 @@ send mail =
           (configPort config)
           (configUsername config)
           (configApiKey config)
-          mail
+          (mail $ configFrom config)
     )
 
 -- Css

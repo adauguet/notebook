@@ -1,34 +1,18 @@
-module PostgreSQL.Config (Config (..), connectionString) where
+module PostgreSQL.Config (Config (..)) where
 
 import ClassyPrelude
 import Data.Aeson
 
 data Config = Config
-  { configHost :: String,
-    configDatabaseName :: String,
+  { configDatabaseName :: String,
     configUser :: String,
-    configPort :: Int,
     configPassword :: String
   }
-  deriving (Generic)
+  deriving (Generic, Show)
 
 instance FromJSON Config where
   parseJSON = withObject "Config" $ \o ->
     Config
-      <$> o .: "host"
-      <*> o .: "database_name"
+      <$> o .: "dbname"
       <*> o .: "user"
-      <*> o .: "port"
       <*> o .:? "password" .!= ""
-
-connectionString :: Config -> ByteString
-connectionString config =
-  fromString . unwords . fmap f $
-    [ ("dbname", configDatabaseName config),
-      ("host", configHost config),
-      ("port", show $ configPort config),
-      ("user", configUser config),
-      ("password", configPassword config)
-    ]
-  where
-    f (key, value) = key <> "=" <> "'" <> value <> "'"

@@ -46,8 +46,6 @@ dependencies:
 - aeson-casing
 - postgresql-simple
 - pcre-heavy
-- digestive-functors
-- digestive-functors-aeson
 - wai
 - wai-cors
 - wai-extra

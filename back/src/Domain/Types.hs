@@ -146,6 +146,7 @@ data ResetPasswordError
   = ResetPasswordErrorInvalidToken
   | ResetPasswordErrorUnknwon
   | ResetPasswordErrorInvalidAuth
+  | ResetPasswordErrorCouldNotDeleteResetToken
   deriving (Show, Eq)
 
 data RequestError

@@ -1,6 +1,6 @@
 module PostgreSQL.Common where
 
-import ClassyPrelude (IO, MonadIO (..), MonadReader, asks, ($))
+import ClassyPrelude hiding (catch)
 import Control.Exception.Safe
 import Data.Has
 import Database.PostgreSQL.Simple
@@ -12,8 +12,14 @@ type State = Connection
 type PG r m = (Has State r, MonadIO m, MonadReader r m, KatipContext m, MonadCatch m)
 
 withState :: Config -> (State -> IO a) -> IO a
-withState config action = do
-  conn <- connectPostgreSQL $ connectionString config
+withState (Config database user password) action = do
+  conn <-
+    connect $
+      defaultConnectInfo
+        { connectUser = user,
+          connectPassword = password,
+          connectDatabase = database
+        }
   action conn
 
 withConn :: PG r m => (Connection -> IO a) -> m a

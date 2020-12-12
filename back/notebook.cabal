@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: d788533e45ae4e799264db846b69f001b543a2893af5394736de82fbbcf32758
+-- hash: 79e6ac117689044daf7fc35e3b899bf5d97194359f13da25d632708eb5ad83bf
 
 name:           notebook
 version:        0.1.0.0
@@ -80,8 +80,6 @@ library
     , cookie
     , cryptonite
     , data-has
-    , digestive-functors
-    , digestive-functors-aeson
     , exceptions
     , hedis
     , http-types
@@ -125,8 +123,6 @@ executable notebook-exe
     , cookie
     , cryptonite
     , data-has
-    , digestive-functors
-    , digestive-functors-aeson
     , exceptions
     , hedis
     , http-types
@@ -178,8 +174,6 @@ test-suite notebook-test
     , cookie
     , cryptonite
     , data-has
-    , digestive-functors
-    , digestive-functors-aeson
     , exceptions
     , hedis
     , hspec

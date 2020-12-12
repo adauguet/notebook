@@ -6,7 +6,8 @@ CREATE TABLE users (
     first_name text NOT NULL,
     last_name text NOT NULL,
     email_verification_code text NOT NULL,
-    is_email_verified boolean NOT NULL
+    is_email_verified boolean NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE requests (
@@ -86,16 +87,17 @@ CREATE OR REPLACE FUNCTION public.f_unaccent (text)
         public.immutable_unaccent (regdictionary 'public.unaccent', $1)
 $func$;
 
-CREATE INDEX users_unaccent_first_name_idx ON users (public.f_unaccent (first_name));
-
-CREATE INDEX users_unaccent_last_name_idx ON users (public.f_unaccent (last_name));
-
-CREATE INDEX users_unaccent_first_name_trgm_idx ON users USING gist (f_unaccent (first_name) gin_trgm_ops);
-
-CREATE INDEX users_unaccent_last_name_trgm_idx ON users USING gist (f_unaccent (last_name) gin_trgm_ops);
-
 -- finding similar strings: https://stackoverflow.com/questions/11249635/finding-similar-strings-with-postgresql-quickly
 CREATE EXTENSION pg_trgm;
 
 SET pg_trgm.similarity_threshold = 0.8;
+
+-- source https://stackoverflow.com/questions/31826028/optimization-of-search-on-concatenated-firstname-and-lastname-in-postgresql
+CREATE INDEX users_unaccent_first_name_idx ON users (public.f_unaccent (first_name));
+
+CREATE INDEX users_unaccent_last_name_idx ON users (public.f_unaccent (last_name));
+
+CREATE INDEX users_unaccent_first_name_trgm_idx ON users USING gist (f_unaccent (first_name) gist_trgm_ops);
+
+CREATE INDEX users_unaccent_last_name_trgm_idx ON users USING gist (f_unaccent (last_name) gist_trgm_ops);
 

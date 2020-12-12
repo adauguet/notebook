@@ -102,8 +102,8 @@ resetPassword (ResetPasswordData email password token) = do
           case res' of
             Left err ->
               return $ Left err
-            Right () -> do
-              do deleteResetToken email
+            Right () ->
+              deleteResetToken email
         else return $ Left ResetPasswordErrorInvalidToken
     Nothing ->
       return $ Left ResetPasswordErrorInvalidAuth

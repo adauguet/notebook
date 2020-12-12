@@ -1,3 +1,4 @@
 .stack-work/
-*~
-conf.yaml
+*conf.yaml
+.DS_Store
+notebook-exe

@@ -105,10 +105,10 @@ instance ContactRepo App where
 
 main :: IO ()
 main = do
-  config <- Config.read "conf.yaml"
-  withKatip (configEnvironment config) $ \logEnvironment ->
-    PG.withState (configPostgres config) $ \pgState -> do
+  (Config scotty postgres sendgrid environment) <- Config.read "conf.yaml"
+  withKatip environment $ \logEnvironment ->
+    PG.withState postgres $ \pgState -> do
       RE.withState $ \redisState -> do
-        let state = (pgState, configSendGrid config, redisState, configScotty config)
+        let state = (pgState, sendgrid, redisState, scotty)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
-        API.main (configScotty config) runner
+        API.main scotty runner
