@@ -16,7 +16,7 @@ selectUserDetails uId = do
       users <- query connection [sql|SELECT first_name, last_name FROM users WHERE id = ?|] (Only uId)
       emails <- query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only uId)
       phoneNumbers <- query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only uId)
-      addresses <- query connection [sql|SELECT street, street_line2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only uId)
+      addresses <- query connection [sql|SELECT street, street_line_2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only uId)
       case users of
         [(firstName, lastName)] ->
           return $ Right $ UserDetails firstName lastName emails phoneNumbers addresses
@@ -67,7 +67,7 @@ updateUserDetails uId (UserDetails firstName lastName emails phoneNumbers addres
       _ <-
         executeMany
           connection
-          [sql|INSERT INTO addresses (user_id, street, street_line2, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?)|]
+          [sql|INSERT INTO addresses (user_id, street, street_line_2, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?)|]
           $ map (\(Address street streetLine2 postalCode city country) -> (uId, street, streetLine2, postalCode, city, country)) addresses
 
       return ()

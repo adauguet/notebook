@@ -60,4 +60,4 @@ getContactPhoneNumbers contactId = do
 
 getContactAddresses :: PG r m => D.UserId -> m [D.Address]
 getContactAddresses contactId = do
-  do withConn $ \connection -> query connection [sql|SELECT street, street_line2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)
+  do withConn $ \connection -> query connection [sql|SELECT street, street_line_2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)

@@ -2,6 +2,7 @@ module SendGrid where
 
 import ClassyPrelude
 import qualified Clay as C
+import Clay.Render as C (htmlInline)
 import Data.Aeson.Types
 import Data.Has
 import qualified Domain.Types as D
@@ -62,8 +63,7 @@ withConfig action = do
 
 verificationEmail :: D.Email -> D.VerificationCode -> URL -> From -> Mail
 verificationEmail email vCode baseURL from =
-  let subject = "Verify your email"
-      body = plainPart $ fromStrict $ "Here is your verification code: " ++ vCode
+  let subject = "Vérifier mon adresse email"
       urlString =
         baseURL
           |> (\url -> url {url_path = url_path url <> "account/verify"})
@@ -71,17 +71,16 @@ verificationEmail email vCode baseURL from =
           |> flip add_param ("email", unpack $ D.rawEmail email)
           |> exportURL
           |> pack
+      body = plainPart $ fromStrict $ "Pour vérifier votre adresse email, merci de cliquer ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
       html = htmlPart $
         renderHtml $ do
-          H.style $ H.toHtml buttonCss
           H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
-            H.button "Verify Email"
-   in traceShowId $ simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+            H.button H.! HA.style (H.textValue buttonCss) $ "Vérifier mon adresse email"
+   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
 resetPasswordEmail :: D.Email -> D.ResetToken -> URL -> From -> Mail
 resetPasswordEmail email token baseURL from =
-  let subject = "Reset your password"
-      body = plainPart $ fromStrict $ "Here is your reset token: " ++ token
+  let subject = "Réinitialiser mon mot de passe"
       urlString =
         baseURL
           |> (\url -> url {url_path = url_path url <> "login/reset"})
@@ -89,11 +88,11 @@ resetPasswordEmail email token baseURL from =
           |> flip add_param ("email", unpack $ D.rawEmail email)
           |> exportURL
           |> pack
+      body = plainPart $ fromStrict $ "Pour réinitialiser votre mot de passe, merci de cliquer sur ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
       html = htmlPart $
         renderHtml $ do
-          H.style $ H.toHtml buttonCss
           H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
-            H.button "Reset password"
+            H.button H.! HA.style (H.textValue buttonCss) $ "Réinitialiser mon mot de passe"
    in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
 infixl 0 |>
@@ -111,31 +110,30 @@ to email = [Address Nothing (D.rawEmail email)]
 
 send :: (SG r m) => (URL -> From -> Mail) -> m ()
 send mail =
-  withConfig
-    ( \(Config server port_ userName apiKey from baseURL) ->
-        sendMailWithLogin' server port_ userName apiKey (mail baseURL from)
-    )
+  withConfig $
+    \(Config server port_ userName apiKey from baseURL) ->
+      sendMailWithLogin' server port_ userName apiKey (mail baseURL from)
 
 -- Css
 
 buttonCss :: Text
 buttonCss =
-  let color = C.rgb 52 142 218
-   in toStrict $
-        C.render $
-          C.button C.? do
-            C.boxSizing C.borderBox
-            C.borderColor color
-            C.fontWeight $ C.weight 400
-            C.textDecoration C.none
-            C.display C.inlineBlock
-            margin (C.px 0)
-            C.color C.white
-            C.backgroundColor color
-            C.border C.solid (C.px 1) color
-            borderRadius (C.px 2)
-            C.fontSize (C.px 14)
-            padding2 (C.px 12) (C.px 45)
+  toStrict $
+    C.renderWith C.htmlInline [] $ do
+      C.boxSizing C.borderBox
+      C.borderColor color
+      C.fontWeight $ C.weight 400
+      C.textDecoration C.none
+      C.display C.inlineBlock
+      margin (C.px 0)
+      C.color C.white
+      C.backgroundColor color
+      C.border C.solid (C.px 1) color
+      borderRadius (C.px 2)
+      C.fontSize (C.px 14)
+      padding2 (C.px 12) (C.px 45)
+  where
+    color = C.rgb 52 142 218
 
 margin :: C.Size a -> C.Css
 margin size =

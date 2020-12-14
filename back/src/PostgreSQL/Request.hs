@@ -32,7 +32,7 @@ getPendingSentRequests uId = do
                 requests.id,
                 first_name,
                 last_name,
-                created_at
+                requests.created_at
               FROM requests, users
               WHERE sender_id = ?
                 AND accepted_at IS NULL
@@ -50,7 +50,7 @@ getPendingReceivedRequests uId = do
                 requests.id,
                 first_name,
                 last_name,
-                created_at,
+                requests.created_at,
                 denied_at
               FROM requests, users
               WHERE recipient_id = ?
