@@ -103,6 +103,9 @@ instance ContactRepo App where
   getContacts = PG.getContacts
   getContactDetails = PG.getContactDetails
 
+instance EmailRepo App where
+  insertEmail = PG.insertEmail
+
 main :: IO ()
 main = do
   (Config scotty postgres sendgrid environment) <- Config.read "conf.yaml"

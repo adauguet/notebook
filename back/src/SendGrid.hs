@@ -19,7 +19,8 @@ data Config = Config
     configPort :: PortNumber,
     configUsername :: UserName,
     configApiKey :: Password,
-    configFrom :: From
+    configFrom :: From,
+    configBaseURL :: URL
   }
   deriving (Generic, Show)
 
@@ -30,13 +31,21 @@ data From = From
   deriving (Generic, Show)
 
 instance FromJSON Config where
-  parseJSON = withObject "Config" $ \o ->
+  parseJSON = withObject "Config" $ \o -> do
     Config
       <$> o .: "server"
-      <*> fmap fromInteger (o .: "port")
+      <*> (fromInteger <$> o .: "port")
       <*> o .: "username"
       <*> o .: "api_key"
       <*> o .: "from"
+      <*> (o .: "base_url" >>= parseURL)
+
+parseURL :: String -> Parser URL
+parseURL string = case importURL string of
+  Just url ->
+    return url
+  Nothing ->
+    parseFail "could not parse URL"
 
 instance FromJSON From where
   parseJSON = withObject "From" $ \o ->
@@ -51,62 +60,46 @@ withConfig action = do
   config <- asks getter
   liftIO $ action config
 
-verificationEmail :: D.Email -> D.VerificationCode -> From -> Mail
-verificationEmail email vCode from =
+verificationEmail :: D.Email -> D.VerificationCode -> URL -> From -> Mail
+verificationEmail email vCode baseURL from =
   let subject = "Verify your email"
       body = plainPart $ fromStrict $ "Here is your verification code: " ++ vCode
-      url = verifyURL email vCode
+      urlString =
+        baseURL
+          |> (\url -> url {url_path = url_path url <> "account/verify"})
+          |> flip add_param ("code", unpack vCode)
+          |> flip add_param ("email", unpack $ D.rawEmail email)
+          |> exportURL
+          |> pack
       html = htmlPart $
         renderHtml $ do
           H.style $ H.toHtml buttonCss
-          H.a H.! HA.href (H.textValue $ pack url) H.! HA.target "_blank" $ do
+          H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
             H.button "Verify Email"
-   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+   in traceShowId $ simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
-verifyURL :: D.Email -> D.VerificationCode -> String
-verifyURL email vCode =
-  exportURL $
-    URL
-      { url_type = localhost,
-        url_path = "account/verify",
-        url_params =
-          [ ("email", unpack $ D.rawEmail email),
-            ("code", unpack vCode)
-          ]
-      }
-
-resetPasswordEmail :: D.Email -> D.ResetToken -> From -> Mail
-resetPasswordEmail email token from =
+resetPasswordEmail :: D.Email -> D.ResetToken -> URL -> From -> Mail
+resetPasswordEmail email token baseURL from =
   let subject = "Reset your password"
       body = plainPart $ fromStrict $ "Here is your reset token: " ++ token
-      url = resetURL email token
+      urlString =
+        baseURL
+          |> (\url -> url {url_path = url_path url <> "login/reset"})
+          |> flip add_param ("token", unpack token)
+          |> flip add_param ("email", unpack $ D.rawEmail email)
+          |> exportURL
+          |> pack
       html = htmlPart $
         renderHtml $ do
           H.style $ H.toHtml buttonCss
-          H.a H.! HA.href (H.textValue $ pack url) H.! HA.target "_blank" $ do
+          H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
             H.button "Reset password"
    in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
 
-resetURL :: D.Email -> D.ResetToken -> String
-resetURL email token =
-  exportURL $
-    URL
-      { url_type = localhost,
-        url_path = "login/reset",
-        url_params =
-          [ ("email", unpack $ D.rawEmail email),
-            ("token", unpack token)
-          ]
-      }
+infixl 0 |>
 
-localhost :: URLType
-localhost =
-  Absolute $
-    Host
-      { protocol = HTTP False,
-        host = "localhost",
-        port = Just 8000
-      }
+(|>) :: a -> (a -> b) -> b
+x |> f = f x
 
 -- Helpers
 
@@ -116,16 +109,11 @@ fromAddress (From name email) = Address (Just name) email
 to :: D.Email -> [Address]
 to email = [Address Nothing (D.rawEmail email)]
 
-send :: (SG r m) => (From -> Mail) -> m ()
+send :: (SG r m) => (URL -> From -> Mail) -> m ()
 send mail =
   withConfig
-    ( \config ->
-        sendMailWithLogin'
-          (configServer config)
-          (configPort config)
-          (configUsername config)
-          (configApiKey config)
-          (mail $ configFrom config)
+    ( \(Config server port_ userName apiKey from baseURL) ->
+        sendMailWithLogin' server port_ userName apiKey (mail baseURL from)
     )
 
 -- Css

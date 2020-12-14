@@ -9,13 +9,13 @@ import Katip
 import PostgreSQL.Common
 import Text.StringRandom
 
-insertUser' :: PG r m => D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError D.VerificationCode)
+insertUser' :: PG r m => D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError (D.UserId, D.VerificationCode))
 insertUser' email password salt firstName lastName = do
   vCode <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
-  result <- withConn $ \connection -> execute connection q (firstName, lastName, email, salt, password, vCode)
+  result <- withConn $ \connection -> query connection q (firstName, lastName, email, salt, password, vCode)
   case result of
-    1 -> return $ Right vCode
-    x -> return $ Left $ D.RegistrationErrorSqlError $ "Expected returning 1, got " <> tshow x <> " instead."
+    [uId] -> return $ Right (uId, vCode)
+    list -> return $ Left $ D.RegistrationErrorSqlError $ "Expected returning 1, got " <> tshow (length list) <> " instead."
   where
     q =
       [sql| INSERT INTO users (
@@ -27,9 +27,10 @@ insertUser' email password salt firstName lastName = do
               email_verification_code,
               is_email_verified)
             VALUES (?, ?, ?, ?, ?, ?, false)
+            RETURNING id
       |]
 
-insertUser :: (PG r m) => D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError D.VerificationCode)
+insertUser :: (PG r m) => D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError (D.UserId, D.VerificationCode))
 insertUser email password salt firstName lastName =
   insertUser' email password salt firstName lastName
     `catches` [ Handler

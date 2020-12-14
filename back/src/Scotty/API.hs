@@ -31,7 +31,7 @@ app config runner = do
 routes :: API r m => Config -> ScottyT LText m ()
 routes conf = do
   middleware logStdout
-  middleware CORS.middleware
+  middleware $ CORS.middleware $ encodeUtf8 <$> configOrigins conf
 
   get "/health" $ status status200 >> finish
 

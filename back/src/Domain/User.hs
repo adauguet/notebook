@@ -13,6 +13,9 @@ import Domain.PhoneNumber
 
 newtype UserId = UserId Int deriving (Show, Eq, ToJSON, FromJSON, ToField, FromField)
 
+instance FromRow UserId where
+  fromRow = UserId <$> field
+
 data User = User
   { userId :: UserId,
     userFirstName :: Text,

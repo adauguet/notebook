@@ -113,3 +113,14 @@ selectUser _ pId = do
             FROM users
             WHERE id = ?
           |]
+
+insertEmail :: PG r m => UserId -> Email -> m (Either Text ())
+insertEmail uId email = do
+  res <- try $ withConn $ \connection -> do execute connection q (uId, email)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not insert email: " <> tshow e
+    Right _ ->
+      return $ Right ()
+  where
+    q = [sql|INSERT INTO emails (user_id, email) VALUES (?, ?)|]

@@ -1,5 +1,4 @@
 run:
-	stack clean
 	stack run
 
 buildf:

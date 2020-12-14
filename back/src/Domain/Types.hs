@@ -57,7 +57,7 @@ class (Monad m) => AuthService m where
   fetchContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
 
 class (Monad m) => AuthRepo m where
-  insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError VerificationCode)
+  insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError (UserId, VerificationCode))
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
   getCurrentUser :: Email -> m (Maybe CurrentUser)
   deleteAuth :: Email -> HashedPassword -> m (Either AccountDeletionError ())
@@ -88,6 +88,9 @@ class (Monad m) => UserRepo m where
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
   selectUsers :: UserId -> Text -> m [User]
   selectUser :: UserId -> UserId -> m (Either Text User)
+
+class (Monad m) => EmailRepo m where
+  insertEmail :: UserId -> Email -> m (Either Text ())
 
 class (Monad m) => RequestRepo m where
   insertRequest :: UserId -> UserId -> m (Either RequestError ())
