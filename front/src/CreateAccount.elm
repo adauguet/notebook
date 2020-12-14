@@ -56,6 +56,7 @@ type alias Model =
     , password : String
     , confirmPassword : String
     , state : State
+    , shouldUseEmail : Bool
     }
 
 
@@ -69,6 +70,7 @@ init key host =
     , password = ""
     , confirmPassword = ""
     , state = Form Initial
+    , shouldUseEmail = True
     }
 
 
@@ -116,6 +118,7 @@ type Msg
     | OnInputConfirmPassword String
     | OnClickCreateAccount
     | DidCreateAccount (Result Error ())
+    | DidCheckUseEmail Bool
 
 
 makeError : Http.Error -> Error
@@ -150,7 +153,7 @@ update msg model =
             ( { model | confirmPassword = confirmPassword }, Cmd.none )
 
         OnClickCreateAccount ->
-            case AccountData.make model.firstName model.lastName model.email model.password model.confirmPassword of
+            case AccountData.make model.firstName model.lastName model.email model.password model.confirmPassword model.shouldUseEmail of
                 Ok data ->
                     ( { model | state = Loading }
                     , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
@@ -166,6 +169,9 @@ update msg model =
 
         DidCreateAccount (Err error) ->
             ( { model | state = Form <| Error error }, Cmd.none )
+
+        DidCheckUseEmail bool ->
+            ( { model | shouldUseEmail = bool }, Cmd.none )
 
 
 view : CreateAccountTokens -> Model -> Element Msg
@@ -204,7 +210,7 @@ view tokens model =
 
                     Error error ->
                         el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
-                , row [ spacing 10 ]
+                , row [ spacing 10, width fill ]
                     [ Input.text []
                         { onChange = DidInputFirstName
                         , text = model.firstName
@@ -218,13 +224,21 @@ view tokens model =
                         , label = Input.labelAbove [] <| text tokens.lastName
                         }
                     ]
-                , Input.email []
-                    { onChange = OnInputEmail
-                    , text = model.email
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.email
-                    }
-                , row [ width fill, spacing 10 ]
+                , column [ width fill, spacing 10 ]
+                    [ Input.email []
+                        { onChange = OnInputEmail
+                        , text = model.email
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.email
+                        }
+                    , Input.checkbox []
+                        { onChange = DidCheckUseEmail
+                        , icon = Input.defaultCheckbox
+                        , checked = model.shouldUseEmail
+                        , label = Input.labelRight [] (text "Ajouter cet email dans mes coordonnées.")
+                        }
+                    ]
+                , column [ width fill, spacing 10 ]
                     [ Input.newPassword [ width fill ]
                         { onChange = OnInputPassword
                         , text = model.password

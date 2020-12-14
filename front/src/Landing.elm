@@ -119,7 +119,7 @@ view device tokens =
                                 , text " à jour."
                                 ]
                             ]
-                        , wrappedRow [ spacing 10 ]
+                        , wrappedRow [ spacing 10, width fill ]
                             [ Input.button
                                 [ paddingXY 24 12
                                 , Border.rounded 3
