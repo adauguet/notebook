@@ -1,4 +1,4 @@
-module SentRequests exposing (Model, Msg, init, update, view)
+module SentInvites exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
@@ -20,17 +20,17 @@ import Element.Font as Font
 import Host exposing (Host)
 import Http exposing (Error)
 import Language exposing (Language(..))
-import SentRequest exposing (SentRequest)
+import SentInvite exposing (SentInvite)
 import Task
 import Time exposing (Posix)
-import Tokens exposing (SentRequestsTokens)
+import Tokens exposing (SentInvitesTokens)
 import UI
 import UI.Color.Tailwind as Color
 
 
 type alias Model =
     { host : Host
-    , requests : List SentRequest
+    , invites : List SentInvite
     , time : Maybe Posix
     }
 
@@ -38,40 +38,40 @@ type alias Model =
 init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
-      , requests = []
+      , invites = []
       , time = Nothing
       }
-    , Cmd.batch [ Api.getSentRequests host GotRequests, Task.perform GotTime Time.now ]
+    , Cmd.batch [ Api.getSentInvites host GotInvites, Task.perform GotTime Time.now ]
     )
 
 
 type Msg
-    = GotRequests (Result Error (List SentRequest))
+    = GotInvites (Result Error (List SentInvite))
     | GotTime Posix
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        GotRequests (Ok requests) ->
-            ( { model | requests = requests }, Cmd.none )
+        GotInvites (Ok invites) ->
+            ( { model | invites = invites }, Cmd.none )
 
-        GotRequests (Err _) ->
+        GotInvites (Err _) ->
             ( model, Cmd.none )
 
         GotTime time ->
             ( { model | time = Just time }, Cmd.none )
 
 
-view : SentRequestsTokens -> Model -> Element Msg
+view : SentInvitesTokens -> Model -> Element Msg
 view tokens model =
-    case model.requests of
+    case model.invites of
         [] ->
-            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noSentRequests
+            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noSentInvites
 
-        requests ->
+        invites ->
             indexedTable UI.cardAttributes
-                { data = requests
+                { data = invites
                 , columns =
                     let
                         format posix =
@@ -83,14 +83,14 @@ view tokens model =
                     [ { header = UI.header 0 tokens.name
                       , width = fill
                       , view =
-                            \_ request ->
-                                cell <| el [ centerY ] <| text <| request.lastName ++ ", " ++ request.firstName
+                            \_ invite ->
+                                cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
                       }
-                    , { header = UI.header 50 tokens.requestDate
+                    , { header = UI.header 50 tokens.inviteDate
                       , width = shrink
                       , view =
-                            \_ request ->
-                                cell <| el [ centerY, alignRight ] <| format request.sentAt
+                            \_ invite ->
+                                cell <| el [ centerY, alignRight ] <| format invite.sentAt
                       }
                     ]
                 }

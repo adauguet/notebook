@@ -26,7 +26,7 @@ make : String -> String -> Result Error Password
 make email password =
     let
         minimumLength =
-            20
+            12
     in
     if String.length password >= minimumLength then
         let

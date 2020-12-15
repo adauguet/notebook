@@ -1,4 +1,4 @@
-module SentRequest exposing (SentRequest, SentRequestId, decoder, toValue)
+module SentInvite exposing (SentInvite, SentInviteId, decoder, toValue)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -7,27 +7,27 @@ import Posix
 import Time exposing (Posix)
 
 
-type SentRequestId
-    = SentRequestId Int
+type SentInviteId
+    = SentInviteId Int
 
 
-type alias SentRequest =
-    { id : SentRequestId
+type alias SentInvite =
+    { id : SentInviteId
     , firstName : String
     , lastName : String
     , sentAt : Posix
     }
 
 
-decoder : Decoder SentRequest
+decoder : Decoder SentInvite
 decoder =
-    D.succeed SentRequest
-        |> DP.required "id" (D.map SentRequestId D.int)
+    D.succeed SentInvite
+        |> DP.required "id" (D.map SentInviteId D.int)
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.required "sent_at" Posix.decoder
 
 
-toValue : SentRequestId -> Value
-toValue (SentRequestId id) =
+toValue : SentInviteId -> Value
+toValue (SentInviteId id) =
     E.int id

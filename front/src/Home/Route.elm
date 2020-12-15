@@ -6,8 +6,8 @@ import UserId exposing (UserId)
 
 type Route
     = Contacts
-    | SentRequests
-    | ReceivedRequests
+    | SentInvites
+    | ReceivedInvites
     | Profile
     | EditProfile
     | Person UserId
@@ -17,8 +17,8 @@ parser : Parser (Route -> a) a
 parser =
     oneOf
         [ map Contacts top
-        , map SentRequests (s "requests" </> s "sent")
-        , map ReceivedRequests (s "requests" </> s "received")
+        , map SentInvites (s "invites" </> s "sent")
+        , map ReceivedInvites (s "invites" </> s "received")
         , map Profile (s "profile")
         , map EditProfile (s "profile" </> s "edit")
         , map Person (s "user" </> map UserId.new int)
@@ -31,11 +31,11 @@ toPieces route =
         Contacts ->
             []
 
-        SentRequests ->
-            [ "requests", "sent" ]
+        SentInvites ->
+            [ "invites", "sent" ]
 
-        ReceivedRequests ->
-            [ "requests", "received" ]
+        ReceivedInvites ->
+            [ "invites", "received" ]
 
         Profile ->
             [ "profile" ]

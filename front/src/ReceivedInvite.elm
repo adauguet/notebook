@@ -1,9 +1,9 @@
-module ReceivedRequest exposing
-    ( ReceivedRequest
-    , ReceivedRequestId
+module ReceivedInvite exposing
+    ( ReceivedInvite
+    , ReceivedInviteId
     , Response(..)
     , decoder
-    , receivedRequestIdDecoder
+    , receivedInviteIdDecoder
     , toValue
     )
 
@@ -14,12 +14,12 @@ import Posix
 import Time exposing (Posix)
 
 
-type ReceivedRequestId
-    = ReceivedRequestId Int
+type ReceivedInviteId
+    = ReceivedInviteId Int
 
 
-type alias ReceivedRequest =
-    { id : ReceivedRequestId
+type alias ReceivedInvite =
+    { id : ReceivedInviteId
     , firstName : String
     , lastName : String
     , receivedAt : Posix
@@ -32,21 +32,21 @@ type Response
     | Accepted
 
 
-decoder : Decoder ReceivedRequest
+decoder : Decoder ReceivedInvite
 decoder =
-    D.succeed ReceivedRequest
-        |> DP.required "id" receivedRequestIdDecoder
+    D.succeed ReceivedInvite
+        |> DP.required "id" receivedInviteIdDecoder
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
         |> DP.required "received_at" Posix.decoder
         |> DP.hardcoded Nothing
 
 
-toValue : ReceivedRequestId -> Value
-toValue (ReceivedRequestId id) =
+toValue : ReceivedInviteId -> Value
+toValue (ReceivedInviteId id) =
     E.int id
 
 
-receivedRequestIdDecoder : Decoder ReceivedRequestId
-receivedRequestIdDecoder =
-    D.map ReceivedRequestId D.int
+receivedInviteIdDecoder : Decoder ReceivedInviteId
+receivedInviteIdDecoder =
+    D.map ReceivedInviteId D.int

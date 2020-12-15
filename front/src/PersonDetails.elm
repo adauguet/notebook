@@ -27,11 +27,11 @@ import Email exposing (Email)
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
-import Person exposing (Person(..), ReceivedRequest)
+import Person exposing (Person(..), ReceivedInvite)
 import PhoneNumber exposing (PhoneNumber)
 import Route
-import SentRequest exposing (SentRequest)
-import Tokens exposing (PersonDetailsTokens, ReceivedRequestViewTokens)
+import SentInvite exposing (SentInvite)
+import Tokens exposing (PersonDetailsTokens, ReceivedInviteViewTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -62,8 +62,8 @@ init key host id =
 type Msg
     = ClickedConnect User
     | DidConnect (Result Error ())
-    | ClickedAccept ReceivedRequest
-    | ClickedIgnore ReceivedRequest
+    | ClickedAccept ReceivedInvite
+    | ClickedIgnore ReceivedInvite
     | GotPerson (Result Error Person)
     | DidAccept (Result Error ())
     | DidIgnore (Result Error ())
@@ -73,7 +73,7 @@ update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
         ClickedConnect user ->
-            ( model, Api.postRequest model.host user.id DidConnect )
+            ( model, Api.postInvite model.host user.id DidConnect )
 
         DidConnect (Ok _) ->
             ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
@@ -81,8 +81,8 @@ update msg model =
         DidConnect (Err _) ->
             ( model, Cmd.none )
 
-        ClickedAccept receivedRequest ->
-            ( model, Api.acceptRequest model.host receivedRequest.id DidAccept )
+        ClickedAccept receivedInvite ->
+            ( model, Api.acceptInvite model.host receivedInvite.id DidAccept )
 
         DidAccept (Ok _) ->
             ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
@@ -90,8 +90,8 @@ update msg model =
         DidAccept (Err _) ->
             ( model, Cmd.none )
 
-        ClickedIgnore receivedRequest ->
-            ( model, Api.ignoreRequest model.host receivedRequest.id DidIgnore )
+        ClickedIgnore receivedInvite ->
+            ( model, Api.ignoreInvite model.host receivedInvite.id DidIgnore )
 
         DidIgnore (Ok _) ->
             ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
@@ -114,11 +114,11 @@ view tokens model =
                 Person.User user ->
                     userView tokens.connect user
 
-                AskedUser sentRequest ->
-                    sentRequestView tokens.invited sentRequest
+                AskedUser sentInvite ->
+                    sentInviteView tokens.invited sentInvite
 
-                AskingUser receivedRequest ->
-                    receivedRequestView tokens.receivedRequestViewTokens receivedRequest
+                AskingUser receivedInvite ->
+                    receivedInviteView tokens.receivedInviteViewTokens receivedInvite
 
                 Contact details ->
                     contactView tokens.noContactInfo details
@@ -140,21 +140,21 @@ userView connectToken user =
         ]
 
 
-sentRequestView : String -> SentRequest -> Element Msg
-sentRequestView invitedToken sentRequest =
+sentInviteView : String -> SentInvite -> Element Msg
+sentInviteView invitedToken sentInvite =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , text <| sentRequest.firstName ++ " " ++ sentRequest.lastName
+        , text <| sentInvite.firstName ++ " " ++ sentInvite.lastName
         , text invitedToken
         ]
 
 
-receivedRequestView : ReceivedRequestViewTokens -> ReceivedRequest -> Element Msg
-receivedRequestView tokens receivedRequest =
+receivedInviteView : ReceivedInviteViewTokens -> ReceivedInvite -> Element Msg
+receivedInviteView tokens receivedInvite =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , text <| receivedRequest.firstName ++ " " ++ receivedRequest.lastName
-        , case receivedRequest.ignoredAt of
+        , text <| receivedInvite.firstName ++ " " ++ receivedInvite.lastName
+        , case receivedInvite.ignoredAt of
             Nothing ->
                 row [ spacing 5 ]
                     [ Input.button
@@ -166,7 +166,7 @@ receivedRequestView tokens receivedRequest =
                         , centerX
                         , width fill
                         ]
-                        { onPress = Just <| ClickedIgnore receivedRequest
+                        { onPress = Just <| ClickedIgnore receivedInvite
                         , label = el [ centerX ] <| text tokens.ignore
                         }
                     , Input.button
@@ -181,7 +181,7 @@ receivedRequestView tokens receivedRequest =
                         , centerX
                         , width fill
                         ]
-                        { onPress = Just <| ClickedAccept receivedRequest
+                        { onPress = Just <| ClickedAccept receivedInvite
                         , label = el [ centerX ] <| text tokens.accept
                         }
                     ]

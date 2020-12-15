@@ -44,10 +44,10 @@ import Host exposing (Host)
 import Http exposing (Error)
 import PersonDetails
 import Profile
-import ReceivedRequests
+import ReceivedInvites
 import Route exposing (link)
 import Search
-import SentRequests
+import SentInvites
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
 import UI
@@ -67,8 +67,8 @@ type alias Model =
 
 
 type Page
-    = SentRequests SentRequests.Model
-    | ReceivedRequests ReceivedRequests.Model
+    = SentInvites SentInvites.Model
+    | ReceivedInvites ReceivedInvites.Model
     | Contacts Contacts.Model
     | Profile Profile.Model
     | PersonDetails PersonDetails.Model
@@ -77,8 +77,8 @@ type Page
 
 type Tab
     = TabProfile
-    | TabSentRequests
-    | TabReceivedRequest
+    | TabSentInvites
+    | TabReceivedInvites
     | TabContacts
     | None
 
@@ -86,11 +86,11 @@ type Tab
 tabForPage : Page -> Tab
 tabForPage page =
     case page of
-        SentRequests _ ->
-            TabSentRequests
+        SentInvites _ ->
+            TabSentInvites
 
-        ReceivedRequests _ ->
-            TabReceivedRequest
+        ReceivedInvites _ ->
+            TabReceivedInvites
 
         Contacts _ ->
             TabContacts
@@ -113,11 +113,11 @@ init key host user route =
                 Route.Contacts ->
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
-                Route.SentRequests ->
-                    SentRequests.init host |> lift SentRequests GotSentRequestsMsg
+                Route.SentInvites ->
+                    SentInvites.init host |> lift SentInvites GotSentInvitesMsg
 
-                Route.ReceivedRequests ->
-                    ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
+                Route.ReceivedInvites ->
+                    ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
 
                 Route.Profile ->
                     Profile.init key host user |> lift Profile GotProfileMsg
@@ -150,8 +150,8 @@ type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
     | GotSearchMsg Search.Msg
-    | GotSentRequestsMsg SentRequests.Msg
-    | GotReceivedRequestsMsg ReceivedRequests.Msg
+    | GotSentInvitesMsg SentInvites.Msg
+    | GotReceivedInvitesMsg ReceivedInvites.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
     | DidInputSearchQuery String
@@ -176,20 +176,20 @@ update msg model session =
             in
             ( { model | searchModel = searchModel }, session, Cmd.map GotSearchMsg searchCmd )
 
-        GotSentRequestsMsg subMsg ->
+        GotSentInvitesMsg subMsg ->
             case model.page of
-                SentRequests subModel ->
-                    SentRequests.update subMsg subModel
-                        |> updateWith model session SentRequests GotSentRequestsMsg
+                SentInvites subModel ->
+                    SentInvites.update subMsg subModel
+                        |> updateWith model session SentInvites GotSentInvitesMsg
 
                 _ ->
                     ( model, session, Cmd.none )
 
-        GotReceivedRequestsMsg subMsg ->
+        GotReceivedInvitesMsg subMsg ->
             case model.page of
-                ReceivedRequests subModel ->
-                    ReceivedRequests.update subMsg subModel
-                        |> updateWith model session ReceivedRequests GotReceivedRequestsMsg
+                ReceivedInvites subModel ->
+                    ReceivedInvites.update subMsg subModel
+                        |> updateWith model session ReceivedInvites GotReceivedInvitesMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -280,13 +280,13 @@ view tokens model =
                     { route = Route.Home Route.Contacts
                     , label = text tokens.contacts
                     }
-                , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
-                    { route = Route.Home Route.SentRequests
-                    , label = text tokens.sentRequest
+                , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
+                    { route = Route.Home Route.SentInvites
+                    , label = text tokens.sentInvite
                     }
-                , link (menuButtonAttributes <| tabForPage model.page == TabReceivedRequest)
-                    { route = Route.Home Route.ReceivedRequests
-                    , label = text tokens.receivedRequest
+                , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
+                    { route = Route.Home Route.ReceivedInvites
+                    , label = text tokens.receivedInvite
                     }
                 ]
             , column
@@ -296,11 +296,11 @@ view tokens model =
                 , height fill
                 ]
                 [ case model.page of
-                    SentRequests m ->
-                        SentRequests.view tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
+                    SentInvites m ->
+                        SentInvites.view tokens.sentInvitesTokens m |> Element.map GotSentInvitesMsg
 
-                    ReceivedRequests m ->
-                        ReceivedRequests.view tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
+                    ReceivedInvites m ->
+                        ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
 
                     Contacts m ->
                         Contacts.view tokens.contactsTokens m |> Element.map GotContactsMsg

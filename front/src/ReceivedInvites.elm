@@ -1,4 +1,4 @@
-module ReceivedRequests exposing (Model, Msg, init, update, view)
+module ReceivedInvites exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
@@ -24,17 +24,17 @@ import Element.Input as Input
 import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra as List
-import ReceivedRequest exposing (ReceivedRequest, Response(..))
+import ReceivedInvite exposing (ReceivedInvite, Response(..))
 import Task
 import Time exposing (Posix)
-import Tokens exposing (ReceivedRequestsTokens)
+import Tokens exposing (ReceivedInvitesTokens)
 import UI
 import UI.Color.Tailwind as Color
 
 
 type alias Model =
     { host : Host
-    , requests : List ReceivedRequest
+    , invites : List ReceivedInvite
     , time : Maybe Posix
     }
 
@@ -42,21 +42,21 @@ type alias Model =
 init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
-      , requests = []
+      , invites = []
       , time = Nothing
       }
     , Cmd.batch
-        [ Api.getReceivedRequests host GotRequests
+        [ Api.getReceivedInvites host GotInvites
         , Task.perform GotTime Time.now
         ]
     )
 
 
 type Msg
-    = GotRequests (Result Error (List ReceivedRequest))
+    = GotInvites (Result Error (List ReceivedInvite))
     | GotTime Posix
-    | ClickedAccept Int ReceivedRequest
-    | ClickedIgnore Int ReceivedRequest
+    | ClickedAccept Int ReceivedInvite
+    | ClickedIgnore Int ReceivedInvite
     | DidAccept Int (Result Error ())
     | DidIgnore Int (Result Error ())
 
@@ -64,47 +64,47 @@ type Msg
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        GotRequests (Ok requests) ->
-            ( { model | requests = requests }, Cmd.none )
+        GotInvites (Ok invites) ->
+            ( { model | invites = invites }, Cmd.none )
 
-        GotRequests (Err _) ->
+        GotInvites (Err _) ->
             ( model, Cmd.none )
 
         GotTime time ->
             ( { model | time = Just time }, Cmd.none )
 
-        ClickedAccept index request ->
-            ( model, Api.acceptRequest model.host request.id (DidAccept index) )
+        ClickedAccept index invite ->
+            ( model, Api.acceptInvite model.host invite.id (DidAccept index) )
 
-        ClickedIgnore index request ->
-            ( model, Api.ignoreRequest model.host request.id (DidIgnore index) )
+        ClickedIgnore index invite ->
+            ( model, Api.ignoreInvite model.host invite.id (DidIgnore index) )
 
         DidAccept index _ ->
-            case List.getAt index model.requests of
-                Just request ->
-                    ( { model | requests = List.setAt index { request | mResponse = Just Accepted } model.requests }, Cmd.none )
+            case List.getAt index model.invites of
+                Just invite ->
+                    ( { model | invites = List.setAt index { invite | mResponse = Just Accepted } model.invites }, Cmd.none )
 
                 Nothing ->
                     ( model, Cmd.none )
 
         DidIgnore index _ ->
-            case List.getAt index model.requests of
-                Just request ->
-                    ( { model | requests = List.setAt index { request | mResponse = Just Ignored } model.requests }, Cmd.none )
+            case List.getAt index model.invites of
+                Just invite ->
+                    ( { model | invites = List.setAt index { invite | mResponse = Just Ignored } model.invites }, Cmd.none )
 
                 Nothing ->
                     ( model, Cmd.none )
 
 
-view : ReceivedRequestsTokens -> Model -> Element Msg
+view : ReceivedInvitesTokens -> Model -> Element Msg
 view tokens model =
-    case model.requests of
+    case model.invites of
         [] ->
-            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noReceivedRequests
+            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noReceivedInvites
 
-        requests ->
+        invites ->
             indexedTable UI.cardAttributes
-                { data = requests
+                { data = invites
                 , columns =
                     let
                         format posix =
@@ -116,18 +116,18 @@ view tokens model =
                     [ { header = UI.header 0 tokens.name
                       , width = fill
                       , view =
-                            \_ request ->
-                                el [ centerY ] <| text <| request.lastName ++ ", " ++ request.firstName
+                            \_ invite ->
+                                el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
                       }
                     , { header = UI.header 50 tokens.receptionDate
                       , width = shrink
-                      , view = \_ request -> el [ centerY, alignRight, paddingEach { top = 0, left = 50, right = 0, bottom = 0 } ] <| format request.receivedAt
+                      , view = \_ invite -> el [ centerY, alignRight, paddingEach { top = 0, left = 50, right = 0, bottom = 0 } ] <| format invite.receivedAt
                       }
                     , { header = UI.header 50 tokens.response
                       , width = shrink
                       , view =
-                            \index request ->
-                                case request.mResponse of
+                            \index invite ->
+                                case invite.mResponse of
                                     Just Ignored ->
                                         el
                                             [ height <| px 40
@@ -156,11 +156,11 @@ view tokens model =
                                             , paddingEach { top = 0, left = 50, right = 0, bottom = 0 }
                                             ]
                                             [ Input.button UI.textButtonAttributes
-                                                { onPress = Just <| ClickedIgnore index request
+                                                { onPress = Just <| ClickedIgnore index invite
                                                 , label = text tokens.ignore
                                                 }
                                             , Input.button UI.buttonAttributes
-                                                { onPress = Just <| ClickedAccept index request
+                                                { onPress = Just <| ClickedAccept index invite
                                                 , label = text tokens.accept
                                                 }
                                             ]

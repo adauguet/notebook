@@ -1,21 +1,21 @@
 module Endpoint exposing
     ( Endpoint(..)
+    , acceptInvite
     , account
     , contact
     , contacts
     , delete
     , forgot
     , get
+    , ignoreInvite
+    , invites
     , login
     , post
     , put
-    , receivedRequests
-    , requests
-    , requestsAccept
-    , requestsIgnore
+    , receivedInvites
     , reset
     , searchUsers
-    , sentRequests
+    , sentInvites
     , user
     , users
     , verify
@@ -71,29 +71,29 @@ users host userId =
     url host [ "users", UserId.toString userId ] []
 
 
-requests : Host -> Endpoint
-requests host =
-    url host [ "requests" ] []
+invites : Host -> Endpoint
+invites host =
+    url host [ "invites" ] []
 
 
-sentRequests : Host -> Endpoint
-sentRequests host =
-    url host [ "requests", "sent" ] []
+sentInvites : Host -> Endpoint
+sentInvites host =
+    url host [ "invites", "sent" ] []
 
 
-receivedRequests : Host -> Endpoint
-receivedRequests host =
-    url host [ "requests", "received" ] []
+receivedInvites : Host -> Endpoint
+receivedInvites host =
+    url host [ "invites", "received" ] []
 
 
-requestsAccept : Host -> Endpoint
-requestsAccept host =
-    url host [ "requests", "accept" ] []
+acceptInvite : Host -> Endpoint
+acceptInvite host =
+    url host [ "invites", "accept" ] []
 
 
-requestsIgnore : Host -> Endpoint
-requestsIgnore host =
-    url host [ "requests", "ignore" ] []
+ignoreInvite : Host -> Endpoint
+ignoreInvite host =
+    url host [ "invites", "ignore" ] []
 
 
 contacts : Host -> Endpoint
