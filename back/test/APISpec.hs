@@ -57,7 +57,7 @@ data AuthServiceFixture m = Fixture
     _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
     _resetPassword :: D.ResetPasswordData -> m (Either D.ResetPasswordError ()),
-    _getUserDetails :: D.UserId -> m (Either () D.UserDetails),
+    _getUserDetails :: D.UserId -> m (Either Text D.UserDetails),
     _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
     _searchUsers :: D.UserId -> Text -> m [D.User],
     _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),

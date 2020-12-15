@@ -23,7 +23,7 @@ spec = do
             Just sessionId <- newSession currentUser
             isSessionValid uId sessionId
         )
-        `shouldReturn` Just (D.User uId "Jean-Pierre" "RAFFARIN")
+        `shouldReturn` Just (D.User uId "Jean-Pierre" "RAFFARIN" (D.Email "person10@example.com"))
     it "should return False if session is invalid" $ do
       let sId = D.SessionId "invalid session"
       runTestApp (isSessionValid uId sId) `shouldReturn` Nothing
