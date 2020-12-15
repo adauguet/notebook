@@ -156,7 +156,7 @@ contactDetailsTokens : ContactDetailsTokens
 contactDetailsTokens =
     { emails = "Emails"
     , phoneNumbers = "Numéros"
-    , addresses = "Addresses"
+    , addresses = "Adresses"
     }
 
 
@@ -228,8 +228,8 @@ editProfileTokens =
     , lastName = "Nom"
     , email = "Email"
     , phoneNumber = "Numéro de téléphone"
-    , addressStreet = "Addresse"
-    , addressStreetLine2 = "Addresse ligne 2"
+    , addressStreet = "Adresse"
+    , addressStreetLine2 = "Adresse ligne 2"
     , postalCode = "Code postal"
     , city = "Ville"
     , country = "Pays"
