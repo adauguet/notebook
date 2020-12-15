@@ -300,7 +300,7 @@ titlesTokens =
     , createAccount = "Création de compte"
     , login = "Se connecter"
     , redirect = "..."
-    , home = "CoRsépertoire"
+    , home = "CoRépertoire"
     , forgotPassword = "Mot de passe oublié"
     , emailVerification = "Vérification d'email"
     , resetPassword = "Réinitialisation"
@@ -312,7 +312,7 @@ personDetailsTokens =
     { receivedInviteViewTokens = receivedInviteViewTokens
     , noContactInfo = "Aucune information"
     , invited = "Invité"
-    , connect = "Connecter"
+    , connect = "Ajouter"
     }
 
 
