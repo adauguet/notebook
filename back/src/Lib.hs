@@ -4,7 +4,6 @@ import ClassyPrelude hiding (Builder)
 import Config
 import Control.Exception.Safe
 import qualified Crypto as C
-import Data.Composition
 import qualified Domain.Service as D
 import Domain.Types
 import Katip
@@ -53,7 +52,7 @@ instance AuthService App where
   fetchAllInvitesSent = D.fetchAllInvitesSent
   fetchAllInvitesReceived = D.fetchAllInvitesReceived
   setInviteAccepted = D.setInviteAccepted
-  setInviteDenied = D.setInviteDenied
+  setInviteIgnored = D.setInviteIgnored
   fetchContacts = D.fetchContacts
   fetchContactDetails = D.fetchContactDetails
 
@@ -71,8 +70,10 @@ instance PasswordHasher App where
   hashPassword = C.hashPassword
 
 instance EmailNotifier App where
-  notifyEmailVerification = SG.send .: SG.verificationEmail
-  notifyPasswordReset = SG.send .: SG.resetPasswordEmail
+  notifyEmailVerification = SG.sendVerificationEmail
+  notifyPasswordReset = SG.sendResetPasswordEmail
+  notifyInvite = SG.sendInviteNotificationEmail
+  notifyInviteAccept = SG.sendAcceptInviteNotificationEmail
 
 instance SessionRepo App where
   newSession = RE.newSession
@@ -95,9 +96,10 @@ instance InviteRepo App where
   getPendingSentInvites = PG.getPendingSentInvites
   getPendingReceivedInvites = PG.getPendingReceivedInvites
   updateInviteAccepted = PG.updateInviteAccepted
-  updateInviteDenied = PG.updateInviteDenied
+  updateInviteIgnored = PG.updateInviteIgnored
   selectSentInvite = PG.selectSentInvite
   selectReceivedInvite = PG.selectReceivedInvite
+  selectInvite = PG.selectInvite
 
 instance ContactRepo App where
   getContacts = PG.getContacts

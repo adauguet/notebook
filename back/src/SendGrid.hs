@@ -61,39 +61,95 @@ withConfig action = do
   config <- asks getter
   liftIO $ action config
 
-verificationEmail :: D.Email -> D.VerificationCode -> URL -> From -> Mail
-verificationEmail email vCode baseURL from =
-  let subject = "Vérifier mon adresse email"
-      urlString =
-        baseURL
-          |> (\url -> url {url_path = url_path url <> "account/verify"})
-          |> flip add_param ("code", unpack vCode)
-          |> flip add_param ("email", unpack $ D.rawEmail email)
-          |> exportURL
-          |> pack
-      body = plainPart $ fromStrict $ "Pour vérifier votre adresse email, merci de cliquer ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
-      html = htmlPart $
-        renderHtml $ do
-          H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
-            H.button H.! HA.style (H.textValue buttonCss) $ "Vérifier mon adresse email"
-   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+sendVerificationEmail :: (SG r m) => D.Email -> D.VerificationCode -> m ()
+sendVerificationEmail email vCode =
+  withConfig $
+    \(Config server port_ userName apiKey from baseURL) ->
+      let subject = "Vérifier mon adresse email"
+          urlString =
+            baseURL
+              |> (\url -> url {url_path = url_path url <> "account/verify"})
+              |> flip add_param ("code", unpack vCode)
+              |> flip add_param ("email", unpack $ D.rawEmail email)
+              |> exportURL
+              |> pack
+          body = plainPart $ fromStrict $ "Pour vérifier votre adresse email, merci de cliquer ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
+          html = htmlPart $
+            renderHtml $ do
+              H.a
+                H.! HA.href (H.textValue urlString)
+                H.! HA.target "_blank"
+                $ H.button
+                  H.! HA.style (H.textValue buttonCss)
+                  $ "Vérifier mon adresse email"
+          mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
 
-resetPasswordEmail :: D.Email -> D.ResetToken -> URL -> From -> Mail
-resetPasswordEmail email token baseURL from =
-  let subject = "Réinitialiser mon mot de passe"
-      urlString =
-        baseURL
-          |> (\url -> url {url_path = url_path url <> "login/reset"})
-          |> flip add_param ("token", unpack token)
-          |> flip add_param ("email", unpack $ D.rawEmail email)
-          |> exportURL
-          |> pack
-      body = plainPart $ fromStrict $ "Pour réinitialiser votre mot de passe, merci de cliquer sur ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
-      html = htmlPart $
-        renderHtml $ do
-          H.a H.! HA.href (H.textValue urlString) H.! HA.target "_blank" $ do
-            H.button H.! HA.style (H.textValue buttonCss) $ "Réinitialiser mon mot de passe"
-   in simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+sendResetPasswordEmail :: (SG r m) => D.Email -> D.ResetToken -> m ()
+sendResetPasswordEmail email token =
+  withConfig $
+    \(Config server port_ userName apiKey from baseURL) ->
+      let subject = "Réinitialiser mon mot de passe"
+          urlString =
+            baseURL
+              |> (\url -> url {url_path = url_path url <> "login/reset"})
+              |> flip add_param ("token", unpack token)
+              |> flip add_param ("email", unpack $ D.rawEmail email)
+              |> exportURL
+              |> pack
+          body = plainPart $ fromStrict $ "Pour réinitialiser votre mot de passe, merci de cliquer sur ce lien ou de le copier/coller dans votre navigateur :\n" <> urlString
+          html = htmlPart $
+            renderHtml $ do
+              H.a
+                H.! HA.href (H.textValue urlString)
+                H.! HA.target "_blank"
+                $ H.button
+                  H.! HA.style (H.textValue buttonCss)
+                  $ "Réinitialiser mon mot de passe"
+          mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
+
+sendInviteNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
+sendInviteNotificationEmail (D.User _ firstName lastName _) email =
+  withConfig $
+    \(Config server port_ userName apiKey from _) ->
+      let sender = firstName <> " " <> lastName
+          subject = sender <> " souhaite vous ajouter à ses contacts"
+          body = plainPart $ fromStrict $ sender <> " souhaite vous ajouter à ses contacts. Pour accepter sa demande, rendez-vous sur CoRépertoire.com !"
+          html = htmlPart $
+            renderHtml $ do
+              H.text $ sender <> " souhaite vous ajouter à ses contacts."
+              H.br
+              H.text "Pour accepter sa demande, rendez-vous sur CoRépertoire !"
+              H.br
+              H.br
+              H.a
+                H.! HA.href (H.textValue "https://corepertoire.com")
+                H.! HA.target "_blank"
+                $ "corepertoire.com"
+          mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
+
+sendAcceptInviteNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
+sendAcceptInviteNotificationEmail (D.User _ firstName lastName _) email =
+  withConfig $
+    \(Config server port_ userName apiKey from _) ->
+      let recipient = firstName <> " " <> lastName
+          subject = recipient <> " a accepté votre demande."
+          body = plainPart $ fromStrict $ recipient <> " a accepté votre demande. Vos coordonnées sont désormais partagées !"
+          html = htmlPart $
+            renderHtml $ do
+              H.text $ recipient <> " a accepté votre demande."
+              H.br
+              H.text "Vos coordonnées sont désormais partagées !"
+              H.br
+              H.br
+              H.a
+                H.! HA.href (H.textValue "https://corepertoire.com")
+                H.! HA.target "_blank"
+                $ "corepertoire.com"
+          mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
 
 infixl 0 |>
 
@@ -107,12 +163,6 @@ fromAddress (From name email) = Address (Just name) email
 
 to :: D.Email -> [Address]
 to email = [Address Nothing (D.rawEmail email)]
-
-send :: (SG r m) => (URL -> From -> Mail) -> m ()
-send mail =
-  withConfig $
-    \(Config server port_ userName apiKey from baseURL) ->
-      sendMailWithLogin' server port_ userName apiKey (mail baseURL from)
 
 -- Css
 

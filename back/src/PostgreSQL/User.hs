@@ -9,7 +9,7 @@ import Database.PostgreSQL.Simple.SqlQQ
 import Domain.Types
 import PostgreSQL.Common
 
-selectUserDetails :: PG r m => UserId -> m (Either () UserDetails)
+selectUserDetails :: PG r m => UserId -> m (Either Text UserDetails)
 selectUserDetails uId = do
   do
     withTrans $ \connection -> do
@@ -21,7 +21,7 @@ selectUserDetails uId = do
         [(firstName, lastName)] ->
           return $ Right $ UserDetails firstName lastName emails phoneNumbers addresses
         _ ->
-          return $ Left ()
+          return $ Left "could not select user details"
 
 updateUserDetails :: PG r m => UserId -> UserDetails -> m (Either Text ())
 updateUserDetails uId (UserDetails firstName lastName emails phoneNumbers addresses) = do
@@ -86,33 +86,26 @@ selectUsers cUserId string = do
   where
     q =
       [sql|
-            SELECT
-              id,
-              first_name,
-              last_name
+            SELECT id, first_name, last_name, email
             FROM users
             WHERE id != ? AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
             LIMIT 5
           |]
 
-selectUser :: PG r m => UserId -> UserId -> m (Either Text User)
-selectUser _ pId = do
-  res <- withConn $ \connection -> do query connection q (Only pId)
+selectUser :: PG r m => UserId -> m (Either Text User)
+selectUser pId = do
+  res <- try $ withConn $ \connection -> do query connection q (Only pId)
   case res of
-    [user] ->
+    Left (e :: SomeException) ->
+      return $ Left $ "could not select user: " <> tshow e
+    Right [user] ->
       return $ Right user
-    _ ->
-      return $ Left ""
+    Right [] ->
+      return $ Left "could not select user: no user returned."
+    Right list ->
+      return $ Left $ "could not select user: expected 1, got " <> tshow (length list) <> " instead."
   where
-    q =
-      [sql|
-            SELECT
-              id,
-              first_name,
-              last_name
-            FROM users
-            WHERE id = ?
-          |]
+    q = [sql|SELECT id, first_name, last_name, email FROM users WHERE id = ?|]
 
 insertEmail :: PG r m => UserId -> Email -> m (Either Text ())
 insertEmail uId email = do

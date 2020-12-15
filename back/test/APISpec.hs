@@ -65,7 +65,7 @@ data AuthServiceFixture m = Fixture
     _fetchAllInvitesSent :: D.UserId -> m [D.SentInvite],
     _fetchAllInvitesReceived :: D.UserId -> m [D.ReceivedInvite],
     _setInviteAccepted :: D.UserId -> D.InviteId -> m (Either Text ()),
-    _setInviteDenied :: D.UserId -> D.InviteId -> m (Either Text ()),
+    _setInviteIgnored :: D.UserId -> D.InviteId -> m (Either Text ()),
     _fetchContacts :: D.UserId -> m [D.Contact],
     _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails)
   }
@@ -89,7 +89,7 @@ emptyFixture =
       _fetchAllInvitesSent = const unimplemented,
       _fetchAllInvitesReceived = const unimplemented,
       _setInviteAccepted = const unimplemented,
-      _setInviteDenied = const unimplemented,
+      _setInviteIgnored = const unimplemented,
       _fetchContacts = const unimplemented,
       _fetchContactDetails = const unimplemented
     }
@@ -124,7 +124,7 @@ instance D.AuthService App where
   fetchAllInvitesSent = dispatch1 _fetchAllInvitesSent
   fetchAllInvitesReceived = dispatch1 _fetchAllInvitesReceived
   setInviteAccepted = dispatch2 _setInviteAccepted
-  setInviteDenied = dispatch2 _setInviteDenied
+  setInviteIgnored = dispatch2 _setInviteIgnored
 
   fetchContacts = dispatch1 _fetchContacts
   fetchContactDetails = dispatch2 _fetchContactDetails

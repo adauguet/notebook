@@ -112,7 +112,7 @@ resetPassword (ResetPasswordData email password token) = do
     Nothing ->
       return $ Left ResetPasswordErrorInvalidAuth
 
-getUserDetails :: (UserRepo m) => UserId -> m (Either () UserDetails)
+getUserDetails :: (UserRepo m) => UserId -> m (Either Text UserDetails)
 getUserDetails = selectUserDetails
 
 setUserDetails :: (UserRepo m) => UserId -> UserDetails -> m (Either Text ())
@@ -126,7 +126,7 @@ fetchPerson cUserId uId = do
   res <- getContactDetails cUserId uId
   case res of
     Left _ -> do
-      res2 <- selectUser cUserId uId
+      res2 <- selectUser uId
       case res2 of
         Left err ->
           return $ Left err
@@ -145,8 +145,12 @@ fetchPerson cUserId uId = do
     Right details ->
       return $ Right $ PersonContact details
 
-createInvite :: (InviteRepo m) => UserId -> UserId -> m (Either CreateInviteError ())
-createInvite = insertInvite
+createInvite :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either CreateInviteError ())
+createInvite senderId recipientId = runExceptT $ do
+  ExceptT $ insertInvite senderId recipientId
+  sender <- withExceptT CreateInviteErrorCouldNotFetchSender $ ExceptT $ selectUser senderId
+  recipient <- withExceptT CreateInviteErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
+  lift $ notifyInvite sender (userEmail recipient)
 
 fetchAllInvitesSent :: (InviteRepo m) => UserId -> m [SentInvite]
 fetchAllInvitesSent = getPendingSentInvites
@@ -154,11 +158,17 @@ fetchAllInvitesSent = getPendingSentInvites
 fetchAllInvitesReceived :: (InviteRepo m) => UserId -> m [ReceivedInvite]
 fetchAllInvitesReceived = getPendingReceivedInvites
 
-setInviteAccepted :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
-setInviteAccepted = updateInviteAccepted
+setInviteAccepted :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> InviteId -> m (Either Text ())
+setInviteAccepted recipientId iId = runExceptT $ do
+  ExceptT $ updateInviteAccepted recipientId iId
+  invite <- ExceptT $ selectInvite iId
+  recipient <- ExceptT $ selectUser (inviteRecipientId invite)
+  sender <- ExceptT $ selectUser (inviteSenderId invite)
+  _ <- lift $ notifyInviteAccept recipient (userEmail sender)
+  return ()
 
-setInviteDenied :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
-setInviteDenied = updateInviteDenied
+setInviteIgnored :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
+setInviteIgnored = updateInviteIgnored
 
 fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
 fetchContacts = getContacts

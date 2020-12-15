@@ -77,8 +77,8 @@ updateInviteAccepted uId inviteId = do
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
 
-updateInviteDenied :: PG r m => D.UserId -> D.InviteId -> m (Either Text ())
-updateInviteDenied uId inviteId = do
+updateInviteIgnored :: PG r m => D.UserId -> D.InviteId -> m (Either Text ())
+updateInviteIgnored uId inviteId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
     execute
@@ -140,3 +140,14 @@ selectReceivedInvite currentUserId userId = do
             AND accepted_at IS NULL
             AND sender_id = ?
           |]
+
+selectInvite :: PG r m => D.InviteId -> m (Either Text D.Invite)
+selectInvite inviteId = do
+  res <- withConn $ \c -> query c q (Only inviteId)
+  case res of
+    [invite] ->
+      return $ Right invite
+    _ ->
+      return $ Left ""
+  where
+    q = [sql|SELECT id, sender_id, recipient_id FROM invites WHERE id = ?|]

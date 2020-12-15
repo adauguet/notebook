@@ -47,7 +47,7 @@ ignore :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 ignore = do
   (uId, _) <- requestSession
   rId <- parse'
-  res <- lift $ setInviteDenied uId rId
+  res <- lift $ setInviteIgnored uId rId
   case res of
     Right _ ->
       status' status200

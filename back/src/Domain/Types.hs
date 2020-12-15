@@ -40,7 +40,7 @@ class (Monad m) => AuthService m where
   resetPassword :: ResetPasswordData -> m (Either ResetPasswordError ())
 
   -- user, current
-  getUserDetails :: UserId -> m (Either () UserDetails)
+  getUserDetails :: UserId -> m (Either Text UserDetails)
   setUserDetails :: UserId -> UserDetails -> m (Either Text ())
   searchUsers :: UserId -> Text -> m [User]
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
@@ -50,7 +50,7 @@ class (Monad m) => AuthService m where
   fetchAllInvitesSent :: UserId -> m [SentInvite]
   fetchAllInvitesReceived :: UserId -> m [ReceivedInvite]
   setInviteAccepted :: UserId -> InviteId -> m (Either Text ())
-  setInviteDenied :: UserId -> InviteId -> m (Either Text ())
+  setInviteIgnored :: UserId -> InviteId -> m (Either Text ())
 
   -- contact
   fetchContacts :: UserId -> m [Contact]
@@ -72,6 +72,8 @@ class (Monad m) => PasswordHasher m where
 class (Monad m) => EmailNotifier m where
   notifyEmailVerification :: Email -> VerificationCode -> m ()
   notifyPasswordReset :: Email -> ResetToken -> m ()
+  notifyInvite :: User -> Email -> m ()
+  notifyInviteAccept :: User -> Email -> m ()
 
 class (Monad m) => SessionRepo m where
   newSession :: CurrentUser -> m (Maybe SessionId)
@@ -84,10 +86,10 @@ class (Monad m) => ResetPasswordRepo m where
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 class (Monad m) => UserRepo m where
-  selectUserDetails :: UserId -> m (Either () UserDetails)
+  selectUserDetails :: UserId -> m (Either Text UserDetails)
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
   selectUsers :: UserId -> Text -> m [User]
-  selectUser :: UserId -> UserId -> m (Either Text User)
+  selectUser :: UserId -> m (Either Text User)
 
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())
@@ -97,9 +99,10 @@ class (Monad m) => InviteRepo m where
   getPendingSentInvites :: UserId -> m [SentInvite]
   getPendingReceivedInvites :: UserId -> m [ReceivedInvite]
   updateInviteAccepted :: UserId -> InviteId -> m (Either Text ())
-  updateInviteDenied :: UserId -> InviteId -> m (Either Text ())
+  updateInviteIgnored :: UserId -> InviteId -> m (Either Text ())
   selectSentInvite :: UserId -> UserId -> m (Maybe SentInvite)
   selectReceivedInvite :: UserId -> UserId -> m (Maybe ReceivedInvite)
+  selectInvite :: InviteId -> m (Either Text Invite)
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]
@@ -154,4 +157,6 @@ data ResetPasswordError
 
 data CreateInviteError
   = CreateInviteError
+  | CreateInviteErrorCouldNotFetchSender Text
+  | CreateInviteErrorCouldNotFetchRecipient Text
   deriving (Show, Eq)

@@ -19,20 +19,22 @@ instance FromRow UserId where
 data User = User
   { userId :: UserId,
     userFirstName :: Text,
-    userLastName :: Text
+    userLastName :: Text,
+    userEmail :: Email
   }
   deriving (Show, Eq, Generic)
 
 instance ToJSON User where
-  toJSON (User uId firstName lastName) =
+  toJSON (User uId firstName lastName email) =
     object
       [ "id" .= uId,
         "first_name" .= firstName,
-        "last_name" .= lastName
+        "last_name" .= lastName,
+        "email" .= email
       ]
 
 instance FromRow User where
-  fromRow = User <$> field <*> field <*> field
+  fromRow = User <$> field <*> field <*> field <*> field
 
 -- UserDetails
 

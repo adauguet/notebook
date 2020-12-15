@@ -9,7 +9,7 @@ import Text.StringRandom
 -- SessionRepo
 
 newSession :: RE r m => D.CurrentUser -> m (Maybe D.SessionId)
-newSession (D.CurrentUser uId firstName lastName _ _ _ _ _) = do
+newSession (D.CurrentUser uId firstName lastName (D.Email email) _ _ _ _) = do
   sId <- liftIO $ stringRandomIO "[A-Za-z0-9]{32}"
   withConnection $ do
     res1 <- sadd (sessionIDsKey uId) [encodeUtf8 sId]
@@ -17,7 +17,8 @@ newSession (D.CurrentUser uId firstName lastName _ _ _ _ _) = do
       hmset
         (userKey uId)
         [ ("first_name", encodeUtf8 firstName),
-          ("last_name", encodeUtf8 lastName)
+          ("last_name", encodeUtf8 lastName),
+          ("email", encodeUtf8 email)
         ]
     case (res1, res2) of
       (Right 1, Right Ok) ->
@@ -29,11 +30,11 @@ isSessionValid :: RE r m => D.UserId -> D.SessionId -> m (Maybe D.User)
 isSessionValid uId (D.SessionId sId) =
   withConnection $ do
     res1 <- sismember (sessionIDsKey uId) (encodeUtf8 sId)
-    res2 <- hmget (userKey uId) ["first_name", "last_name"]
+    res2 <- hmget (userKey uId) ["first_name", "last_name", "email"]
     case (res1, res2) of
-      (Right True, Right [Just firstName, Just lastName]) ->
+      (Right True, Right [Just firstName, Just lastName, Just email]) ->
         return $
-          Just $ D.User uId (decodeUtf8 firstName) (decodeUtf8 lastName)
+          Just $ D.User uId (decodeUtf8 firstName) (decodeUtf8 lastName) (D.Email $ decodeUtf8 email)
       _ ->
         return Nothing
 

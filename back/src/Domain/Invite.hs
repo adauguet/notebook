@@ -7,8 +7,19 @@ import Data.Time.Clock.POSIX
 import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
 import Database.PostgreSQL.Simple.ToField
+import Domain.User
 
 newtype InviteId = InviteId Int deriving (Show, Eq, ToJSON, FromJSON, FromField, ToField)
+
+data Invite = Invite
+  { inviteId :: InviteId,
+    inviteSenderId :: UserId,
+    inviteRecipientId :: UserId
+  }
+  deriving (Show, Eq, Generic)
+
+instance FromRow Invite where
+  fromRow = Invite <$> field <*> field <*> field
 
 data SentInvite = SentInvite
   { sentInviteId :: Int,
@@ -38,7 +49,7 @@ data ReceivedInvite = ReceivedInvite
     receivedInviteFirstName :: Text,
     receivedInviteLastName :: Text,
     receivedInviteReceivedAt :: UTCTime,
-    receivedInviteDeniedAt :: Maybe UTCTime
+    receivedInviteIgnoredAt :: Maybe UTCTime
   }
   deriving (Show, Eq, Generic)
 
@@ -46,13 +57,13 @@ instance FromJSON ReceivedInvite where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance ToJSON ReceivedInvite where
-  toJSON (ReceivedInvite rId firstName lastName receivedAt deniedAt) =
+  toJSON (ReceivedInvite rId firstName lastName receivedAt ignoredAt) =
     object
       [ "id" .= rId,
         "first_name" .= firstName,
         "last_name" .= lastName,
         "received_at" .= utcTimeToPOSIXSeconds receivedAt,
-        "denied_at" .= fmap utcTimeToPOSIXSeconds deniedAt
+        "denied_at" .= fmap utcTimeToPOSIXSeconds ignoredAt
       ]
 
 instance FromRow ReceivedInvite where
