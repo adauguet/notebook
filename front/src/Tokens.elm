@@ -228,7 +228,7 @@ type alias PersonDetailsTokens =
     { receivedInviteViewTokens : ReceivedInviteViewTokens
     , noContactInfo : String
     , invited : String
-    , connect : String
+    , add : String
     }
 
 

@@ -112,7 +112,7 @@ view tokens model =
         Just person ->
             case person of
                 Person.User user ->
-                    userView tokens.connect user
+                    userView tokens.add user
 
                 AskedUser sentInvite ->
                     sentInviteView tokens.invited sentInvite

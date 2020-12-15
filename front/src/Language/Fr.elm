@@ -312,7 +312,7 @@ personDetailsTokens =
     { receivedInviteViewTokens = receivedInviteViewTokens
     , noContactInfo = "Aucune information"
     , invited = "Invité"
-    , connect = "Ajouter"
+    , add = "Ajouter"
     }
 
 
