@@ -3,11 +3,10 @@ module Redis.Common where
 import ClassyPrelude
 import Data.Has
 import Database.Redis
-import Katip
 
 type State = Connection
 
-type RE r m = (Has State r, MonadIO m, MonadReader r m, KatipContext m)
+type RE r m = (Has State r, MonadIO m, MonadReader r m)
 
 withState :: (State -> IO a) -> IO a
 withState action = do

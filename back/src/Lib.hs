@@ -49,11 +49,11 @@ instance AuthService App where
   searchUsers = D.searchUsers
   fetchPerson = D.fetchPerson
 
-  createRequest = D.createRequest
-  fetchAllRequestsSent = D.fetchAllRequestsSent
-  fetchAllRequestsReceived = D.fetchAllRequestsReceived
-  setRequestAccepted = D.setRequestAccepted
-  setRequestDenied = D.setRequestDenied
+  createInvite = D.createInvite
+  fetchAllInvitesSent = D.fetchAllInvitesSent
+  fetchAllInvitesReceived = D.fetchAllInvitesReceived
+  setInviteAccepted = D.setInviteAccepted
+  setInviteDenied = D.setInviteDenied
   fetchContacts = D.fetchContacts
   fetchContactDetails = D.fetchContactDetails
 
@@ -90,14 +90,14 @@ instance UserRepo App where
   selectUsers = PG.selectUsers
   selectUser = PG.selectUser
 
-instance RequestRepo App where
-  insertRequest = PG.insertRequest
-  getPendingSentRequests = PG.getPendingSentRequests
-  getPendingReceivedRequests = PG.getPendingReceivedRequests
-  updateRequestAccepted = PG.updateRequestAccepted
-  updateRequestDenied = PG.updateRequestDenied
-  selectSentRequest = PG.selectSentRequest
-  selectReceivedRequest = PG.selectReceivedRequest
+instance InviteRepo App where
+  insertInvite = PG.insertInvite
+  getPendingSentInvites = PG.getPendingSentInvites
+  getPendingReceivedInvites = PG.getPendingReceivedInvites
+  updateInviteAccepted = PG.updateInviteAccepted
+  updateInviteDenied = PG.updateInviteDenied
+  selectSentInvite = PG.selectSentInvite
+  selectReceivedInvite = PG.selectReceivedInvite
 
 instance ContactRepo App where
   getContacts = PG.getContacts

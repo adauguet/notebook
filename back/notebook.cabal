@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 79e6ac117689044daf7fc35e3b899bf5d97194359f13da25d632708eb5ad83bf
+-- hash: a6d06ba1c6ad6cfd50bd10370fffd9953f9af7b7479a2a1d6334f2b7f26f9f2c
 
 name:           notebook
 version:        0.1.0.0
@@ -33,9 +33,9 @@ library
       Domain.Address
       Domain.Auth
       Domain.Contact
+      Domain.Invite
       Domain.Person
       Domain.PhoneNumber
-      Domain.Request
       Domain.ResetPasswordData
       Domain.Service
       Domain.SessionId
@@ -47,8 +47,8 @@ library
       PostgreSQL.Common
       PostgreSQL.Config
       PostgreSQL.Contact
+      PostgreSQL.Invite
       PostgreSQL.Main
-      PostgreSQL.Request
       PostgreSQL.User
       Redis.Common
       Redis.ResetTokenRepo
@@ -59,8 +59,8 @@ library
       Scotty.Contact
       Scotty.CORS
       Scotty.Helpers
+      Scotty.Invite
       Scotty.Login
-      Scotty.Request
       Scotty.User
       SendGrid
   other-modules:
@@ -157,7 +157,6 @@ test-suite notebook-test
       Fixture
       PostgreSQL.AuthSpec
       Redis.SessionRepoSpec
-      SendGridSpec
       Paths_notebook
   hs-source-dirs:
       test

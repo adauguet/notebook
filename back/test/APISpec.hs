@@ -44,8 +44,7 @@ spec = do
             "password":"abcdefghijklmnopqrstuvwxyz",
             "first_name":"First",
             "last_name":"LAST",
-            "emails":[],
-            "phone_numbers":[]
+            "should_use_email":true
           }|]
           `shouldRespondWith` 200
 
@@ -62,11 +61,11 @@ data AuthServiceFixture m = Fixture
     _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
     _searchUsers :: D.UserId -> Text -> m [D.User],
     _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),
-    _createRequest :: D.UserId -> D.UserId -> m (Either D.RequestError ()),
-    _fetchAllRequestsSent :: D.UserId -> m [D.SentRequest],
-    _fetchAllRequestsReceived :: D.UserId -> m [D.ReceivedRequest],
-    _setRequestAccepted :: D.UserId -> D.RequestId -> m (Either Text ()),
-    _setRequestDenied :: D.UserId -> D.RequestId -> m (Either Text ()),
+    _createInvite :: D.UserId -> D.UserId -> m (Either D.CreateInviteError ()),
+    _fetchAllInvitesSent :: D.UserId -> m [D.SentInvite],
+    _fetchAllInvitesReceived :: D.UserId -> m [D.ReceivedInvite],
+    _setInviteAccepted :: D.UserId -> D.InviteId -> m (Either Text ()),
+    _setInviteDenied :: D.UserId -> D.InviteId -> m (Either Text ()),
     _fetchContacts :: D.UserId -> m [D.Contact],
     _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails)
   }
@@ -86,11 +85,11 @@ emptyFixture =
       _setUserDetails = const unimplemented,
       _searchUsers = const unimplemented,
       _fetchPerson = const unimplemented,
-      _createRequest = const unimplemented,
-      _fetchAllRequestsSent = const unimplemented,
-      _fetchAllRequestsReceived = const unimplemented,
-      _setRequestAccepted = const unimplemented,
-      _setRequestDenied = const unimplemented,
+      _createInvite = const unimplemented,
+      _fetchAllInvitesSent = const unimplemented,
+      _fetchAllInvitesReceived = const unimplemented,
+      _setInviteAccepted = const unimplemented,
+      _setInviteDenied = const unimplemented,
       _fetchContacts = const unimplemented,
       _fetchContactDetails = const unimplemented
     }
@@ -121,11 +120,11 @@ instance D.AuthService App where
   searchUsers = dispatch2 _searchUsers
   fetchPerson = dispatch2 _fetchPerson
 
-  createRequest = dispatch2 _createRequest
-  fetchAllRequestsSent = dispatch1 _fetchAllRequestsSent
-  fetchAllRequestsReceived = dispatch1 _fetchAllRequestsReceived
-  setRequestAccepted = dispatch2 _setRequestAccepted
-  setRequestDenied = dispatch2 _setRequestDenied
+  createInvite = dispatch2 _createInvite
+  fetchAllInvitesSent = dispatch1 _fetchAllInvitesSent
+  fetchAllInvitesReceived = dispatch1 _fetchAllInvitesReceived
+  setInviteAccepted = dispatch2 _setInviteAccepted
+  setInviteDenied = dispatch2 _setInviteDenied
 
   fetchContacts = dispatch1 _fetchContacts
   fetchContactDetails = dispatch2 _fetchContactDetails
@@ -134,5 +133,6 @@ testConfig :: API.Config
 testConfig =
   API.Config
     { API.configPort = 3000,
-      API.configSecure = False
+      API.configSecure = False,
+      API.configOrigins = ["http://localhost:8000"]
     }

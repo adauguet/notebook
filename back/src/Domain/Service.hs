@@ -121,7 +121,7 @@ setUserDetails = updateUserDetails
 searchUsers :: (UserRepo m) => UserId -> Text -> m [User]
 searchUsers = selectUsers
 
-fetchPerson :: (UserRepo m, ContactRepo m, RequestRepo m) => UserId -> UserId -> m (Either Text Person)
+fetchPerson :: (UserRepo m, ContactRepo m, InviteRepo m) => UserId -> UserId -> m (Either Text Person)
 fetchPerson cUserId uId = do
   res <- getContactDetails cUserId uId
   case res of
@@ -131,13 +131,13 @@ fetchPerson cUserId uId = do
         Left err ->
           return $ Left err
         Right user -> do
-          mSentRequest <- selectSentRequest cUserId uId
-          mReceivedRequest <- selectReceivedRequest cUserId uId
-          case (mSentRequest, mReceivedRequest) of
-            (Just sentRequest, Nothing) ->
-              return $ Right $ PersonAskedUser sentRequest
-            (Nothing, Just receivedRequest) ->
-              return $ Right $ PersonAskingUser receivedRequest
+          mSentInvite <- selectSentInvite cUserId uId
+          mReceivedInvite <- selectReceivedInvite cUserId uId
+          case (mSentInvite, mReceivedInvite) of
+            (Just sentInvite, Nothing) ->
+              return $ Right $ PersonAskedUser sentInvite
+            (Nothing, Just receivedInvite) ->
+              return $ Right $ PersonAskingUser receivedInvite
             (Nothing, Nothing) ->
               return $ Right $ PersonUser user
             (Just _, Just _) ->
@@ -145,20 +145,20 @@ fetchPerson cUserId uId = do
     Right details ->
       return $ Right $ PersonContact details
 
-createRequest :: (RequestRepo m) => UserId -> UserId -> m (Either RequestError ())
-createRequest = insertRequest
+createInvite :: (InviteRepo m) => UserId -> UserId -> m (Either CreateInviteError ())
+createInvite = insertInvite
 
-fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [SentRequest]
-fetchAllRequestsSent = getPendingSentRequests
+fetchAllInvitesSent :: (InviteRepo m) => UserId -> m [SentInvite]
+fetchAllInvitesSent = getPendingSentInvites
 
-fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [ReceivedRequest]
-fetchAllRequestsReceived = getPendingReceivedRequests
+fetchAllInvitesReceived :: (InviteRepo m) => UserId -> m [ReceivedInvite]
+fetchAllInvitesReceived = getPendingReceivedInvites
 
-setRequestAccepted :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
-setRequestAccepted = updateRequestAccepted
+setInviteAccepted :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
+setInviteAccepted = updateInviteAccepted
 
-setRequestDenied :: (RequestRepo m) => UserId -> RequestId -> m (Either Text ())
-setRequestDenied = updateRequestDenied
+setInviteDenied :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
+setInviteDenied = updateInviteDenied
 
 fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
 fetchContacts = getContacts

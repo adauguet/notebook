@@ -1,4 +1,4 @@
-module PostgreSQL.Request where
+module PostgreSQL.Invite where
 
 import ClassyPrelude
 import Database.PostgreSQL.Simple
@@ -6,13 +6,13 @@ import Database.PostgreSQL.Simple.SqlQQ
 import qualified Domain.Types as D
 import PostgreSQL.Common
 
-insertRequest :: PG r m => D.UserId -> D.UserId -> m (Either D.RequestError ())
-insertRequest uId receipientId = do
+insertInvite :: PG r m => D.UserId -> D.UserId -> m (Either D.CreateInviteError ())
+insertInvite uId receipientId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| INSERT INTO requests (sender_id, recipient_id, created_at)
+      [sql| INSERT INTO invites (sender_id, recipient_id, created_at)
             VALUES (?, ?, ?)
       |]
       (uId, receipientId, now)
@@ -20,39 +20,39 @@ insertRequest uId receipientId = do
     1 ->
       return $ Right ()
     _ ->
-      return $ Left D.RequestError
+      return $ Left D.CreateInviteError
 
-getPendingSentRequests :: PG r m => D.UserId -> m [D.SentRequest]
-getPendingSentRequests uId = do
+getPendingSentInvites :: PG r m => D.UserId -> m [D.SentInvite]
+getPendingSentInvites uId = do
   do
     withConn $ \connection ->
       query
         connection
         [sql| SELECT
-                requests.id,
+                invites.id,
                 first_name,
                 last_name,
-                requests.created_at
-              FROM requests, users
+                invites.created_at
+              FROM invites, users
               WHERE sender_id = ?
                 AND accepted_at IS NULL
                 AND recipient_id = users.id
       |]
         (Only uId)
 
-getPendingReceivedRequests :: PG r m => D.UserId -> m [D.ReceivedRequest]
-getPendingReceivedRequests uId = do
+getPendingReceivedInvites :: PG r m => D.UserId -> m [D.ReceivedInvite]
+getPendingReceivedInvites uId = do
   do
     withConn $ \connection ->
       query
         connection
         [sql| SELECT
-                requests.id,
+                invites.id,
                 first_name,
                 last_name,
-                requests.created_at,
+                invites.created_at,
                 denied_at
-              FROM requests, users
+              FROM invites, users
               WHERE recipient_id = ?
                 AND accepted_at IS NULL
                 AND denied_at IS NULL
@@ -60,42 +60,42 @@ getPendingReceivedRequests uId = do
       |]
         (Only uId)
 
-updateRequestAccepted :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
-updateRequestAccepted uId requestId = do
+updateInviteAccepted :: PG r m => D.UserId -> D.InviteId -> m (Either Text ())
+updateInviteAccepted uId inviteId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| UPDATE requests
+      [sql| UPDATE invites
             SET accepted_at = ?
             WHERE id = ?
               AND recipient_id = ?
               AND denied_at IS NULL
       |]
-      (now, requestId, uId)
+      (now, inviteId, uId)
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
 
-updateRequestDenied :: PG r m => D.UserId -> D.RequestId -> m (Either Text ())
-updateRequestDenied uId requestId = do
+updateInviteDenied :: PG r m => D.UserId -> D.InviteId -> m (Either Text ())
+updateInviteDenied uId inviteId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
     execute
       connection
-      [sql| UPDATE requests
+      [sql| UPDATE invites
             SET denied_at = ?
             WHERE id = ?
               AND recipient_id = ?
               AND accepted_at IS NULL
       |]
-      (now, requestId, uId)
+      (now, inviteId, uId)
   case res of
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
 
-selectSentRequest :: PG r m => D.UserId -> D.UserId -> m (Maybe D.SentRequest)
-selectSentRequest currentUserId userId = do
+selectSentInvite :: PG r m => D.UserId -> D.UserId -> m (Maybe D.SentInvite)
+selectSentInvite currentUserId userId = do
   res <- withConn $ \connection -> query connection q (currentUserId, userId)
   case res of
     [req] ->
@@ -106,19 +106,19 @@ selectSentRequest currentUserId userId = do
     q =
       [sql|
           SELECT
-              requests.id,
+              invites.id,
               users.first_name,
               users.last_name,
-              requests.created_at
-            FROM requests
-            INNER JOIN users ON users.id = requests.recipient_id
+              invites.created_at
+            FROM invites
+            INNER JOIN users ON users.id = invites.recipient_id
             WHERE sender_id = ?
               AND accepted_at IS NULL
               AND recipient_id = ?
           |]
 
-selectReceivedRequest :: PG r m => D.UserId -> D.UserId -> m (Maybe D.ReceivedRequest)
-selectReceivedRequest currentUserId userId = do
+selectReceivedInvite :: PG r m => D.UserId -> D.UserId -> m (Maybe D.ReceivedInvite)
+selectReceivedInvite currentUserId userId = do
   res <- withConn $ \connection -> query connection q (currentUserId, userId)
   case res of
     [req] ->
@@ -129,13 +129,13 @@ selectReceivedRequest currentUserId userId = do
     q =
       [sql|
           SELECT
-            requests.id,
+            invites.id,
             users.first_name,
             users.last_name,
-            requests.created_at,
-            requests.denied_at
-          FROM requests
-          INNER JOIN users ON users.id = requests.sender_id
+            invites.created_at,
+            invites.denied_at
+          FROM invites
+          INNER JOIN users ON users.id = invites.sender_id
           WHERE recipient_id = ?
             AND accepted_at IS NULL
             AND sender_id = ?

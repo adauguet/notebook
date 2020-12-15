@@ -122,5 +122,5 @@ updatePassword email hashedPassword = do
     Right 1 ->
       return $ Right ()
     Right _ -> do
-      logLocM WarningS "the request returned several results, expected one"
+      logLocM WarningS "the query returned several results, expected one"
       return $ Left D.ResetPasswordErrorUnknwon

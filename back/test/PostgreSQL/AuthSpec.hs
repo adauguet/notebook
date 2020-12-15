@@ -35,14 +35,14 @@ spec = beforeAll initDB $ do
     it "should validate verification code" $ do
       email <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser email hashedPassword salt firstName lastName
+        Right (_, vCode) <- insertUser email hashedPassword salt firstName lastName
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Right ()
 
     it "should return already verified" $ do
       email <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser email hashedPassword salt firstName lastName
+        Right (_, vCode) <- insertUser email hashedPassword salt firstName lastName
         _ <- setEmailVerified email vCode
         val <- setEmailVerified email vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorEmailAlreadyVerified
@@ -56,7 +56,7 @@ spec = beforeAll initDB $ do
       email <- randomEmail
       invalidEmail <- randomEmail
       runTestApp $ do
-        Right vCode <- insertUser email hashedPassword salt firstName lastName
+        Right (_, vCode) <- insertUser email hashedPassword salt firstName lastName
         val <- setEmailVerified invalidEmail vCode
         liftIO $ val `shouldBe` Left D.EmailVerificationErrorInvalidEmail
 
@@ -68,10 +68,8 @@ runTestApp action = do
 testConfig :: PG.Config
 testConfig =
   PG.Config
-    { PG.configHost = "localhost",
-      PG.configDatabaseName = "notebook_test_auth",
+    { PG.configDatabaseName = "notebook_test_auth",
       PG.configUser = "",
-      PG.configPort = 5432,
       PG.configPassword = ""
     }
 

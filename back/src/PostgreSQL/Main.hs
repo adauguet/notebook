@@ -1,7 +1,7 @@
 module PostgreSQL.Main
   ( module PostgreSQL.Auth,
     module PostgreSQL.Contact,
-    module PostgreSQL.Request,
+    module PostgreSQL.Invite,
     module PostgreSQL.User,
     module PostgreSQL.Common,
   )
@@ -10,5 +10,5 @@ where
 import PostgreSQL.Auth
 import PostgreSQL.Common
 import PostgreSQL.Contact
-import PostgreSQL.Request
+import PostgreSQL.Invite
 import PostgreSQL.User

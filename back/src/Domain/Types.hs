@@ -3,7 +3,7 @@
 module Domain.Types
   ( module Domain.Types,
     module Domain.User,
-    module Domain.Request,
+    module Domain.Invite,
     module Domain.Auth,
     module Domain.Contact,
     module Domain.PhoneNumber,
@@ -20,9 +20,9 @@ import Domain.AccountData
 import Domain.Address
 import Domain.Auth
 import Domain.Contact
+import Domain.Invite
 import Domain.Person
 import Domain.PhoneNumber
-import Domain.Request
 import Domain.ResetPasswordData
 import Domain.SessionId
 import Domain.User
@@ -45,12 +45,12 @@ class (Monad m) => AuthService m where
   searchUsers :: UserId -> Text -> m [User]
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
 
-  -- request
-  createRequest :: UserId -> UserId -> m (Either RequestError ())
-  fetchAllRequestsSent :: UserId -> m [SentRequest]
-  fetchAllRequestsReceived :: UserId -> m [ReceivedRequest]
-  setRequestAccepted :: UserId -> RequestId -> m (Either Text ())
-  setRequestDenied :: UserId -> RequestId -> m (Either Text ())
+  -- invite
+  createInvite :: UserId -> UserId -> m (Either CreateInviteError ())
+  fetchAllInvitesSent :: UserId -> m [SentInvite]
+  fetchAllInvitesReceived :: UserId -> m [ReceivedInvite]
+  setInviteAccepted :: UserId -> InviteId -> m (Either Text ())
+  setInviteDenied :: UserId -> InviteId -> m (Either Text ())
 
   -- contact
   fetchContacts :: UserId -> m [Contact]
@@ -92,14 +92,14 @@ class (Monad m) => UserRepo m where
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())
 
-class (Monad m) => RequestRepo m where
-  insertRequest :: UserId -> UserId -> m (Either RequestError ())
-  getPendingSentRequests :: UserId -> m [SentRequest]
-  getPendingReceivedRequests :: UserId -> m [ReceivedRequest]
-  updateRequestAccepted :: UserId -> RequestId -> m (Either Text ())
-  updateRequestDenied :: UserId -> RequestId -> m (Either Text ())
-  selectSentRequest :: UserId -> UserId -> m (Maybe SentRequest)
-  selectReceivedRequest :: UserId -> UserId -> m (Maybe ReceivedRequest)
+class (Monad m) => InviteRepo m where
+  insertInvite :: UserId -> UserId -> m (Either CreateInviteError ())
+  getPendingSentInvites :: UserId -> m [SentInvite]
+  getPendingReceivedInvites :: UserId -> m [ReceivedInvite]
+  updateInviteAccepted :: UserId -> InviteId -> m (Either Text ())
+  updateInviteDenied :: UserId -> InviteId -> m (Either Text ())
+  selectSentInvite :: UserId -> UserId -> m (Maybe SentInvite)
+  selectReceivedInvite :: UserId -> UserId -> m (Maybe ReceivedInvite)
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]
@@ -152,6 +152,6 @@ data ResetPasswordError
   | ResetPasswordErrorCouldNotDeleteResetToken
   deriving (Show, Eq)
 
-data RequestError
-  = RequestError
+data CreateInviteError
+  = CreateInviteError
   deriving (Show, Eq)

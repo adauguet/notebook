@@ -14,7 +14,7 @@ spec = do
       lastName = "DAUGUET"
       hashedPassword = D.HashedPassword $ encodeUtf8 "password"
       salt = D.Salt $ encodeUtf8 "salt"
-      accountData = D.AccountData email password firstName lastName
+      accountData = D.AccountData email password firstName lastName True
       auth = D.Auth email password
       currentUser = D.CurrentUser (D.UserId 1) firstName lastName email hashedPassword salt "vCode" True
   describe "register" $ do
@@ -22,10 +22,11 @@ spec = do
       tvar <- newTVarIO Nothing
       let fixture =
             emptyFixture
-              { _insertUser = \_ _ _ _ _ -> return $ Right "vcode",
+              { _insertUser = \_ _ _ _ _ -> return $ Right (D.UserId 1, "vcode"),
                 _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode),
                 _generateSalt = \_ -> return $ D.Salt $ fromString "salt",
-                _hashPassword = \_ _ -> return $ D.HashedPassword "hashed password"
+                _hashPassword = \_ _ -> return $ D.HashedPassword "hashed password",
+                _insertEmail = \_ _ -> return $ Right ()
               }
       runApp fixture (register accountData) `shouldReturn` Right ()
       readTVarIO tvar `shouldReturn` Just (email, "vcode")
@@ -83,7 +84,7 @@ runApp fixture action = do
   runReaderT (unApp action) fixture
 
 data Fixture m = Fixture
-  { _insertUser :: D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError D.VerificationCode),
+  { _insertUser :: D.Email -> D.HashedPassword -> D.Salt -> Text -> Text -> m (Either D.RegistrationError (D.UserId, D.VerificationCode)),
     _setEmailVerified :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
     _getCurrentUser :: D.Email -> m (Maybe D.CurrentUser),
     _deleteAuth :: D.Email -> D.HashedPassword -> m (Either D.AccountDeletionError ()),
@@ -94,7 +95,8 @@ data Fixture m = Fixture
     _isSessionValid :: D.UserId -> D.SessionId -> m (Maybe D.User),
     _deleteSession :: D.UserId -> m (Either D.LogoutError ()),
     _generateSalt :: Int -> m D.Salt,
-    _hashPassword :: D.Password -> D.Salt -> m D.HashedPassword
+    _hashPassword :: D.Password -> D.Salt -> m D.HashedPassword,
+    _insertEmail :: D.UserId -> D.Email -> m (Either Text ())
   }
 
 emptyFixture :: Fixture m
@@ -111,7 +113,8 @@ emptyFixture =
       _isSessionValid = const unimplemented,
       _deleteSession = const unimplemented,
       _generateSalt = const unimplemented,
-      _hashPassword = const unimplemented
+      _hashPassword = const unimplemented,
+      _insertEmail = const unimplemented
     }
 
 newtype App a = App
@@ -140,3 +143,6 @@ instance D.SaltProvider App where
 
 instance D.PasswordHasher App where
   hashPassword = dispatch2 _hashPassword
+
+instance D.EmailRepo App where
+  insertEmail = dispatch2 _insertEmail
