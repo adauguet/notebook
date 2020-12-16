@@ -12,20 +12,59 @@ getContacts uId = do
     withConn $ \connection ->
       query
         connection
-        [sql| SELECT DISTINCT ON (users.id)
+        [sql| SELECT
                 users.id,
                 users.first_name,
                 users.last_name,
-                emails.email,
-                phone_numbers.phone_number
-              FROM contacts_view contacts
-              INNER JOIN users ON contact_id = users.id
-              LEFT JOIN emails ON users.id = emails.user_id
-              LEFT JOIN phone_numbers ON users.id = phone_numbers.user_id
-              WHERE contacts.user_id = ?
-              ORDER BY users.id, emails.id
+                coalesce(emails_.contact_emails, '{}'),
+                coalesce(phone_numbers_.contact_phone_numbers, '{}'),
+                coalesce(addresses_.contact_addresses, '{}')
+              FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = ?) AS contacts
+              LEFT JOIN users ON contacts.contact_id = users.id
+              LEFT JOIN (
+                SELECT
+                  user_id,
+                  array_agg(emails.email) AS contact_emails
+                FROM emails
+                GROUP BY user_id
+              ) AS emails_ ON contacts.contact_id = emails_.user_id
+              LEFT JOIN (
+                SELECT
+                  user_id,
+                  array_agg(phone_numbers.phone_number) AS contact_phone_numbers
+                FROM phone_numbers
+                GROUP BY user_id
+              ) AS phone_numbers_ ON contacts.contact_id = phone_numbers_.user_id
+              LEFT JOIN (
+                SELECT
+                  user_id,
+                  array_agg(
+                    json_build_object(
+                      'street', street,
+                      'street_line_2', street_line_2,
+                      'postal_code', postal_code,
+                      'city', city,
+                      'country', country
+                    )
+                  ) AS contact_addresses
+                FROM addresses
+                GROUP BY user_id
+              ) AS addresses_ ON contacts.contact_id = addresses_.user_id
+              ORDER BY users.last_name, users.first_name
         |]
         (Only uId)
+
+-- SELECT
+--   user_id,
+--   array_agg(json_build_object(
+--       'street', street,
+--       'street_line_2', street_line_2,
+--       'postal_code', postal_code,
+--       'city', city,
+--       'country', country
+--   )) as addresses
+-- FROM addresses
+-- GROUP BY user_id
 
 getContactDetails :: PG r m => D.UserId -> D.UserId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do

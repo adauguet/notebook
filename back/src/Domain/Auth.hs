@@ -31,7 +31,7 @@ instance FromRow Email
 instance FromField Email where
   fromField f mdata =
     if typeOid f /= typoid text
-      then returnError Incompatible f ""
+      then returnError Incompatible f "should be text"
       else case fmap decodeUtf8 mdata of
         Nothing ->
           returnError UnexpectedNull f ""
