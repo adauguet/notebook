@@ -102,6 +102,7 @@ type alias ContactsTokens =
     , email : String
     , phoneNumber : String
     , noContacts : String
+    , address : String
     }
 
 

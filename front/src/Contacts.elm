@@ -1,5 +1,6 @@
 module Contacts exposing (Model, Msg, init, update, view)
 
+import Address
 import Api
 import Browser.Navigation exposing (Key)
 import Contact exposing (Contact)
@@ -107,24 +108,54 @@ view tokens model =
                       , view =
                             \index contact ->
                                 let
-                                    email =
-                                        contact.email
-                                            |> Maybe.map Email.raw
-                                            |> Maybe.withDefault ""
+                                    string =
+                                        case contact.emails of
+                                            [] ->
+                                                ""
+
+                                            [ email ] ->
+                                                Email.raw email
+
+                                            x :: xs ->
+                                                Email.raw x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
                                 in
-                                cell 50 contact model.currentIndex index <| text email
+                                cell 50 contact model.currentIndex index <| text string
                       }
                     , { header = UI.header 50 tokens.phoneNumber
                       , width = shrink |> minimum 150
                       , view =
                             \index contact ->
                                 let
-                                    phoneNumber =
-                                        contact.phoneNumber
-                                            |> Maybe.map PhoneNumber.raw
-                                            |> Maybe.withDefault ""
+                                    string =
+                                        case contact.phoneNumbers of
+                                            [] ->
+                                                ""
+
+                                            [ phoneNumber ] ->
+                                                PhoneNumber.raw phoneNumber
+
+                                            x :: xs ->
+                                                PhoneNumber.raw x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
                                 in
-                                cell 50 contact model.currentIndex index <| text phoneNumber
+                                cell 50 contact model.currentIndex index <| text string
+                      }
+                    , { header = UI.header 50 tokens.address
+                      , width = shrink |> minimum 150
+                      , view =
+                            \index contact ->
+                                let
+                                    string =
+                                        case contact.addresses of
+                                            [] ->
+                                                ""
+
+                                            [ address ] ->
+                                                Address.format address
+
+                                            x :: xs ->
+                                                Address.format x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                in
+                                cell 50 contact model.currentIndex index <| text string
                       }
                     ]
                 }

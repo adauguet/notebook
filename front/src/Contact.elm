@@ -1,5 +1,6 @@
 module Contact exposing (Contact, decoder)
 
+import Address exposing (Address)
 import Email exposing (Email)
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -11,8 +12,9 @@ type alias Contact =
     { id : UserId
     , firstName : String
     , lastName : String
-    , email : Maybe Email
-    , phoneNumber : Maybe PhoneNumber
+    , emails : List Email
+    , phoneNumbers : List PhoneNumber
+    , addresses : List Address
     }
 
 
@@ -22,5 +24,6 @@ decoder =
         |> DP.required "id" UserId.decoder
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string
-        |> DP.required "email" (D.maybe Email.decoder)
-        |> DP.required "phone_number" (D.maybe PhoneNumber.decoder)
+        |> DP.required "emails" (D.list Email.decoder)
+        |> DP.required "phone_numbers" (D.list PhoneNumber.decoder)
+        |> DP.required "addresses" (D.list Address.decoder)

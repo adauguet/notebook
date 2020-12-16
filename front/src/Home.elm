@@ -41,7 +41,6 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Endpoint exposing (counters)
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)

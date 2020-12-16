@@ -268,6 +268,7 @@ contactsTokens =
     , email = "Email"
     , phoneNumber = "Phone number"
     , noContacts = "No contacts."
+    , address = "Address"
     }
 
 

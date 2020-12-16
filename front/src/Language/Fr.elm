@@ -149,6 +149,7 @@ contactsTokens =
     , email = "Email"
     , phoneNumber = "Numéro de téléphone"
     , noContacts = "Aucun contact."
+    , address = "Adresse"
     }
 
 
