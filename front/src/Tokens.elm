@@ -94,6 +94,7 @@ type alias HomeTokens =
     , deleteAccountTokens : DeleteAccountTokens
     , search : String
     , personDetailsTokens : PersonDetailsTokens
+    , myInfos : String
     }
 
 

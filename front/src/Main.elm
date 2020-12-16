@@ -177,8 +177,14 @@ changeRoute mRoute model =
         In user ->
             case mRoute of
                 Just (Route.Home subRoute) ->
-                    Home.init key host user subRoute
-                        |> updateWith model Home GotHomeMsg
+                    case model.page of
+                        Home homeModel ->
+                            Home.updateRoute homeModel model.session subRoute
+                                |> updateWithSession model Home GotHomeMsg
+
+                        _ ->
+                            Home.init key host user subRoute
+                                |> updateWith model Home GotHomeMsg
 
                 _ ->
                     ( { model | page = Redirect }, Route.pushHome key Route.Contacts )

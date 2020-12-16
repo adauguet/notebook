@@ -187,14 +187,14 @@ receivedInvitesTokens =
 profileTokens : ProfileTokens
 profileTokens =
     { deleteMyAccount = "Supprimer mon compte"
-    , editMyAccount = "Editer mon profil"
-    , youDoNotHaveAnyInformation = "Votre profil est vide."
+    , editMyAccount = "Modifier mes coordonnées"
+    , youDoNotHaveAnyInformation = "Vous n'avez pas renseigné de coordonnées."
     }
 
 
 deleteAccountTokens : DeleteAccountTokens
 deleteAccountTokens =
-    { areYouAbsolutelySure = "Êtes vous absolument sûr?"
+    { areYouAbsolutelySure = "Êtes vous absolument sûr ?"
     , pleaseEnterYourEmailAndPasswordToConfirm = "Merci d'entrer votre email et votre mot de passe pour confirmer."
     , email = "Email"
     , password = "Mot de passe"
@@ -220,6 +220,7 @@ homeTokens =
     , search = "Rechercher"
     , personDetailsTokens = personDetailsTokens
     , editProfileTokens = editProfileTokens
+    , myInfos = "Mes coordonnées"
     }
 
 

@@ -7,7 +7,9 @@ import Contact exposing (Contact)
 import Element
     exposing
         ( Element
+        , alignRight
         , centerY
+        , clipX
         , el
         , fill
         , height
@@ -19,6 +21,7 @@ import Element
         , paddingEach
         , pointer
         , px
+        , row
         , shrink
         , text
         , width
@@ -126,18 +129,21 @@ view tokens model =
                       , view =
                             \index contact ->
                                 let
-                                    string =
+                                    content =
                                         case contact.phoneNumbers of
                                             [] ->
-                                                ""
+                                                text ""
 
                                             [ phoneNumber ] ->
-                                                PhoneNumber.raw phoneNumber
+                                                text <| PhoneNumber.raw phoneNumber
 
                                             x :: xs ->
-                                                PhoneNumber.raw x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                                row [ width fill ]
+                                                    [ text <| PhoneNumber.raw x
+                                                    , el [ alignRight ] <| text <| " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                                    ]
                                 in
-                                cell 50 contact model.currentIndex index <| text string
+                                cell 50 contact model.currentIndex index content
                       }
                     , { header = UI.header 50 tokens.address
                       , width = shrink |> minimum 150
@@ -176,7 +182,8 @@ cell leftPadding contact currentIndex index content =
              else
                 Color.white
             )
+        , clipX
         ]
         { route = Route.Home <| Route.Person contact.id
-        , label = el [ centerY ] <| content
+        , label = el [ centerY, width fill ] <| content
         }

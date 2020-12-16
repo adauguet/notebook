@@ -213,6 +213,7 @@ homeTokens =
     , search = "Search"
     , personDetailsTokens = personDetailsTokens
     , editProfileTokens = editProfileTokens
+    , myInfos = "My infos"
     }
 
 

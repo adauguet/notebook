@@ -5,6 +5,7 @@ module Home exposing
     , init
     , modal
     , update
+    , updateRoute
     , view
     )
 
@@ -260,6 +261,41 @@ update msg model session =
             ( model, session, Cmd.none )
 
 
+updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
+updateRoute model session route =
+    let
+        key =
+            model.key
+
+        host =
+            model.host
+
+        user =
+            model.user
+
+        ( page, cmd ) =
+            case route of
+                Route.Contacts ->
+                    Contacts.init key host |> lift Contacts GotContactsMsg
+
+                Route.SentInvites ->
+                    SentInvites.init host |> lift SentInvites GotSentInvitesMsg
+
+                Route.ReceivedInvites ->
+                    ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
+
+                Route.Profile ->
+                    Profile.init key host user |> lift Profile GotProfileMsg
+
+                Route.Person id ->
+                    PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
+
+                Route.EditProfile ->
+                    EditProfile.init key host |> lift EditProfile GotEditProfileMsg
+    in
+    ( { model | page = page }, session, cmd )
+
+
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
     ( { model | page = toPage m }, session, Cmd.map toMsg cmd )
@@ -287,19 +323,20 @@ view tokens model =
         [ row [ spacing 30, padding 10, width fill ]
             [ el [ width <| px 250 ] none
             , Search.view tokens.search model.searchModel |> Element.map GotSearchMsg
-            , el [ alignRight ] <|
-                Input.button UI.buttonAttributes
+            , row [ alignRight, spacing 20 ]
+                [ link []
+                    { route = Route.Home Route.Profile
+                    , label = el [ Font.bold, Font.color Color.gray900 ] <| text tokens.myInfos
+                    }
+                , Input.button UI.buttonAttributes
                     { onPress = Just ClickedLogout
                     , label = text tokens.logOut
                     }
+                ]
             ]
         , row [ spacing 20, height fill, width fill ]
             [ column [ height fill, width <| px 280 ]
-                [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
-                    { route = Route.Home Route.Profile
-                    , label = el [ Font.bold, Font.color Color.gray900 ] <| text <| model.user.firstName ++ " " ++ model.user.lastName
-                    }
-                , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                [ link (menuButtonAttributes <| tabForPage model.page == TabContacts)
                     { route = Route.Home Route.Contacts
                     , label =
                         row [ spaceEvenly, width fill ]
@@ -379,7 +416,7 @@ menuButtonAttributes : Bool -> List (Attribute msg)
 menuButtonAttributes isSelected =
     if isSelected then
         [ paddingXY 20 0
-        , height <| px 60
+        , height <| px 40
         , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
@@ -388,7 +425,7 @@ menuButtonAttributes isSelected =
 
     else
         [ paddingXY 20 0
-        , height <| px 60
+        , height <| px 40
         , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
