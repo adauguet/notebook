@@ -379,7 +379,8 @@ view tokens model =
 menuButtonAttributes : Bool -> List (Attribute msg)
 menuButtonAttributes isSelected =
     if isSelected then
-        [ paddingXY 30 15
+        [ paddingXY 20 0
+        , height <| px 60
         , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
@@ -387,7 +388,8 @@ menuButtonAttributes isSelected =
         ]
 
     else
-        [ paddingXY 30 15
+        [ paddingXY 20 0
+        , height <| px 60
         , Font.color Color.gray900
         , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
         , width fill
