@@ -11,6 +11,7 @@ module Home exposing
 import Api
 import Browser.Navigation exposing (Key)
 import Contacts
+import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
 import EditProfile
 import Element
@@ -31,6 +32,7 @@ import Element
         , px
         , row
         , scrollbars
+        , spaceEvenly
         , spacing
         , text
         , width
@@ -39,6 +41,7 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Endpoint exposing (counters)
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
@@ -51,6 +54,7 @@ import SentInvites
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
 import UI
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 
 
@@ -63,6 +67,9 @@ type alias Model =
     , user : CurrentUser
     , query : String
     , searchModel : Search.Model
+    , contactsCount : Int
+    , sentInvitesCount : Int
+    , receivedInvitesCount : Int
     }
 
 
@@ -136,8 +143,11 @@ init key host user route =
       , user = user
       , query = ""
       , searchModel = Search.init key host
+      , contactsCount = 0
+      , sentInvitesCount = 0
+      , receivedInvitesCount = 0
       }
-    , cmd
+    , Cmd.batch [ cmd, Api.getCurrentUserCounters host GotCounters ]
     )
 
 
@@ -158,6 +168,7 @@ type Msg
     | ClickedClearQuery
     | GotPersonDetailsMsg PersonDetails.Msg
     | GotEditProfileMsg EditProfile.Msg
+    | GotCounters (Result Error Counters)
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -236,6 +247,19 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        GotCounters (Ok counters) ->
+            ( { model
+                | contactsCount = counters.contactsCount
+                , sentInvitesCount = counters.sentInvitesCount
+                , receivedInvitesCount = counters.receivedInvitesCount
+              }
+            , session
+            , Cmd.none
+            )
+
+        GotCounters (Err _) ->
+            ( model, session, Cmd.none )
+
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
 updateWith model session toPage toMsg ( m, cmd ) =
@@ -271,22 +295,56 @@ view tokens model =
                     }
             ]
         , row [ spacing 20, height fill, width fill ]
-            [ column [ height fill, width <| px 250 ]
+            [ column [ height fill, width <| px 280 ]
                 [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
                     { route = Route.Home Route.Profile
                     , label = el [ Font.bold, Font.color Color.gray900 ] <| text <| model.user.firstName ++ " " ++ model.user.lastName
                     }
                 , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
                     { route = Route.Home Route.Contacts
-                    , label = text tokens.contacts
+                    , label =
+                        row [ spaceEvenly, width fill ]
+                            [ text tokens.contacts
+                            , case model.contactsCount of
+                                0 ->
+                                    none
+
+                                count ->
+                                    el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                            ]
                     }
                 , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
                     { route = Route.Home Route.SentInvites
-                    , label = text tokens.sentInvite
+                    , label =
+                        row [ spaceEvenly, width fill ]
+                            [ text tokens.sentInvite
+                            , case model.sentInvitesCount of
+                                0 ->
+                                    none
+
+                                count ->
+                                    el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                            ]
                     }
                 , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
                     { route = Route.Home Route.ReceivedInvites
-                    , label = text tokens.receivedInvite
+                    , label =
+                        row [ spaceEvenly, width fill ]
+                            [ text tokens.receivedInvite
+                            , case model.receivedInvitesCount of
+                                0 ->
+                                    none
+
+                                count ->
+                                    el
+                                        [ Background.color Color.red600
+                                        , alignRight
+                                        , Font.color Color.white
+                                        , paddingXY 10 5
+                                        , Border.rounded 100
+                                        ]
+                                        (text <| String.fromInt count)
+                            ]
                     }
                 ]
             , column

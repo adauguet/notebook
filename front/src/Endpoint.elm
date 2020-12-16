@@ -4,6 +4,7 @@ module Endpoint exposing
     , account
     , contact
     , contacts
+    , counters
     , delete
     , forgot
     , get
@@ -59,6 +60,11 @@ reset host =
 user : Host -> Endpoint
 user host =
     url host [ "user" ] []
+
+
+counters : Host -> Endpoint
+counters host =
+    url host [ "user", "counters" ] []
 
 
 searchUsers : Host -> String -> Endpoint

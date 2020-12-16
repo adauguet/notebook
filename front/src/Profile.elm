@@ -10,7 +10,6 @@ import Element
         ( Element
         , alignTop
         , column
-        , el
         , fill
         , none
         , row
@@ -181,8 +180,7 @@ detailsView tokens details =
                    , width fill
                    ]
             )
-            [ el [ Font.color Color.red600 ] <| text "Danger zone"
-            , Input.button UI.buttonAttributes
+            [ Input.button UI.buttonAttributes
                 { onPress = Just ClickedDeleteAccount
                 , label = text tokens.deleteMyAccount
                 }

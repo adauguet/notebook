@@ -7,6 +7,7 @@ module Api exposing
     , forgotPassword
     , getContactDetails
     , getContacts
+    , getCurrentUserCounters
     , getCurrentUserDetails
     , getReceivedInvites
     , getSentInvites
@@ -23,6 +24,7 @@ module Api exposing
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
 import Contact exposing (Contact)
+import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
 import Email exposing (Email)
 import Endpoint exposing (delete, get, invites, post, put)
@@ -161,6 +163,14 @@ putCurrentUserDetails host userDetails msg =
         { endpoint = Endpoint.user host
         , body = jsonBody <| UserDetails.toValue userDetails
         , expect = expectWhatever msg
+        }
+
+
+getCurrentUserCounters : Host -> (Result Error Counters -> msg) -> Cmd msg
+getCurrentUserCounters host msg =
+    get
+        { endpoint = Endpoint.counters host
+        , expect = expectJson msg Counters.decoder
         }
 
 
