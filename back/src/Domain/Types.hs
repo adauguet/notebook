@@ -56,6 +56,8 @@ class (Monad m) => AuthService m where
   fetchContacts :: UserId -> m [Contact]
   fetchContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
 
+  getCounters :: UserId -> m (Either Text Counters)
+
 class (Monad m) => AuthRepo m where
   insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError (UserId, VerificationCode))
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
@@ -103,10 +105,13 @@ class (Monad m) => InviteRepo m where
   selectSentInvite :: UserId -> UserId -> m (Maybe SentInvite)
   selectReceivedInvite :: UserId -> UserId -> m (Maybe ReceivedInvite)
   selectInvite :: InviteId -> m (Either Text Invite)
+  getSentInvitesCount :: UserId -> m (Either Text Int)
+  getReceivedInvitesCount :: UserId -> m (Either Text Int)
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]
   getContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
+  getContactsCount :: UserId -> m (Either Text Int)
 
 -- Errors
 

@@ -56,6 +56,8 @@ instance AuthService App where
   fetchContacts = D.fetchContacts
   fetchContactDetails = D.fetchContactDetails
 
+  getCounters = D.getCounters
+
 instance AuthRepo App where
   insertUser = PG.insertUser
   setEmailVerified = PG.setEmailVerified
@@ -100,10 +102,13 @@ instance InviteRepo App where
   selectSentInvite = PG.selectSentInvite
   selectReceivedInvite = PG.selectReceivedInvite
   selectInvite = PG.selectInvite
+  getSentInvitesCount = PG.getSentInvitesCount
+  getReceivedInvitesCount = PG.getReceivedInvitesCount
 
 instance ContactRepo App where
   getContacts = PG.getContacts
   getContactDetails = PG.getContactDetails
+  getContactsCount = PG.getContactsCount
 
 instance EmailRepo App where
   insertEmail = PG.insertEmail

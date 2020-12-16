@@ -2,6 +2,7 @@ module Domain.User where
 
 import ClassyPrelude
 import Data.Aeson
+import Data.Aeson.Casing
 import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
 import Database.PostgreSQL.Simple.ToField
@@ -92,3 +93,15 @@ instance ToJSON CurrentUser where
         "first_name" .= firstName,
         "last_name" .= lastName
       ]
+
+-- Counters
+
+data Counters = Counters
+  { countersContactsCount :: Int,
+    countersSentInvitesCount :: Int,
+    countersReceivedInvitesCount :: Int
+  }
+  deriving (Show, Eq, Generic)
+
+instance ToJSON Counters where
+  toJSON = genericToJSON $ aesonPrefix snakeCase

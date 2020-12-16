@@ -175,3 +175,10 @@ fetchContacts = getContacts
 
 fetchContactDetails :: (ContactRepo m) => UserId -> UserId -> m (Either Text UserDetails)
 fetchContactDetails = getContactDetails
+
+getCounters :: (InviteRepo m, ContactRepo m) => UserId -> m (Either Text Counters)
+getCounters uId = runExceptT $ do
+  contactsCount <- ExceptT $ getContactsCount uId
+  sentInvitesCount <- ExceptT $ getSentInvitesCount uId
+  receivedInvitesCount <- ExceptT $ getReceivedInvitesCount uId
+  return $ Counters contactsCount sentInvitesCount receivedInvitesCount

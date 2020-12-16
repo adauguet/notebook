@@ -151,3 +151,39 @@ selectInvite inviteId = do
       return $ Left ""
   where
     q = [sql|SELECT id, sender_id, recipient_id FROM invites WHERE id = ?|]
+
+getSentInvitesCount :: PG r m => D.UserId -> m (Either Text Int)
+getSentInvitesCount uId = do
+  res <- withConn $ \c -> try $ query c q (Only uId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not get sent invites count: " <> tshow e
+    Right [Only count] ->
+      return $ Right count
+    Right _ ->
+      return $ Left "could not get sent invites count: expected an int"
+  where
+    q =
+      [sql| SELECT COUNT(*)
+              FROM invites
+              WHERE sender_id = ?
+                AND accepted_at IS NULL
+      |]
+
+getReceivedInvitesCount :: PG r m => D.UserId -> m (Either Text Int)
+getReceivedInvitesCount uId = do
+  res <- withConn $ \c -> try $ query c q (Only uId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not get received invites count: " <> tshow e
+    Right [Only count] ->
+      return $ Right count
+    Right _ ->
+      return $ Left "could not get received invites count: expected an int"
+  where
+    q =
+      [sql| SELECT COUNT(*)
+              FROM invites
+              WHERE recipient_id = ?
+                AND accepted_at IS NULL
+      |]

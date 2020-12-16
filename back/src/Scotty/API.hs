@@ -47,6 +47,7 @@ routes conf = do
 
   get "/user" User.getUserDetails
   put "/user" User.putUserDetails
+  get "/user/counters" User.getCounters
 
   get "/users/search" User.search
   get "/users/:id" User.fetch

@@ -61,3 +61,16 @@ getContactPhoneNumbers contactId = do
 getContactAddresses :: PG r m => D.UserId -> m [D.Address]
 getContactAddresses contactId = do
   do withConn $ \connection -> query connection [sql|SELECT street, street_line_2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)
+
+getContactsCount :: PG r m => D.UserId -> m (Either Text Int)
+getContactsCount uId = do
+  res <- withConn $ \c -> try $ query c q (Only uId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not get contacts count: " <> tshow e
+    Right [Only count] ->
+      return $ Right count
+    Right _ ->
+      return $ Left "coult not get contacts count: expected an int."
+  where
+    q = [sql| SELECT COUNT(*) FROM contacts_view WHERE user_id = ?|]

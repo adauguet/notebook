@@ -30,7 +30,6 @@ putUserDetails = do
     Right _ ->
       status' status200
 
-
 search :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 search = do
   (currentUserId, _) <- requestSession
@@ -51,3 +50,15 @@ fetch = do
     Right person -> do
       status status200
       json person
+
+getCounters :: (D.AuthService m, KatipContext m) => ActionT LText m ()
+getCounters = do
+  (currentUserId, _) <- requestSession
+  res <- lift $ D.getCounters currentUserId
+  case res of
+    Left err -> do
+      lift $ logLocM WarningS $ ls err
+      status' status500
+    Right counters -> do
+      status status200
+      json counters
