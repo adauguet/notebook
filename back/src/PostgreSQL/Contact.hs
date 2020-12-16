@@ -19,7 +19,7 @@ getContacts uId = do
                 coalesce(emails_.contact_emails, '{}'),
                 coalesce(phone_numbers_.contact_phone_numbers, '{}'),
                 coalesce(addresses_.contact_addresses, '{}')
-              FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = ?) AS contacts
+              FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = 88) AS contacts
               LEFT JOIN users ON contacts.contact_id = users.id
               LEFT JOIN (
                 SELECT
@@ -50,7 +50,7 @@ getContacts uId = do
                 FROM addresses
                 GROUP BY user_id
               ) AS addresses_ ON contacts.contact_id = addresses_.user_id
-              ORDER BY users.last_name, users.first_name
+              ORDER BY UPPER(users.last_name), UPPER(users.first_name)
         |]
         (Only uId)
 
