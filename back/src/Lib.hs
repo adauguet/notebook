@@ -46,6 +46,7 @@ instance AuthService App where
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
   searchUsers = D.searchUsers
+  searchDirectory = D.searchDirectory
   fetchPerson = D.fetchPerson
 
   createInvite = D.createInvite
@@ -53,6 +54,8 @@ instance AuthService App where
   fetchAllInvitesReceived = D.fetchAllInvitesReceived
   setInviteAccepted = D.setInviteAccepted
   setInviteIgnored = D.setInviteIgnored
+  cancelInvite = D.cancelInvite
+
   fetchContacts = D.fetchContacts
   fetchContactDetails = D.fetchContactDetails
 
@@ -91,6 +94,7 @@ instance UserRepo App where
   selectUserDetails = PG.selectUserDetails
   updateUserDetails = PG.updateUserDetails
   selectUsers = PG.selectUsers
+  selectDirectoryUsers = PG.selectDirectoryUsers
   selectUser = PG.selectUser
 
 instance InviteRepo App where
@@ -101,9 +105,9 @@ instance InviteRepo App where
   updateInviteIgnored = PG.updateInviteIgnored
   selectSentInvite = PG.selectSentInvite
   selectReceivedInvite = PG.selectReceivedInvite
-  selectInvite = PG.selectInvite
   getSentInvitesCount = PG.getSentInvitesCount
   getReceivedInvitesCount = PG.getReceivedInvitesCount
+  deleteInvite = PG.deleteInvite
 
 instance ContactRepo App where
   getContacts = PG.getContacts

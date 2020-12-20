@@ -1,70 +1,98 @@
+{-# LANGUAGE FlexibleInstances #-}
+
 module Domain.Invite where
 
 import ClassyPrelude
 import Data.Aeson
 import Data.Aeson.Casing
 import Data.Time.Clock.POSIX
-import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
-import Database.PostgreSQL.Simple.ToField
 import Domain.User
 
-newtype InviteId = InviteId Int deriving (Show, Eq, ToJSON, FromJSON, FromField, ToField)
-
 data Invite = Invite
-  { inviteId :: InviteId,
-    inviteSenderId :: UserId,
+  { inviteSenderId :: UserId,
     inviteRecipientId :: UserId
   }
   deriving (Show, Eq, Generic)
 
 instance FromRow Invite where
-  fromRow = Invite <$> field <*> field <*> field
+  fromRow = Invite <$> field <*> field
 
 data SentInvite = SentInvite
-  { sentInviteId :: Int,
-    sentInviteFirstName :: Text,
-    sentInviteLastName :: Text,
-    sentInviteSentAt :: UTCTime
+  { _sentInviteId :: Int,
+    _sentInviteSentAt :: UTCTime
+  }
+  deriving (Show, Eq)
+
+instance ToJSON SentInvite where
+  toJSON (SentInvite iId sentAt) =
+    object
+      [ "id" .= iId,
+        "sent_at" .= utcTimeToPOSIXSeconds sentAt
+      ]
+
+data ReceivedInvite = ReceivedInvite
+  { _receivedInviteId :: Int,
+    _receivedInviteReceivedAt :: UTCTime,
+    _receivedInviteIgnoredAt :: Maybe UTCTime
+  }
+  deriving (Show, Eq)
+
+instance ToJSON ReceivedInvite where
+  toJSON (ReceivedInvite iId receivedAt ignoredAt) =
+    object
+      [ "id" .= iId,
+        "received_at" .= utcTimeToPOSIXSeconds receivedAt,
+        "ignored_at" .= fmap utcTimeToPOSIXSeconds ignoredAt
+      ]
+
+data InvitedUser = InvitedUser
+  { invitedUserId :: UserId,
+    invitedUserFirstName :: Text,
+    invitedUserLastName :: Text,
+    invitedUserSentAt :: UTCTime
   }
   deriving (Show, Eq, Generic)
 
-instance FromJSON SentInvite where
+instance FromJSON InvitedUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
-instance ToJSON SentInvite where
-  toJSON (SentInvite rId firstName lastName sentAt) =
+instance ToJSON InvitedUser where
+  toJSON (InvitedUser uId firstName lastName sentAt) =
     object
-      [ "id" .= rId,
+      [ "id" .= uId,
         "first_name" .= firstName,
         "last_name" .= lastName,
         "sent_at" .= utcTimeToPOSIXSeconds sentAt
       ]
 
-instance FromRow SentInvite where
-  fromRow = SentInvite <$> field <*> field <*> field <*> field
+instance FromRow InvitedUser where
+  fromRow = InvitedUser <$> field <*> field <*> field <*> field
 
-data ReceivedInvite = ReceivedInvite
-  { receivedInviteId :: Int,
-    receivedInviteFirstName :: Text,
-    receivedInviteLastName :: Text,
-    receivedInviteReceivedAt :: UTCTime,
-    receivedInviteIgnoredAt :: Maybe UTCTime
+optionalFields :: RowParser a -> RowParser (Maybe a)
+optionalFields p = Just <$> p
+
+data InvitingUser = InvitingUser
+  { invitingUserId :: UserId,
+    invitingUserFirstName :: Text,
+    invitingUserLastName :: Text,
+    invitingUserReceivedAt :: UTCTime,
+    invitingUserIgnoredAt :: Maybe UTCTime
   }
   deriving (Show, Eq, Generic)
 
-instance FromJSON ReceivedInvite where
+instance FromJSON InvitingUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
-instance ToJSON ReceivedInvite where
-  toJSON (ReceivedInvite rId firstName lastName receivedAt ignoredAt) =
+instance ToJSON InvitingUser where
+  toJSON (InvitingUser uId firstName lastName receivedAt ignoredAt) =
     object
-      [ "id" .= rId,
+      [ "id" .= uId,
         "first_name" .= firstName,
         "last_name" .= lastName,
         "received_at" .= utcTimeToPOSIXSeconds receivedAt,
         "denied_at" .= fmap utcTimeToPOSIXSeconds ignoredAt
       ]
 
-instance FromRow ReceivedInvite where
-  fromRow = ReceivedInvite <$> field <*> field <*> field <*> field <*> field
+instance FromRow InvitingUser where
+  fromRow = InvitingUser <$> field <*> field <*> field <*> field <*> field

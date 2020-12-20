@@ -19,7 +19,7 @@ getContacts uId = do
                 coalesce(emails_.contact_emails, '{}'),
                 coalesce(phone_numbers_.contact_phone_numbers, '{}'),
                 coalesce(addresses_.contact_addresses, '{}')
-              FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = 88) AS contacts
+              FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = ?) AS contacts
               LEFT JOIN users ON contacts.contact_id = users.id
               LEFT JOIN (
                 SELECT
@@ -53,18 +53,6 @@ getContacts uId = do
               ORDER BY UPPER(users.last_name), UPPER(users.first_name)
         |]
         (Only uId)
-
--- SELECT
---   user_id,
---   array_agg(json_build_object(
---       'street', street,
---       'street_line_2', street_line_2,
---       'postal_code', postal_code,
---       'city', city,
---       'country', country
---   )) as addresses
--- FROM addresses
--- GROUP BY user_id
 
 getContactDetails :: PG r m => D.UserId -> D.UserId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do

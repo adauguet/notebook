@@ -12,6 +12,7 @@ module Domain.Types
     module Domain.Person,
     module Domain.AccountData,
     module Domain.ResetPasswordData,
+    module Domain.DirectoryUser,
   )
 where
 
@@ -20,6 +21,7 @@ import Domain.AccountData
 import Domain.Address
 import Domain.Auth
 import Domain.Contact
+import Domain.DirectoryUser
 import Domain.Invite
 import Domain.Person
 import Domain.PhoneNumber
@@ -43,14 +45,16 @@ class (Monad m) => AuthService m where
   getUserDetails :: UserId -> m (Either Text UserDetails)
   setUserDetails :: UserId -> UserDetails -> m (Either Text ())
   searchUsers :: UserId -> Text -> m [User]
+  searchDirectory :: UserId -> Text -> m (Either Text [DirectoryUser])
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
 
   -- invite
   createInvite :: UserId -> UserId -> m (Either CreateInviteError ())
-  fetchAllInvitesSent :: UserId -> m [SentInvite]
-  fetchAllInvitesReceived :: UserId -> m [ReceivedInvite]
-  setInviteAccepted :: UserId -> InviteId -> m (Either Text ())
-  setInviteIgnored :: UserId -> InviteId -> m (Either Text ())
+  fetchAllInvitesSent :: UserId -> m [InvitedUser]
+  fetchAllInvitesReceived :: UserId -> m [InvitingUser]
+  setInviteAccepted :: UserId -> UserId -> m (Either Text ())
+  setInviteIgnored :: UserId -> UserId -> m (Either Text ())
+  cancelInvite :: UserId -> UserId -> m (Either Text ())
 
   -- contact
   fetchContacts :: UserId -> m [Contact]
@@ -91,6 +95,7 @@ class (Monad m) => UserRepo m where
   selectUserDetails :: UserId -> m (Either Text UserDetails)
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
   selectUsers :: UserId -> Text -> m [User]
+  selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
   selectUser :: UserId -> m (Either Text User)
 
 class (Monad m) => EmailRepo m where
@@ -98,15 +103,15 @@ class (Monad m) => EmailRepo m where
 
 class (Monad m) => InviteRepo m where
   insertInvite :: UserId -> UserId -> m (Either CreateInviteError ())
-  getPendingSentInvites :: UserId -> m [SentInvite]
-  getPendingReceivedInvites :: UserId -> m [ReceivedInvite]
-  updateInviteAccepted :: UserId -> InviteId -> m (Either Text ())
-  updateInviteIgnored :: UserId -> InviteId -> m (Either Text ())
-  selectSentInvite :: UserId -> UserId -> m (Maybe SentInvite)
-  selectReceivedInvite :: UserId -> UserId -> m (Maybe ReceivedInvite)
-  selectInvite :: InviteId -> m (Either Text Invite)
+  getPendingSentInvites :: UserId -> m [InvitedUser]
+  getPendingReceivedInvites :: UserId -> m [InvitingUser]
+  updateInviteAccepted :: UserId -> UserId -> m (Either Text ())
+  updateInviteIgnored :: UserId -> UserId -> m (Either Text ())
+  selectSentInvite :: UserId -> UserId -> m (Maybe InvitedUser)
+  selectReceivedInvite :: UserId -> UserId -> m (Maybe InvitingUser)
   getSentInvitesCount :: UserId -> m (Either Text Int)
   getReceivedInvitesCount :: UserId -> m (Either Text Int)
+  deleteInvite :: UserId -> UserId -> m (Either Text ())
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]

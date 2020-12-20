@@ -121,6 +121,9 @@ setUserDetails = updateUserDetails
 searchUsers :: (UserRepo m) => UserId -> Text -> m [User]
 searchUsers = selectUsers
 
+searchDirectory :: (UserRepo m) => UserId -> Text -> m (Either Text [DirectoryUser])
+searchDirectory = selectDirectoryUsers
+
 fetchPerson :: (UserRepo m, ContactRepo m, InviteRepo m) => UserId -> UserId -> m (Either Text Person)
 fetchPerson cUserId uId = do
   res <- getContactDetails cUserId uId
@@ -152,23 +155,25 @@ createInvite senderId recipientId = runExceptT $ do
   recipient <- withExceptT CreateInviteErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
   lift $ notifyInvite sender (userEmail recipient)
 
-fetchAllInvitesSent :: (InviteRepo m) => UserId -> m [SentInvite]
+fetchAllInvitesSent :: (InviteRepo m) => UserId -> m [InvitedUser]
 fetchAllInvitesSent = getPendingSentInvites
 
-fetchAllInvitesReceived :: (InviteRepo m) => UserId -> m [ReceivedInvite]
+fetchAllInvitesReceived :: (InviteRepo m) => UserId -> m [InvitingUser]
 fetchAllInvitesReceived = getPendingReceivedInvites
 
-setInviteAccepted :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> InviteId -> m (Either Text ())
-setInviteAccepted recipientId iId = runExceptT $ do
-  ExceptT $ updateInviteAccepted recipientId iId
-  invite <- ExceptT $ selectInvite iId
-  recipient <- ExceptT $ selectUser (inviteRecipientId invite)
-  sender <- ExceptT $ selectUser (inviteSenderId invite)
+setInviteAccepted :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either Text ())
+setInviteAccepted uId senderId = runExceptT $ do
+  ExceptT $ updateInviteAccepted uId senderId
+  recipient <- ExceptT $ selectUser uId
+  sender <- ExceptT $ selectUser senderId
   _ <- lift $ notifyInviteAccept recipient (userEmail sender)
   return ()
 
-setInviteIgnored :: (InviteRepo m) => UserId -> InviteId -> m (Either Text ())
+setInviteIgnored :: (InviteRepo m) => UserId -> UserId -> m (Either Text ())
 setInviteIgnored = updateInviteIgnored
+
+cancelInvite :: (InviteRepo m) => UserId -> UserId -> m (Either Text ())
+cancelInvite = deleteInvite
 
 fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
 fetchContacts = getContacts

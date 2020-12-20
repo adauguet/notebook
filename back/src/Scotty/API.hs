@@ -50,6 +50,7 @@ routes conf = do
   get "/user/counters" User.getCounters
 
   get "/users/search" User.search
+  get "/users/search_" User.search_
   get "/users/:id" User.fetch
 
   post "/invites" Invite.create
@@ -57,6 +58,7 @@ routes conf = do
   get "/invites/received" Invite.fetchReceived
   put "/invites/accept" Invite.accept
   put "/invites/ignore" Invite.ignore
+  delete "/invites" Invite.cancel
 
   get "/contacts" Contact.fetchAll
   get "/contacts/:id" Contact.fetch

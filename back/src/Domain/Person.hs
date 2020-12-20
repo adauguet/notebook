@@ -8,8 +8,8 @@ import Domain.User
 data Person
   = PersonUser User
   | PersonContact UserDetails
-  | PersonAskedUser SentInvite
-  | PersonAskingUser ReceivedInvite
+  | PersonAskedUser InvitedUser
+  | PersonAskingUser InvitingUser
   deriving (Show, Eq, Generic)
 
 instance ToJSON Person where

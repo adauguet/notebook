@@ -26,12 +26,11 @@ data User = User
   deriving (Show, Eq, Generic)
 
 instance ToJSON User where
-  toJSON (User uId firstName lastName email) =
+  toJSON (User uId firstName lastName _) =
     object
       [ "id" .= uId,
         "first_name" .= firstName,
-        "last_name" .= lastName,
-        "email" .= email
+        "last_name" .= lastName
       ]
 
 instance FromRow User where

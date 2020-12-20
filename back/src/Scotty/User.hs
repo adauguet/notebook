@@ -38,6 +38,19 @@ search = do
   status status200
   json users
 
+search_ :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+search_ = do
+  (currentUserId, _) <- requestSession
+  query <- param "query"
+  res <- lift $ D.searchDirectory currentUserId query
+  case res of
+    Left t ->
+      lift $ logLocM WarningS $ ls $ "could not search for users: " <> t
+    Right users ->
+      json users
+
+-- status' status200
+
 fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
   (currentUserId, _) <- requestSession
