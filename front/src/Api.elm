@@ -1,5 +1,6 @@
 module Api exposing
     ( acceptInvite
+    , cancelInvite
     , connect
     , createAccount
     , deleteAccount
@@ -17,6 +18,7 @@ module Api exposing
     , postInvite
     , putCurrentUserDetails
     , resetPassword
+    , searchDirectory
     , searchUsers
     , verifyEmail
     )
@@ -26,17 +28,18 @@ import Auth exposing (Auth)
 import Contact exposing (Contact)
 import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
+import DirectoryUser exposing (DirectoryUser)
 import Email exposing (Email)
 import Endpoint exposing (delete, get, invites, post, put)
 import Host exposing (Host)
 import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
+import InvitedUser exposing (InvitedUser)
+import InvitingUser exposing (InvitingUser)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
 import Person exposing (Person)
-import ReceivedInvite exposing (ReceivedInvite, ReceivedInviteId)
 import ResetToken exposing (ResetToken)
-import SentInvite exposing (SentInvite)
 import User exposing (User)
 import UserDetails exposing (UserDetails)
 import UserId exposing (UserId)
@@ -137,6 +140,14 @@ searchUsers host query msg =
         }
 
 
+searchDirectory : Host -> String -> (Result Error (List DirectoryUser) -> msg) -> Cmd msg
+searchDirectory host query msg =
+    get
+        { endpoint = Endpoint.searchUsers_ host query
+        , expect = expectJson msg (D.list DirectoryUser.decoder)
+        }
+
+
 fetchPerson : Host -> UserId -> (Result Error Person -> msg) -> Cmd msg
 fetchPerson host userId msg =
     get
@@ -187,36 +198,45 @@ postInvite host id msg =
         }
 
 
-getSentInvites : Host -> (Result Error (List SentInvite) -> msg) -> Cmd msg
-getSentInvites host msg =
-    get
-        { endpoint = Endpoint.sentInvites host
-        , expect = expectJson msg (D.list SentInvite.decoder)
-        }
-
-
-getReceivedInvites : Host -> (Result Error (List ReceivedInvite) -> msg) -> Cmd msg
-getReceivedInvites host msg =
-    get
-        { endpoint = Endpoint.receivedInvites host
-        , expect = expectJson msg (D.list ReceivedInvite.decoder)
-        }
-
-
-acceptInvite : Host -> ReceivedInviteId -> (Result Error () -> msg) -> Cmd msg
-acceptInvite host inviteId msg =
-    put
-        { endpoint = Endpoint.acceptInvite host
-        , body = jsonBody <| ReceivedInvite.toValue inviteId
+cancelInvite : Host -> UserId -> (Result Error () -> msg) -> Cmd msg
+cancelInvite host id msg =
+    delete
+        { endpoint = Endpoint.invites host
+        , body = jsonBody <| UserId.toValue id
         , expect = expectWhatever msg
         }
 
 
-ignoreInvite : Host -> ReceivedInviteId -> (Result Error () -> msg) -> Cmd msg
-ignoreInvite host inviteId msg =
+getSentInvites : Host -> (Result Error (List InvitedUser) -> msg) -> Cmd msg
+getSentInvites host msg =
+    get
+        { endpoint = Endpoint.sentInvites host
+        , expect = expectJson msg (D.list InvitedUser.decoder)
+        }
+
+
+getReceivedInvites : Host -> (Result Error (List InvitingUser) -> msg) -> Cmd msg
+getReceivedInvites host msg =
+    get
+        { endpoint = Endpoint.receivedInvites host
+        , expect = expectJson msg (D.list InvitingUser.decoder)
+        }
+
+
+acceptInvite : Host -> UserId -> (Result Error () -> msg) -> Cmd msg
+acceptInvite host id msg =
+    put
+        { endpoint = Endpoint.acceptInvite host
+        , body = jsonBody <| UserId.toValue id
+        , expect = expectWhatever msg
+        }
+
+
+ignoreInvite : Host -> UserId -> (Result Error () -> msg) -> Cmd msg
+ignoreInvite host id msg =
     put
         { endpoint = Endpoint.ignoreInvite host
-        , body = jsonBody <| ReceivedInvite.toValue inviteId
+        , body = jsonBody <| UserId.toValue id
         , expect = expectWhatever msg
         }
 

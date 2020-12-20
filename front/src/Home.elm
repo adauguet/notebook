@@ -14,10 +14,12 @@ import Browser.Navigation exposing (Key)
 import Contacts
 import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
+import Directory
 import EditProfile
 import Element
     exposing
         ( Attribute
+        , Color
         , Element
         , alignRight
         , alignTop
@@ -30,7 +32,9 @@ import Element
         , padding
         , paddingEach
         , paddingXY
+        , paragraph
         , px
+        , rgb255
         , row
         , scrollbars
         , spaceEvenly
@@ -45,12 +49,11 @@ import Element.Input as Input
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
+import InvitedUsers
 import PersonDetails
 import Profile
 import ReceivedInvites
 import Route exposing (link)
-import Search
-import SentInvites
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
 import UI
@@ -66,7 +69,6 @@ type alias Model =
     , password : String
     , user : CurrentUser
     , query : String
-    , searchModel : Search.Model
     , contactsCount : Int
     , sentInvitesCount : Int
     , receivedInvitesCount : Int
@@ -74,12 +76,13 @@ type alias Model =
 
 
 type Page
-    = SentInvites SentInvites.Model
+    = InvitedUsers InvitedUsers.Model
     | ReceivedInvites ReceivedInvites.Model
     | Contacts Contacts.Model
     | Profile Profile.Model
     | PersonDetails PersonDetails.Model
     | EditProfile EditProfile.Model
+    | Directory Directory.Model
 
 
 type Tab
@@ -87,13 +90,14 @@ type Tab
     | TabSentInvites
     | TabReceivedInvites
     | TabContacts
+    | TabDirectory
     | None
 
 
 tabForPage : Page -> Tab
 tabForPage page =
     case page of
-        SentInvites _ ->
+        InvitedUsers _ ->
             TabSentInvites
 
         ReceivedInvites _ ->
@@ -111,6 +115,9 @@ tabForPage page =
         PersonDetails _ ->
             None
 
+        Directory _ ->
+            TabDirectory
+
 
 init : Key -> Host -> CurrentUser -> Route -> ( Model, Cmd Msg )
 init key host user route =
@@ -121,7 +128,7 @@ init key host user route =
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
                 Route.SentInvites ->
-                    SentInvites.init host |> lift SentInvites GotSentInvitesMsg
+                    InvitedUsers.init host |> lift InvitedUsers GotInvitedUsersMsg
 
                 Route.ReceivedInvites ->
                     ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
@@ -134,6 +141,9 @@ init key host user route =
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
+
+                Route.Directory ->
+                    Directory.init host |> lift Directory GotDirectoryMsg
     in
     ( { key = key
       , host = host
@@ -142,7 +152,6 @@ init key host user route =
       , password = ""
       , user = user
       , query = ""
-      , searchModel = Search.init key host
       , contactsCount = 0
       , sentInvitesCount = 0
       , receivedInvitesCount = 0
@@ -159,8 +168,7 @@ lift toPage toMsg ( m, cmd ) =
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
-    | GotSearchMsg Search.Msg
-    | GotSentInvitesMsg SentInvites.Msg
+    | GotInvitedUsersMsg InvitedUsers.Msg
     | GotReceivedInvitesMsg ReceivedInvites.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
@@ -169,6 +177,7 @@ type Msg
     | GotPersonDetailsMsg PersonDetails.Msg
     | GotEditProfileMsg EditProfile.Msg
     | GotCounters (Result Error Counters)
+    | GotDirectoryMsg Directory.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -180,18 +189,11 @@ update msg model session =
         DidLogout _ ->
             ( model, Out, Route.pushHome model.key Route.Contacts )
 
-        GotSearchMsg subMsg ->
-            let
-                ( searchModel, searchCmd ) =
-                    Search.update subMsg model.searchModel
-            in
-            ( { model | searchModel = searchModel }, session, Cmd.map GotSearchMsg searchCmd )
-
-        GotSentInvitesMsg subMsg ->
+        GotInvitedUsersMsg subMsg ->
             case model.page of
-                SentInvites subModel ->
-                    SentInvites.update subMsg subModel
-                        |> updateWith model session SentInvites GotSentInvitesMsg
+                InvitedUsers subModel ->
+                    InvitedUsers.update subMsg subModel
+                        |> updateWith model session InvitedUsers GotInvitedUsersMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -260,6 +262,15 @@ update msg model session =
         GotCounters (Err _) ->
             ( model, session, Cmd.none )
 
+        GotDirectoryMsg subMsg ->
+            case model.page of
+                Directory subModel ->
+                    Directory.update subMsg subModel
+                        |> updateWith model session Directory GotDirectoryMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
 updateRoute model session route =
@@ -279,7 +290,7 @@ updateRoute model session route =
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
                 Route.SentInvites ->
-                    SentInvites.init host |> lift SentInvites GotSentInvitesMsg
+                    InvitedUsers.init host |> lift InvitedUsers GotInvitedUsersMsg
 
                 Route.ReceivedInvites ->
                     ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
@@ -292,6 +303,9 @@ updateRoute model session route =
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
+
+                Route.Directory ->
+                    Directory.init host |> lift Directory GotDirectoryMsg
     in
     ( { model | page = page }, session, cmd )
 
@@ -311,87 +325,130 @@ modal tokens model =
             Nothing
 
 
+red : Color
+red =
+    rgb255 235 76 99
+
+
+blue : Color
+blue =
+    rgb255 85 191 209
+
+
+gray : Color
+gray =
+    rgb255 67 67 78
+
+
 view : HomeTokens -> Model -> Element Msg
 view tokens model =
     column
         [ width fill
         , height fill
-        , spacing 20
+        , spacing 50
         , scrollbars
         , Background.color Color.gray50
         ]
-        [ row [ spacing 30, padding 10, width fill ]
-            [ el [ width <| px 250 ] none
-            , Search.view tokens.search model.searchModel |> Element.map GotSearchMsg
-            , row [ alignRight, spacing 20 ]
-                [ link []
-                    { route = Route.Home Route.Profile
-                    , label = el [ Font.bold, Font.color Color.gray900 ] <| text tokens.myInfos
-                    }
-                , Input.button UI.buttonAttributes
+        [ row [ width fill, spacing 10 ]
+            [ el [ width <| px 250, paddingXY 20 10 ] <|
+                paragraph
+                    [ Font.size 22
+                    , Font.bold
+                    , Font.family
+                        [ Font.typeface "Montserrat"
+                        , Font.sansSerif
+                        ]
+                    , Font.letterSpacing 0
+                    ]
+                    [ el [ Font.color red ] <| text "Co"
+                    , el [ Font.color blue ] <| text "Répertoire"
+                    , el [ Font.color gray ] <| text ".com"
+                    ]
+            , el [ alignRight, padding 10 ] <|
+                Input.button UI.buttonAttributes
                     { onPress = Just ClickedLogout
                     , label = text tokens.logOut
                     }
-                ]
             ]
-        , row [ spacing 20, height fill, width fill ]
-            [ column [ height fill, width <| px 280 ]
-                [ link (menuButtonAttributes <| tabForPage model.page == TabContacts)
-                    { route = Route.Home Route.Contacts
-                    , label =
-                        row [ spaceEvenly, width fill ]
-                            [ text tokens.contacts
-                            , case model.contactsCount of
-                                0 ->
-                                    none
+        , row [ height fill, width fill, spacing 10 ]
+            [ column [ height fill, spacing 32 ]
+                [ let
+                    separator =
+                        el [ width fill, paddingXY 10 10 ] <|
+                            el
+                                [ Border.widthEach { bottom = 0, top = 1, left = 0, right = 0 }
+                                , Border.color Color.gray300
+                                , width fill
+                                ]
+                                none
+                  in
+                  column [ height fill, width <| px 250 ]
+                    [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                        { route = Route.Home Route.Profile
+                        , label = row [] [ text tokens.myInfos ]
+                        }
+                    , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                        { route = Route.Home Route.Contacts
+                        , label =
+                            row [ spaceEvenly, width fill ]
+                                [ text tokens.contacts
+                                , case model.contactsCount of
+                                    0 ->
+                                        none
 
-                                count ->
-                                    el [ paddingXY 10 5 ] (text <| String.fromInt count)
-                            ]
-                    }
-                , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
-                    { route = Route.Home Route.SentInvites
-                    , label =
-                        row [ spaceEvenly, width fill ]
-                            [ text tokens.sentInvite
-                            , case model.sentInvitesCount of
-                                0 ->
-                                    none
+                                    count ->
+                                        el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                ]
+                        }
+                    , separator
+                    , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
+                        { route = Route.Home Route.Directory
+                        , label = row [] [ text "Annuaire" ]
+                        }
+                    , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
+                        { route = Route.Home Route.SentInvites
+                        , label =
+                            row [ spaceEvenly, width fill ]
+                                [ text tokens.sentInvite
+                                , case model.sentInvitesCount of
+                                    0 ->
+                                        none
 
-                                count ->
-                                    el [ paddingXY 10 5 ] (text <| String.fromInt count)
-                            ]
-                    }
-                , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
-                    { route = Route.Home Route.ReceivedInvites
-                    , label =
-                        row [ spaceEvenly, width fill ]
-                            [ text tokens.receivedInvite
-                            , case model.receivedInvitesCount of
-                                0 ->
-                                    none
+                                    count ->
+                                        el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                ]
+                        }
+                    , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
+                        { route = Route.Home Route.ReceivedInvites
+                        , label =
+                            row [ spaceEvenly, width fill ]
+                                [ text tokens.receivedInvite
+                                , case model.receivedInvitesCount of
+                                    0 ->
+                                        none
 
-                                count ->
-                                    el
-                                        [ Background.color Color.red600
-                                        , alignRight
-                                        , Font.color Color.white
-                                        , paddingXY 10 5
-                                        , Border.rounded 100
-                                        ]
-                                        (text <| String.fromInt count)
-                            ]
-                    }
+                                    count ->
+                                        el
+                                            [ Background.color Color.red600
+                                            , alignRight
+                                            , Font.color Color.white
+                                            , paddingXY 10 5
+                                            , Border.rounded 100
+                                            ]
+                                            (text <| String.fromInt count)
+                                ]
+                        }
+                    ]
                 ]
             , column
                 [ alignTop
                 , width fill
-                , paddingEach { top = 20, left = 20, right = 20, bottom = 100 }
+                , paddingEach { top = 0, left = 10, right = 10, bottom = 100 }
                 , height fill
                 ]
                 [ case model.page of
-                    SentInvites m ->
-                        SentInvites.view tokens.sentInvitesTokens m |> Element.map GotSentInvitesMsg
+                    InvitedUsers m ->
+                        InvitedUsers.view tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
                     ReceivedInvites m ->
                         ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
@@ -407,6 +464,9 @@ view tokens model =
 
                     EditProfile m ->
                         EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+
+                    Directory m ->
+                        Directory.view m |> Element.map GotDirectoryMsg
                 ]
             ]
         ]

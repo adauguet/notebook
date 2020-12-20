@@ -9,7 +9,7 @@ import Element
         ( Element
         , alignRight
         , centerY
-        , clipX
+        , clip
         , el
         , fill
         , height
@@ -17,12 +17,12 @@ import Element
         , link
         , minimum
         , none
-        , padding
-        , paddingEach
+        , paddingXY
         , pointer
         , px
         , row
         , shrink
+        , spacing
         , text
         , width
         )
@@ -93,38 +93,45 @@ view tokens model =
             indexedTable
                 [ width fill
                 , Border.rounded 10
-                , padding 50
                 , Background.color Color.white
                 , Border.width 1
                 , Border.color Color.gray300
+                , paddingXY 0 20
                 ]
                 { data = contacts
                 , columns =
-                    [ { header = UI.header 0 tokens.name
+                    let
+                        formatMore list =
+                            "(+" ++ String.fromInt (List.length list) ++ ")"
+                    in
+                    [ { header = UI.header tokens.name
                       , width = fill
                       , view =
                             \index contact ->
-                                cell 0 contact model.currentIndex index <| text <| contact.lastName ++ ", " ++ contact.firstName
+                                cell contact model.currentIndex index <| row [ spacing 10 ] [ text contact.lastName, text contact.firstName ]
                       }
-                    , { header = UI.header 50 tokens.email
+                    , { header = UI.header tokens.email
                       , width = shrink |> minimum 150
                       , view =
                             \index contact ->
                                 let
-                                    string =
+                                    content =
                                         case contact.emails of
                                             [] ->
-                                                ""
+                                                none
 
                                             [ email ] ->
-                                                Email.raw email
+                                                el [ width fill, clip ] <| text <| Email.raw email
 
                                             x :: xs ->
-                                                Email.raw x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                                row [ width fill, clip, spacing 5 ]
+                                                    [ text <| Email.raw x
+                                                    , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
+                                                    ]
                                 in
-                                cell 50 contact model.currentIndex index <| text string
+                                cell contact model.currentIndex index content
                       }
-                    , { header = UI.header 50 tokens.phoneNumber
+                    , { header = UI.header tokens.phoneNumber
                       , width = shrink |> minimum 150
                       , view =
                             \index contact ->
@@ -132,57 +139,60 @@ view tokens model =
                                     content =
                                         case contact.phoneNumbers of
                                             [] ->
-                                                text ""
+                                                none
 
                                             [ phoneNumber ] ->
-                                                text <| PhoneNumber.raw phoneNumber
+                                                el [ width fill, clip ] <| text <| PhoneNumber.raw phoneNumber
 
                                             x :: xs ->
-                                                row [ width fill ]
+                                                row [ width fill, clip, spacing 5 ]
                                                     [ text <| PhoneNumber.raw x
-                                                    , el [ alignRight ] <| text <| " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                                    , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
                                                     ]
                                 in
-                                cell 50 contact model.currentIndex index content
+                                cell contact model.currentIndex index content
                       }
-                    , { header = UI.header 50 tokens.address
+                    , { header = UI.header tokens.address
                       , width = shrink |> minimum 150
                       , view =
                             \index contact ->
                                 let
-                                    string =
+                                    content =
                                         case contact.addresses of
                                             [] ->
-                                                ""
+                                                none
 
                                             [ address ] ->
-                                                Address.format address
+                                                el [ width fill, clip ] <| text <| Address.format address
 
                                             x :: xs ->
-                                                Address.format x ++ " (+" ++ String.fromInt (List.length xs) ++ ")"
+                                                row [ width fill, clip, spacing 5 ]
+                                                    [ text <| Address.format x
+                                                    , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
+                                                    ]
                                 in
-                                cell 50 contact model.currentIndex index <| text string
+                                cell contact model.currentIndex index content
                       }
                     ]
                 }
 
 
-cell : Int -> Contact -> Int -> Int -> Element Msg -> Element Msg
-cell leftPadding contact currentIndex index content =
+cell : Contact -> Int -> Int -> Element Msg -> Element Msg
+cell contact currentIndex index content =
     Route.link
         [ height <| px 40
-        , paddingEach { top = 0, left = leftPadding, right = 0, bottom = 0 }
         , pointer
         , onMouseEnter <| DidEnterRow index
         , onMouseLeave DidLeaveRow
         , Background.color
             (if currentIndex == index then
-                Color.gray50
+                Color.gray100
 
              else
                 Color.white
             )
-        , clipX
+        , paddingXY 20 0
+        , width fill
         ]
         { route = Route.Home <| Route.Person contact.id
         , label = el [ centerY, width fill ] <| content

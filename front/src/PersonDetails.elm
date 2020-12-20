@@ -27,10 +27,10 @@ import Email exposing (Email)
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
+import InvitedUser exposing (InvitedUser)
 import Person exposing (Person(..), ReceivedInvite)
 import PhoneNumber exposing (PhoneNumber)
 import Route
-import SentInvite exposing (SentInvite)
 import Tokens exposing (PersonDetailsTokens, ReceivedInviteViewTokens)
 import UI
 import UI.Color as Color
@@ -114,10 +114,10 @@ view tokens model =
                 Person.User user ->
                     userView tokens.add user
 
-                AskedUser sentInvite ->
+                Person.InvitedUser sentInvite ->
                     sentInviteView tokens.invited sentInvite
 
-                AskingUser receivedInvite ->
+                InvitingUser receivedInvite ->
                     receivedInviteView tokens.receivedInviteViewTokens receivedInvite
 
                 Contact details ->
@@ -140,7 +140,7 @@ userView connectToken user =
         ]
 
 
-sentInviteView : String -> SentInvite -> Element Msg
+sentInviteView : String -> InvitedUser -> Element Msg
 sentInviteView invitedToken sentInvite =
     row (spacing 40 :: UI.cardAttributes)
         [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"

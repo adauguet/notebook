@@ -2,6 +2,7 @@ module UI exposing
     ( buttonAttributes
     , call
     , cardAttributes
+    , containedButtonAttributes
     , faIcon
     , header
     , mailTo
@@ -32,8 +33,8 @@ import Element
         , minimum
         , mouseOver
         , padding
-        , paddingEach
         , paddingXY
+        , px
         , rgba
         , shrink
         , spacing
@@ -62,6 +63,14 @@ buttonAttributes =
     , mouseOver
         [ Background.color Color.gray600
         ]
+    ]
+
+
+containedButtonAttributes : List (Attribute msg)
+containedButtonAttributes =
+    [ paddingXY 16 8
+    , Border.rounded 3
+    , Border.width 1
     ]
 
 
@@ -98,20 +107,17 @@ cardAttributes =
     ]
 
 
-header : Int -> String -> Element msg
-header paddingLeft string =
+header : String -> Element msg
+header string =
     el
         [ width fill
-        , height fill
-        , paddingEach { top = 0, right = 0, bottom = 20, left = 0 }
+        , paddingXY 20 0
+        , height <| px 40
         ]
         (el
             [ Font.color Color.gray400
-            , Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
-            , Border.color Color.gray300
             , width fill
-            , height fill
-            , paddingEach { top = 0, right = 0, bottom = 10, left = paddingLeft }
+            , centerY
             ]
             (text string)
         )

@@ -1,4 +1,4 @@
-module SentInvites exposing (Model, Msg, init, update, view)
+module InvitedUsers exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
@@ -11,26 +11,30 @@ import Element
         , height
         , indexedTable
         , none
+        , paddingXY
         , px
         , shrink
         , text
         , width
         )
+import Element.Background as Background
+import Element.Border as Border
 import Element.Font as Font
 import Host exposing (Host)
 import Http exposing (Error)
+import InvitedUser exposing (InvitedUser)
 import Language exposing (Language(..))
-import SentInvite exposing (SentInvite)
 import Task
 import Time exposing (Posix)
 import Tokens exposing (SentInvitesTokens)
 import UI
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 
 
 type alias Model =
     { host : Host
-    , invites : List SentInvite
+    , invites : List InvitedUser
     , time : Maybe Posix
     }
 
@@ -46,7 +50,7 @@ init host =
 
 
 type Msg
-    = GotInvites (Result Error (List SentInvite))
+    = GotInvites (Result Error (List InvitedUser))
     | GotTime Posix
 
 
@@ -70,7 +74,14 @@ view tokens model =
             el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noSentInvites
 
         invites ->
-            indexedTable UI.cardAttributes
+            indexedTable
+                [ width fill
+                , Border.rounded 10
+                , Background.color Color.white
+                , Border.width 1
+                , Border.color Color.gray300
+                , paddingXY 0 20
+                ]
                 { data = invites
                 , columns =
                     let
@@ -80,13 +91,13 @@ view tokens model =
                                 |> Maybe.map text
                                 |> Maybe.withDefault none
                     in
-                    [ { header = UI.header 0 tokens.name
+                    [ { header = UI.header tokens.name
                       , width = fill
                       , view =
                             \_ invite ->
                                 cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
                       }
-                    , { header = UI.header 50 tokens.inviteDate
+                    , { header = UI.header tokens.inviteDate
                       , width = shrink
                       , view =
                             \_ invite ->
@@ -98,4 +109,9 @@ view tokens model =
 
 cell : Element msg -> Element msg
 cell element =
-    el [ height <| px 40 ] element
+    el
+        [ height <| px 40
+        , paddingXY 20 0
+        , width fill
+        ]
+        element
