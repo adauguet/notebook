@@ -11,24 +11,29 @@ import Api
 import Browser.Navigation exposing (Key)
 import Element
     exposing
-        ( Color
+        ( Device
+        , DeviceClass(..)
         , Element
         , alignRight
+        , alignTop
         , centerX
         , centerY
         , column
         , el
         , fill
         , height
+        , minimum
         , none
         , padding
         , paragraph
-        , rgb255
         , row
+        , scrollbarY
         , shrink
         , spacing
+        , spacingXY
         , text
         , width
+        , wrappedRow
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -174,97 +179,175 @@ update msg model =
             ( { model | shouldUseEmail = bool }, Cmd.none )
 
 
-view : CreateAccountTokens -> Model -> Element Msg
-view tokens model =
-    case model.state of
-        Form formState ->
-            column
-                [ centerX
-                , centerY
-                , spacing 30
-                , Border.rounded 5
-                , UI.shadowLg
-                , padding 50
-                , Background.color Color.white
-                , height shrink
-                ]
-                [ column [ width fill, spacing 50 ]
-                    [ paragraph
-                        [ Font.center
-                        , Font.size 24
-                        , Font.bold
-                        , Font.family
-                            [ Font.typeface "Montserrat"
-                            , Font.sansSerif
+view : Device -> CreateAccountTokens -> Model -> Element Msg
+view device tokens model =
+    case device.class of
+        Phone ->
+            phoneView tokens model
+
+        _ ->
+            case model.state of
+                Form formState ->
+                    column
+                        [ centerX
+                        , centerY
+                        , spacing 30
+                        , Border.rounded 5
+                        , UI.shadowLg
+                        , padding 50
+                        , Background.color Color.white
+                        , height shrink
+                        ]
+                        [ column [ width fill, spacing 50 ]
+                            [ UI.logo 22
+                            , el [ Font.size 18 ] <| text tokens.createYourAccount
+                            ]
+                        , case formState of
+                            Initial ->
+                                none
+
+                            Error error ->
+                                el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
+                        , row [ spacing 10, width fill ]
+                            [ Input.text []
+                                { onChange = DidInputFirstName
+                                , text = model.firstName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.firstName
+                                }
+                            , Input.text []
+                                { onChange = DidInputLastName
+                                , text = model.lastName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.lastName
+                                }
+                            ]
+                        , column [ width fill, spacing 10 ]
+                            [ Input.email []
+                                { onChange = OnInputEmail
+                                , text = model.email
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.email
+                                }
+                            , Input.checkbox []
+                                { onChange = DidCheckUseEmail
+                                , icon = Input.defaultCheckbox
+                                , checked = model.shouldUseEmail
+                                , label = Input.labelRight [] (text "Ajouter cet email dans mes coordonnées.")
+                                }
+                            ]
+                        , column [ width fill, spacing 10 ]
+                            [ Input.newPassword [ width fill ]
+                                { onChange = OnInputPassword
+                                , text = model.password
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.password
+                                , show = False
+                                }
+                            , Input.newPassword [ width fill ]
+                                { onChange = OnInputConfirmPassword
+                                , text = model.confirmPassword
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.confirmYourPassword
+                                , show = False
+                                }
+                            ]
+                        , row [ width fill, spacing 10 ]
+                            [ Route.link []
+                                { route = Route.Login, label = text tokens.logInInstead }
+                            , el [ alignRight ] <|
+                                Input.button
+                                    UI.buttonAttributes
+                                    { onPress = Just OnClickCreateAccount
+                                    , label = text tokens.createAccount
+                                    }
                             ]
                         ]
-                        [ el [ Font.color red ] <| text "Co"
-                        , el [ Font.color blue ] <| text "Répertoire"
-                        , el [ Font.color gray ] <| text ".com"
-                        ]
-                    , el [ Font.size 18 ] <| text tokens.createYourAccount
-                    ]
-                , case formState of
-                    Initial ->
-                        none
 
-                    Error error ->
-                        el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
-                , row [ spacing 10, width fill ]
-                    [ Input.text []
-                        { onChange = DidInputFirstName
-                        , text = model.firstName
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.firstName
-                        }
-                    , Input.text []
-                        { onChange = DidInputLastName
-                        , text = model.lastName
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.lastName
-                        }
+                Loading ->
+                    column UI.modalAttributes
+                        [ text tokens.creatingYourAccount ]
+
+                Success ->
+                    column UI.modalAttributes
+                        [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
+                        , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
+                        ]
+
+
+phoneView : CreateAccountTokens -> Model -> Element Msg
+phoneView tokens model =
+    case model.state of
+        Form formState ->
+            el [ Background.color Color.white, width fill, height fill ] <|
+                column
+                    [ centerX
+                    , centerY
+                    , spacing 20
+                    , width fill
+                    , padding 20
+                    , scrollbarY
                     ]
-                , column [ width fill, spacing 10 ]
-                    [ Input.email []
-                        { onChange = OnInputEmail
-                        , text = model.email
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.email
-                        }
-                    , Input.checkbox []
-                        { onChange = DidCheckUseEmail
-                        , icon = Input.defaultCheckbox
-                        , checked = model.shouldUseEmail
-                        , label = Input.labelRight [] (text "Ajouter cet email dans mes coordonnées.")
-                        }
-                    ]
-                , column [ width fill, spacing 10 ]
-                    [ Input.newPassword [ width fill ]
-                        { onChange = OnInputPassword
-                        , text = model.password
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.password
-                        , show = False
-                        }
-                    , Input.newPassword [ width fill ]
-                        { onChange = OnInputConfirmPassword
-                        , text = model.confirmPassword
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                        , show = False
-                        }
-                    ]
-                , row [ width fill, spacing 10 ]
-                    [ Route.link []
-                        { route = Route.Login, label = text tokens.logInInstead }
-                    , el [ alignRight ] <|
-                        Input.button
-                            UI.buttonAttributes
-                            { onPress = Just OnClickCreateAccount
-                            , label = text tokens.createAccount
+                    [ column [ width fill, spacing 50 ]
+                        [ UI.logo 22
+                        , el [ Font.size 18 ] <| text tokens.createYourAccount
+                        ]
+                    , case formState of
+                        Initial ->
+                            none
+
+                        Error error ->
+                            el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
+                    , wrappedRow [ spacingXY 10 20, width fill ]
+                        [ Input.text [ width <| minimum 200 <| fill ]
+                            { onChange = DidInputFirstName
+                            , text = model.firstName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.firstName
                             }
+                        , Input.text [ width <| minimum 200 <| fill ]
+                            { onChange = DidInputLastName
+                            , text = model.lastName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.lastName
+                            }
+                        ]
+                    , column [ width fill, spacing 10 ]
+                        [ Input.email []
+                            { onChange = OnInputEmail
+                            , text = model.email
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.email
+                            }
+                        , Input.checkbox [ alignTop ]
+                            { onChange = DidCheckUseEmail
+                            , icon = Input.defaultCheckbox
+                            , checked = model.shouldUseEmail
+                            , label = Input.labelRight [ width fill ] (paragraph [ width fill ] [ text "Ajouter cet email dans mes coordonnées." ])
+                            }
+                        ]
+                    , column [ width fill, spacing 10 ]
+                        [ Input.newPassword [ width fill ]
+                            { onChange = OnInputPassword
+                            , text = model.password
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.password
+                            , show = False
+                            }
+                        , Input.newPassword [ width fill ]
+                            { onChange = OnInputConfirmPassword
+                            , text = model.confirmPassword
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.confirmYourPassword
+                            , show = False
+                            }
+                        ]
+                    , Input.button
+                        UI.buttonAttributes
+                        { onPress = Just OnClickCreateAccount
+                        , label = text tokens.createAccount
+                        }
                     ]
-                ]
 
         Loading ->
             column UI.modalAttributes
@@ -275,18 +358,3 @@ view tokens model =
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]
-
-
-red : Color
-red =
-    rgb255 235 76 99
-
-
-blue : Color
-blue =
-    rgb255 85 191 209
-
-
-gray : Color
-gray =
-    rgb255 67 67 78

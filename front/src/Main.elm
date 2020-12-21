@@ -49,6 +49,10 @@ type alias Model =
     { key : Key
     , page : Page
     , host : Host
+    , defaultAuth :
+        { email : String
+        , password : String
+        }
     , session : Session
     , device : Device
     }
@@ -66,13 +70,14 @@ type Page
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
-init { hostString, window } url key =
+init { hostString, defaultAuth, window } url key =
     let
         host =
             Host.make hostString
     in
     ( { key = key
       , host = host
+      , defaultAuth = defaultAuth
       , page = Redirect
       , session = Out
       , device = classifyDevice window
@@ -198,7 +203,7 @@ changeRoute mRoute model =
                     ( { model | page = CreateAccount <| CreateAccount.init key host }, Cmd.none )
 
                 Just Route.Login ->
-                    ( { model | page = Login <| Login.init key host }, Cmd.none )
+                    ( { model | page = Login <| Login.init key host model.defaultAuth }, Cmd.none )
 
                 Just Route.ForgotPassword ->
                     ( { model | page = ForgotPassword <| ForgotPassword.init host }, Cmd.none )
@@ -282,12 +287,12 @@ document tokens model =
 
         CreateAccount m ->
             { title = tokens.titlesTokens.createAccount
-            , body = CreateAccount.view tokens.createAccountTokens m |> Element.map GotCreateAccountMsg
+            , body = CreateAccount.view model.device tokens.createAccountTokens m |> Element.map GotCreateAccountMsg
             }
 
         Login m ->
             { title = tokens.titlesTokens.login
-            , body = Login.view tokens.loginTokens m |> Element.map GotLoginMsg
+            , body = Login.view model.device tokens.loginTokens m |> Element.map GotLoginMsg
             }
 
         Redirect ->
@@ -297,12 +302,12 @@ document tokens model =
 
         Home m ->
             { title = tokens.titlesTokens.home
-            , body = Home.view tokens.homeTokens m |> Element.map GotHomeMsg
+            , body = Home.view model.device tokens.homeTokens m |> Element.map GotHomeMsg
             }
 
         ForgotPassword m ->
             { title = tokens.titlesTokens.forgotPassword
-            , body = ForgotPassword.view tokens.forgotPasswordTokens m |> Element.map GotForgotPasswordMsg
+            , body = ForgotPassword.view model.device tokens.forgotPasswordTokens m |> Element.map GotForgotPasswordMsg
             }
 
         EmailVerification ->
@@ -326,6 +331,10 @@ document tokens model =
 
 type alias Flags =
     { hostString : String
+    , defaultAuth :
+        { email : String
+        , password : String
+        }
     , window :
         { height : Int
         , width : Int

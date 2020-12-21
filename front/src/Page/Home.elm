@@ -16,7 +16,8 @@ import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Attribute
-        , Color
+        , Device
+        , DeviceClass(..)
         , Element
         , alignRight
         , alignTop
@@ -29,9 +30,7 @@ import Element
         , padding
         , paddingEach
         , paddingXY
-        , paragraph
         , px
-        , rgb255
         , row
         , scrollbars
         , spaceEvenly
@@ -72,6 +71,7 @@ type alias Model =
     , contactsCount : Int
     , sentInvitesCount : Int
     , receivedInvitesCount : Int
+    , isMenuVisible : Bool
     }
 
 
@@ -155,6 +155,7 @@ init key host user route =
       , contactsCount = 0
       , sentInvitesCount = 0
       , receivedInvitesCount = 0
+      , isMenuVisible = True
       }
     , Cmd.batch [ cmd, Api.getCurrentUserCounters host GotCounters ]
     )
@@ -178,6 +179,8 @@ type Msg
     | GotEditProfileMsg EditProfile.Msg
     | GotCounters (Result Error Counters)
     | GotDirectoryMsg Directory.Msg
+    | ClickedMenu
+    | ClickedCloseMenu
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -271,6 +274,12 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        ClickedMenu ->
+            ( { model | isMenuVisible = True }, session, Cmd.none )
+
+        ClickedCloseMenu ->
+            ( { model | isMenuVisible = False }, session, Cmd.none )
+
 
 updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
 updateRoute model session route =
@@ -307,7 +316,7 @@ updateRoute model session route =
                 Route.Directory ->
                     Directory.init host |> lift Directory GotDirectoryMsg
     in
-    ( { model | page = page }, session, cmd )
+    ( { model | page = page, isMenuVisible = False }, session, cmd )
 
 
 updateWith : Model -> Session -> (m -> Page) -> (msg -> Msg) -> ( m, Cmd msg ) -> ( Model, Session, Cmd Msg )
@@ -325,126 +334,233 @@ modal tokens model =
             Nothing
 
 
-red : Color
-red =
-    rgb255 235 76 99
+view : Device -> HomeTokens -> Model -> Element Msg
+view device tokens model =
+    case device.class of
+        Phone ->
+            phoneView device tokens model
 
+        _ ->
+            column
+                [ width fill
+                , height fill
+                , spacing 50
+                , scrollbars
+                , Background.color Color.gray50
+                ]
+                [ row [ width fill, spacing 10 ]
+                    [ el [ paddingXY 20 10 ] <| UI.logo 22
+                    , el [ alignRight, padding 10 ] <|
+                        Input.button UI.buttonAttributes
+                            { onPress = Just ClickedLogout
+                            , label = text tokens.logOut
+                            }
+                    ]
+                , row [ height fill, width fill, spacing 10 ]
+                    [ column [ height fill, spacing 32 ]
+                        [ let
+                            separator =
+                                el [ width fill, paddingXY 10 10 ] <|
+                                    el
+                                        [ Border.widthEach { bottom = 0, top = 1, left = 0, right = 0 }
+                                        , Border.color Color.gray300
+                                        , width fill
+                                        ]
+                                        none
+                          in
+                          column [ height fill, width <| px 250 ]
+                            [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                                { route = Route.Home Route.Profile
+                                , label = row [] [ text tokens.myInfos ]
+                                }
+                            , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                                { route = Route.Home Route.Contacts
+                                , label =
+                                    row [ spaceEvenly, width fill ]
+                                        [ text tokens.contacts
+                                        , case model.contactsCount of
+                                            0 ->
+                                                none
 
-blue : Color
-blue =
-    rgb255 85 191 209
+                                            count ->
+                                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                        ]
+                                }
+                            , separator
+                            , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
+                                { route = Route.Home Route.Directory
+                                , label = row [] [ text "Annuaire" ]
+                                }
+                            , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
+                                { route = Route.Home Route.SentInvites
+                                , label =
+                                    row [ spaceEvenly, width fill ]
+                                        [ text tokens.sentInvite
+                                        , case model.sentInvitesCount of
+                                            0 ->
+                                                none
 
+                                            count ->
+                                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                        ]
+                                }
+                            , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
+                                { route = Route.Home Route.ReceivedInvites
+                                , label =
+                                    row [ spaceEvenly, width fill ]
+                                        [ text tokens.receivedInvite
+                                        , case model.receivedInvitesCount of
+                                            0 ->
+                                                none
 
-gray : Color
-gray =
-    rgb255 67 67 78
-
-
-view : HomeTokens -> Model -> Element Msg
-view tokens model =
-    column
-        [ width fill
-        , height fill
-        , spacing 50
-        , scrollbars
-        , Background.color Color.gray50
-        ]
-        [ row [ width fill, spacing 10 ]
-            [ el [ width <| px 250, paddingXY 20 10 ] <|
-                paragraph
-                    [ Font.size 22
-                    , Font.bold
-                    , Font.family
-                        [ Font.typeface "Montserrat"
-                        , Font.sansSerif
+                                            count ->
+                                                el
+                                                    [ Background.color Color.red600
+                                                    , alignRight
+                                                    , Font.color Color.white
+                                                    , paddingXY 10 5
+                                                    , Border.rounded 100
+                                                    ]
+                                                    (text <| String.fromInt count)
+                                        ]
+                                }
+                            ]
                         ]
-                    , Font.letterSpacing 0
-                    ]
-                    [ el [ Font.color red ] <| text "Co"
-                    , el [ Font.color blue ] <| text "Répertoire"
-                    , el [ Font.color gray ] <| text ".com"
-                    ]
-            , el [ alignRight, padding 10 ] <|
-                Input.button UI.buttonAttributes
-                    { onPress = Just ClickedLogout
-                    , label = text tokens.logOut
-                    }
-            ]
-        , row [ height fill, width fill, spacing 10 ]
-            [ column [ height fill, spacing 32 ]
-                [ let
-                    separator =
-                        el [ width fill, paddingXY 10 10 ] <|
-                            el
-                                [ Border.widthEach { bottom = 0, top = 1, left = 0, right = 0 }
-                                , Border.color Color.gray300
-                                , width fill
-                                ]
-                                none
-                  in
-                  column [ height fill, width <| px 250 ]
-                    [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
-                        { route = Route.Home Route.Profile
-                        , label = row [] [ text tokens.myInfos ]
-                        }
-                    , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
-                        { route = Route.Home Route.Contacts
-                        , label =
-                            row [ spaceEvenly, width fill ]
-                                [ text tokens.contacts
-                                , case model.contactsCount of
-                                    0 ->
-                                        none
+                    , column
+                        [ alignTop
+                        , width fill
+                        , paddingEach { top = 0, left = 10, right = 10, bottom = 100 }
+                        , height fill
+                        ]
+                        [ case model.page of
+                            InvitedUsers m ->
+                                InvitedUsers.view tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
-                                    count ->
-                                        el [ paddingXY 10 5 ] (text <| String.fromInt count)
-                                ]
-                        }
-                    , separator
-                    , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
-                        { route = Route.Home Route.Directory
-                        , label = row [] [ text "Annuaire" ]
-                        }
-                    , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
-                        { route = Route.Home Route.SentInvites
-                        , label =
-                            row [ spaceEvenly, width fill ]
-                                [ text tokens.sentInvite
-                                , case model.sentInvitesCount of
-                                    0 ->
-                                        none
+                            ReceivedInvites m ->
+                                ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
 
-                                    count ->
-                                        el [ paddingXY 10 5 ] (text <| String.fromInt count)
-                                ]
-                        }
-                    , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
-                        { route = Route.Home Route.ReceivedInvites
-                        , label =
-                            row [ spaceEvenly, width fill ]
-                                [ text tokens.receivedInvite
-                                , case model.receivedInvitesCount of
-                                    0 ->
-                                        none
+                            Contacts m ->
+                                Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
 
-                                    count ->
-                                        el
-                                            [ Background.color Color.red600
-                                            , alignRight
-                                            , Font.color Color.white
-                                            , paddingXY 10 5
-                                            , Border.rounded 100
-                                            ]
-                                            (text <| String.fromInt count)
-                                ]
-                        }
+                            Profile m ->
+                                Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
+
+                            PersonDetails m ->
+                                PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+
+                            EditProfile m ->
+                                EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+
+                            Directory m ->
+                                Directory.view m |> Element.map GotDirectoryMsg
+                        ]
                     ]
                 ]
-            , column
-                [ alignTop
+
+
+phoneView : Device -> HomeTokens -> Model -> Element Msg
+phoneView device tokens model =
+    if model.isMenuVisible then
+        let
+            separator =
+                el [ width fill, paddingXY 10 10 ] <|
+                    el
+                        [ Border.widthEach { bottom = 0, top = 1, left = 0, right = 0 }
+                        , Border.color Color.gray300
+                        , width fill
+                        ]
+                        none
+
+            menuAttributes =
+                [ paddingXY 20 0
+                , height <| px 40
+                , Font.color Color.gray900
+                , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
                 , width fill
-                , paddingEach { top = 0, left = 10, right = 10, bottom = 100 }
+                ]
+        in
+        column [ Background.color Color.white, width fill, height fill ]
+            [ row [ padding 20, spaceEvenly, width fill ]
+                [ UI.logo 18
+                , Input.button [] { onPress = Just ClickedCloseMenu, label = UI.faIcon [] "fas fa-times fa-lg" }
+                ]
+            , link menuAttributes
+                { route = Route.Home Route.Profile
+                , label = row [] [ text tokens.myInfos ]
+                }
+            , link menuAttributes
+                { route = Route.Home Route.Contacts
+                , label =
+                    row [ spaceEvenly, width fill ]
+                        [ text tokens.contacts
+                        , case model.contactsCount of
+                            0 ->
+                                none
+
+                            count ->
+                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                        ]
+                }
+            , separator
+            , link menuAttributes
+                { route = Route.Home Route.Directory
+                , label = row [] [ text "Annuaire" ]
+                }
+            , link menuAttributes
+                { route = Route.Home Route.SentInvites
+                , label =
+                    row [ spaceEvenly, width fill ]
+                        [ text tokens.sentInvite
+                        , case model.sentInvitesCount of
+                            0 ->
+                                none
+
+                            count ->
+                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                        ]
+                }
+            , link menuAttributes
+                { route = Route.Home Route.ReceivedInvites
+                , label =
+                    row [ spaceEvenly, width fill ]
+                        [ text tokens.receivedInvite
+                        , case model.receivedInvitesCount of
+                            0 ->
+                                none
+
+                            count ->
+                                el
+                                    [ Background.color Color.red600
+                                    , alignRight
+                                    , Font.color Color.white
+                                    , paddingXY 10 5
+                                    , Border.rounded 100
+                                    ]
+                                    (text <| String.fromInt count)
+                        ]
+                }
+            , separator
+            , Input.button menuAttributes
+                { onPress = Just ClickedLogout
+                , label = text tokens.logOut
+                }
+            ]
+
+    else
+        column
+            [ width fill
+            , height fill
+            , scrollbars
+            , Background.color Color.gray50
+            ]
+            [ row [ paddingXY 20 10, spacing 10 ]
+                [ Input.button [] { onPress = Just ClickedMenu, label = UI.faIcon [] "fas fa-bars fa-lg" }
+                , UI.logo 22
+                ]
+            , column
+                [ width fill
                 , height fill
+                , padding 10
                 ]
                 [ case model.page of
                     InvitedUsers m ->
@@ -454,7 +570,7 @@ view tokens model =
                         ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
 
                     Contacts m ->
-                        Contacts.view tokens.contactsTokens m |> Element.map GotContactsMsg
+                        Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
 
                     Profile m ->
                         Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
@@ -469,7 +585,6 @@ view tokens model =
                         Directory.view m |> Element.map GotDirectoryMsg
                 ]
             ]
-        ]
 
 
 menuButtonAttributes : Bool -> List (Attribute msg)

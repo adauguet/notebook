@@ -6,7 +6,8 @@ import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
-        ( Color
+        ( Device
+        , DeviceClass(..)
         , Element
         , alignRight
         , centerX
@@ -14,16 +15,19 @@ import Element
         , column
         , el
         , fill
+        , height
+        , minimum
         , none
         , padding
         , paddingXY
         , paragraph
         , px
-        , rgb255
         , row
         , spacing
+        , spacingXY
         , text
         , width
+        , wrappedRow
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -92,12 +96,12 @@ makeError error =
             Network e
 
 
-init : Key -> Host -> Model
-init key host =
+init : Key -> Host -> { email : String, password : String } -> Model
+init key host { email, password } =
     { key = key
     , host = host
-    , email = ""
-    , currentPassword = ""
+    , email = email
+    , currentPassword = password
     , state = Default
     }
 
@@ -137,74 +141,103 @@ update msg model session =
             ( { model | state = Error error }, session, Cmd.none )
 
 
-view : LoginTokens -> Model -> Element Msg
-view tokens model =
-    column
-        [ centerX
-        , centerY
-        , spacing 30
-        , width (px 450)
-        , Border.rounded 5
-        , UI.shadowLg
-        , padding 50
+view : Device -> LoginTokens -> Model -> Element Msg
+view device tokens model =
+    case device.class of
+        Phone ->
+            phoneView tokens model
+
+        _ ->
+            column
+                [ centerX
+                , centerY
+                , spacing 30
+                , width (px 450)
+                , Border.rounded 5
+                , UI.shadowLg
+                , padding 50
+                , Background.color UI.Color.white
+                ]
+                [ UI.logo 22
+                , case model.state of
+                    Default ->
+                        none
+
+                    Error error ->
+                        paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
+                , Input.email []
+                    { onChange = DidInputEmail
+                    , text = model.email
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text tokens.email
+                    }
+                , Input.currentPassword []
+                    { onChange = DidInputCurrentPassword
+                    , text = model.currentPassword
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text tokens.password
+                    , show = False
+                    }
+                , row [ width fill ]
+                    [ Input.button [ paddingXY 0 10 ]
+                        { onPress = Just ClickedForgotPassword
+                        , label = text tokens.forgotPassword
+                        }
+                    , el [ alignRight ] <|
+                        Input.button UI.buttonAttributes
+                            { onPress = Just ClickedLogIn
+                            , label = text tokens.logIn
+                            }
+                    ]
+                ]
+
+
+phoneView : LoginTokens -> Model -> Element Msg
+phoneView tokens model =
+    el
+        [ width fill
+        , height fill
         , Background.color UI.Color.white
+        , padding 20
         ]
-        [ paragraph
-            [ Font.center
-            , Font.size 24
-            , Font.bold
-            , Font.family
-                [ Font.typeface "Montserrat"
-                , Font.sansSerif
+    <|
+        column
+            [ centerX
+            , centerY
+            , spacing 30
+            , width fill
+            ]
+            [ UI.logo 22
+            , case model.state of
+                Default ->
+                    none
+
+                Error error ->
+                    paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
+            , wrappedRow [ width fill, spacingXY 20 30 ]
+                [ Input.email [ width <| minimum 200 <| fill ]
+                    { onChange = DidInputEmail
+                    , text = model.email
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text tokens.email
+                    }
+                , Input.currentPassword [ width <| minimum 200 <| fill ]
+                    { onChange = DidInputCurrentPassword
+                    , text = model.currentPassword
+                    , placeholder = Nothing
+                    , label = Input.labelAbove [] <| text tokens.password
+                    , show = False
+                    }
+                ]
+            , wrappedRow [ width fill, spacingXY 20 30 ]
+                [ Input.button [ paddingXY 0 10 ]
+                    { onPress = Just ClickedForgotPassword
+                    , label = text tokens.forgotPassword
+                    }
+                , el [ alignRight ] <|
+                    Input.button UI.buttonAttributes
+                        { onPress = Just ClickedLogIn
+                        , label = text tokens.logIn
+                        }
                 ]
             ]
-            [ el [ Font.color red ] <| text "Co"
-            , el [ Font.color blue ] <| text "Répertoire"
-            , el [ Font.color gray ] <| text ".com"
-            ]
-        , case model.state of
-            Default ->
-                none
-
-            Error error ->
-                paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
-        , Input.email []
-            { onChange = DidInputEmail
-            , text = model.email
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text tokens.email
-            }
-        , Input.currentPassword []
-            { onChange = DidInputCurrentPassword
-            , text = model.currentPassword
-            , placeholder = Nothing
-            , label = Input.labelAbove [] <| text tokens.password
-            , show = False
-            }
-        , row [ width fill ]
-            [ Input.button [ paddingXY 0 10 ]
-                { onPress = Just ClickedForgotPassword
-                , label = text tokens.forgotPassword
-                }
-            , el [ alignRight ] <|
-                Input.button UI.buttonAttributes
-                    { onPress = Just ClickedLogIn
-                    , label = text tokens.logIn
-                    }
-            ]
-        ]
-
-
-red : Color
-red =
-    rgb255 235 76 99
-
-
-blue : Color
-blue =
-    rgb255 85 191 209
-
-
-gray : Color
-gray =
-    rgb255 67 67 78

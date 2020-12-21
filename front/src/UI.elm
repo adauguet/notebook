@@ -5,6 +5,7 @@ module UI exposing
     , containedButtonAttributes
     , faIcon
     , header
+    , logo
     , mailTo
     , modalAttributes
     , shadow2xl
@@ -22,6 +23,7 @@ module UI exposing
 import Element
     exposing
         ( Attribute
+        , Color
         , Element
         , centerX
         , centerY
@@ -34,7 +36,9 @@ import Element
         , mouseOver
         , padding
         , paddingXY
+        , paragraph
         , px
+        , rgb255
         , rgba
         , shrink
         , spacing
@@ -121,6 +125,37 @@ header string =
             ]
             (text string)
         )
+
+
+logo : Int -> Element msg
+logo fontSize =
+    paragraph
+        [ Font.size fontSize
+        , Font.bold
+        , Font.family
+            [ Font.typeface "Montserrat"
+            , Font.sansSerif
+            ]
+        ]
+        [ el [ Font.color red ] <| text "Co"
+        , el [ Font.color blue ] <| text "Répertoire"
+        , el [ Font.color gray ] <| text ".com"
+        ]
+
+
+red : Color
+red =
+    rgb255 235 76 99
+
+
+blue : Color
+blue =
+    rgb255 85 191 209
+
+
+gray : Color
+gray =
+    rgb255 67 67 78
 
 
 

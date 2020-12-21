@@ -71,18 +71,7 @@ view device tokens =
             , paddingXY 20 0
             ]
             [ wrappedRow [ width fill, paddingXY 0 20 ]
-                [ paragraph
-                    [ Font.size 24
-                    , Font.bold
-                    , Font.family
-                        [ Font.typeface "Montserrat"
-                        , Font.sansSerif
-                        ]
-                    ]
-                    [ el [ Font.color red ] <| text "Co"
-                    , el [ Font.color blue ] <| text "Répertoire"
-                    , el [ Font.color gray ] <| text ".com"
-                    ]
+                [ UI.logo 22
                 , case device.class of
                     Phone ->
                         none
@@ -119,7 +108,7 @@ view device tokens =
                                 , text " à jour."
                                 ]
                             ]
-                        , wrappedRow [ spacing 10, width fill ]
+                        , wrappedRow [ spacing 10 ]
                             [ Input.button
                                 [ paddingXY 24 12
                                 , Border.rounded 3
@@ -127,6 +116,8 @@ view device tokens =
                                 , mouseOver
                                     [ Background.color Color.gray100
                                     ]
+                                , width fill
+                                , Font.center
                                 ]
                                 { onPress = Just ClickedLogIn
                                 , label = text tokens.logIn
@@ -138,10 +129,12 @@ view device tokens =
                                 , Border.color Color.gray500
                                 , Background.color Color.gray500
                                 , Font.color Color.white
+                                , Font.center
                                 , UI.shadowLg
                                 , mouseOver
                                     [ Background.color Color.gray600
                                     ]
+                                , width fill
                                 ]
                                 { onPress = Just ClickedCreateAccount
                                 , label = text tokens.createAnAccount

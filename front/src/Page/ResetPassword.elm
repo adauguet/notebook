@@ -104,7 +104,8 @@ view tokens model =
     case model.state of
         Form state ->
             column UI.modalAttributes
-                [ text tokens.resetYourPassword
+                [ UI.logo 22
+                , text tokens.resetYourPassword
                 , case state of
                     Default ->
                         none
