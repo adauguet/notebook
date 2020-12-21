@@ -1,4 +1,4 @@
-module PersonDetails exposing (Model, Msg, init, update, view)
+module Page.PersonDetails exposing (Model, Msg, init, update, view)
 
 import Address exposing (Address)
 import Api

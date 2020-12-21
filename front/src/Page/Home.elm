@@ -1,4 +1,4 @@
-module Home exposing
+module Page.Home exposing
     ( Model
     , Msg(..)
     , Page(..)
@@ -11,11 +11,8 @@ module Home exposing
 
 import Api
 import Browser.Navigation exposing (Key)
-import Contacts
 import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
-import Directory
-import EditProfile
 import Element
     exposing
         ( Attribute
@@ -49,10 +46,13 @@ import Element.Input as Input
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
-import InvitedUsers
-import PersonDetails
-import Profile
-import ReceivedInvites
+import Page.Contacts as Contacts
+import Page.Directory as Directory
+import Page.EditProfile as EditProfile
+import Page.InvitedUsers as InvitedUsers
+import Page.PersonDetails as PersonDetails
+import Page.Profile as Profile
+import Page.ReceivedInvites as ReceivedInvites
 import Route exposing (link)
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)

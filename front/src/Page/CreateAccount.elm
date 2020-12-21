@@ -1,4 +1,4 @@
-module CreateAccount exposing
+module Page.CreateAccount exposing
     ( Model
     , Msg
     , init

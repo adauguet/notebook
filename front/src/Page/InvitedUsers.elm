@@ -1,4 +1,4 @@
-module InvitedUsers exposing (Model, Msg, init, update, view)
+module Page.InvitedUsers exposing (Model, Msg, init, update, view)
 
 import Api
 import Element

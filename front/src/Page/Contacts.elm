@@ -1,4 +1,4 @@
-module Contacts exposing (Model, Msg, init, update, view)
+module Page.Contacts exposing (Model, Msg, init, update, view)
 
 import Address
 import Api

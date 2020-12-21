@@ -4,7 +4,6 @@ import Api
 import Browser exposing (Document, UrlRequest)
 import Browser.Events exposing (onResize)
 import Browser.Navigation exposing (Key)
-import CreateAccount
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
@@ -27,15 +26,16 @@ import Element
 import Element.Background as Background
 import Element.Font as Font
 import Element.Input as Input
-import ForgotPassword
-import Home
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
-import Landing
 import Language
-import Login
-import ResetPassword
+import Page.CreateAccount as CreateAccount
+import Page.ForgotPassword as ForgotPassword
+import Page.Home as Home
+import Page.Landing as Landing
+import Page.Login as Login
+import Page.ResetPassword as ResetPassword
 import Route exposing (Route)
 import Session exposing (Session(..))
 import Tokens exposing (Tokens)

@@ -1,10 +1,9 @@
-module Profile exposing (Model, Msg, init, modal, update, view)
+module Page.Profile exposing (Model, Msg, init, modal, update, view)
 
 import Address exposing (Address)
 import Api
 import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
-import DeleteAccount
 import Element
     exposing
         ( Element
@@ -24,6 +23,7 @@ import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra as List
+import Page.DeleteAccount as DeleteAccount
 import PhoneNumber exposing (PhoneNumber)
 import Route
 import Tokens exposing (DeleteAccountTokens, ProfileTokens)

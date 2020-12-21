@@ -1,4 +1,4 @@
-module Login exposing (Model, Msg, init, update, view)
+module Page.Login exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth

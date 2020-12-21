@@ -1,4 +1,4 @@
-module EditProfile exposing (Model, Msg, init, update, view)
+module Page.EditProfile exposing (Model, Msg, init, update, view)
 
 import Address exposing (Address)
 import Api

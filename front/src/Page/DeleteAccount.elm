@@ -1,4 +1,4 @@
-module DeleteAccount exposing (Model, Msg, init, update, view)
+module Page.DeleteAccount exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth

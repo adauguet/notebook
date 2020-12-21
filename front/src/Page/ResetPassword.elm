@@ -1,4 +1,4 @@
-module ResetPassword exposing (Model, Msg, init, update, view)
+module Page.ResetPassword exposing (Model, Msg, init, update, view)
 
 import Api
 import Auth

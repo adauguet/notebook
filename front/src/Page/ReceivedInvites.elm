@@ -1,4 +1,4 @@
-module ReceivedInvites exposing (Model, Msg, init, update, view)
+module Page.ReceivedInvites exposing (Model, Msg, init, update, view)
 
 import Api
 import Element

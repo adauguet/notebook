@@ -1,4 +1,4 @@
-module ForgotPassword exposing (Model, Msg, init, update, view)
+module Page.ForgotPassword exposing (Model, Msg, init, update, view)
 
 import Api
 import Element

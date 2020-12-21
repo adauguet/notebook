@@ -1,4 +1,4 @@
-module Directory exposing (Model, Msg, init, update, view)
+module Page.Directory exposing (Model, Msg, init, update, view)
 
 import Api
 import Debounce exposing (Debounce)

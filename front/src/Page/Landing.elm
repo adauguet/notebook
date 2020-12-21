@@ -1,4 +1,4 @@
-module Landing exposing (Msg, update, view)
+module Page.Landing exposing (Msg, update, view)
 
 import Browser.Navigation exposing (Key)
 import Element
