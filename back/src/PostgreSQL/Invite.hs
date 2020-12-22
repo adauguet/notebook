@@ -29,9 +29,9 @@ getPendingSentInvites uId = do
       query
         connection
         [sql| SELECT
-                invites.id,
-                first_name,
-                last_name,
+                users.id,
+                users.first_name,
+                users.last_name,
                 invites.created_at
               FROM invites, users
               WHERE sender_id = ?
@@ -47,11 +47,11 @@ getPendingReceivedInvites uId = do
       query
         connection
         [sql| SELECT
-                invites.id,
-                first_name,
-                last_name,
+                users.id,
+                users.first_name,
+                users.last_name,
                 invites.created_at,
-                denied_at
+                invites.denied_at
               FROM invites, users
               WHERE recipient_id = ?
                 AND accepted_at IS NULL
@@ -115,7 +115,7 @@ selectSentInvite uId recipientId = do
     q =
       [sql|
           SELECT
-              invites.id,
+              users.id,
               users.first_name,
               users.last_name,
               invites.created_at
@@ -138,7 +138,7 @@ selectReceivedInvite uId senderId = do
     q =
       [sql|
           SELECT
-            invites.id,
+            users.id,
             users.first_name,
             users.last_name,
             invites.created_at,
@@ -184,4 +184,5 @@ getReceivedInvitesCount uId = do
               FROM invites
               WHERE recipient_id = ?
                 AND accepted_at IS NULL
+                AND denied_at IS NULL
       |]

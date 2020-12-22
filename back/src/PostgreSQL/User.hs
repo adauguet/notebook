@@ -95,8 +95,8 @@ selectUsers cUserId string = do
 selectDirectoryUsers :: PG r m => UserId -> Text -> m (Either Text [DirectoryUser])
 selectDirectoryUsers uId searchString = do
   xs <- withConn $ \c -> case searchString of
-    "" -> query c q (Only uId)
-    string -> query c q_ (uId, string)
+    "" -> query c q (uId, uId, uId)
+    string -> query c q_ (uId, uId, uId, string)
 
   return $
     Right $
@@ -144,9 +144,9 @@ selectDirectoryUsers uId searchString = do
               received_invites.denied_at
             FROM users
             LEFT JOIN invites AS sent_invites
-              ON sent_invites.recipient_id = users.id
+              ON sent_invites.recipient_id = users.id AND sent_invites.sender_id = ?
             LEFT JOIN invites AS received_invites
-              ON received_invites.sender_id = users.id
+              ON received_invites.sender_id = users.id AND received_invites.recipient_id = ?
             WHERE users.id != ? AND received_invites.denied_at IS NULL
             ORDER BY last_name, first_name
           |]
@@ -165,9 +165,9 @@ selectDirectoryUsers uId searchString = do
               received_invites.denied_at
             FROM users
             LEFT JOIN invites AS sent_invites
-              ON sent_invites.sender_id = users.id
+              ON sent_invites.sender_id = users.id AND sent_invites.sender_id = ?
             LEFT JOIN invites AS received_invites
-              ON received_invites.recipient_id = users.id
+              ON received_invites.recipient_id = users.id AND received_invites.recipient_id = ?
             WHERE users.id != ?
               AND received_invites.denied_at IS NULL
               AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
