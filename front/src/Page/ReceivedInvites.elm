@@ -3,7 +3,10 @@ module Page.ReceivedInvites exposing (Model, Msg, init, update, view)
 import Api
 import Element
     exposing
-        ( Element
+        ( Device
+        , DeviceClass(..)
+        , Element
+        , Orientation(..)
         , alignRight
         , centerY
         , el
@@ -16,6 +19,7 @@ import Element
         , row
         , shrink
         , spacing
+        , table
         , text
         , width
         )
@@ -23,10 +27,12 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Home.Route
 import Host exposing (Host)
 import Http exposing (Error)
 import InvitingUser exposing (InvitingUser, Response(..))
 import List.Extra as List
+import Route
 import Task
 import Time exposing (Posix)
 import Tokens exposing (ReceivedInvitesTokens)
@@ -99,67 +105,98 @@ update msg model =
                     ( model, Cmd.none )
 
 
-view : ReceivedInvitesTokens -> Model -> Element Msg
-view tokens model =
+view : Device -> ReceivedInvitesTokens -> Model -> Element Msg
+view device tokens model =
     case model.invites of
         [] ->
             el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noReceivedInvites
 
         invites ->
-            indexedTable
-                [ width fill
-                , Border.rounded 10
-                , Background.color Color.white
-                , Border.width 1
-                , Border.color Color.gray300
-                , paddingXY 0 20
-                ]
-                { data = invites
-                , columns =
-                    let
-                        format posix =
-                            model.time
-                                |> Maybe.map (\time -> tokens.formatTimeInterval posix time)
-                                |> Maybe.map text
-                                |> Maybe.withDefault none
-                    in
-                    [ { header = UI.header tokens.name
-                      , width = fill
-                      , view = \_ invite -> cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
-                      }
-                    , { header = UI.header tokens.receptionDate
-                      , width = shrink
-                      , view = \_ invite -> cell <| el [ centerY ] <| format invite.receivedAt
-                      }
-                    , { header = UI.header tokens.response
-                      , width = shrink
-                      , view =
-                            \index invite ->
-                                case invite.mResponse of
-                                    Just Ignored ->
-                                        cell <| el [ centerY, alignRight ] <| text tokens.ignored
+            case ( device.class, device.orientation ) of
+                ( Phone, Portrait ) ->
+                    table
+                        [ width fill
+                        , Border.rounded 10
+                        , Background.color Color.white
+                        , Border.width 1
+                        , Border.color Color.gray300
+                        , paddingXY 0 20
+                        ]
+                        { data = invites
+                        , columns =
+                            [ { header = UI.header tokens.name
+                              , width = fill
+                              , view =
+                                    \invite ->
+                                        el
+                                            [ height <| px 40
+                                            , paddingXY 20 0
+                                            , width fill
+                                            ]
+                                        <|
+                                            Route.link [ centerY ]
+                                                { route = Route.Home <| Home.Route.Person invite.id
+                                                , label = text <| invite.lastName ++ ", " ++ invite.firstName
+                                                }
+                              }
+                            ]
+                        }
 
-                                    Just Accepted ->
-                                        cell <| el [ centerY, alignRight ] <| text tokens.accepted
+                _ ->
+                    indexedTable
+                        [ width fill
+                        , Border.rounded 10
+                        , Background.color Color.white
+                        , Border.width 1
+                        , Border.color Color.gray300
+                        , paddingXY 0 20
+                        ]
+                        { data = invites
+                        , columns =
+                            let
+                                format posix =
+                                    model.time
+                                        |> Maybe.map (\time -> tokens.formatTimeInterval posix time)
+                                        |> Maybe.map text
+                                        |> Maybe.withDefault none
+                            in
+                            [ { header = UI.header tokens.name
+                              , width = fill
+                              , view = \_ invite -> cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
+                              }
+                            , { header = UI.header tokens.receptionDate
+                              , width = shrink
+                              , view = \_ invite -> cell <| el [ centerY ] <| format invite.receivedAt
+                              }
+                            , { header = UI.header tokens.response
+                              , width = shrink
+                              , view =
+                                    \index invite ->
+                                        case invite.mResponse of
+                                            Just Ignored ->
+                                                cell <| el [ centerY, alignRight ] <| text tokens.ignored
 
-                                    Nothing ->
-                                        cell <|
-                                            row
-                                                [ spacing 5
-                                                , width fill
-                                                ]
-                                                [ Input.button UI.textButtonAttributes
-                                                    { onPress = Just <| ClickedIgnore index invite
-                                                    , label = text tokens.ignore
-                                                    }
-                                                , Input.button UI.buttonAttributes
-                                                    { onPress = Just <| ClickedAccept index invite
-                                                    , label = text tokens.accept
-                                                    }
-                                                ]
-                      }
-                    ]
-                }
+                                            Just Accepted ->
+                                                cell <| el [ centerY, alignRight ] <| text tokens.accepted
+
+                                            Nothing ->
+                                                cell <|
+                                                    row
+                                                        [ spacing 5
+                                                        , width fill
+                                                        ]
+                                                        [ Input.button UI.textButtonAttributes
+                                                            { onPress = Just <| ClickedIgnore index invite
+                                                            , label = text tokens.ignore
+                                                            }
+                                                        , Input.button UI.buttonAttributes
+                                                            { onPress = Just <| ClickedAccept index invite
+                                                            , label = text tokens.accept
+                                                            }
+                                                        ]
+                              }
+                            ]
+                        }
 
 
 cell : Element msg -> Element msg

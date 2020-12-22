@@ -5,8 +5,13 @@ import Debounce exposing (Debounce)
 import DirectoryUser exposing (DirectoryUser, Status(..))
 import Element
     exposing
-        ( Element
+        ( Device
+        , DeviceClass(..)
+        , Element
+        , Orientation(..)
         , alignRight
+        , clipX
+        , clipY
         , column
         , el
         , fill
@@ -19,7 +24,9 @@ import Element
         , paddingXY
         , px
         , row
+        , scrollbarY
         , spacing
+        , table
         , text
         , width
         )
@@ -148,10 +155,118 @@ debounceConfig =
     }
 
 
-view : Model -> Element Msg
-view model =
-    column [ spacing 10, width <| px 600 ]
-        [ Input.text []
+view : Device -> Model -> Element Msg
+view device model =
+    case ( device.class, device.orientation ) of
+        ( Phone, Landscape ) ->
+            phoneViewLandscape model
+
+        ( Phone, Portrait ) ->
+            phoneViewPortrait model
+
+        _ ->
+            column [ spacing 10, width fill, clipY, height fill ]
+                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
+                , Input.text []
+                    { onChange = InputSearch
+                    , text = model.searchString
+                    , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+                    , label = Input.labelHidden ""
+                    }
+                , indexedTable
+                    [ Border.rounded 10
+                    , paddingXY 20 5
+                    , Background.color Color.white
+                    , Border.width 1
+                    , Border.color Color.gray300
+                    , height fill
+                    , width fill
+                    , scrollbarY
+                    ]
+                    { data = model.users
+                    , columns =
+                        [ { header = none
+                          , width = fill
+                          , view =
+                                \index user ->
+                                    row
+                                        [ spacing 10
+                                        , width fill
+                                        , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
+                                        , Border.color Color.gray200
+                                        , height <| px 50
+                                        , clipX
+                                        ]
+                                        [ row [ spacing 10 ] [ text user.lastName, text user.firstName ]
+                                        , el [ alignRight ] <|
+                                            case user.status of
+                                                User ->
+                                                    Input.button UI.containedButtonAttributes
+                                                        { onPress = Just <| ClickedAddContact index user
+                                                        , label = text "Ajouter"
+                                                        }
+
+                                                Invited _ ->
+                                                    row [ spacing 10 ]
+                                                        [ el [ Font.color Color.gray400 ] <| text "Invité"
+                                                        , Input.button
+                                                            [ paddingXY 20 10
+                                                            , moveRight 20
+                                                            , Border.rounded 3
+                                                            , mouseOver
+                                                                [ Background.color Color.gray100
+                                                                ]
+                                                            ]
+                                                            { onPress = Just <| ClickedCancelInvite index user
+                                                            , label = text "Annuler"
+                                                            }
+                                                        ]
+
+                                                Inviting _ ->
+                                                    row [ spacing 5 ]
+                                                        [ Input.button
+                                                            [ paddingXY 20 10
+                                                            , Border.rounded 3
+                                                            , mouseOver
+                                                                [ Background.color Color.gray100
+                                                                ]
+                                                            ]
+                                                            { onPress = Just <| ClickedIgnoreInvite index user
+                                                            , label = text "Ignorer"
+                                                            }
+                                                        , Input.button UI.containedButtonAttributes
+                                                            { onPress = Just <| ClickedAcceptInvite index user
+                                                            , label = text "Accepter"
+                                                            }
+                                                        ]
+
+                                                Ignored ->
+                                                    el [] <| text "Ignoré"
+
+                                                Contact _ ->
+                                                    Route.link
+                                                        [ paddingXY 20 10
+                                                        , moveRight 20
+                                                        , Border.rounded 3
+                                                        , mouseOver
+                                                            [ Background.color Color.gray100
+                                                            ]
+                                                        ]
+                                                        { route = Route.Home <| Home.Route.Person user.id
+                                                        , label = text "Voir les coordonnées"
+                                                        }
+                                        ]
+                          }
+                        ]
+                    }
+                ]
+
+
+phoneViewLandscape : Model -> Element Msg
+phoneViewLandscape model =
+    column [ spacing 10, width fill, clipY, height fill ]
+        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
+        , Input.text []
             { onChange = InputSearch
             , text = model.searchString
             , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
@@ -159,11 +274,13 @@ view model =
             }
         , indexedTable
             [ Border.rounded 10
-            , padding 50
+            , paddingXY 20 5
             , Background.color Color.white
             , Border.width 1
             , Border.color Color.gray300
             , width fill
+            , height fill
+            , scrollbarY
             ]
             { data = model.users
             , columns =
@@ -176,7 +293,8 @@ view model =
                                 , width fill
                                 , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
                                 , Border.color Color.gray200
-                                , height <| px 60
+                                , height <| px 50
+                                , clipX
                                 ]
                                 [ row [ spacing 10 ] [ text user.lastName, text user.firstName ]
                                 , el [ alignRight ] <|
@@ -191,12 +309,9 @@ view model =
                                             row [ spacing 10 ]
                                                 [ el [ Font.color Color.gray400 ] <| text "Invité"
                                                 , Input.button
-                                                    [ paddingXY 20 10
-                                                    , moveRight 20
+                                                    [ paddingXY 10 10
+                                                    , moveRight 10
                                                     , Border.rounded 3
-                                                    , mouseOver
-                                                        [ Background.color Color.gray100
-                                                        ]
                                                     ]
                                                     { onPress = Just <| ClickedCancelInvite index user
                                                     , label = text "Annuler"
@@ -208,9 +323,6 @@ view model =
                                                 [ Input.button
                                                     [ paddingXY 20 10
                                                     , Border.rounded 3
-                                                    , mouseOver
-                                                        [ Background.color Color.gray100
-                                                        ]
                                                     ]
                                                     { onPress = Just <| ClickedIgnoreInvite index user
                                                     , label = text "Ignorer"
@@ -229,14 +341,58 @@ view model =
                                                 [ paddingXY 20 10
                                                 , moveRight 20
                                                 , Border.rounded 3
-                                                , mouseOver
-                                                    [ Background.color Color.gray100
-                                                    ]
                                                 ]
                                                 { route = Route.Home <| Home.Route.Person user.id
                                                 , label = text "Voir les coordonnées"
                                                 }
                                 ]
+                  }
+                ]
+            }
+        ]
+
+
+phoneViewPortrait : Model -> Element Msg
+phoneViewPortrait model =
+    column [ spacing 10, width fill, clipY, height fill ]
+        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
+        , Input.text []
+            { onChange = InputSearch
+            , text = model.searchString
+            , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+            , label = Input.labelHidden ""
+            }
+        , table
+            [ Border.rounded 10
+            , paddingXY 20 5
+            , Background.color Color.white
+            , Border.width 1
+            , Border.color Color.gray300
+            , width fill
+            , height fill
+            , scrollbarY
+            ]
+            { data = model.users
+            , columns =
+                [ { header = none
+                  , width = fill
+                  , view =
+                        \user ->
+                            Route.link
+                                [ spacing 10
+                                , width fill
+                                , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
+                                , Border.color Color.gray200
+                                , height <| px 50
+                                , clipX
+                                ]
+                                { route = Route.Home <| Home.Route.Person user.id
+                                , label =
+                                    row [ spacing 10 ]
+                                        [ text user.lastName
+                                        , text user.firstName
+                                        ]
+                                }
                   }
                 ]
             }

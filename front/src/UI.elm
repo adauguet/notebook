@@ -136,6 +136,7 @@ logo fontSize =
             [ Font.typeface "Montserrat"
             , Font.sansSerif
             ]
+        , Font.letterSpacing 0
         ]
         [ el [ Font.color red ] <| text "Co"
         , el [ Font.color blue ] <| text "Répertoire"

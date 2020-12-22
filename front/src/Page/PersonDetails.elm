@@ -11,13 +11,17 @@ import Element
         , column
         , el
         , fill
+        , height
         , mouseOver
         , none
+        , padding
         , paddingXY
+        , paragraph
         , row
         , spacing
         , text
         , width
+        , wrappedRow
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -129,62 +133,74 @@ view tokens model =
 
 userView : String -> User -> Element Msg
 userView connectToken user =
-    row (spacing 40 :: UI.cardAttributes)
-        [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
-        , el [ centerX ] <|
-            Input.button UI.buttonAttributes
-                { onPress = Just <| ClickedConnect user
-                , label = text connectToken
-                }
+    wrappedRow
+        [ Border.rounded 10
+        , padding 50
+        , Background.color Color.white
+        , Border.width 1
+        , Border.color Color.gray300
+        , spacing 40
+        ]
+        [ el [ width fill ] <| el [ centerX ] <| UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
+        , el [ width fill ] <| el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
+        , el [ width fill ] <|
+            el [ centerX ] <|
+                Input.button UI.buttonAttributes
+                    { onPress = Just <| ClickedConnect user
+                    , label = text connectToken
+                    }
         ]
 
 
 sentInviteView : String -> InvitedUser -> Element Msg
 sentInviteView invitedToken sentInvite =
-    row (spacing 40 :: UI.cardAttributes)
-        [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , text <| sentInvite.firstName ++ " " ++ sentInvite.lastName
-        , text invitedToken
+    wrappedRow (spacing 40 :: UI.cardAttributes)
+        [ el [ width fill ] <| el [ centerX ] <| UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
+        , el [ width fill ] <| el [ centerX ] <| text <| sentInvite.firstName ++ " " ++ sentInvite.lastName
+        , el [ width fill ] <| el [ centerX ] <| text invitedToken
         ]
 
 
 receivedInviteView : ReceivedInviteViewTokens -> ReceivedInvite -> Element Msg
 receivedInviteView tokens receivedInvite =
-    row (spacing 40 :: UI.cardAttributes)
-        [ UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , text <| receivedInvite.firstName ++ " " ++ receivedInvite.lastName
+    wrappedRow
+        [ Border.rounded 10
+        , padding 20
+        , Background.color Color.white
+        , Border.width 1
+        , Border.color Color.gray300
+        , spacing 40
+        ]
+        [ el [ width fill ] <| UI.faIcon [ centerX, Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
+        , el [ width fill ] <| el [ centerX ] <| text <| receivedInvite.firstName ++ " " ++ receivedInvite.lastName
         , case receivedInvite.ignoredAt of
             Nothing ->
-                row [ spacing 5 ]
-                    [ Input.button
-                        [ paddingXY 20 10
-                        , Border.rounded 3
-                        , mouseOver
-                            [ Background.color Color.gray100
+                el [ width fill ] <|
+                    row [ spacing 5, centerX ]
+                        [ Input.button
+                            [ paddingXY 20 10
+                            , Border.rounded 3
+                            , mouseOver
+                                [ Background.color Color.gray100
+                                ]
                             ]
-                        , centerX
-                        , width fill
-                        ]
-                        { onPress = Just <| ClickedIgnore receivedInvite
-                        , label = el [ centerX ] <| text tokens.ignore
-                        }
-                    , Input.button
-                        [ paddingXY 20 10
-                        , Border.rounded 3
-                        , Background.color Color.gray500
-                        , Font.color Color.white
-                        , UI.shadowLg
-                        , mouseOver
-                            [ Background.color Color.gray600
+                            { onPress = Just <| ClickedIgnore receivedInvite
+                            , label = text tokens.ignore
+                            }
+                        , Input.button
+                            [ paddingXY 20 10
+                            , Border.rounded 3
+                            , Background.color Color.gray500
+                            , Font.color Color.white
+                            , UI.shadowLg
+                            , mouseOver
+                                [ Background.color Color.gray600
+                                ]
                             ]
-                        , centerX
-                        , width fill
+                            { onPress = Just <| ClickedAccept receivedInvite
+                            , label = text tokens.accept
+                            }
                         ]
-                        { onPress = Just <| ClickedAccept receivedInvite
-                        , label = el [ centerX ] <| text tokens.accept
-                        }
-                    ]
 
             Just _ ->
                 text tokens.ignored
@@ -193,13 +209,21 @@ receivedInviteView tokens receivedInvite =
 
 contactView : String -> UserDetails -> Element msg
 contactView noContactInfo details =
-    column (spacing 40 :: UI.cardAttributes)
+    column
+        [ Border.rounded 10
+        , padding 30
+        , Background.color Color.white
+        , Border.width 1
+        , Border.color Color.gray300
+        , spacing 40
+        , width fill
+        ]
         [ text <| details.firstName ++ " " ++ details.lastName
         , if UserDetails.isEmpty details then
             text noContactInfo
 
           else
-            column [ spacing 40 ]
+            column [ spacing 40, height fill, width fill ]
                 [ case details.emails of
                     [] ->
                         none
@@ -207,7 +231,7 @@ contactView noContactInfo details =
                     emails ->
                         row [ spacing 30 ]
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
-                            , column [ spacing 20 ]
+                            , column [ spacing 20, width fill ]
                                 (List.map emailView emails)
                             ]
                 , case details.phoneNumbers of
@@ -227,7 +251,7 @@ contactView noContactInfo details =
                     addresses ->
                         row [ spacing 30 ]
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
-                            , column [ spacing 20 ]
+                            , column [ spacing 20, width fill ]
                                 (List.map addressView addresses)
                             ]
                 ]
@@ -236,7 +260,7 @@ contactView noContactInfo details =
 
 emailView : Email -> Element msg
 emailView email =
-    UI.mailTo [ Font.color Color.blue600 ]
+    UI.mailTo [ Font.color Color.blue600, width fill, height fill ]
         { email = email
         , label = text <| Email.raw email
         }
@@ -252,15 +276,16 @@ phoneNumberView phoneNumber =
 
 addressView : Address -> Element msg
 addressView address =
-    column [ spacing 10 ]
-        [ text address.street
+    column [ spacing 10, width fill ]
+        [ paragraph [ width fill ] [ text address.street ]
         , if String.isEmpty address.streetLine2 then
             none
 
           else
             text address.streetLine2
-        , row [ spacing 5 ]
+        , paragraph [ spacing 5 ]
             [ text address.postalCode
+            , text " "
             , text address.city
             ]
         , text address.country

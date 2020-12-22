@@ -21,6 +21,8 @@ import Element
         , Element
         , alignRight
         , alignTop
+        , clipX
+        , clipY
         , column
         , el
         , fill
@@ -155,7 +157,7 @@ init key host user route =
       , contactsCount = 0
       , sentInvitesCount = 0
       , receivedInvitesCount = 0
-      , isMenuVisible = True
+      , isMenuVisible = False
       }
     , Cmd.batch [ cmd, Api.getCurrentUserCounters host GotCounters ]
     )
@@ -434,10 +436,10 @@ view device tokens model =
                         ]
                         [ case model.page of
                             InvitedUsers m ->
-                                InvitedUsers.view tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                                InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
                             ReceivedInvites m ->
-                                ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                                ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
 
                             Contacts m ->
                                 Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
@@ -452,7 +454,7 @@ view device tokens model =
                                 EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
 
                             Directory m ->
-                                Directory.view m |> Element.map GotDirectoryMsg
+                                Directory.view device m |> Element.map GotDirectoryMsg
                         ]
                     ]
                 ]
@@ -480,10 +482,7 @@ phoneView device tokens model =
                 ]
         in
         column [ Background.color Color.white, width fill, height fill ]
-            [ row [ padding 20, spaceEvenly, width fill ]
-                [ UI.logo 18
-                , Input.button [] { onPress = Just ClickedCloseMenu, label = UI.faIcon [] "fas fa-times fa-lg" }
-                ]
+            [ Input.button [ alignRight, padding 30 ] { onPress = Just ClickedCloseMenu, label = UI.faIcon [] "fas fa-times fa-lg" }
             , link menuAttributes
                 { route = Route.Home Route.Profile
                 , label = row [] [ text tokens.myInfos ]
@@ -550,10 +549,11 @@ phoneView device tokens model =
         column
             [ width fill
             , height fill
-            , scrollbars
+            , clipX
+            , clipY
             , Background.color Color.gray50
             ]
-            [ row [ paddingXY 20 10, spacing 10 ]
+            [ row [ paddingXY 20 20, spacing 20 ]
                 [ Input.button [] { onPress = Just ClickedMenu, label = UI.faIcon [] "fas fa-bars fa-lg" }
                 , UI.logo 22
                 ]
@@ -564,10 +564,10 @@ phoneView device tokens model =
                 ]
                 [ case model.page of
                     InvitedUsers m ->
-                        InvitedUsers.view tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                        InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
                     ReceivedInvites m ->
-                        ReceivedInvites.view tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                        ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
 
                     Contacts m ->
                         Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
@@ -582,7 +582,7 @@ phoneView device tokens model =
                         EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
 
                     Directory m ->
-                        Directory.view m |> Element.map GotDirectoryMsg
+                        Directory.view device m |> Element.map GotDirectoryMsg
                 ]
             ]
 
