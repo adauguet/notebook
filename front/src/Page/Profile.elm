@@ -6,16 +6,26 @@ import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
-        ( Element
+        ( Device
+        , DeviceClass(..)
+        , Element
+        , Orientation(..)
         , alignTop
+        , clipX
         , column
         , fill
+        , height
         , none
+        , padding
+        , paragraph
         , row
+        , shrink
         , spacing
         , text
         , width
         )
+import Element.Background as Background
+import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email exposing (Email)
@@ -118,79 +128,161 @@ modal tokens model =
             Nothing
 
 
-view : ProfileTokens -> Model -> Element Msg
-view tokens model =
+view : Device -> ProfileTokens -> Model -> Element Msg
+view device tokens model =
     case model.mDetails of
         Just details ->
-            detailsView tokens details
+            detailsView device tokens details
 
         Nothing ->
             none
 
 
-detailsView : ProfileTokens -> UserDetails -> Element Msg
-detailsView tokens details =
-    column [ spacing 20 ]
-        [ column (spacing 40 :: width fill :: UI.cardAttributes)
-            [ text <| details.firstName ++ " " ++ details.lastName
-            , if UserDetails.isEmpty details then
-                text tokens.youDoNotHaveAnyInformation
-
-              else
-                column [ spacing 40 ]
-                    [ case details.emails of
-                        [] ->
-                            none
-
-                        emails ->
-                            row [ spacing 30 ]
-                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
-                                , column [ spacing 20 ]
-                                    (List.map emailView emails)
-                                ]
-                    , case details.phoneNumbers of
-                        [] ->
-                            none
-
-                        phoneNumbers ->
-                            row [ spacing 30 ]
-                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
-                                , column [ spacing 20 ]
-                                    (List.map phoneNumberView phoneNumbers)
-                                ]
-                    , case details.addresses of
-                        [] ->
-                            none
-
-                        addresses ->
-                            row [ spacing 30 ]
-                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
-                                , column [ spacing 20 ]
-                                    (List.map addressView addresses)
-                                ]
+detailsView : Device -> ProfileTokens -> UserDetails -> Element Msg
+detailsView device tokens details =
+    case ( device.class, device.orientation ) of
+        ( Phone, Portrait ) ->
+            column [ spacing 20, width fill ]
+                [ column
+                    [ Border.rounded 10
+                    , padding 20
+                    , Background.color Color.white
+                    , Border.width 1
+                    , Border.color Color.gray300
+                    , width fill
+                    , spacing 40
                     ]
-            , Input.button UI.buttonAttributes
-                { onPress = Just ClickedEdit
-                , label = text tokens.editMyAccount
-                }
-            ]
-        , column
-            (UI.cardAttributes
-                ++ [ spacing 40
-                   , width fill
-                   ]
-            )
-            [ Input.button UI.buttonAttributes
-                { onPress = Just ClickedDeleteAccount
-                , label = text tokens.deleteMyAccount
-                }
-            ]
-        ]
+                    [ text <| details.firstName ++ " " ++ details.lastName
+                    , if UserDetails.isEmpty details then
+                        text tokens.youDoNotHaveAnyInformation
+
+                      else
+                        column [ spacing 40 ]
+                            [ case details.emails of
+                                [] ->
+                                    none
+
+                                emails ->
+                                    row [ spacing 20 ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
+                                        , column [ spacing 20 ]
+                                            (List.map emailView emails)
+                                        ]
+                            , case details.phoneNumbers of
+                                [] ->
+                                    none
+
+                                phoneNumbers ->
+                                    row [ spacing 20 ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
+                                        , column [ spacing 20 ]
+                                            (List.map phoneNumberView phoneNumbers)
+                                        ]
+                            , case details.addresses of
+                                [] ->
+                                    none
+
+                                addresses ->
+                                    row [ spacing 20, width fill ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
+                                        , column [ spacing 20, width fill ]
+                                            (List.map addressView addresses)
+                                        ]
+                            ]
+                    , Input.button UI.buttonAttributes
+                        { onPress = Just ClickedEdit
+                        , label = text tokens.editMyAccount
+                        }
+                    ]
+                , column
+                    [ Border.rounded 10
+                    , padding 20
+                    , Background.color Color.white
+                    , Border.width 1
+                    , Border.color Color.gray300
+                    , spacing 40
+                    , width fill
+                    ]
+                    [ Input.button UI.buttonAttributes
+                        { onPress = Just ClickedDeleteAccount
+                        , label = text tokens.deleteMyAccount
+                        }
+                    ]
+                ]
+
+        _ ->
+            column [ spacing 20, width shrink ]
+                [ column
+                    [ Border.rounded 10
+                    , padding 20
+                    , Background.color Color.white
+                    , Border.width 1
+                    , Border.color Color.gray300
+                    , width fill
+                    , spacing 40
+                    ]
+                    [ text <| details.firstName ++ " " ++ details.lastName
+                    , if UserDetails.isEmpty details then
+                        text tokens.youDoNotHaveAnyInformation
+
+                      else
+                        column [ spacing 40 ]
+                            [ case details.emails of
+                                [] ->
+                                    none
+
+                                emails ->
+                                    row [ spacing 20 ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
+                                        , column [ spacing 20 ]
+                                            (List.map emailView emails)
+                                        ]
+                            , case details.phoneNumbers of
+                                [] ->
+                                    none
+
+                                phoneNumbers ->
+                                    row [ spacing 20 ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
+                                        , column [ spacing 20 ]
+                                            (List.map phoneNumberView phoneNumbers)
+                                        ]
+                            , case details.addresses of
+                                [] ->
+                                    none
+
+                                addresses ->
+                                    row [ spacing 20, width fill ]
+                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
+                                        , column [ spacing 20, width fill ]
+                                            (List.map addressView addresses)
+                                        ]
+                            ]
+                    , Input.button UI.buttonAttributes
+                        { onPress = Just ClickedEdit
+                        , label = text tokens.editMyAccount
+                        }
+                    ]
+                , column
+                    [ Border.rounded 10
+                    , padding 20
+                    , Background.color Color.white
+                    , Border.width 1
+                    , Border.color Color.gray300
+                    , spacing 40
+                    , width fill
+                    ]
+                    [ Input.button UI.buttonAttributes
+                        { onPress = Just ClickedDeleteAccount
+                        , label = text tokens.deleteMyAccount
+                        }
+                    ]
+                ]
 
 
 emailView : Email -> Element msg
 emailView email =
-    UI.mailTo [ Font.color Color.blue600 ]
+    UI.mailTo [ Font.color Color.blue600, width fill, height fill ]
         { email = email
         , label = text <| Email.raw email
         }
@@ -206,15 +298,16 @@ phoneNumberView phoneNumber =
 
 addressView : Address -> Element msg
 addressView address =
-    column [ spacing 10 ]
-        [ text address.street
+    column [ spacing 10, width fill ]
+        [ paragraph [ width fill ] [ text address.street ]
         , if String.isEmpty address.streetLine2 then
             none
 
           else
             text address.streetLine2
-        , row [ spacing 5 ]
+        , paragraph [ spacing 5 ]
             [ text address.postalCode
+            , text " "
             , text address.city
             ]
         , text address.country

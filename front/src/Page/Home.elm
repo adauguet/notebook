@@ -21,8 +21,6 @@ import Element
         , Element
         , alignRight
         , alignTop
-        , clipX
-        , clipY
         , column
         , el
         , fill
@@ -445,13 +443,13 @@ view device tokens model =
                                 Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
 
                             Profile m ->
-                                Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
+                                Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
 
                             PersonDetails m ->
                                 PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
 
                             EditProfile m ->
-                                EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                                EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
 
                             Directory m ->
                                 Directory.view device m |> Element.map GotDirectoryMsg
@@ -548,21 +546,17 @@ phoneView device tokens model =
     else
         column
             [ width fill
-            , height fill
-            , clipX
-            , clipY
             , Background.color Color.gray50
+            , height fill
+
+            -- , clipY
             ]
-            [ row [ paddingXY 20 20, spacing 20 ]
+            [ row [ padding 20, spacing 20 ]
                 [ Input.button [] { onPress = Just ClickedMenu, label = UI.faIcon [] "fas fa-bars fa-lg" }
                 , UI.logo 22
                 ]
-            , column
-                [ width fill
-                , height fill
-                , padding 10
-                ]
-                [ case model.page of
+            , el [ width fill, height fill, padding 10 ] <|
+                case model.page of
                     InvitedUsers m ->
                         InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
@@ -573,17 +567,16 @@ phoneView device tokens model =
                         Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
 
                     Profile m ->
-                        Profile.view tokens.profileTokens m |> Element.map GotProfileMsg
+                        Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
 
                     PersonDetails m ->
                         PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
 
                     EditProfile m ->
-                        EditProfile.view tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                        EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
 
                     Directory m ->
                         Directory.view device m |> Element.map GotDirectoryMsg
-                ]
             ]
 
 

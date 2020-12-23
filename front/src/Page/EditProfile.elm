@@ -6,22 +6,29 @@ import Browser.Navigation exposing (Key)
 import Element
     exposing
         ( Attribute
+        , Device
+        , DeviceClass(..)
         , Element
+        , Orientation(..)
         , alignRight
         , alignTop
         , centerX
         , centerY
+        , clipX
         , column
         , el
         , fill
         , height
+        , minimum
         , none
         , padding
         , px
         , row
+        , shrink
         , spacing
         , text
         , width
+        , wrappedRow
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -217,57 +224,116 @@ update msg model =
 
 rightColumnWidth : Int
 rightColumnWidth =
-    100
+    40
 
 
-view : EditProfileTokens -> Model -> Element Msg
-view tokens model =
-    column (UI.cardAttributes ++ [ spacing 40 ])
-        [ row [ width fill, spacing 30 ]
-            [ el [ width <| px 20 ] none
-            , row [ width fill, spacing 10 ]
-                [ row [ width fill, spacing 10 ]
-                    [ Input.text []
-                        { onChange = DidInputFirstName
-                        , text = model.firstName
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.firstName
-                        }
-                    , Input.text []
-                        { onChange = DidInputLastName
-                        , text = model.lastName
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.lastName
-                        }
-                    ]
-                , el [ width <| px rightColumnWidth ] none
+view : Device -> EditProfileTokens -> Model -> Element Msg
+view device tokens model =
+    case ( device.class, device.orientation ) of
+        ( Phone, Portrait ) ->
+            column
+                [ Border.rounded 10
+                , Border.width 1
+                , Border.color Color.gray300
+                , Background.color Color.white
+                , padding 20
+                , spacing 40
+                , width fill
                 ]
-            ]
-        , emailsView tokens model.emails
-        , phoneNumbersView tokens model.phoneNumbers
-        , addressesView tokens model.addresses
-        , row [ width fill, spacing 10 ]
-            [ el [ width fill ] <|
-                row [ alignRight, spacing 5 ]
-                    [ Input.button UI.textButtonAttributes
-                        { onPress = Just ClickedCancel
-                        , label = text tokens.cancel
-                        }
-                    , Input.button UI.buttonAttributes
-                        { onPress = Just ClickedSaveChanges
-                        , label = text tokens.save
-                        }
+                [ row [ width fill, spacing 30 ]
+                    [ el [ width <| px 0 ] none
+                    , row [ width fill, spacing 10 ]
+                        [ wrappedRow [ width fill, spacing 10 ]
+                            [ Input.text [ width <| minimum 150 <| fill ]
+                                { onChange = DidInputFirstName
+                                , text = model.firstName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.firstName
+                                }
+                            , Input.text [ width <| minimum 150 <| fill ]
+                                { onChange = DidInputLastName
+                                , text = model.lastName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.lastName
+                                }
+                            ]
+                        , el [ width <| px rightColumnWidth ] none
+                        ]
                     ]
-            , el [ width <| px rightColumnWidth ] none
-            ]
-        ]
+                , emailsView tokens model.emails
+                , phoneNumbersView tokens model.phoneNumbers
+                , addressesView tokens model.addresses
+                , row [ width fill, spacing 10 ]
+                    [ el [ width fill ] <|
+                        row [ alignRight, spacing 5 ]
+                            [ Input.button UI.textButtonAttributes
+                                { onPress = Just ClickedCancel
+                                , label = text tokens.cancel
+                                }
+                            , Input.button UI.buttonAttributes
+                                { onPress = Just ClickedSaveChanges
+                                , label = text tokens.save
+                                }
+                            ]
+                    , el [ width <| px rightColumnWidth ] none
+                    ]
+                ]
+
+        _ ->
+            column
+                [ Border.rounded 10
+                , Border.width 1
+                , Border.color Color.gray300
+                , Background.color Color.white
+                , padding 20
+                , spacing 40
+                , width shrink
+                ]
+                [ row [ width fill, spacing 30 ]
+                    [ el [ width <| px 0 ] none
+                    , row [ width fill, spacing 10 ]
+                        [ wrappedRow [ width fill, spacing 10 ]
+                            [ Input.text [ width <| minimum 150 <| fill ]
+                                { onChange = DidInputFirstName
+                                , text = model.firstName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.firstName
+                                }
+                            , Input.text [ width <| minimum 150 <| fill ]
+                                { onChange = DidInputLastName
+                                , text = model.lastName
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.lastName
+                                }
+                            ]
+                        , el [ width <| px rightColumnWidth ] none
+                        ]
+                    ]
+                , emailsView tokens model.emails
+                , phoneNumbersView tokens model.phoneNumbers
+                , addressesView tokens model.addresses
+                , row [ width fill, spacing 10 ]
+                    [ el [ width fill ] <|
+                        row [ alignRight, spacing 5 ]
+                            [ Input.button UI.textButtonAttributes
+                                { onPress = Just ClickedCancel
+                                , label = text tokens.cancel
+                                }
+                            , Input.button UI.buttonAttributes
+                                { onPress = Just ClickedSaveChanges
+                                , label = text tokens.save
+                                }
+                            ]
+                    , el [ width <| px rightColumnWidth ] none
+                    ]
+                ]
 
 
 emailsView : EditProfileTokens -> NonEmpty String -> Element Msg
 emailsView tokens emails =
     row [ width fill, spacing 10 ]
         [ el
-            [ width <| px 40
+            [ width <| px 20
             , height <| px 40
             , alignTop
             ]
@@ -310,7 +376,7 @@ phoneNumbersView : EditProfileTokens -> NonEmpty String -> Element Msg
 phoneNumbersView tokens phoneNumbers =
     row [ width fill, spacing 10 ]
         [ el
-            [ width <| px 40
+            [ width <| px 20
             , height <| px 40
             , alignTop
             ]
@@ -353,7 +419,7 @@ addressesView : EditProfileTokens -> NonEmpty Address -> Element Msg
 addressesView tokens addresses =
     row [ width fill, spacing 10 ]
         [ el
-            [ width <| px 40
+            [ width <| px 20
             , height <| px 40
             , alignTop
             ]
@@ -390,7 +456,7 @@ addressView tokens addresses index address =
                 , placeholder = Nothing
                 , label = Input.labelAbove [] <| text tokens.addressStreetLine2
                 }
-            , row [ width fill, spacing 10 ]
+            , wrappedRow [ width fill, spacing 10 ]
                 [ Input.text [ width fill ]
                     { onChange = DidInputPostalCode index address
                     , text = address.postalCode

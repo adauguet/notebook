@@ -354,7 +354,11 @@ phoneViewLandscape model =
 
 phoneViewPortrait : Model -> Element Msg
 phoneViewPortrait model =
-    column [ spacing 10, width fill, clipY, height fill ]
+    column
+        [ height fill
+        , width fill
+        , spacing 10
+        ]
         [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
         , Input.text []
             { onChange = InputSearch
@@ -370,6 +374,7 @@ phoneViewPortrait model =
             , Border.color Color.gray300
             , width fill
             , height fill
+            , clipY
             , scrollbarY
             ]
             { data = model.users
@@ -384,7 +389,6 @@ phoneViewPortrait model =
                                 , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
                                 , Border.color Color.gray200
                                 , height <| px 50
-                                , clipX
                                 ]
                                 { route = Route.Home <| Home.Route.Person user.id
                                 , label =

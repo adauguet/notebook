@@ -11,7 +11,6 @@ import Element
         , Element
         , alignRight
         , classifyDevice
-        , clip
         , column
         , el
         , fill
@@ -249,7 +248,6 @@ wrap tokens model { title, body } =
             , Font.letterSpacing 1
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
             , Background.color Color.gray400
-            , clip
             ]
             body
         ]

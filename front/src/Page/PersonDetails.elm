@@ -229,7 +229,7 @@ contactView noContactInfo details =
                         none
 
                     emails ->
-                        row [ spacing 30 ]
+                        row [ spacing 20, width fill ]
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
                             , column [ spacing 20, width fill ]
                                 (List.map emailView emails)
@@ -239,9 +239,9 @@ contactView noContactInfo details =
                         none
 
                     phoneNumbers ->
-                        row [ spacing 30 ]
+                        row [ spacing 20, width fill ]
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
-                            , column [ spacing 20 ]
+                            , column [ spacing 20, width fill ]
                                 (List.map phoneNumberView phoneNumbers)
                             ]
                 , case details.addresses of
@@ -249,7 +249,7 @@ contactView noContactInfo details =
                         none
 
                     addresses ->
-                        row [ spacing 30 ]
+                        row [ spacing 20, width fill ]
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
                             , column [ spacing 20, width fill ]
                                 (List.map addressView addresses)
