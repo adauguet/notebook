@@ -14,7 +14,6 @@ import Element
         , alignTop
         , centerX
         , centerY
-        , clipX
         , column
         , el
         , fill
@@ -224,7 +223,7 @@ update msg model =
 
 rightColumnWidth : Int
 rightColumnWidth =
-    40
+    20
 
 
 view : Device -> EditProfileTokens -> Model -> Element Msg
@@ -338,11 +337,16 @@ emailsView tokens emails =
             , alignTop
             ]
             (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-at")
-        , column [ width fill, spacing 5 ]
-            (List.indexedMap
-                (emailView tokens emails)
-                (NonEmpty.toList emails)
-            )
+        , column [ width fill, spacing 10 ]
+            [ column [ width fill, spacing 5 ] <|
+                List.indexedMap
+                    (emailView tokens emails)
+                    (NonEmpty.toList emails)
+            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+                { onPress = Just ClickedAddEmail
+                , label = text "+ Ajouter un email"
+                }
+            ]
         ]
 
 
@@ -355,20 +359,12 @@ emailView tokens emails index email =
             , placeholder = Nothing
             , label = Input.labelHidden tokens.email
             }
-        , row [ width <| px rightColumnWidth, spacing 5 ]
-            [ Input.button (actionButtonAttributes ++ [ transparent <| NonEmpty.isSingleton emails ])
+        , el [ width <| px rightColumnWidth ]
+            (Input.button (actionButtonAttributes ++ [ transparent <| NonEmpty.isSingleton emails ])
                 { onPress = Just <| ClickedDeleteEmail index
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                , label = UI.faIcon [ Font.color Color.gray400 ] "fas fa-times"
                 }
-            , Input.button (actionButtonAttributes ++ [ transparent <| shouldHideAdd emails String.isEmpty index ])
-                { onPress = Just ClickedAddEmail
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
-                }
-            ]
+            )
         ]
 
 
@@ -381,11 +377,16 @@ phoneNumbersView tokens phoneNumbers =
             , alignTop
             ]
             (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-phone")
-        , column [ width fill, spacing 5 ]
-            (List.indexedMap
-                (phoneNumberView tokens phoneNumbers)
-                (NonEmpty.toList phoneNumbers)
-            )
+        , column [ width fill, spacing 10 ]
+            [ column [ width fill, spacing 5 ] <|
+                List.indexedMap
+                    (phoneNumberView tokens phoneNumbers)
+                    (NonEmpty.toList phoneNumbers)
+            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+                { onPress = Just ClickedAddPhoneNumber
+                , label = text "+ Ajouter un numéro de téléphone"
+                }
+            ]
         ]
 
 
@@ -398,20 +399,12 @@ phoneNumberView tokens phoneNumbers index phoneNumber =
             , placeholder = Nothing
             , label = Input.labelHidden tokens.phoneNumber
             }
-        , row [ width <| px rightColumnWidth, spacing 5 ]
-            [ Input.button (actionButtonAttributes ++ [ transparent <| NonEmpty.isSingleton phoneNumbers ])
+        , el [ width <| px rightColumnWidth ]
+            (Input.button (actionButtonAttributes ++ [ transparent <| NonEmpty.isSingleton phoneNumbers ])
                 { onPress = Just <| ClickedDeletePhoneNumber index
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
+                , label = UI.faIcon [ Font.color Color.gray400 ] "fas fa-times"
                 }
-            , Input.button (actionButtonAttributes ++ [ transparent <| shouldHideAdd phoneNumbers String.isEmpty index ])
-                { onPress = Just ClickedAddPhoneNumber
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
-                }
-            ]
+            )
         ]
 
 
@@ -424,11 +417,16 @@ addressesView tokens addresses =
             , alignTop
             ]
             (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "far fa-envelope")
-        , column [ width fill, spacing 5 ]
-            (List.indexedMap
-                (addressView tokens addresses)
-                (NonEmpty.toList addresses)
-            )
+        , column [ width fill, spacing 10 ]
+            [ column [ width fill, spacing 5 ] <|
+                List.indexedMap
+                    (addressView tokens addresses)
+                    (NonEmpty.toList addresses)
+            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+                { onPress = Just ClickedAddAddress
+                , label = text "+ Ajouter une adresse"
+                }
+            ]
         ]
 
 
@@ -480,23 +478,16 @@ addressView tokens addresses index address =
         , row [ width <| px rightColumnWidth, spacing 5, height fill ]
             [ Input.button (actionButtonAttributes ++ [ transparent <| NonEmpty.isSingleton addresses ])
                 { onPress = Just <| ClickedDeleteAddress index
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-minus fa-stack-1x" ]
-                }
-            , Input.button (actionButtonAttributes ++ [ transparent <| shouldHideAdd addresses Address.isBlank index ])
-                { onPress = Just ClickedAddAddress
-                , label =
-                    el [ centerX, centerY, Font.size 10 ] <|
-                        UI.stacked [] [ "far fa-circle fa-stack-2x", "fas fa-plus fa-stack-1x" ]
+                , label = UI.faIcon [ Font.color Color.gray400 ] "fas fa-times"
                 }
             ]
         ]
 
 
-shouldHideAdd : NonEmpty a -> (a -> Bool) -> Int -> Bool
-shouldHideAdd nonEmpty isEmpty index =
-    NonEmpty.any isEmpty nonEmpty || NonEmpty.length nonEmpty /= index + 1
+
+-- shouldHideAdd : NonEmpty a -> (a -> Bool) -> Int -> Bool
+-- shouldHideAdd nonEmpty isEmpty index =
+--     NonEmpty.any isEmpty nonEmpty || NonEmpty.length nonEmpty /= index + 1
 
 
 actionButtonAttributes : List (Attribute msg)

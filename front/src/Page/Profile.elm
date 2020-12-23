@@ -11,7 +11,6 @@ import Element
         , Element
         , Orientation(..)
         , alignTop
-        , clipX
         , column
         , fill
         , height
