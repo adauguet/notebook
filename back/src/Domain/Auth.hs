@@ -63,9 +63,9 @@ instance FromJSON Password where
 
 mkPassword :: Text -> Either Text Password
 mkPassword val =
-  if length val >= 12
+  if length val >= 8
     then Right $ Password val
-    else Left "Password should be at least 12 characters"
+    else Left "Password should be at least 8 characters"
 
 -- Helpers
 
