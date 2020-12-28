@@ -18,7 +18,9 @@ import Element
         , padding
         , paddingXY
         , px
+        , row
         , shrink
+        , spacing
         , table
         , text
         , width
@@ -32,6 +34,7 @@ import Http exposing (Error)
 import InvitedUser exposing (InvitedUser)
 import Language exposing (Language(..))
 import Route
+import String.Extra as String
 import Task
 import Time exposing (Posix)
 import Tokens exposing (SentInvitesTokens)
@@ -99,15 +102,19 @@ view device tokens model =
                                 [ { header = UI.header tokens.name
                                   , width = fill
                                   , view =
-                                        \invite ->
+                                        \user ->
                                             el [ height <| px 40 ] <|
                                                 Route.link
                                                     [ centerY
                                                     , paddingXY 20 0
                                                     , width fill
                                                     ]
-                                                    { route = Route.Home <| Home.Route.Person invite.id
-                                                    , label = text <| invite.lastName ++ ", " ++ invite.firstName
+                                                    { route = Route.Home <| Home.Route.Person user.id
+                                                    , label =
+                                                        row [ spacing 10 ]
+                                                            [ text <| String.toUpper user.lastName
+                                                            , text <| String.toTitleCase user.firstName
+                                                            ]
                                                     }
                                   }
                                 ]
@@ -115,7 +122,7 @@ view device tokens model =
                         ]
 
                 _ ->
-                    indexedTable
+                    table
                         [ width fill
                         , Border.rounded 10
                         , Background.color Color.white
@@ -135,14 +142,18 @@ view device tokens model =
                             [ { header = UI.header tokens.name
                               , width = fill
                               , view =
-                                    \_ invite ->
-                                        cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
+                                    \user ->
+                                        cell <|
+                                            row [ centerY, spacing 10 ]
+                                                [ text <| String.toUpper user.lastName
+                                                , text <| String.toTitleCase user.firstName
+                                                ]
                               }
                             , { header = UI.header tokens.inviteDate
                               , width = shrink
                               , view =
-                                    \_ invite ->
-                                        cell <| el [ centerY, alignRight ] <| format invite.sentAt
+                                    \user ->
+                                        cell <| el [ centerY, alignRight ] <| format user.sentAt
                               }
                             ]
                         }

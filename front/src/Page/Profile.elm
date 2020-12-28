@@ -35,6 +35,7 @@ import List.Extra as List
 import Page.DeleteAccount as DeleteAccount
 import PhoneNumber exposing (PhoneNumber)
 import Route
+import String.Extra as String
 import Tokens exposing (DeleteAccountTokens, ProfileTokens)
 import UI
 import UI.Color as Color
@@ -151,7 +152,10 @@ detailsView device tokens details =
                     , width fill
                     , spacing 40
                     ]
-                    [ text <| details.firstName ++ " " ++ details.lastName
+                    [ row [ spacing 10 ]
+                        [ text <| String.toUpper details.lastName
+                        , text <| String.toTitleCase details.firstName
+                        ]
                     , if UserDetails.isEmpty details then
                         text tokens.youDoNotHaveAnyInformation
 
@@ -220,7 +224,10 @@ detailsView device tokens details =
                     , width fill
                     , spacing 40
                     ]
-                    [ text <| details.firstName ++ " " ++ details.lastName
+                    [ row [ spacing 10 ]
+                        [ text <| String.toUpper details.lastName
+                        , text <| String.toTitleCase details.firstName
+                        ]
                     , if UserDetails.isEmpty details then
                         text tokens.youDoNotHaveAnyInformation
 

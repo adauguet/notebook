@@ -33,6 +33,7 @@ import Http exposing (Error)
 import InvitingUser exposing (InvitingUser, Response(..))
 import List.Extra as List
 import Route
+import String.Extra as String
 import Task
 import Time exposing (Posix)
 import Tokens exposing (ReceivedInvitesTokens)
@@ -136,7 +137,11 @@ view device tokens model =
                                         <|
                                             Route.link [ centerY ]
                                                 { route = Route.Home <| Home.Route.Person invite.id
-                                                , label = text <| invite.lastName ++ ", " ++ invite.firstName
+                                                , label =
+                                                    row [ spacing 10 ]
+                                                        [ text <| String.toUpper invite.lastName
+                                                        , text <| String.toTitleCase invite.firstName
+                                                        ]
                                                 }
                               }
                             ]
@@ -162,7 +167,13 @@ view device tokens model =
                             in
                             [ { header = UI.header tokens.name
                               , width = fill
-                              , view = \_ invite -> cell <| el [ centerY ] <| text <| invite.lastName ++ ", " ++ invite.firstName
+                              , view =
+                                    \_ invite ->
+                                        cell <|
+                                            row [ spacing 10, centerY ]
+                                                [ text <| String.toUpper invite.lastName
+                                                , text <| String.toTitleCase invite.firstName
+                                                ]
                               }
                             , { header = UI.header tokens.receptionDate
                               , width = shrink

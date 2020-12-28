@@ -42,6 +42,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import PhoneNumber
 import Route
+import String.Extra as String
 import Tokens exposing (ContactsTokens)
 import UI
 import UI.Color as Color
@@ -119,7 +120,11 @@ view device tokens model =
                                 , width = fill
                                 , view =
                                     \index contact ->
-                                        cell contact model.currentIndex index <| row [ spacing 10 ] [ text contact.lastName, text contact.firstName ]
+                                        cell contact model.currentIndex index <|
+                                            row [ spacing 10 ]
+                                                [ text <| String.toUpper contact.lastName
+                                                , text <| String.toTitleCase contact.firstName
+                                                ]
                                 }
 
                             emailColumn =

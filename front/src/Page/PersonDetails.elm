@@ -35,6 +35,7 @@ import InvitedUser exposing (InvitedUser)
 import Person exposing (Person(..), ReceivedInvite)
 import PhoneNumber exposing (PhoneNumber)
 import Route
+import String.Extra as String
 import Tokens exposing (PersonDetailsTokens, ReceivedInviteViewTokens)
 import UI
 import UI.Color as Color
@@ -142,7 +143,11 @@ userView connectToken user =
         , spacing 40
         ]
         [ el [ width fill ] <| el [ centerX ] <| UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , el [ width fill ] <| el [ centerX ] <| text <| user.firstName ++ " " ++ user.lastName
+        , el [ width fill ] <|
+            row [ centerX, spacing 10 ]
+                [ text <| String.toUpper user.lastName
+                , text <| String.toTitleCase user.firstName
+                ]
         , el [ width fill ] <|
             el [ centerX ] <|
                 Input.button UI.buttonAttributes
@@ -156,7 +161,11 @@ sentInviteView : String -> InvitedUser -> Element Msg
 sentInviteView invitedToken sentInvite =
     wrappedRow (spacing 40 :: UI.cardAttributes)
         [ el [ width fill ] <| el [ centerX ] <| UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , el [ width fill ] <| el [ centerX ] <| text <| sentInvite.firstName ++ " " ++ sentInvite.lastName
+        , el [ width fill ] <|
+            row [ centerX, spacing 10 ]
+                [ text <| String.toUpper sentInvite.lastName
+                , text <| String.toTitleCase sentInvite.firstName
+                ]
         , el [ width fill ] <| el [ centerX ] <| text invitedToken
         ]
 
@@ -172,7 +181,11 @@ receivedInviteView tokens receivedInvite =
         , spacing 40
         ]
         [ el [ width fill ] <| UI.faIcon [ centerX, Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
-        , el [ width fill ] <| el [ centerX ] <| text <| receivedInvite.firstName ++ " " ++ receivedInvite.lastName
+        , el [ width fill ] <|
+            row [ centerX, spacing 10 ]
+                [ text <| String.toUpper receivedInvite.lastName
+                , text <| String.toTitleCase receivedInvite.firstName
+                ]
         , case receivedInvite.ignoredAt of
             Nothing ->
                 el [ width fill ] <|
@@ -218,7 +231,10 @@ contactView noContactInfo details =
         , spacing 40
         , width fill
         ]
-        [ text <| details.firstName ++ " " ++ details.lastName
+        [ row [ spacing 10 ]
+            [ text <| String.toUpper details.lastName
+            , text <| String.toTitleCase details.firstName
+            ]
         , if UserDetails.isEmpty details then
             text noContactInfo
 

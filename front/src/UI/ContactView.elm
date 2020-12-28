@@ -18,6 +18,7 @@ import Element.Font as Font
 import Element.Input as Input
 import Email exposing (Email)
 import PhoneNumber exposing (PhoneNumber)
+import String.Extra as String
 import UI
 import UI.Color.Tailwind as Color
 import UserDetails exposing (UserDetails)
@@ -27,7 +28,10 @@ contactView : msg -> UserDetails -> Element msg
 contactView clickedClose details =
     column UI.modalAttributes
         [ row [ width fill, spacing 20 ]
-            [ text <| details.firstName ++ " " ++ details.lastName
+            [ row [ spacing 10 ]
+                [ text <| String.toUpper details.lastName
+                , text <| String.toTitleCase details.firstName
+                ]
             , Input.button [ alignRight ]
                 { onPress = Just clickedClose
                 , label = UI.faIcon [ Font.color Color.gray500 ] "fas fa-times"

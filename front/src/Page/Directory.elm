@@ -39,6 +39,7 @@ import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra
 import Route
+import String.Extra as String
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -197,7 +198,10 @@ view device model =
                                         , height <| px 50
                                         , clipX
                                         ]
-                                        [ row [ spacing 10 ] [ text user.lastName, text user.firstName ]
+                                        [ row [ spacing 10 ]
+                                            [ text <| String.toUpper user.lastName
+                                            , text <| String.toTitleCase user.firstName
+                                            ]
                                         , el [ alignRight ] <|
                                             case user.status of
                                                 User ->
@@ -296,7 +300,10 @@ phoneViewLandscape model =
                                 , height <| px 50
                                 , clipX
                                 ]
-                                [ row [ spacing 10 ] [ text user.lastName, text user.firstName ]
+                                [ row [ spacing 10 ]
+                                    [ text <| String.toUpper user.lastName
+                                    , text <| String.toTitleCase user.firstName
+                                    ]
                                 , el [ alignRight ] <|
                                     case user.status of
                                         User ->
@@ -393,8 +400,8 @@ phoneViewPortrait model =
                                 { route = Route.Home <| Home.Route.Person user.id
                                 , label =
                                     row [ spacing 10 ]
-                                        [ text user.lastName
-                                        , text user.firstName
+                                        [ text <| String.toUpper user.lastName
+                                        , text <| String.toTitleCase user.firstName
                                         ]
                                 }
                   }
