@@ -7,15 +7,12 @@ import Control.Monad.Except
 import Domain.Types as D
 
 register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m) => AccountData -> m (Either RegistrationError ())
-register (AccountData email password firstName lastName shouldUseEmail) = runExceptT $ do
+register (AccountData email password firstName lastName) = runExceptT $ do
   (Salt salt) <- lift $ generateSalt 64
   (HashedPassword hashedPassword) <- lift $ hashPassword password (Salt salt)
   (uId, vCode) <- ExceptT $ insertUser email (HashedPassword hashedPassword) (Salt salt) firstName lastName
-  if shouldUseEmail
-    then do
-      _ <- withExceptT RegistrationErrorUnknown $ ExceptT $ insertEmail uId email
-      lift $ notifyEmailVerification email vCode
-    else lift $ notifyEmailVerification email vCode
+  _ <- withExceptT RegistrationErrorUnknown $ ExceptT $ insertEmail uId email
+  lift $ notifyEmailVerification email vCode
 
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
 verifyEmail = setEmailVerified
