@@ -12,13 +12,12 @@ suite =
         runMap string =
             run parser string |> Result.map Email.raw
     in
-    describe "EmailParser"
+    describe "Email parser"
         [ describe "should succeed" <|
             List.map
                 (\email ->
                     test ("should succeed with " ++ email) <|
-                        \_ ->
-                            Expect.equal (runMap email) (Ok email)
+                        \_ -> Expect.equal (runMap email) (Ok email)
                 )
                 [ "person19@example.com"
                 , "person26@example.com"

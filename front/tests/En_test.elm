@@ -2,15 +2,16 @@ module En_test exposing (suite)
 
 import Expect
 import Language exposing (Language(..))
+import Language.En exposing (formatTimeInterval)
 import Test exposing (Test, describe, test)
-import TimeInterval.Format exposing (formatTimeInterval)
+import Time exposing (millisToPosix)
 
 
 suite : Test
 suite =
     let
-        format =
-            formatTimeInterval EN
+        format to =
+            formatTimeInterval (millisToPosix 0) (millisToPosix to)
     in
     describe "module Language.EN"
         [ describe "formatTimeInterval"

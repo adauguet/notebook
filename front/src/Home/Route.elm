@@ -12,6 +12,7 @@ type Route
     | EditProfile
     | Person UserId
     | Directory
+    | Account
 
 
 parser : Parser (Route -> a) a
@@ -24,6 +25,7 @@ parser =
         , map EditProfile (s "profile" </> s "edit")
         , map Person (s "user" </> map UserId.new int)
         , map Directory (s "directory")
+        , map Account (s "account")
         ]
 
 
@@ -50,3 +52,6 @@ toPieces route =
 
         Directory ->
             [ "directory" ]
+
+        Account ->
+            [ "account" ]

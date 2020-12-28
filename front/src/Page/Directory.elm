@@ -20,7 +20,6 @@ import Element
         , mouseOver
         , moveRight
         , none
-        , padding
         , paddingXY
         , px
         , row
@@ -167,8 +166,7 @@ view device model =
 
         _ ->
             column [ spacing 10, width fill, clipY, height fill ]
-                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
-                , Input.text []
+                [ Input.text []
                     { onChange = InputSearch
                     , text = model.searchString
                     , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
@@ -269,8 +267,7 @@ view device model =
 phoneViewLandscape : Model -> Element Msg
 phoneViewLandscape model =
     column [ spacing 10, width fill, clipY, height fill ]
-        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
-        , Input.text []
+        [ Input.text []
             { onChange = InputSearch
             , text = model.searchString
             , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
@@ -366,8 +363,7 @@ phoneViewPortrait model =
         , width fill
         , spacing 10
         ]
-        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
-        , Input.text []
+        [ Input.text []
             { onChange = InputSearch
             , text = model.searchString
             , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."

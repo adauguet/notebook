@@ -13,7 +13,6 @@ import Element
         , el
         , fill
         , height
-        , indexedTable
         , none
         , padding
         , paddingXY
@@ -99,7 +98,7 @@ view device tokens model =
                             ]
                             { data = invites
                             , columns =
-                                [ { header = UI.header tokens.name
+                                [ { header = none
                                   , width = fill
                                   , view =
                                         \user ->
@@ -139,7 +138,7 @@ view device tokens model =
                                         |> Maybe.map text
                                         |> Maybe.withDefault none
                             in
-                            [ { header = UI.header tokens.name
+                            [ { header = none
                               , width = fill
                               , view =
                                     \user ->
@@ -149,7 +148,7 @@ view device tokens model =
                                                 , text <| String.toTitleCase user.firstName
                                                 ]
                               }
-                            , { header = UI.header tokens.inviteDate
+                            , { header = none
                               , width = shrink
                               , view =
                                     \user ->

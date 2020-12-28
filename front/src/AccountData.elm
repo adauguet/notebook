@@ -48,9 +48,9 @@ errorDescription tokens error =
 make : String -> String -> String -> String -> String -> Result (List Error) AccountData
 make firstName lastName email password confirmPassword =
     Ok AccountData
-        |> with (FirstName.make firstName |> Result.mapError FirstName)
-        |> with (LastName.make lastName |> Result.mapError LastName)
-        |> with (Email.make email |> Result.mapError Email)
+        |> with (String.trim firstName |> FirstName.make |> Result.mapError FirstName)
+        |> with (String.trim lastName |> LastName.make |> Result.mapError LastName)
+        |> with (String.trim email |> Email.make |> Result.mapError Email)
         |> with (parsePassword email password confirmPassword)
 
 

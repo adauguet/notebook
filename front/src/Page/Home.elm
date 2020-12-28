@@ -45,6 +45,7 @@ import Element.Input as Input
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
+import Page.Account as Account
 import Page.Contacts as Contacts
 import Page.Directory as Directory
 import Page.EditProfile as EditProfile
@@ -83,6 +84,7 @@ type Page
     | PersonDetails PersonDetails.Model
     | EditProfile EditProfile.Model
     | Directory Directory.Model
+    | Account Account.Model
 
 
 type Tab
@@ -91,6 +93,7 @@ type Tab
     | TabReceivedInvites
     | TabContacts
     | TabDirectory
+    | TabAccount
     | None
 
 
@@ -118,6 +121,9 @@ tabForPage page =
         Directory _ ->
             TabDirectory
 
+        Account _ ->
+            TabAccount
+
 
 init : Key -> Host -> CurrentUser -> Route -> ( Model, Cmd Msg )
 init key host user route =
@@ -144,6 +150,9 @@ init key host user route =
 
                 Route.Directory ->
                     Directory.init host |> lift Directory GotDirectoryMsg
+
+                Route.Account ->
+                    Account.init key host |> lift Account GotAccountMsg
     in
     ( { key = key
       , host = host
@@ -181,6 +190,7 @@ type Msg
     | GotDirectoryMsg Directory.Msg
     | ClickedMenu
     | ClickedCloseMenu
+    | GotAccountMsg Account.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -280,6 +290,15 @@ update msg model session =
         ClickedCloseMenu ->
             ( { model | isMenuVisible = False }, session, Cmd.none )
 
+        GotAccountMsg subMsg ->
+            case model.page of
+                Account subModel ->
+                    Account.update subMsg subModel
+                        |> updateWith model session Account GotAccountMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
 updateRoute model session route =
@@ -315,6 +334,9 @@ updateRoute model session route =
 
                 Route.Directory ->
                     Directory.init host |> lift Directory GotDirectoryMsg
+
+                Route.Account ->
+                    Account.init key host |> lift Account GotAccountMsg
     in
     ( { model | page = page, isMenuVisible = False }, session, cmd )
 
@@ -327,8 +349,8 @@ updateWith model session toPage toMsg ( m, cmd ) =
 modal : HomeTokens -> Model -> Maybe (Element Msg)
 modal tokens model =
     case model.page of
-        Profile subModel ->
-            Profile.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotProfileMsg)
+        Account subModel ->
+            Account.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotAccountMsg)
 
         _ ->
             Nothing
@@ -348,13 +370,8 @@ view device tokens model =
                 , scrollbars
                 , Background.color Color.gray50
                 ]
-                [ row [ width fill, spacing 10 ]
+                [ row [ width fill ]
                     [ el [ paddingXY 20 10 ] <| UI.logo 22
-                    , el [ alignRight, padding 10 ] <|
-                        Input.button UI.buttonAttributes
-                            { onPress = Just ClickedLogout
-                            , label = text tokens.logOut
-                            }
                     ]
                 , row [ height fill, width fill, spacing 10 ]
                     [ column [ height fill, spacing 32 ]
@@ -424,6 +441,21 @@ view device tokens model =
                                                     (text <| String.fromInt count)
                                         ]
                                 }
+                            , separator
+                            , link (menuButtonAttributes <| tabForPage model.page == TabAccount)
+                                { route = Route.Home Route.Account
+                                , label = row [] [ text "Mon compte" ]
+                                }
+                            , Input.button
+                                [ paddingXY 20 0
+                                , height <| px 40
+                                , Font.color Color.gray900
+                                , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
+                                , width fill
+                                ]
+                                { onPress = Just ClickedLogout
+                                , label = text tokens.logOut
+                                }
                             ]
                         ]
                     , column
@@ -432,28 +464,43 @@ view device tokens model =
                         , paddingEach { top = 0, left = 10, right = 10, bottom = 100 }
                         , height fill
                         ]
-                        [ case model.page of
+                        (case model.page of
                             InvitedUsers m ->
-                                InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitations envoyées"
+                                , InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                                ]
 
                             ReceivedInvites m ->
-                                ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitation reçues"
+                                , ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                                ]
 
                             Contacts m ->
-                                Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Contacts"
+                                , Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
+                                ]
 
                             Profile m ->
-                                Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
+                                , Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
+                                ]
 
                             PersonDetails m ->
-                                PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+                                [ PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg ]
 
                             EditProfile m ->
-                                EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                                [ EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg ]
 
                             Directory m ->
-                                Directory.view device m |> Element.map GotDirectoryMsg
-                        ]
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
+                                , Directory.view device m |> Element.map GotDirectoryMsg
+                                ]
+
+                            Account _ ->
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
+                                , Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
+                                ]
+                        )
                     ]
                 ]
 
@@ -577,6 +624,9 @@ phoneView device tokens model =
 
                     Directory m ->
                         Directory.view device m |> Element.map GotDirectoryMsg
+
+                    Account _ ->
+                        Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
             ]
 
 

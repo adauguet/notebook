@@ -125,7 +125,7 @@ view device tokens model =
                         ]
                         { data = invites
                         , columns =
-                            [ { header = UI.header tokens.name
+                            [ { header = none
                               , width = fill
                               , view =
                                     \invite ->
@@ -165,7 +165,7 @@ view device tokens model =
                                         |> Maybe.map text
                                         |> Maybe.withDefault none
                             in
-                            [ { header = UI.header tokens.name
+                            [ { header = none
                               , width = fill
                               , view =
                                     \_ invite ->
@@ -175,11 +175,11 @@ view device tokens model =
                                                 , text <| String.toTitleCase invite.firstName
                                                 ]
                               }
-                            , { header = UI.header tokens.receptionDate
+                            , { header = none
                               , width = shrink
                               , view = \_ invite -> cell <| el [ centerY ] <| format invite.receivedAt
                               }
-                            , { header = UI.header tokens.response
+                            , { header = none
                               , width = shrink
                               , view =
                                     \index invite ->

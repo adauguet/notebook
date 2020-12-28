@@ -1,5 +1,6 @@
 module Language.En exposing
-    ( monthToString
+    ( formatTimeInterval
+    , monthToString
     , tokens
     , weekdayToString
     )

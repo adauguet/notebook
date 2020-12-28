@@ -1,4 +1,4 @@
-module Page.Profile exposing (Model, Msg, init, modal, update, view)
+module Page.Profile exposing (Model, Msg, init, update, view)
 
 import Address exposing (Address)
 import Api
@@ -32,11 +32,10 @@ import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra as List
-import Page.DeleteAccount as DeleteAccount
 import PhoneNumber exposing (PhoneNumber)
 import Route
 import String.Extra as String
-import Tokens exposing (DeleteAccountTokens, ProfileTokens)
+import Tokens exposing (ProfileTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -49,13 +48,7 @@ type alias Model =
     , mDetails : Maybe UserDetails
     , firstName : String
     , lastName : String
-    , modal : Modal
     }
-
-
-type Modal
-    = None
-    | DeleteAccount DeleteAccount.Model
 
 
 init : Key -> Host -> CurrentUser -> ( Model, Cmd Msg )
@@ -65,7 +58,6 @@ init key host user =
       , mDetails = Nothing
       , firstName = user.firstName
       , lastName = user.lastName
-      , modal = None
       }
     , Api.getCurrentUserDetails host GotUserDetails
     )
@@ -73,20 +65,12 @@ init key host user =
 
 type Msg
     = GotUserDetails (Result Error UserDetails)
-    | ClickedDeleteAccount
-    | GotDeleteAccountMsg DeleteAccount.Msg
-    | DeleteAccountMsgClickedCancel
     | ClickedEdit
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        ClickedDeleteAccount ->
-            ( { model | modal = DeleteAccount <| DeleteAccount.init model.key model.host }
-            , Cmd.none
-            )
-
         GotUserDetails (Ok details) ->
             ( { model
                 | firstName = details.firstName
@@ -99,33 +83,8 @@ update msg model =
         GotUserDetails (Err _) ->
             ( model, Cmd.none )
 
-        GotDeleteAccountMsg subMsg ->
-            case model.modal of
-                DeleteAccount subModel ->
-                    let
-                        ( m, cmd ) =
-                            DeleteAccount.update subMsg subModel
-                    in
-                    ( { model | modal = DeleteAccount m }, Cmd.map GotDeleteAccountMsg cmd )
-
-                None ->
-                    ( model, Cmd.none )
-
-        DeleteAccountMsgClickedCancel ->
-            ( { model | modal = None }, Cmd.none )
-
         ClickedEdit ->
             ( model, Route.pushHome model.key Route.EditProfile )
-
-
-modal : DeleteAccountTokens -> Model -> Maybe (Element Msg)
-modal tokens model =
-    case model.modal of
-        DeleteAccount subModel ->
-            Just <| DeleteAccount.view tokens GotDeleteAccountMsg DeleteAccountMsgClickedCancel subModel
-
-        None ->
-            Nothing
 
 
 view : Device -> ProfileTokens -> Model -> Element Msg
@@ -197,20 +156,6 @@ detailsView device tokens details =
                         , label = text tokens.editMyAccount
                         }
                     ]
-                , column
-                    [ Border.rounded 10
-                    , padding 20
-                    , Background.color Color.white
-                    , Border.width 1
-                    , Border.color Color.gray300
-                    , spacing 40
-                    , width fill
-                    ]
-                    [ Input.button UI.buttonAttributes
-                        { onPress = Just ClickedDeleteAccount
-                        , label = text tokens.deleteMyAccount
-                        }
-                    ]
                 ]
 
         _ ->
@@ -267,20 +212,6 @@ detailsView device tokens details =
                     , Input.button UI.buttonAttributes
                         { onPress = Just ClickedEdit
                         , label = text tokens.editMyAccount
-                        }
-                    ]
-                , column
-                    [ Border.rounded 10
-                    , padding 20
-                    , Background.color Color.white
-                    , Border.width 1
-                    , Border.color Color.gray300
-                    , spacing 40
-                    , width fill
-                    ]
-                    [ Input.button UI.buttonAttributes
-                        { onPress = Just ClickedDeleteAccount
-                        , label = text tokens.deleteMyAccount
                         }
                     ]
                 ]

@@ -14,7 +14,6 @@ import Element
         , centerY
         , clip
         , clipX
-        , column
         , el
         , fill
         , height
@@ -22,7 +21,6 @@ import Element
         , link
         , minimum
         , none
-        , padding
         , paddingXY
         , pointer
         , px
@@ -97,126 +95,123 @@ view device tokens model =
             el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noContacts
 
         contacts ->
-            column [ width fill, height fill ]
-                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Contacts"
-                , indexedTable
-                    [ width fill
-                    , Border.rounded 10
-                    , Background.color Color.white
-                    , Border.width 1
-                    , Border.color Color.gray300
-                    , paddingXY 0 20
-                    , height fill
-                    , clipX
-                    ]
-                    { data = contacts
-                    , columns =
-                        let
-                            formatMore list =
-                                "(+" ++ String.fromInt (List.length list) ++ ")"
-
-                            nameColumn =
-                                { header = UI.header tokens.name
-                                , width = fill
-                                , view =
-                                    \index contact ->
-                                        cell contact model.currentIndex index <|
-                                            row [ spacing 10 ]
-                                                [ text <| String.toUpper contact.lastName
-                                                , text <| String.toTitleCase contact.firstName
-                                                ]
-                                }
-
-                            emailColumn =
-                                { header = UI.header tokens.email
-                                , width = shrink |> minimum 150
-                                , view =
-                                    \index contact ->
-                                        let
-                                            content =
-                                                case contact.emails of
-                                                    [] ->
-                                                        none
-
-                                                    [ email ] ->
-                                                        el [ width fill, clip ] <| text <| Email.raw email
-
-                                                    x :: xs ->
-                                                        row [ width fill, clip, spacing 5 ]
-                                                            [ text <| Email.raw x
-                                                            , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                            ]
-                                        in
-                                        cell contact model.currentIndex index content
-                                }
-
-                            phoneNumberColumn =
-                                { header = UI.header tokens.phoneNumber
-                                , width = shrink |> minimum 150
-                                , view =
-                                    \index contact ->
-                                        let
-                                            content =
-                                                case contact.phoneNumbers of
-                                                    [] ->
-                                                        none
-
-                                                    [ phoneNumber ] ->
-                                                        el [ width fill, clip ] <| text <| PhoneNumber.raw phoneNumber
-
-                                                    x :: xs ->
-                                                        row [ width fill, clip, spacing 5 ]
-                                                            [ text <| PhoneNumber.raw x
-                                                            , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                            ]
-                                        in
-                                        cell contact model.currentIndex index content
-                                }
-
-                            addressColumn =
-                                { header = UI.header tokens.address
-                                , width = shrink |> minimum 150
-                                , view =
-                                    \index contact ->
-                                        let
-                                            content =
-                                                case contact.addresses of
-                                                    [] ->
-                                                        none
-
-                                                    [ address ] ->
-                                                        el [ width fill, clip ] <| text <| Address.format address
-
-                                                    x :: xs ->
-                                                        row [ width fill, clip, spacing 5 ]
-                                                            [ text <| Address.format x
-                                                            , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                            ]
-                                        in
-                                        cell contact model.currentIndex index content
-                                }
-                        in
-                        case ( device.class, device.orientation ) of
-                            ( Phone, Portrait ) ->
-                                [ nameColumn ]
-
-                            ( Phone, Landscape ) ->
-                                [ nameColumn, emailColumn, phoneNumberColumn ]
-
-                            ( Tablet, Portrait ) ->
-                                [ nameColumn, emailColumn ]
-
-                            ( Tablet, Landscape ) ->
-                                [ nameColumn, emailColumn, phoneNumberColumn ]
-
-                            _ ->
-                                [ nameColumn
-                                , emailColumn
-                                , phoneNumberColumn
-                                , addressColumn
-                                ]
-                    }
+            indexedTable
+                [ width fill
+                , Border.rounded 10
+                , Background.color Color.white
+                , Border.width 1
+                , Border.color Color.gray300
+                , paddingXY 0 20
+                , height fill
+                , clipX
                 ]
+                { data = contacts
+                , columns =
+                    let
+                        formatMore list =
+                            "(+" ++ String.fromInt (List.length list) ++ ")"
+
+                        nameColumn =
+                            { header = UI.header tokens.name
+                            , width = fill
+                            , view =
+                                \index contact ->
+                                    cell contact model.currentIndex index <|
+                                        row [ spacing 10 ]
+                                            [ text <| String.toUpper contact.lastName
+                                            , text <| String.toTitleCase contact.firstName
+                                            ]
+                            }
+
+                        emailColumn =
+                            { header = UI.header tokens.email
+                            , width = shrink |> minimum 150
+                            , view =
+                                \index contact ->
+                                    let
+                                        content =
+                                            case contact.emails of
+                                                [] ->
+                                                    none
+
+                                                [ email ] ->
+                                                    el [ width fill, clip ] <| text <| Email.raw email
+
+                                                x :: xs ->
+                                                    row [ width fill, clip, spacing 5 ]
+                                                        [ text <| Email.raw x
+                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
+                                                        ]
+                                    in
+                                    cell contact model.currentIndex index content
+                            }
+
+                        phoneNumberColumn =
+                            { header = UI.header tokens.phoneNumber
+                            , width = shrink |> minimum 150
+                            , view =
+                                \index contact ->
+                                    let
+                                        content =
+                                            case contact.phoneNumbers of
+                                                [] ->
+                                                    none
+
+                                                [ phoneNumber ] ->
+                                                    el [ width fill, clip ] <| text <| PhoneNumber.raw phoneNumber
+
+                                                x :: xs ->
+                                                    row [ width fill, clip, spacing 5 ]
+                                                        [ text <| PhoneNumber.raw x
+                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
+                                                        ]
+                                    in
+                                    cell contact model.currentIndex index content
+                            }
+
+                        addressColumn =
+                            { header = UI.header tokens.address
+                            , width = shrink |> minimum 150
+                            , view =
+                                \index contact ->
+                                    let
+                                        content =
+                                            case contact.addresses of
+                                                [] ->
+                                                    none
+
+                                                [ address ] ->
+                                                    el [ width fill, clip ] <| text <| Address.format address
+
+                                                x :: xs ->
+                                                    row [ width fill, clip, spacing 5 ]
+                                                        [ text <| Address.format x
+                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
+                                                        ]
+                                    in
+                                    cell contact model.currentIndex index content
+                            }
+                    in
+                    case ( device.class, device.orientation ) of
+                        ( Phone, Portrait ) ->
+                            [ nameColumn ]
+
+                        ( Phone, Landscape ) ->
+                            [ nameColumn, emailColumn, phoneNumberColumn ]
+
+                        ( Tablet, Portrait ) ->
+                            [ nameColumn, emailColumn ]
+
+                        ( Tablet, Landscape ) ->
+                            [ nameColumn, emailColumn, phoneNumberColumn ]
+
+                        _ ->
+                            [ nameColumn
+                            , emailColumn
+                            , phoneNumberColumn
+                            , addressColumn
+                            ]
+                }
 
 
 cell : Contact -> Int -> Int -> Element Msg -> Element Msg
