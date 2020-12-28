@@ -1,4 +1,12 @@
-module PhoneNumber exposing (Error(..), PhoneNumber, decoder, make, raw, toValue)
+module PhoneNumber exposing
+    ( Error(..)
+    , PhoneNumber
+    , decoder
+    , isCharValid
+    , make
+    , raw
+    , toValue
+    )
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
@@ -42,3 +50,8 @@ decoder =
 toValue : PhoneNumber -> Value
 toValue (PhoneNumber phoneNumber) =
     E.string phoneNumber
+
+
+isCharValid : Char -> Bool
+isCharValid char =
+    Char.isDigit char || List.member char [ ' ', '+', '(', ')' ]

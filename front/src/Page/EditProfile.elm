@@ -141,7 +141,11 @@ update msg model =
             ( { model | emails = NonEmpty.setAt index email model.emails }, Cmd.none )
 
         DidInputPhoneNumber index phoneNumber ->
-            ( { model | phoneNumbers = NonEmpty.setAt index phoneNumber model.phoneNumbers }, Cmd.none )
+            if String.all PhoneNumber.isCharValid phoneNumber then
+                ( { model | phoneNumbers = NonEmpty.setAt index phoneNumber model.phoneNumbers }, Cmd.none )
+
+            else
+                ( model, Cmd.none )
 
         ClickedCancel ->
             ( model, Route.pushHome model.key Route.Profile )
