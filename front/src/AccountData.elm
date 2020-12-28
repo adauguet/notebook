@@ -15,7 +15,6 @@ type alias AccountData =
     , lastName : LastName
     , email : Email
     , password : Same Password
-    , shouldUseEmail : Bool
     }
 
 
@@ -46,14 +45,13 @@ errorDescription tokens error =
             tokens.passwordsDoNotMatch
 
 
-make : String -> String -> String -> String -> String -> Bool -> Result (List Error) AccountData
-make firstName lastName email password confirmPassword shouldUseEmail =
+make : String -> String -> String -> String -> String -> Result (List Error) AccountData
+make firstName lastName email password confirmPassword =
     Ok AccountData
         |> with (FirstName.make firstName |> Result.mapError FirstName)
         |> with (LastName.make lastName |> Result.mapError LastName)
         |> with (Email.make email |> Result.mapError Email)
         |> with (parsePassword email password confirmPassword)
-        |> with (Ok shouldUseEmail)
 
 
 encode : AccountData -> Value
@@ -63,7 +61,6 @@ encode data =
         , ( "last_name", LastName.encode data.lastName )
         , ( "email", Email.toValue data.email )
         , ( "password", Password.encode <| Same.raw data.password )
-        , ( "should_use_email", E.bool data.shouldUseEmail )
         ]
 
 
