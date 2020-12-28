@@ -158,11 +158,11 @@ view device tokens model =
                                                     none
 
                                                 [ phoneNumber ] ->
-                                                    el [ width fill, clip ] <| text <| PhoneNumber.raw phoneNumber
+                                                    el [ width fill, clip ] <| text <| PhoneNumber.format phoneNumber
 
                                                 x :: xs ->
                                                     row [ width fill, clip, spacing 5 ]
-                                                        [ text <| PhoneNumber.raw x
+                                                        [ text <| PhoneNumber.format x
                                                         , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
                                                         ]
                                     in

@@ -174,7 +174,7 @@ mailTo attributes { email, label } =
 call : List (Attribute msg) -> { phoneNumber : PhoneNumber, label : Element msg } -> Element msg
 call attributes { phoneNumber, label } =
     link attributes
-        { url = "tel:" ++ PhoneNumber.raw phoneNumber
+        { url = "tel:" ++ PhoneNumber.format phoneNumber
         , label = label
         }
 

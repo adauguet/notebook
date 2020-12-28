@@ -2,10 +2,10 @@ module PhoneNumber exposing
     ( Error(..)
     , PhoneNumber
     , decoder
+    , format
     , isCharValid
     , make
     , parser
-    , raw
     , toValue
     )
 
@@ -29,15 +29,12 @@ import Parser
         , succeed
         , symbol
         )
+import String.Extra as String
 
 
 type PhoneNumber
     = PhoneNumber String
-
-
-raw : PhoneNumber -> String
-raw (PhoneNumber phoneNumber) =
-    phoneNumber
+    | PhoneNumberInvalid String
 
 
 type Error
@@ -55,22 +52,38 @@ decoder =
     D.string
         |> D.andThen
             (\string ->
-                if String.isEmpty string then
-                    D.fail "Could not decode empty phone number"
+                case make string of
+                    Ok phoneNumber ->
+                        D.succeed phoneNumber
 
-                else
-                    D.succeed <| PhoneNumber string
+                    Err Invalid ->
+                        D.succeed <| PhoneNumberInvalid string
             )
 
 
 toValue : PhoneNumber -> Value
-toValue (PhoneNumber phoneNumber) =
-    E.string phoneNumber
+toValue phoneNumber =
+    case phoneNumber of
+        PhoneNumber valid ->
+            E.string valid
+
+        PhoneNumberInvalid invalid ->
+            E.string invalid
 
 
 isCharValid : Char -> Bool
 isCharValid char =
     Char.isDigit char || List.member char [ ' ', '+', '(', ')' ]
+
+
+format : PhoneNumber -> String
+format phoneNumber =
+    case phoneNumber of
+        PhoneNumber valid ->
+            "0" ++ valid |> String.break 2 |> String.join " "
+
+        PhoneNumberInvalid invalid ->
+            invalid
 
 
 

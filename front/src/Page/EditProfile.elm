@@ -117,7 +117,7 @@ update msg model =
                         |> NonEmpty.withDefault ""
                 , phoneNumbers =
                     details.phoneNumbers
-                        |> List.map PhoneNumber.raw
+                        |> List.map PhoneNumber.format
                         |> NonEmpty.fromList
                         |> NonEmpty.withDefault ""
                 , addresses =

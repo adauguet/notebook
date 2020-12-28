@@ -229,7 +229,7 @@ phoneNumberView : PhoneNumber -> Element msg
 phoneNumberView phoneNumber =
     UI.call [ Font.color Color.blue600 ]
         { phoneNumber = phoneNumber
-        , label = text <| PhoneNumber.raw phoneNumber
+        , label = text <| PhoneNumber.format phoneNumber
         }
 
 
