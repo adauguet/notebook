@@ -481,7 +481,7 @@ view device tokens model =
                                 ]
 
                             Profile m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mes coordonnées"
                                 , Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
                                 ]
 

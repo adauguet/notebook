@@ -1,6 +1,6 @@
-module Route exposing (Route(..), link, parse, push, pushHome)
+module Route exposing (Route(..), link, parse, push, pushHome, replaceByHome)
 
-import Browser.Navigation exposing (Key, pushUrl)
+import Browser.Navigation exposing (Key, pushUrl, replaceUrl)
 import Element exposing (Attribute, Element)
 import Email exposing (Email)
 import Home.Route as Home
@@ -77,6 +77,11 @@ push key route =
 pushHome : Key -> Home.Route -> Cmd msg
 pushHome key route =
     pushUrl key <| toString <| Home route
+
+
+replaceByHome : Key -> Home.Route -> Cmd msg
+replaceByHome key route =
+    replaceUrl key <| toString <| Home route
 
 
 link : List (Attribute msg) -> { route : Route, label : Element msg } -> Element msg

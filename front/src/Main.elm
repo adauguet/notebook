@@ -195,8 +195,11 @@ changeRoute mRoute model =
 
         Out ->
             case mRoute of
-                Just (Route.Home _) ->
+                Just (Route.Home Route.Contacts) ->
                     ( { model | page = Landing }, Cmd.none )
+
+                Just (Route.Home _) ->
+                    ( { model | page = Redirect }, Route.replaceByHome key Route.Contacts )
 
                 Just Route.CreateAccount ->
                     ( { model | page = CreateAccount <| CreateAccount.init key host }, Cmd.none )
