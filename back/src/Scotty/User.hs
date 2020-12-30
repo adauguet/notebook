@@ -9,30 +9,30 @@ import Web.Scotty.Trans
 
 getUserDetails :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 getUserDetails = do
-  (userId, _) <- requestSession
-  res <- lift $ D.getUserDetails userId
+  uId <- requestValidSession
+  res <- lift $ D.getUserDetails uId
   case res of
     Left _ -> do
       lift $ logLocM InfoS "Could not get user"
-      status' status404
+      status status404
     Right user -> do
       status status200
       json user
 
 putUserDetails :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 putUserDetails = do
-  (userId, _) <- requestSession
+  uId <- requestValidSession
   details <- parse'
-  res <- lift $ D.setUserDetails userId details
+  res <- lift $ D.setUserDetails uId details
   case res of
     Left err ->
       lift $ logLocM WarningS $ "Could not update user: " <> ls err
     Right _ ->
-      status' status200
+      status status200
 
 search :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 search = do
-  (currentUserId, _) <- requestSession
+  currentUserId <- requestValidSession
   query <- param "query"
   users <- lift $ D.searchUsers currentUserId query
   status status200
@@ -40,7 +40,7 @@ search = do
 
 search_ :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 search_ = do
-  (currentUserId, _) <- requestSession
+  currentUserId <- requestValidSession
   query <- param "query"
   res <- lift $ D.searchDirectory currentUserId query
   case res of
@@ -53,25 +53,25 @@ search_ = do
 
 fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
-  (currentUserId, _) <- requestSession
+  currentUserId <- requestValidSession
   userId <- param "id"
   res <- lift $ D.fetchPerson currentUserId (D.UserId userId)
   case res of
     Left err -> do
       lift $ logLocM WarningS $ ls err
-      status' status500
+      status status500
     Right person -> do
       status status200
       json person
 
 getCounters :: (D.AuthService m, KatipContext m) => ActionT LText m ()
 getCounters = do
-  (currentUserId, _) <- requestSession
+  currentUserId <- requestValidSession
   res <- lift $ D.getCounters currentUserId
   case res of
     Left err -> do
       lift $ logLocM WarningS $ ls err
-      status' status500
+      status status500
     Right counters -> do
       status status200
       json counters

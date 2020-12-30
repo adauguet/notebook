@@ -37,12 +37,13 @@ instance AuthService App where
   register = D.register
   verifyEmail = D.verifyEmail
   login = D.login
-  connect = D.connect
   deleteAccount = D.deleteAccount
   logout = D.logout
   forgotPassword = D.forgotPassword
   resetPassword = D.resetPassword
+  authenticate = D.authenticate
 
+  getUser = D.getUser
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
   searchUsers = D.searchUsers

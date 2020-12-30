@@ -16,63 +16,63 @@ create = do
   case result of
     Left (D.RegistrationErrorUnknown e) -> do
       lift $ logLocM WarningS $ "Error unknown" <> ls (show e)
-      status' status500
+      status status500
     Left D.RegistrationErrorEmailTaken -> do
       lift $ logLocM InfoS "Email taken"
-      status' status403
+      status status403
     Left (D.RegistrationErrorSqlError err) -> do
       lift $ logLocM WarningS $ "Coult not register user: " <> ls err
-      status' status500
+      status status500
     Right _ -> do
-      status' status200
+      status status200
 
 delete :: (MonadIO m, D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
 delete conf = do
+  uId <- requestValidSession
   -- expire session
-  (D.UserId userId, D.SessionId sessionId) <- requestSession
+  D.SessionId sessionId <- getSession
   let secure = configSecure conf
-  expireCookie "id" (tshow userId) secure
   expireCookie "session_id" sessionId secure
 
   -- delete account and session
   auth <- parse'
-  result <- lift $ D.deleteAccount (D.UserId userId) auth
+  result <- lift $ D.deleteAccount uId (D.SessionId sessionId) auth
 
   case result of
     Left D.AccountDeletionErrorInvalidAuth -> do
       lift $ logLocM WarningS "Auth is invalid"
-      status' status400
+      status status400
     Left D.AccountDeletionErrorInvalidAccount -> do
       lift $ logLocM WarningS "Account is invalid"
-      status' status400
+      status status400
     Left (D.AccountDeletionErrorUnknown err) -> do
       lift $ logLocM WarningS $ "Error unknown: " ++ ls err
-      status' status500
+      status status500
     Left D.AccountDeletionErrorDeleteSessionError -> do
       lift $ logLocM WarningS "Delete session error"
-      status' status500
+      status status500
     Right () ->
-      status' status200
+      status status200
 
 verifyEmail :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 verifyEmail = do
   data' <- parse'
   result <- lift $ D.verifyEmail (email data') (vCode data')
   case result of
-    Left e -> do
-      let (msg, code) = case e of
-            D.EmailVerificationErrorInvalidCode ->
-              ("Invalid code", status400)
-            D.EmailVerificationErrorInvalidEmail ->
-              ("Invalid email", status400)
-            D.EmailVerificationErrorEmailAlreadyVerified ->
-              ("Email already verified", status400)
-            D.EmailVerificationErrorUnknown t ->
-              ("Error unknown" <> t, status500)
-      lift $ logLocM WarningS $ ls msg
-      status' code
+    Left D.EmailVerificationErrorInvalidCode -> do
+      lift $ logLocM WarningS "could not verify email: invalid code"
+      status status400
+    Left D.EmailVerificationErrorInvalidEmail -> do
+      lift $ logLocM WarningS "could not verify email: invalid email"
+      status status400
+    Left D.EmailVerificationErrorEmailAlreadyVerified -> do
+      lift $ logLocM WarningS "could not verify email: email already verified"
+      status status400
+    Left (D.EmailVerificationErrorUnknown t) -> do
+      lift $ logLocM WarningS $ ls $ "could not verify email: error unknown: " <> t
+      status status500
     Right () ->
-      status' status200
+      status status200
 
 data EmailVerificationData = EmailVerificationData
   { email :: D.Email,

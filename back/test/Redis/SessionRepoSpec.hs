@@ -10,23 +10,17 @@ import Text.StringRandom
 spec :: Spec
 spec = do
   let uId = D.UserId 2
-      firstName = "Jean-Pierre"
-      lastName = "RAFFARIN"
-      email = either (error . show) id $ D.mkEmail "person10@example.com"
-      hashedPassword = D.HashedPassword $ encodeUtf8 "password"
-      salt = D.Salt $ encodeUtf8 "salt"
-      currentUser = D.CurrentUser uId firstName lastName email hashedPassword salt "vCode" True
   describe "isSessionValid" $ do
-    it "should return True if session is valid" $ do
+    it "should return user id if session is valid" $ do
       runTestApp
         ( do
-            Just sessionId <- newSession currentUser
-            isSessionValid uId sessionId
+            Just sessionId <- newSession uId
+            isSessionValid sessionId
         )
-        `shouldReturn` Just (D.User uId "Jean-Pierre" "RAFFARIN" (D.Email "person10@example.com"))
-    it "should return False if session is invalid" $ do
+        `shouldReturn` (Just uId)
+    it "should return Nothing if session is invalid" $ do
       let sId = D.SessionId "invalid session"
-      runTestApp (isSessionValid uId sId) `shouldReturn` Nothing
+      runTestApp (isSessionValid sId) `shouldReturn` Nothing
 
 runTestApp :: ReaderT State IO a -> IO a
 runTestApp action =

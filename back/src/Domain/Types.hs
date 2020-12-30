@@ -35,13 +35,14 @@ class (Monad m) => AuthService m where
   register :: AccountData -> m (Either RegistrationError ())
   verifyEmail :: Email -> VerificationCode -> m (Either EmailVerificationError ())
   login :: Auth -> m (Either LoginError (CurrentUser, SessionId))
-  connect :: UserId -> SessionId -> m (Either ConnectionError User)
-  deleteAccount :: UserId -> Auth -> m (Either AccountDeletionError ())
+  deleteAccount :: UserId -> SessionId -> Auth -> m (Either AccountDeletionError ())
   logout :: UserId -> SessionId -> m (Either LogoutError ())
   forgotPassword :: Email -> m (Either ForgotPasswordError ())
   resetPassword :: ResetPasswordData -> m (Either ResetPasswordError ())
+  authenticate :: SessionId -> m (Either Text UserId)
 
   -- user, current
+  getUser :: UserId -> m (Either Text User)
   getUserDetails :: UserId -> m (Either Text UserDetails)
   setUserDetails :: UserId -> UserDetails -> m (Either Text ())
   searchUsers :: UserId -> Text -> m [User]
@@ -82,9 +83,9 @@ class (Monad m) => EmailNotifier m where
   notifyInviteAccept :: User -> Email -> m ()
 
 class (Monad m) => SessionRepo m where
-  newSession :: CurrentUser -> m (Maybe SessionId)
-  isSessionValid :: UserId -> SessionId -> m (Maybe User)
-  deleteSession :: UserId -> m (Either LogoutError ())
+  newSession :: UserId -> m (Maybe SessionId)
+  isSessionValid :: SessionId -> m (Maybe UserId)
+  deleteSession :: SessionId -> m (Either LogoutError ())
 
 class (Monad m) => ResetPasswordRepo m where
   newResetToken :: Email -> m (Either ForgotPasswordError ResetToken)
@@ -134,7 +135,9 @@ data RegistrationError
   deriving (Show, Eq)
 
 data LoginError
-  = LoginErrorInvalidAuth
+  = LoginErrorInvalidEmail
+  | LoginErrorInvalidPassword
+  | LoginErrorCouldNotCreateSession
   | LoginErrorEmailNotVerified
   deriving (Show, Eq)
 
@@ -150,8 +153,8 @@ data AccountDeletionError
   deriving (Show, Eq)
 
 data LogoutError
-  = LogoutErrorInvalidSession
-  | LogoutErrorUnknown
+  = LogoutErrorUnknown
+  | LogoutErrorCouldNotDeleteSession
   deriving (Show, Eq)
 
 data ForgotPasswordError

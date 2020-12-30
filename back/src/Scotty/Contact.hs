@@ -9,18 +9,18 @@ import Web.Scotty.Trans
 
 fetchAll :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetchAll = do
-  (cUserId, _) <- requestSession
-  res <- lift $ fetchContacts cUserId
-  json res
+  uId <- requestValidSession
+  contacts <- lift $ fetchContacts uId
+  json contacts
 
 fetch :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
-  (cUserId, _) <- requestSession
-  uId <- param "id"
-  res <- lift $ fetchContactDetails cUserId (UserId uId)
+  cuId <- requestValidSession
+  uId <- UserId <$> param "id"
+  res <- lift $ fetchContactDetails cuId uId
   case res of
     Left err -> do
-      lift $ logLocM WarningS $ ls err
-      status' status500
+      lift $ logLocM WarningS $ ls $ "could not fetch contact details: " <> err
+      status status500
     Right details ->
       json details

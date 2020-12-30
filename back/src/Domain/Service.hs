@@ -22,33 +22,24 @@ login (Auth email password) = do
   result <- getCurrentUser email
   case result of
     Nothing ->
-      return $ Left LoginErrorInvalidAuth
+      return $ Left LoginErrorInvalidEmail
     Just currentUser -> do
       hashedPassword <- hashPassword password (currentUserSalt currentUser)
       if hashedPassword /= D.currentUserHashedPassword currentUser
-        then return $ Left LoginErrorInvalidAuth
+        then return $ Left LoginErrorInvalidPassword
         else
           if not $ D.currentUserIsEmailVerified currentUser
             then return $ Left LoginErrorEmailNotVerified
             else do
-              res <- newSession currentUser
+              res <- newSession (D.currentUserId currentUser)
               case res of
                 Nothing ->
-                  return $ Left LoginErrorInvalidAuth
+                  return $ Left LoginErrorCouldNotCreateSession
                 Just sId' ->
                   return $ Right (currentUser, sId')
 
-connect :: (SessionRepo m) => UserId -> SessionId -> m (Either ConnectionError User)
-connect uId sessionId = do
-  res <- isSessionValid uId sessionId
-  case res of
-    Just user ->
-      return $ Right user
-    _ ->
-      return $ Left ConnectionErrorInvalidSessionId
-
-deleteAccount :: (AuthRepo m, SessionRepo m, PasswordHasher m) => UserId -> Auth -> m (Either AccountDeletionError ())
-deleteAccount uId (Auth email password) = do
+deleteAccount :: (AuthRepo m, SessionRepo m, PasswordHasher m) => UserId -> SessionId -> Auth -> m (Either AccountDeletionError ())
+deleteAccount _ sId (Auth email password) = do
   mUser <- getCurrentUser email
   case mUser of
     Just user -> do
@@ -58,7 +49,7 @@ deleteAccount uId (Auth email password) = do
         Left err ->
           return $ Left err
         Right _ -> do
-          res' <- deleteSession uId
+          res' <- deleteSession sId
           return $ left (const AccountDeletionErrorDeleteSessionError) res'
     Nothing ->
       return $ Left AccountDeletionErrorInvalidAuth
@@ -72,13 +63,7 @@ left f value =
       Right b
 
 logout :: (SessionRepo m) => UserId -> SessionId -> m (Either LogoutError ())
-logout uId sessionId = do
-  res <- isSessionValid uId sessionId
-  case res of
-    Just _ -> do
-      deleteSession uId
-    Nothing ->
-      return $ Left LogoutErrorInvalidSession
+logout _ = deleteSession
 
 forgotPassword :: (ResetPasswordRepo m, EmailNotifier m) => Email -> m (Either ForgotPasswordError ())
 forgotPassword email = do
@@ -108,6 +93,18 @@ resetPassword (ResetPasswordData email password token) = do
         else return $ Left ResetPasswordErrorInvalidToken
     Nothing ->
       return $ Left ResetPasswordErrorInvalidAuth
+
+authenticate :: (SessionRepo m) => SessionId -> m (Either Text UserId)
+authenticate sessionId = do
+  res <- isSessionValid sessionId
+  case res of
+    Just uId -> do
+      return $ Right uId
+    _ ->
+      return $ Left "could not authenticate"
+
+getUser :: (UserRepo m) => UserId -> m (Either Text User)
+getUser = selectUser
 
 getUserDetails :: (UserRepo m) => UserId -> m (Either Text UserDetails)
 getUserDetails = selectUserDetails

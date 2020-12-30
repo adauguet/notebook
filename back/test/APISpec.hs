@@ -27,8 +27,8 @@ spec = do
       it "should reject incorrect email" $
         post "/account" [json|{"email":"email","password":"passwordpasswordpassword","first_name":"First","last_name":"LAST"}|]
           `shouldRespondWith` 400
-      it "should reject too short password email" $
-        post "/account" [json|{"email":"person19@example.com","password":"password","first_name":"First","last_name":"LAST"}|]
+      it "should reject too short password" $
+        post "/account" [json|{"email":"person19@example.com","password":"pass","first_name":"First","last_name":"LAST"}|]
           `shouldRespondWith` 400
 
     let successFixture =
@@ -52,20 +52,20 @@ data AuthServiceFixture m = Fixture
   { _register :: D.AccountData -> m (Either D.RegistrationError ()),
     _verifyEmail :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
     _login :: D.Auth -> m (Either D.LoginError (D.CurrentUser, D.SessionId)),
-    _connect :: D.UserId -> D.SessionId -> m (Either D.ConnectionError D.User),
-    _deleteAccount :: D.UserId -> D.Auth -> m (Either D.AccountDeletionError ()),
+    _deleteAccount :: D.UserId -> D.SessionId -> D.Auth -> m (Either D.AccountDeletionError ()),
     _logout :: D.UserId -> D.SessionId -> m (Either D.LogoutError ()),
     _forgotPassword :: D.Email -> m (Either D.ForgotPasswordError ()),
     _resetPassword :: D.ResetPasswordData -> m (Either D.ResetPasswordError ()),
+    _authenticate :: D.SessionId -> m (Either Text D.UserId),
     _getUserDetails :: D.UserId -> m (Either Text D.UserDetails),
     _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
     _searchUsers :: D.UserId -> Text -> m [D.User],
     _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),
     _createInvite :: D.UserId -> D.UserId -> m (Either D.CreateInviteError ()),
-    _fetchAllInvitesSent :: D.UserId -> m [D.SentInvite],
-    _fetchAllInvitesReceived :: D.UserId -> m [D.ReceivedInvite],
-    _setInviteAccepted :: D.UserId -> D.InviteId -> m (Either Text ()),
-    _setInviteIgnored :: D.UserId -> D.InviteId -> m (Either Text ()),
+    _fetchAllInvitesSent :: D.UserId -> m [D.InvitedUser],
+    _fetchAllInvitesReceived :: D.UserId -> m [D.InvitingUser],
+    _setInviteAccepted :: D.UserId -> D.UserId -> m (Either Text ()),
+    _setInviteIgnored :: D.UserId -> D.UserId -> m (Either Text ()),
     _fetchContacts :: D.UserId -> m [D.Contact],
     _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails)
   }
@@ -76,11 +76,11 @@ emptyFixture =
     { _register = const unimplemented,
       _verifyEmail = const unimplemented,
       _login = const unimplemented,
-      _connect = const unimplemented,
       _deleteAccount = const unimplemented,
       _logout = const unimplemented,
       _forgotPassword = const unimplemented,
       _resetPassword = const unimplemented,
+      _authenticate = const unimplemented,
       _getUserDetails = const unimplemented,
       _setUserDetails = const unimplemented,
       _searchUsers = const unimplemented,
@@ -109,11 +109,11 @@ instance D.AuthService App where
   register = dispatch1 _register
   verifyEmail = dispatch2 _verifyEmail
   login = dispatch1 _login
-  connect = dispatch2 _connect
-  deleteAccount = dispatch2 _deleteAccount
+  deleteAccount = dispatch3 _deleteAccount
   logout = dispatch2 _logout
   forgotPassword = dispatch1 _forgotPassword
   resetPassword = dispatch1 _resetPassword
+  authenticate = dispatch1 _authenticate
 
   getUserDetails = dispatch1 _getUserDetails
   setUserDetails = dispatch2 _setUserDetails

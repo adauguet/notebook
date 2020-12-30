@@ -14,7 +14,7 @@ spec = do
       lastName = "DAUGUET"
       hashedPassword = D.HashedPassword $ encodeUtf8 "password"
       salt = D.Salt $ encodeUtf8 "salt"
-      accountData = D.AccountData email password firstName lastName True
+      accountData = D.AccountData email password firstName lastName
       auth = D.Auth email password
       currentUser = D.CurrentUser (D.UserId 1) firstName lastName email hashedPassword salt "vCode" True
   describe "register" $ do
@@ -62,7 +62,7 @@ spec = do
             emptyFixture
               { _getCurrentUser = \_ -> return Nothing
               }
-      runApp fixture (login auth) `shouldReturn` Left D.LoginErrorInvalidAuth
+      runApp fixture (login auth) `shouldReturn` Left D.LoginErrorInvalidEmail
     it "should fail if the email has not been verified" $ do
       let fixture =
             emptyFixture
@@ -91,12 +91,14 @@ data Fixture m = Fixture
     _updatePassword :: D.Email -> D.HashedPassword -> m (Either D.ResetPasswordError ()),
     _notifyEmailVerification :: D.Email -> D.VerificationCode -> m (),
     _notifyPasswordReset :: D.Email -> D.ResetToken -> m (),
-    _newSession :: D.CurrentUser -> m (Maybe D.SessionId),
-    _isSessionValid :: D.UserId -> D.SessionId -> m (Maybe D.User),
-    _deleteSession :: D.UserId -> m (Either D.LogoutError ()),
+    _newSession :: D.UserId -> m (Maybe D.SessionId),
+    _isSessionValid :: D.SessionId -> m (Maybe D.UserId),
+    _deleteSession :: D.SessionId -> m (Either D.LogoutError ()),
     _generateSalt :: Int -> m D.Salt,
     _hashPassword :: D.Password -> D.Salt -> m D.HashedPassword,
-    _insertEmail :: D.UserId -> D.Email -> m (Either Text ())
+    _insertEmail :: D.UserId -> D.Email -> m (Either Text ()),
+    _notifyInvite :: D.User -> D.Email -> m (),
+    _notifyInviteAccept :: D.User -> D.Email -> m ()
   }
 
 emptyFixture :: Fixture m
@@ -114,7 +116,9 @@ emptyFixture =
       _deleteSession = const unimplemented,
       _generateSalt = const unimplemented,
       _hashPassword = const unimplemented,
-      _insertEmail = const unimplemented
+      _insertEmail = const unimplemented,
+      _notifyInvite = const unimplemented,
+      _notifyInviteAccept = const unimplemented
     }
 
 newtype App a = App
@@ -132,10 +136,12 @@ instance D.AuthRepo App where
 instance D.EmailNotifier App where
   notifyEmailVerification = dispatch2 _notifyEmailVerification
   notifyPasswordReset = dispatch2 _notifyPasswordReset
+  notifyInvite = dispatch2 _notifyInvite
+  notifyInviteAccept = dispatch2 _notifyInviteAccept
 
 instance D.SessionRepo App where
   newSession = dispatch1 _newSession
-  isSessionValid = dispatch2 _isSessionValid
+  isSessionValid = dispatch1 _isSessionValid
   deleteSession = dispatch1 _deleteSession
 
 instance D.SaltProvider App where
