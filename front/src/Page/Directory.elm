@@ -1,6 +1,7 @@
 module Page.Directory exposing (Model, Msg, init, update, view)
 
 import Api
+import Counters exposing (Counters)
 import Debounce exposing (Debounce)
 import DirectoryUser exposing (DirectoryUser, Status(..))
 import Element
@@ -77,15 +78,17 @@ type Msg
     | DidCancelInvite (Result Error ())
 
 
-update : Msg -> Model -> ( Model, Cmd Msg )
-update msg model =
+update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
+update toParentMsg gotCounters msg model =
     case msg of
         InputSearch string ->
             let
                 ( debounce, cmd ) =
                     Debounce.push debounceConfig string model.debounce
             in
-            ( { model | searchString = string, debounce = debounce }, cmd )
+            ( { model | searchString = string, debounce = debounce }
+            , Cmd.map toParentMsg cmd
+            )
 
         GotUsers (Ok users) ->
             ( { model | users = users }, Cmd.none )
@@ -101,51 +104,53 @@ update msg model =
                 ( debounce, cmd ) =
                     Debounce.update debounceConfig (Debounce.takeLast search) subMsg model.debounce
             in
-            ( { model | debounce = debounce }, cmd )
+            ( { model | debounce = debounce }
+            , Cmd.map toParentMsg cmd
+            )
 
         ClickedAddContact index user ->
             ( { model | users = List.Extra.setAt index { user | status = Invited Nothing } model.users }
-            , Api.postInvite model.host user.id DidPostInvite
+            , Api.postInvite model.host user.id DidPostInvite |> Cmd.map toParentMsg
             )
 
         DidPostInvite (Ok _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         DidPostInvite (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         ClickedAcceptInvite index user ->
             ( { model | users = List.Extra.setAt index { user | status = Contact Nothing } model.users }
-            , Api.acceptInvite model.host user.id DidAcceptInvite
+            , Api.acceptInvite model.host user.id DidAcceptInvite |> Cmd.map toParentMsg
             )
 
         ClickedIgnoreInvite index user ->
             ( { model | users = List.Extra.setAt index { user | status = Ignored } model.users }
-            , Api.ignoreInvite model.host user.id DidIgnoreInvite
+            , Api.ignoreInvite model.host user.id DidIgnoreInvite |> Cmd.map toParentMsg
             )
 
         DidAcceptInvite (Ok _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         DidAcceptInvite (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         DidIgnoreInvite (Ok _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         DidIgnoreInvite (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         ClickedCancelInvite index user ->
             ( { model | users = List.Extra.setAt index { user | status = User } model.users }
-            , Api.cancelInvite model.host user.id DidCancelInvite
+            , Api.cancelInvite model.host user.id DidCancelInvite |> Cmd.map toParentMsg
             )
 
         DidCancelInvite (Ok _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         DidCancelInvite (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
 
 debounceConfig : Debounce.Config Msg

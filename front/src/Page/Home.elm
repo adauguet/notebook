@@ -49,10 +49,10 @@ import Page.Account as Account
 import Page.Contacts as Contacts
 import Page.Directory as Directory
 import Page.EditProfile as EditProfile
-import Page.InvitedUsers as InvitedUsers
 import Page.PersonDetails as PersonDetails
 import Page.Profile as Profile
 import Page.ReceivedInvites as ReceivedInvites
+import Page.SentInvites as SentInvites
 import Route exposing (link)
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
@@ -77,7 +77,7 @@ type alias Model =
 
 
 type Page
-    = InvitedUsers InvitedUsers.Model
+    = SentInvites SentInvites.Model
     | ReceivedInvites ReceivedInvites.Model
     | Contacts Contacts.Model
     | Profile Profile.Model
@@ -100,7 +100,7 @@ type Tab
 tabForPage : Page -> Tab
 tabForPage page =
     case page of
-        InvitedUsers _ ->
+        SentInvites _ ->
             TabSentInvites
 
         ReceivedInvites _ ->
@@ -134,7 +134,7 @@ init key host user route =
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
                 Route.SentInvites ->
-                    InvitedUsers.init host |> lift InvitedUsers GotInvitedUsersMsg
+                    SentInvites.init host |> lift SentInvites GotInvitedUsersMsg
 
                 Route.ReceivedInvites ->
                     ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
@@ -143,7 +143,7 @@ init key host user route =
                     Profile.init key host user |> lift Profile GotProfileMsg
 
                 Route.Person id ->
-                    PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
+                    PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
@@ -178,7 +178,7 @@ lift toPage toMsg ( m, cmd ) =
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
-    | GotInvitedUsersMsg InvitedUsers.Msg
+    | GotInvitedUsersMsg SentInvites.Msg
     | GotReceivedInvitesMsg ReceivedInvites.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
@@ -204,9 +204,9 @@ update msg model session =
 
         GotInvitedUsersMsg subMsg ->
             case model.page of
-                InvitedUsers subModel ->
-                    InvitedUsers.update subMsg subModel
-                        |> updateWith model session InvitedUsers GotInvitedUsersMsg
+                SentInvites subModel ->
+                    SentInvites.update subMsg subModel
+                        |> updateWith model session SentInvites GotInvitedUsersMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -214,8 +214,11 @@ update msg model session =
         GotReceivedInvitesMsg subMsg ->
             case model.page of
                 ReceivedInvites subModel ->
-                    ReceivedInvites.update subMsg subModel
-                        |> updateWith model session ReceivedInvites GotReceivedInvitesMsg
+                    let
+                        ( m, cmd ) =
+                            ReceivedInvites.update GotReceivedInvitesMsg GotCounters subMsg subModel
+                    in
+                    ( { model | page = ReceivedInvites m }, session, cmd )
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -247,8 +250,11 @@ update msg model session =
         GotPersonDetailsMsg subMsg ->
             case model.page of
                 PersonDetails subModel ->
-                    PersonDetails.update subMsg subModel
-                        |> updateWith model session PersonDetails GotPersonDetailsMsg
+                    let
+                        ( m, cmd ) =
+                            PersonDetails.update GotPersonDetailsMsg GotCounters subMsg subModel
+                    in
+                    ( { model | page = PersonDetails m }, session, cmd )
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -278,8 +284,11 @@ update msg model session =
         GotDirectoryMsg subMsg ->
             case model.page of
                 Directory subModel ->
-                    Directory.update subMsg subModel
-                        |> updateWith model session Directory GotDirectoryMsg
+                    let
+                        ( m, cmd ) =
+                            Directory.update GotDirectoryMsg GotCounters subMsg subModel
+                    in
+                    ( { model | page = Directory m }, session, cmd )
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -318,7 +327,7 @@ updateRoute model session route =
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
                 Route.SentInvites ->
-                    InvitedUsers.init host |> lift InvitedUsers GotInvitedUsersMsg
+                    SentInvites.init host |> lift SentInvites GotInvitedUsersMsg
 
                 Route.ReceivedInvites ->
                     ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
@@ -327,7 +336,7 @@ updateRoute model session route =
                     Profile.init key host user |> lift Profile GotProfileMsg
 
                 Route.Person id ->
-                    PersonDetails.init key host id |> lift PersonDetails GotPersonDetailsMsg
+                    PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
@@ -465,9 +474,9 @@ view device tokens model =
                         , height fill
                         ]
                         (case model.page of
-                            InvitedUsers m ->
+                            SentInvites m ->
                                 [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitations envoyées"
-                                , InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                                , SentInvites.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
                                 ]
 
                             ReceivedInvites m ->
@@ -604,8 +613,8 @@ phoneView device tokens model =
                 ]
             , el [ width fill, height fill, padding 10 ] <|
                 case model.page of
-                    InvitedUsers m ->
-                        InvitedUsers.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                    SentInvites m ->
+                        SentInvites.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
 
                     ReceivedInvites m ->
                         ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg

@@ -1,6 +1,7 @@
 module Page.ReceivedInvites exposing (Model, Msg, init, update, view)
 
 import Api
+import Counters exposing (Counters)
 import Element
     exposing
         ( Device
@@ -71,8 +72,8 @@ type Msg
     | DidIgnore Int (Result Error ())
 
 
-update : Msg -> Model -> ( Model, Cmd Msg )
-update msg model =
+update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
+update toParentMsg gotCounters msg model =
     case msg of
         GotInvites (Ok invites) ->
             ( { model | invites = invites }, Cmd.none )
@@ -84,26 +85,30 @@ update msg model =
             ( { model | time = Just time }, Cmd.none )
 
         ClickedAccept index invite ->
-            ( model, Api.acceptInvite model.host invite.id (DidAccept index) )
+            ( model, Api.acceptInvite model.host invite.id (DidAccept index) |> Cmd.map toParentMsg )
 
         ClickedIgnore index invite ->
-            ( model, Api.ignoreInvite model.host invite.id (DidIgnore index) )
+            ( model, Api.ignoreInvite model.host invite.id (DidIgnore index) |> Cmd.map toParentMsg )
 
         DidAccept index _ ->
-            case List.getAt index model.invites of
+            ( case List.getAt index model.invites of
                 Just invite ->
-                    ( { model | invites = List.setAt index { invite | mResponse = Just Accepted } model.invites }, Cmd.none )
+                    { model | invites = List.setAt index { invite | mResponse = Just Accepted } model.invites }
 
                 Nothing ->
-                    ( model, Cmd.none )
+                    model
+            , Api.getCurrentUserCounters model.host gotCounters
+            )
 
         DidIgnore index _ ->
-            case List.getAt index model.invites of
+            ( case List.getAt index model.invites of
                 Just invite ->
-                    ( { model | invites = List.setAt index { invite | mResponse = Just Ignored } model.invites }, Cmd.none )
+                    { model | invites = List.setAt index { invite | mResponse = Just Ignored } model.invites }
 
                 Nothing ->
-                    ( model, Cmd.none )
+                    model
+            , Api.getCurrentUserCounters model.host gotCounters
+            )
 
 
 view : Device -> ReceivedInvitesTokens -> Model -> Element Msg

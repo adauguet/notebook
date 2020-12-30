@@ -2,7 +2,7 @@ module Page.PersonDetails exposing (Model, Msg, init, update, view)
 
 import Address exposing (Address)
 import Api
-import Browser.Navigation exposing (Key)
+import Counters exposing (Counters)
 import Element
     exposing
         ( Element
@@ -28,13 +28,11 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email exposing (Email)
-import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import InvitedUser exposing (InvitedUser)
 import Person exposing (Person(..), ReceivedInvite)
 import PhoneNumber exposing (PhoneNumber)
-import Route
 import String.Extra as String
 import Tokens exposing (PersonDetailsTokens, ReceivedInviteViewTokens)
 import UI
@@ -46,17 +44,15 @@ import UserId exposing (UserId)
 
 
 type alias Model =
-    { key : Key
-    , host : Host
+    { host : Host
     , id : UserId
     , mPerson : Maybe Person
     }
 
 
-init : Key -> Host -> UserId -> ( Model, Cmd Msg )
-init key host id =
-    ( { key = key
-      , host = host
+init : Host -> UserId -> ( Model, Cmd Msg )
+init host id =
+    ( { host = host
       , id = id
       , mPerson = Nothing
       }
@@ -74,35 +70,50 @@ type Msg
     | DidIgnore (Result Error ())
 
 
-update : Msg -> Model -> ( Model, Cmd Msg )
-update msg model =
+update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
+update toParentMsg gotCounters msg model =
     case msg of
         ClickedConnect user ->
-            ( model, Api.postInvite model.host user.id DidConnect )
+            ( model, Api.postInvite model.host user.id DidConnect |> Cmd.map toParentMsg )
 
         DidConnect (Ok _) ->
-            ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
+            ( model
+            , Cmd.batch
+                [ Api.fetchPerson model.host model.id GotPerson |> Cmd.map toParentMsg
+                , Api.getCurrentUserCounters model.host gotCounters
+                ]
+            )
 
         DidConnect (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         ClickedAccept receivedInvite ->
-            ( model, Api.acceptInvite model.host receivedInvite.id DidAccept )
+            ( model, Api.acceptInvite model.host receivedInvite.id DidAccept |> Cmd.map toParentMsg )
 
         DidAccept (Ok _) ->
-            ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
+            ( model
+            , Cmd.batch
+                [ Api.fetchPerson model.host model.id GotPerson |> Cmd.map toParentMsg
+                , Api.getCurrentUserCounters model.host gotCounters
+                ]
+            )
 
         DidAccept (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         ClickedIgnore receivedInvite ->
-            ( model, Api.ignoreInvite model.host receivedInvite.id DidIgnore )
+            ( model, Api.ignoreInvite model.host receivedInvite.id DidIgnore |> Cmd.map toParentMsg )
 
         DidIgnore (Ok _) ->
-            ( model, Route.push model.key <| Route.Home <| Route.Person model.id )
+            ( model
+            , Cmd.batch
+                [ Api.fetchPerson model.host model.id GotPerson |> Cmd.map toParentMsg
+                , Api.getCurrentUserCounters model.host gotCounters
+                ]
+            )
 
         DidIgnore (Err _) ->
-            ( model, Cmd.none )
+            ( model, Api.getCurrentUserCounters model.host gotCounters )
 
         GotPerson (Ok person) ->
             ( { model | mPerson = Just person }, Cmd.none )
