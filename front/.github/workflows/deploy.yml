@@ -40,7 +40,11 @@ jobs:
           source: "elm.min.js"
           target: "elm.min.js"
 
-      - name: Copy prod.conf.js
+      - name: Get configuration file
+        run: |
+          echo ${{ secrets.CONF }} >> conf.js
+
+      - name: Copy conf.js
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.HOST }}
@@ -48,7 +52,7 @@ jobs:
           port: ${{ secrets.PORT }}
           key: ${{ secrets.KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
-          source: "prod.conf.js"
+          source: "conf.js"
           target: "conf.js"
 
       - name: Executing remote ssh commands using ssh key
