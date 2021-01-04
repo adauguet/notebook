@@ -94,63 +94,42 @@ selectUsers cUserId string = do
 
 selectDirectoryUsers :: PG r m => UserId -> Text -> m (Either Text [DirectoryUser])
 selectDirectoryUsers uId searchString = do
-  xs <- withConn $ \c -> case searchString of
-    "" -> query c q (uId, uId, uId)
-    string -> query c q_ (uId, uId, uId, string)
-
-  return $
-    Right $
-      fmap
-        ( \(id_, firstName, lastName, mSentInviteId, mSendInviteCreatedAt, mSentInviteAcceptedAt, mReceivedInviteId, mReceivedInviteCreatedAt, mReceivedInviteAcceptedAt, mReceivedInviteDeniedAt) ->
-            let mSentInvite = case (mSentInviteId, mSendInviteCreatedAt) of
-                  (Just sentInviteId, Just sentInviteCreatedAt) ->
-                    Just $ SentInvite sentInviteId sentInviteCreatedAt
-                  _ ->
-                    Nothing
-                mReceivedInvite = case (mReceivedInviteId, mReceivedInviteCreatedAt) of
-                  (Just receivedInviteId, Just receivedInviteCreatedAt) ->
-                    Just $ ReceivedInvite receivedInviteId receivedInviteCreatedAt mReceivedInviteDeniedAt
-                  _ ->
-                    Nothing
-                status = case (mSentInviteAcceptedAt, mReceivedInviteAcceptedAt) of
-                  (Just since, Nothing) ->
-                    DirectoryUserStatusContact since
-                  (Nothing, Just since) ->
-                    DirectoryUserStatusContact since
-                  _ ->
-                    case (mSentInvite, mReceivedInvite) of
-                      (Nothing, Just receivedInvite) ->
-                        DirectoryUserStatusInvitingUser receivedInvite
-                      (Just sentInvite, Nothing) ->
-                        DirectoryUserStatusInvitedUser sentInvite
+  case searchString of
+    "" -> return $ Right []
+    string -> do
+      xs <- withConn $ \c -> query c q (uId, uId, uId, string)
+      return $
+        Right $
+          fmap
+            ( \(id_, firstName, lastName, mSentInviteId, mSendInviteCreatedAt, mSentInviteAcceptedAt, mReceivedInviteId, mReceivedInviteCreatedAt, mReceivedInviteAcceptedAt, mReceivedInviteDeniedAt) ->
+                let mSentInvite = case (mSentInviteId, mSendInviteCreatedAt) of
+                      (Just sentInviteId, Just sentInviteCreatedAt) ->
+                        Just $ SentInvite sentInviteId sentInviteCreatedAt
                       _ ->
-                        DirectoryUserStatusUser
-             in DirectoryUser id_ firstName lastName status
-        )
-        xs
+                        Nothing
+                    mReceivedInvite = case (mReceivedInviteId, mReceivedInviteCreatedAt) of
+                      (Just receivedInviteId, Just receivedInviteCreatedAt) ->
+                        Just $ ReceivedInvite receivedInviteId receivedInviteCreatedAt mReceivedInviteDeniedAt
+                      _ ->
+                        Nothing
+                    status = case (mSentInviteAcceptedAt, mReceivedInviteAcceptedAt) of
+                      (Just since, Nothing) ->
+                        DirectoryUserStatusContact since
+                      (Nothing, Just since) ->
+                        DirectoryUserStatusContact since
+                      _ ->
+                        case (mSentInvite, mReceivedInvite) of
+                          (Nothing, Just receivedInvite) ->
+                            DirectoryUserStatusInvitingUser receivedInvite
+                          (Just sentInvite, Nothing) ->
+                            DirectoryUserStatusInvitedUser sentInvite
+                          _ ->
+                            DirectoryUserStatusUser
+                 in DirectoryUser id_ firstName lastName status
+            )
+            xs
   where
     q =
-      [sql|
-            SELECT
-              users.id,
-              users.first_name,
-              users.last_name,
-              sent_invites.id,
-              sent_invites.created_at,
-              sent_invites.accepted_at,
-              received_invites.id,
-              received_invites.created_at,
-              received_invites.accepted_at,
-              received_invites.denied_at
-            FROM users
-            LEFT JOIN invites AS sent_invites
-              ON sent_invites.recipient_id = users.id AND sent_invites.sender_id = ?
-            LEFT JOIN invites AS received_invites
-              ON received_invites.sender_id = users.id AND received_invites.recipient_id = ?
-            WHERE users.id != ? AND received_invites.denied_at IS NULL
-            ORDER BY last_name, first_name
-          |]
-    q_ =
       [sql|
             SELECT
               users.id,
