@@ -18,7 +18,7 @@ jobs:
       - name: Build Elm code
         run: elm make src/Main.elm --optimize --output=elm.min.js
 
-      - name: Copy index.html
+      - name: Copy files
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.HOST }}
@@ -26,43 +26,18 @@ jobs:
           port: ${{ secrets.PORT }}
           key: ${{ secrets.KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
-          source: "index.html"
-          target: "index.html"
+          source: "index.html,elm.min.js"
+          target: "/var/www/notebook/front/"
 
-      - name: Copy elm.min.js
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          port: ${{ secrets.PORT }}
-          key: ${{ secrets.KEY }}
-          passphrase: ${{ secrets.PASSPHRASE }}
-          source: "elm.min.js"
-          target: "elm.min.js"
-
-      - name: Get configuration file
-        run: |
-          echo ${{ secrets.CONF }} >> conf.js
-
-      - name: Copy conf.js
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          port: ${{ secrets.PORT }}
-          key: ${{ secrets.KEY }}
-          passphrase: ${{ secrets.PASSPHRASE }}
-          source: "conf.js"
-          target: "conf.js"
-
-      - name: Executing remote ssh commands using ssh key
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.KEY }}
-          port: ${{ secrets.PORT }}
-          passphrase: ${{ secrets.PASSPHRASE }}
-          script: |
-            rm -rf /var/www/notebook/front/*
-            mv elm.min.js index.html conf.js /var/www/notebook/front/
+      # - name: Executing remote ssh commands using ssh key
+      #   uses: appleboy/ssh-action@master
+      #   with:
+      #     host: ${{ secrets.HOST }}
+      #     username: ${{ secrets.USERNAME }}
+      #     key: ${{ secrets.KEY }}
+      #     port: ${{ secrets.PORT }}
+      #     passphrase: ${{ secrets.PASSPHRASE }}
+      #     script: |
+      #       rm /var/www/notebook/front/elm.min.js
+      #       rm /var/www/notebook/front/index.html
+      #       mv elm.min.js index.html /var/www/notebook/front/
