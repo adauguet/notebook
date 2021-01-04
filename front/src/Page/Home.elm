@@ -415,7 +415,7 @@ view device tokens model =
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
                                 { route = Route.Home Route.Directory
-                                , label = row [] [ text "Annuaire" ]
+                                , label = row [] [ text "Rechercher" ]
                                 }
                             , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
                                 { route = Route.Home Route.SentInvites
@@ -501,7 +501,7 @@ view device tokens model =
                                 [ EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg ]
 
                             Directory m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Annuaire"
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Rechercher"
                                 , Directory.view device m |> Element.map GotDirectoryMsg
                                 ]
 

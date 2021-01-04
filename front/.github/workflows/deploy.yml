@@ -28,16 +28,3 @@ jobs:
           passphrase: ${{ secrets.PASSPHRASE }}
           source: "index.html,elm.min.js"
           target: "/var/www/notebook/front/"
-
-      # - name: Executing remote ssh commands using ssh key
-      #   uses: appleboy/ssh-action@master
-      #   with:
-      #     host: ${{ secrets.HOST }}
-      #     username: ${{ secrets.USERNAME }}
-      #     key: ${{ secrets.KEY }}
-      #     port: ${{ secrets.PORT }}
-      #     passphrase: ${{ secrets.PASSPHRASE }}
-      #     script: |
-      #       rm /var/www/notebook/front/elm.min.js
-      #       rm /var/www/notebook/front/index.html
-      #       mv elm.min.js index.html /var/www/notebook/front/

@@ -60,7 +60,7 @@ init host =
       , searchString = ""
       , debounce = Debounce.init
       }
-    , Api.searchDirectory host "" GotUsers
+    , Cmd.none
     )
 
 
