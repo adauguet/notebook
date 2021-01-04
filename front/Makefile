@@ -10,11 +10,10 @@ analyse:
 test:
 	elm-test
 
-deploy:
+deploy_conf:
+	scp prod.conf.js notebook:/var/www/notebook/front/conf.js
+
+deploy_manually:
 	elm make src/Main.elm --optimize --output=elm.min.js
-
-	scp index.html notebook:index.html
-	scp elm.min.js notebook:elm.min.js
-	scp prod.conf.js notebook:conf.js
-
-	ssh -t notebook@notebook 'rm -rf /var/www/notebook/front/* && mv elm.min.js index.html conf.js /var/www/notebook/front/'
+	scp index.html elm.min.js notebook:/var/www/notebook/front/
+	scp prod.conf.js notebook:/var/www/notebook/front/conf.js
