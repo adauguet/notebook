@@ -19,12 +19,10 @@ deploy:
 	ssh -t notebook 'mv conf.yaml notebook-exe /var/www/notebook/backend/'
 
 	# set permissions
-	ssh -t notebook 'sudo chown -R notebook:notebook /var/www/notebook/backend/'
-	ssh -t notebook 'sudo chmod -R 755 /var/www/notebook/backend/notebook-exe'
+	ssh -t notebook 'chmod -R 755 /var/www/notebook/backend/notebook-exe'
 
 	# restart the service
-	ssh -t notebook 'service notebook restart'
+	ssh -t notebook 'sudo systemctl restart notebook'
 
 	# remove the bin
 	rm notebook-exe
-
