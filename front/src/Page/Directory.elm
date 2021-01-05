@@ -21,12 +21,12 @@ import Element
         , mouseOver
         , moveRight
         , none
+        , padding
         , paddingXY
         , px
         , row
         , scrollbarY
         , spacing
-        , table
         , text
         , width
         )
@@ -57,10 +57,10 @@ init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
       , users = []
-      , searchString = ""
+      , searchString = "dau"
       , debounce = Debounce.init
       }
-    , Cmd.none
+    , Api.searchDirectory host "dau" GotUsers
     )
 
 
@@ -374,38 +374,71 @@ phoneViewPortrait model =
             , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
             , label = Input.labelHidden ""
             }
-        , table
-            [ Border.rounded 10
-            , paddingXY 20 5
-            , Background.color Color.white
-            , Border.width 1
-            , Border.color Color.gray300
-            , width fill
-            , height fill
-            , clipY
-            , scrollbarY
+        , column [ spacing 5, width fill ] (List.indexedMap userView model.users)
+        ]
+
+
+userView : Int -> DirectoryUser -> Element Msg
+userView index user =
+    column
+        [ spacing 20
+        , padding 20
+        , width fill
+        , Border.rounded 10
+        , Background.color Color.white
+        , Border.width 1
+        , Border.color Color.gray300
+        ]
+        [ row [ spacing 10 ]
+            [ text <| String.toUpper user.lastName
+            , text <| String.toTitleCase user.firstName
             ]
-            { data = model.users
-            , columns =
-                [ { header = none
-                  , width = fill
-                  , view =
-                        \user ->
-                            Route.link
-                                [ spacing 10
-                                , width fill
-                                , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
-                                , Border.color Color.gray200
-                                , height <| px 50
-                                ]
-                                { route = Route.Home <| Home.Route.Person user.id
-                                , label =
-                                    row [ spacing 10 ]
-                                        [ text <| String.toUpper user.lastName
-                                        , text <| String.toTitleCase user.firstName
-                                        ]
-                                }
-                  }
-                ]
-            }
+        , el [ alignRight ] <|
+            case user.status of
+                User ->
+                    Input.button UI.containedButtonAttributes
+                        { onPress = Just <| ClickedAddContact index user
+                        , label = text "Ajouter"
+                        }
+
+                Invited _ ->
+                    row [ spacing 10 ]
+                        [ el [ Font.color Color.gray400 ] <| text "Invité"
+                        , Input.button
+                            [ paddingXY 10 10
+                            , moveRight 10
+                            , Border.rounded 3
+                            ]
+                            { onPress = Just <| ClickedCancelInvite index user
+                            , label = text "Annuler"
+                            }
+                        ]
+
+                Inviting _ ->
+                    row [ spacing 5 ]
+                        [ Input.button
+                            [ paddingXY 20 10
+                            , Border.rounded 3
+                            ]
+                            { onPress = Just <| ClickedIgnoreInvite index user
+                            , label = text "Ignorer"
+                            }
+                        , Input.button UI.containedButtonAttributes
+                            { onPress = Just <| ClickedAcceptInvite index user
+                            , label = text "Accepter"
+                            }
+                        ]
+
+                Ignored ->
+                    el [] <| text "Ignoré"
+
+                Contact _ ->
+                    Route.link
+                        [ paddingXY 20 10
+                        , moveRight 20
+                        , Border.rounded 3
+                        ]
+                        { route = Route.Home <| Home.Route.Person user.id
+                        , label = text "Voir les coordonnées"
+                        }
         ]
