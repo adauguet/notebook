@@ -1,0 +1,39 @@
+name: Deploy
+
+on: push
+
+jobs:
+  build_and_deploy_haskell:
+    name: Build Haskell
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Setup Stack
+        uses: mstksg/setup-stack@v1
+
+      - name: Build Elm code
+        run: stack --docker build --copy-bins
+
+      - name: Copy files
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
+          passphrase: ${{ secrets.PASSPHRASE }}
+          source: "notebook-exe"
+          target: "/var/www/notebook/backend/"
+
+      - name: Set permissions and restart the service
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PASSWORD }}
+          port: ${{ secrets.PORT }}
+          script: |
+            chmod -R 755 /var/www/notebook/backend/notebook-exe
+            sudo systemctl restart notebook

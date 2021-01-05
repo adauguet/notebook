@@ -98,7 +98,6 @@ selectDirectoryUsers uId searchString = do
     "" -> return $ Right []
     string -> do
       xs <- withConn $ \c -> query c q (uId, uId, uId, string)
-      traceShowM xs
       return $
         Right $
           fmap
