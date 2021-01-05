@@ -98,6 +98,7 @@ selectDirectoryUsers uId searchString = do
     "" -> return $ Right []
     string -> do
       xs <- withConn $ \c -> query c q (uId, uId, uId, string)
+      traceShowM xs
       return $
         Right $
           fmap
@@ -144,9 +145,9 @@ selectDirectoryUsers uId searchString = do
               received_invites.denied_at
             FROM users
             LEFT JOIN invites AS sent_invites
-              ON sent_invites.sender_id = users.id AND sent_invites.sender_id = ?
+              ON sent_invites.recipient_id = users.id AND sent_invites.sender_id = ?
             LEFT JOIN invites AS received_invites
-              ON received_invites.recipient_id = users.id AND received_invites.recipient_id = ?
+              ON received_invites.sender_id = users.id AND received_invites.recipient_id = ?
             WHERE users.id != ?
               AND received_invites.denied_at IS NULL
               AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
