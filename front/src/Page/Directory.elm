@@ -57,10 +57,10 @@ init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
       , users = []
-      , searchString = "dau"
+      , searchString = ""
       , debounce = Debounce.init
       }
-    , Api.searchDirectory host "dau" GotUsers
+    , Cmd.none
     )
 
 
