@@ -17,6 +17,7 @@ jobs:
         uses: actions/cache@v2
         with:
           path: ~/.stack-work
+          key: ${{ runner.os }}-stack-
 
       - name: Upload files
         uses: appleboy/scp-action@master
