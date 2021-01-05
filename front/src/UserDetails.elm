@@ -56,7 +56,7 @@ phoneNumbers_ : List String -> Result PhoneNumber.Error (List PhoneNumber)
 phoneNumbers_ list =
     list
         |> List.filter (String.isEmpty >> not)
-        |> List.map PhoneNumber.make
+        |> List.map PhoneNumber.validate
         |> Result.combine
 
 

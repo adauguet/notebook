@@ -7,6 +7,7 @@ module PhoneNumber exposing
     , make
     , parser
     , toValue
+    , validate
     )
 
 import Json.Decode as D exposing (Decoder)
@@ -45,6 +46,13 @@ make : String -> Result Error PhoneNumber
 make string =
     run parser string
         |> Result.mapError (\_ -> Invalid)
+
+
+validate : String -> Result Error PhoneNumber
+validate string =
+    run parser string
+        |> Result.mapError (\_ -> Invalid)
+        |> Result.map (\_ -> PhoneNumber string)
 
 
 decoder : Decoder PhoneNumber
