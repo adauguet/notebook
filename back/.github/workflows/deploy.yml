@@ -10,10 +10,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Setup Stack
-        uses: mstksg/setup-stack@v1
+      # - name: Setup Stack
+      #   uses: mstksg/setup-stack@v1
 
-      - name: Build Elm code
+      - name: Build Haskell code
         run: stack --docker build --copy-bins
 
       - name: Copy files
