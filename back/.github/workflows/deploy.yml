@@ -15,7 +15,9 @@ jobs:
         with:
           path: |
             ~/.stack-work
+            ~/.stack
             /home/runnner/.stack
+            /var/lib/docker/overlay2
           key: ${{ runner.os }}-stack-
 
       - name: Build
