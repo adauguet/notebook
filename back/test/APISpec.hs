@@ -4,11 +4,12 @@ import ClassyPrelude
 import qualified Domain.Types as D
 import Fixture
 import Katip
+import Network.HTTP.Types.Method (methodPost)
 import Network.Wai
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
 import Test.Hspec
-import Test.Hspec.Wai (get, post, shouldRespondWith, with)
+import Test.Hspec.Wai (get, post, request, shouldRespondWith, with)
 import Test.Hspec.Wai.JSON
 
 spec :: Spec
@@ -48,6 +49,21 @@ spec = do
           }|]
           `shouldRespondWith` 200
 
+  let fixtureWithAuthSuccess = emptyFixture {_authenticate = \_ -> return $ Right $ D.UserId 1}
+      cookies = [("Cookie", "session_id=dummy_session")]
+  describe "POST /invites" $ do
+    let fixture = fixtureWithAuthSuccess {_createInvite = \_ _ -> return $ Right ()}
+    with (app fixture) $ do
+      it "should reject empty body" $
+        request methodPost "/invites" cookies ""
+          `shouldRespondWith` 400
+      it "should accept correct body" $
+        request methodPost "/invites" cookies "\"malformed email\""
+          `shouldRespondWith` 400
+      it "should accept correct body" $
+        request methodPost "/invites" cookies "\"person19@example.com\""
+          `shouldRespondWith` 200
+
 data AuthServiceFixture m = Fixture
   { _register :: D.AccountData -> m (Either D.RegistrationError ()),
     _verifyEmail :: D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ()),
@@ -72,7 +88,8 @@ data AuthServiceFixture m = Fixture
     _searchDirectory :: D.UserId -> Text -> m (Either Text [D.DirectoryUser]),
     _getUsersCount :: m (Either Text Int),
     _cancelRequest :: D.UserId -> D.UserId -> m (Either Text ()),
-    _getCounters :: D.UserId -> m (Either Text D.Counters)
+    _getCounters :: D.UserId -> m (Either Text D.Counters),
+    _createInvite :: D.UserId -> D.Email -> m (Either D.CreateInviteError ())
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -101,7 +118,8 @@ emptyFixture =
       _searchDirectory = const unimplemented,
       _getUsersCount = unimplemented,
       _cancelRequest = const unimplemented,
-      _getCounters = const unimplemented
+      _getCounters = const unimplemented,
+      _createInvite = const unimplemented
     }
 
 newtype App a = App
@@ -144,6 +162,8 @@ instance D.AuthService App where
   getUsersCount = dispatch0 _getUsersCount
   cancelRequest = dispatch2 _cancelRequest
   getCounters = dispatch1 _getCounters
+
+  createInvite = dispatch2 _createInvite
 
 testConfig :: API.Config
 testConfig =

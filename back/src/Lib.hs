@@ -63,6 +63,8 @@ instance AuthService App where
 
   getCounters = D.getCounters
 
+  createInvite = D.createInvite
+
 instance AuthRepo App where
   insertUser = PG.insertUser
   setEmailVerified = PG.setEmailVerified
@@ -81,6 +83,7 @@ instance EmailNotifier App where
   notifyPasswordReset = SG.sendResetPasswordEmail
   notifyRequest = SG.sendRequestNotificationEmail
   notifyRequestAccept = SG.sendAcceptRequestNotificationEmail
+  notifyInvite = SG.sendInviteEmail
 
 instance SessionRepo App where
   newSession = RE.newSession
@@ -99,6 +102,7 @@ instance UserRepo App where
   selectDirectoryUsers = PG.selectDirectoryUsers
   selectUser = PG.selectUser
   selectUsersCount = PG.selectUsersCount
+  selectUserByEmail = PG.selectUserByEmail
 
 instance RequestRepo App where
   insertRequest = PG.insertRequest
@@ -119,6 +123,11 @@ instance ContactRepo App where
 
 instance EmailRepo App where
   insertEmail = PG.insertEmail
+
+instance InviteRepo App where
+  insertInvite = PG.insertInvite
+  selectInvitesSendersIds = PG.selectInvitesSendersIds
+  deleteInvites = PG.deleteInvites
 
 main :: IO ()
 main = do

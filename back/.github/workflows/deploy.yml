@@ -10,14 +10,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Build
-        run: stack --docker build --copy-bins
-
       - name: Cache ~/.stack-work
         uses: actions/cache@v2
         with:
           path: ~/.stack-work
           key: ${{ runner.os }}-stack-
+
+      - name: Build
+        run: stack --docker build --pedantic --copy-bins
 
       - name: Upload files
         uses: appleboy/scp-action@master

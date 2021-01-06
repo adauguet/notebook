@@ -151,6 +151,27 @@ sendAcceptRequestNotificationEmail (D.User _ firstName lastName _) email =
           mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
        in sendMailWithLogin' server port_ userName apiKey mail
 
+sendInviteEmail :: (SG r m) => D.User -> D.Email -> m ()
+sendInviteEmail (D.User _ firstName lastName _) email =
+  withConfig $
+    \(Config server port_ userName apiKey from _) ->
+      let sender = firstName <> " " <> lastName
+          subject = sender <> " vous invite à rejoindre CoRépertoire !"
+          body = plainPart $ fromStrict $ sender <> " vous invite à rejoindre CoRépertoire, le carnet d'adresse partagé, sécurisé et toujours à jour. Pour en savoir plus et créer votre compte, rendez-vous sur corepertoire.com."
+          html = htmlPart $
+            renderHtml $ do
+              H.text $ sender <> " vous invite à rejoindre CoRépertoire, le carnet d'adresse partagé, sécurisé et toujours à jour."
+              H.br
+              H.text "Pour en savoir plus et créer votre compte, rendez-vous sur corepertoire.com."
+              H.br
+              H.br
+              H.a
+                H.! HA.href (H.textValue "https://corepertoire.com")
+                H.! HA.target "_blank"
+                $ "corepertoire.com"
+          mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
+
 infixl 0 |>
 
 (|>) :: a -> (a -> b) -> b

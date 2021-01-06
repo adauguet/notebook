@@ -22,14 +22,46 @@ spec = do
       tvar <- newTVarIO Nothing
       let fixture =
             emptyFixture
-              { _insertUser = \_ _ _ _ _ -> return $ Right (D.UserId 1, "vcode"),
-                _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode),
-                _generateSalt = \_ -> return $ D.Salt $ fromString "salt",
+              { _generateSalt = \_ -> return $ D.Salt $ fromString "salt",
                 _hashPassword = \_ _ -> return $ D.HashedPassword "hashed password",
-                _insertEmail = \_ _ -> return $ Right ()
+                _insertUser = \_ _ _ _ _ -> return $ Right (D.UserId 1, "vcode"),
+                _insertEmail = \_ _ -> return $ Right (),
+                _selectInvitesSendersIds = \_ -> return $ Right [],
+                _deleteInvites = \_ -> return $ Right (),
+                _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode)
               }
       runApp fixture (register accountData) `shouldReturn` Right ()
       readTVarIO tvar `shouldReturn` Just (email, "vcode")
+    it "should create requests when previously invited" $ do
+      invites_tvar <- newTVarIO Nothing
+      requests_tvar <- newTVarIO Nothing
+      let fixture =
+            emptyFixture
+              { _generateSalt = \_ -> return $ D.Salt $ fromString "salt",
+                _hashPassword = \_ _ -> return $ D.HashedPassword "hashed password",
+                _insertUser = \_ _ _ _ _ -> return $ Right (D.UserId 2, "vcode"),
+                _insertEmail = \_ _ -> return $ Right (),
+                _selectInvitesSendersIds = \_ -> do
+                  Just (uId, _) <- readTVarIO invites_tvar
+                  return $ Right [uId],
+                _deleteInvites = \_ -> return $ Right (),
+                _notifyEmailVerification = \_ _ -> atomically . writeTVar invites_tvar $ Nothing,
+                _selectUserByEmail = \_ -> return $ Left D.SelectUserByEmailErrorNotFound,
+                _insertInvite = \uId e -> fmap Right . atomically . writeTVar invites_tvar $ Just (uId, e),
+                _selectUser = \_ -> return $ Right (D.User (D.UserId 0) "" "" (D.Email "")),
+                _notifyInvite = \_ _ -> return (),
+                _insertRequest = \sender_id recipient_id -> fmap Right . atomically . writeTVar requests_tvar $ Just (sender_id, recipient_id)
+              }
+      runApp
+        fixture
+        ( do
+            _ <- createInvite (D.UserId 1) (D.Email "abc@123.com")
+            register accountData
+        )
+        `shouldReturn` Right ()
+      readTVarIO invites_tvar `shouldReturn` Nothing
+      readTVarIO requests_tvar `shouldReturn` Just (D.UserId 1, D.UserId 2)
+
     it "should return failure and not notify any email verification" $ do
       let fixture =
             emptyFixture
@@ -98,7 +130,28 @@ data Fixture m = Fixture
     _hashPassword :: D.Password -> D.Salt -> m D.HashedPassword,
     _insertEmail :: D.UserId -> D.Email -> m (Either Text ()),
     _notifyRequest :: D.User -> D.Email -> m (),
-    _notifyRequestAccept :: D.User -> D.Email -> m ()
+    _notifyRequestAccept :: D.User -> D.Email -> m (),
+    _notifyInvite :: D.User -> D.Email -> m (),
+    _insertInvite :: D.UserId -> D.Email -> m (Either D.CreateInviteError ()),
+    _selectInvitesSendersIds :: D.Email -> m (Either Text [D.UserId]),
+    _deleteInvites :: D.Email -> m (Either Text ()),
+    _insertRequest :: D.UserId -> D.UserId -> m (Either D.CreateRequestError ()),
+    _getPendingSentRequests :: D.UserId -> m [D.RequestedUser],
+    _getPendingReceivedRequests :: D.UserId -> m [D.RequestingUser],
+    _updateRequestAccepted :: D.UserId -> D.UserId -> m (Either Text ()),
+    _updateRequestIgnored :: D.UserId -> D.UserId -> m (Either Text ()),
+    _selectSentRequest :: D.UserId -> D.UserId -> m (Maybe D.RequestedUser),
+    _selectReceivedRequest :: D.UserId -> D.UserId -> m (Maybe D.RequestingUser),
+    _getSentRequestsCount :: D.UserId -> m (Either Text Int),
+    _getReceivedRequestsCount :: D.UserId -> m (Either Text Int),
+    _deleteRequest :: D.UserId -> D.UserId -> m (Either Text ()),
+    _selectUserDetails :: D.UserId -> m (Either Text D.UserDetails),
+    _updateUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
+    _selectUsers :: D.UserId -> Text -> m [D.User],
+    _selectDirectoryUsers :: D.UserId -> Text -> m (Either Text [D.DirectoryUser]),
+    _selectUser :: D.UserId -> m (Either Text D.User),
+    _selectUsersCount :: m (Either Text Int),
+    _selectUserByEmail :: D.Email -> m (Either D.SelectUserByEmailError D.User)
   }
 
 emptyFixture :: Fixture m
@@ -118,7 +171,28 @@ emptyFixture =
       _hashPassword = const unimplemented,
       _insertEmail = const unimplemented,
       _notifyRequest = const unimplemented,
-      _notifyRequestAccept = const unimplemented
+      _notifyRequestAccept = const unimplemented,
+      _notifyInvite = const unimplemented,
+      _insertInvite = const unimplemented,
+      _selectInvitesSendersIds = const unimplemented,
+      _deleteInvites = const unimplemented,
+      _insertRequest = const unimplemented,
+      _getPendingSentRequests = const unimplemented,
+      _getPendingReceivedRequests = const unimplemented,
+      _updateRequestAccepted = const unimplemented,
+      _updateRequestIgnored = const unimplemented,
+      _selectSentRequest = const unimplemented,
+      _selectReceivedRequest = const unimplemented,
+      _getSentRequestsCount = const unimplemented,
+      _getReceivedRequestsCount = const unimplemented,
+      _deleteRequest = const unimplemented,
+      _selectUserDetails = const unimplemented,
+      _updateUserDetails = const unimplemented,
+      _selectUsers = const unimplemented,
+      _selectDirectoryUsers = const unimplemented,
+      _selectUser = const unimplemented,
+      _selectUsersCount = unimplemented,
+      _selectUserByEmail = const unimplemented
     }
 
 newtype App a = App
@@ -138,6 +212,7 @@ instance D.EmailNotifier App where
   notifyPasswordReset = dispatch2 _notifyPasswordReset
   notifyRequest = dispatch2 _notifyRequest
   notifyRequestAccept = dispatch2 _notifyRequestAccept
+  notifyInvite = dispatch2 _notifyInvite
 
 instance D.SessionRepo App where
   newSession = dispatch1 _newSession
@@ -152,3 +227,29 @@ instance D.PasswordHasher App where
 
 instance D.EmailRepo App where
   insertEmail = dispatch2 _insertEmail
+
+instance D.InviteRepo App where
+  insertInvite = dispatch2 _insertInvite
+  selectInvitesSendersIds = dispatch1 _selectInvitesSendersIds
+  deleteInvites = dispatch1 _deleteInvites
+
+instance D.RequestRepo App where
+  insertRequest = dispatch2 _insertRequest
+  getPendingSentRequests = dispatch1 _getPendingSentRequests
+  getPendingReceivedRequests = dispatch1 _getPendingReceivedRequests
+  updateRequestAccepted = dispatch2 _updateRequestAccepted
+  updateRequestIgnored = dispatch2 _updateRequestIgnored
+  selectSentRequest = dispatch2 _selectSentRequest
+  selectReceivedRequest = dispatch2 _selectReceivedRequest
+  getSentRequestsCount = dispatch1 _getSentRequestsCount
+  getReceivedRequestsCount = dispatch1 _getReceivedRequestsCount
+  deleteRequest = dispatch2 _deleteRequest
+
+instance D.UserRepo App where
+  selectUserDetails = dispatch1 _selectUserDetails
+  updateUserDetails = dispatch2 _updateUserDetails
+  selectUsers = dispatch2 _selectUsers
+  selectDirectoryUsers = dispatch2 _selectDirectoryUsers
+  selectUser = dispatch1 _selectUser
+  selectUsersCount = dispatch0 _selectUsersCount
+  selectUserByEmail = dispatch1 _selectUserByEmail

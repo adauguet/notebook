@@ -47,6 +47,12 @@ CREATE TABLE addresses (
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
+CREATE TABLE invites (
+    id bigserial PRIMARY KEY NOT NULL,
+    sender_id bigint NOT NULL,
+    email text NOT NULL
+);
+
 -- This view is designed to simplify queries on table 'requests'.
 -- For example when you want to request all contacts from a given user_id.
 -- SELECT * FROM contacts_view WHERE user_id = ?

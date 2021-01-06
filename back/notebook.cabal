@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: f9fe5fc6b7e93448e36b496e86ab6cd62a3078369af28c0a419a011cb5d0391f
+-- hash: fd176825538bbfd55f598a3bee8734fcc8b65d4ee9789570824ad30fc97dd6aa
 
 name:           notebook
 version:        0.1.0.0
@@ -48,6 +48,7 @@ library
       PostgreSQL.Common
       PostgreSQL.Config
       PostgreSQL.Contact
+      PostgreSQL.Invite
       PostgreSQL.Main
       PostgreSQL.Request
       PostgreSQL.User
@@ -60,6 +61,7 @@ library
       Scotty.Contact
       Scotty.CORS
       Scotty.Helpers
+      Scotty.Invite
       Scotty.Login
       Scotty.Request
       Scotty.User

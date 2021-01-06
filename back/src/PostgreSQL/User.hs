@@ -155,14 +155,12 @@ selectDirectoryUsers uId searchString = do
 
 selectUser :: PG r m => UserId -> m (Either Text User)
 selectUser pId = do
-  res <- try $ withConn $ \connection -> do query connection q (Only pId)
+  res <- try $ withConn $ \connection -> query connection q (Only pId)
   case res of
     Left (e :: SomeException) ->
       return $ Left $ "could not select user: " <> tshow e
     Right [user] ->
       return $ Right user
-    Right [] ->
-      return $ Left "could not select user: no user returned."
     Right list ->
       return $ Left $ "could not select user: expected 1, got " <> tshow (length list) <> " instead."
   where
@@ -191,3 +189,18 @@ selectUsersCount = do
       return $ Left $ "could not select users count: expected 1, got " <> tshow (length list) <> " instead"
   where
     q = [sql|SELECT COUNT(1) FROM users|]
+
+selectUserByEmail :: PG r m => Email -> m (Either SelectUserByEmailError User)
+selectUserByEmail email = do
+  res <- try $ withConn $ \connection -> query connection q (Only email)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ SelectUserByEmailErrorUnexpected $ tshow e
+    Right [] ->
+      return $ Left SelectUserByEmailErrorNotFound
+    Right [user] ->
+      return $ Right user
+    Right list ->
+      return $ Left $ SelectUserByEmailMultipleResults (length list)
+  where
+    q = [sql|SELECT id, first_name, last_name, email FROM users WHERE email = ?|]

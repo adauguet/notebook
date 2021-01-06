@@ -64,6 +64,9 @@ class (Monad m) => AuthService m where
 
   getCounters :: UserId -> m (Either Text Counters)
 
+  -- invites
+  createInvite :: UserId -> Email -> m (Either CreateInviteError ())
+
 class (Monad m) => AuthRepo m where
   insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError (UserId, VerificationCode))
   setEmailVerified :: Email -> VerificationCode -> m (Either EmailVerificationError ())
@@ -82,6 +85,7 @@ class (Monad m) => EmailNotifier m where
   notifyPasswordReset :: Email -> ResetToken -> m ()
   notifyRequest :: User -> Email -> m ()
   notifyRequestAccept :: User -> Email -> m ()
+  notifyInvite :: User -> Email -> m ()
 
 class (Monad m) => SessionRepo m where
   newSession :: UserId -> m (Maybe SessionId)
@@ -100,6 +104,7 @@ class (Monad m) => UserRepo m where
   selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
   selectUser :: UserId -> m (Either Text User)
   selectUsersCount :: m (Either Text Int)
+  selectUserByEmail :: Email -> m (Either SelectUserByEmailError User)
 
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())
@@ -121,6 +126,11 @@ class (Monad m) => ContactRepo m where
   getContactDetails :: UserId -> UserId -> m (Either Text UserDetails)
   getContactsCount :: UserId -> m (Either Text Int)
 
+class (Monad m) => InviteRepo m where
+  insertInvite :: UserId -> Email -> m (Either CreateInviteError ())
+  selectInvitesSendersIds :: Email -> m (Either Text [UserId])
+  deleteInvites :: Email -> m (Either Text ())
+
 -- Errors
 
 data EmailVerificationError
@@ -134,6 +144,8 @@ data RegistrationError
   = RegistrationErrorEmailTaken
   | RegistrationErrorUnknown Text
   | RegistrationErrorSqlError Text
+  | RegistrationErrorCouldNotSelectInvites Text
+  | RegistrationErrorCouldNotDeleteInvites Text
   deriving (Show, Eq)
 
 data LoginError
@@ -175,3 +187,14 @@ data CreateRequestError
   | CreateRequestErrorCouldNotFetchSender Text
   | CreateRequestErrorCouldNotFetchRecipient Text
   deriving (Show, Eq)
+
+data CreateInviteError
+  = CreateInviteErrorUserAlreadyExists
+  | CreateInviteErrorCountNotSelectUser Text
+  | CreateInviteErrorCouldNotSelectUserByEmail Text
+  | CreateInviteErrorCouldNotCreateInvite Text
+
+data SelectUserByEmailError
+  = SelectUserByEmailErrorNotFound
+  | SelectUserByEmailMultipleResults Int
+  | SelectUserByEmailErrorUnexpected Text

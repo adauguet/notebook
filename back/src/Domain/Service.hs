@@ -2,16 +2,24 @@
 
 module Domain.Service where
 
-import ClassyPrelude
+import ClassyPrelude hiding (mapM_)
 import Control.Monad.Except
 import Domain.Types as D
 
-register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m) => AccountData -> m (Either RegistrationError ())
+register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m, InviteRepo m, RequestRepo m) => AccountData -> m (Either RegistrationError ())
 register (AccountData email password firstName lastName) = runExceptT $ do
+  -- generate salt, hash password
   (Salt salt) <- lift $ generateSalt 64
   (HashedPassword hashedPassword) <- lift $ hashPassword password (Salt salt)
+  -- insert user
   (uId, vCode) <- ExceptT $ insertUser email (HashedPassword hashedPassword) (Salt salt) firstName lastName
+  -- insert email as first email
   _ <- withExceptT RegistrationErrorUnknown $ ExceptT $ insertEmail uId email
+  -- select invites, create requests, delete invites
+  sendersIds <- withExceptT RegistrationErrorCouldNotSelectInvites $ ExceptT $ selectInvitesSendersIds email
+  lift $ mapM_ (`insertRequest` uId) sendersIds
+  _ <- withExceptT RegistrationErrorCouldNotDeleteInvites $ ExceptT $ deleteInvites email
+  -- send email verification email
   lift $ notifyEmailVerification email vCode
 
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
@@ -184,3 +192,18 @@ getCounters uId = runExceptT $ do
   sentRequestsCount <- ExceptT $ getSentRequestsCount uId
   receivedRequestsCount <- ExceptT $ getReceivedRequestsCount uId
   return $ Counters contactsCount sentRequestsCount receivedRequestsCount
+
+createInvite :: (InviteRepo m, UserRepo m, EmailNotifier m) => UserId -> Email -> m (Either CreateInviteError ())
+createInvite uId email = do
+  res <- selectUserByEmail email
+  case res of
+    Left D.SelectUserByEmailErrorNotFound -> runExceptT $ do
+      ExceptT $ insertInvite uId email
+      user <- withExceptT CreateInviteErrorCountNotSelectUser $ ExceptT $ selectUser uId
+      lift $ notifyInvite user email
+    Left (D.SelectUserByEmailErrorUnexpected e) ->
+      return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail e
+    Left (D.SelectUserByEmailMultipleResults count) ->
+      return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail $ "multiple results" <> tshow count
+    Right _ ->
+      return $ Left D.CreateInviteErrorUserAlreadyExists

@@ -13,6 +13,7 @@ import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
 import Scotty.Config
 import qualified Scotty.Contact as Contact
+import qualified Scotty.Invite as Invite
 import qualified Scotty.Login as Login
 import qualified Scotty.Request as Request
 import qualified Scotty.User as User
@@ -63,3 +64,5 @@ routes conf = do
 
   get "/contacts" Contact.fetchAll
   get "/contacts/:id" Contact.fetch
+
+  post "/invites" Invite.create
