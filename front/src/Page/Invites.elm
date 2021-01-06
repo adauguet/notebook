@@ -6,11 +6,11 @@ import Element
         ( Element
         , alignRight
         , centerX
-        , centerY
         , column
         , el
+        , fill
+        , maximum
         , padding
-        , px
         , spacing
         , text
         , width
@@ -94,7 +94,7 @@ view : Model -> Element Msg
 view model =
     case model.state of
         Initial ->
-            column [ spacing 30, padding 10, width <| px 400 ]
+            column [ spacing 30, padding 10, width <| maximum 400 <| fill ]
                 [ Input.email []
                     { onChange = Input
                     , text = model.emailString
@@ -109,22 +109,12 @@ view model =
                 ]
 
         Loading ->
-            column [ spacing 30, centerX, centerY ]
-                [ Input.email []
-                    { onChange = Input
-                    , text = model.emailString
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] (text "Email")
-                    }
-                , el [ alignRight ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Nothing
-                        , label = text "Inviter"
-                        }
+            column [ spacing 30, padding 10, width <| maximum 400 <| fill ]
+                [ text "Invitation en cours ..."
                 ]
 
         Error error ->
-            column [ spacing 30, centerX, centerY ]
+            column [ spacing 30, padding 10, width <| maximum 400 <| fill ]
                 [ Input.email []
                     { onChange = Input
                     , text = model.emailString
@@ -140,12 +130,12 @@ view model =
                 ]
 
         Success ->
-            column [ spacing 20, centerX, centerY ]
+            column [ spacing 30, padding 10, width <| maximum 400 <| fill ]
                 [ UI.faIcon
                     [ centerX
                     , Font.color Color.green500
                     , Font.size 36
                     ]
                     "fas fa-check-circle"
-                , text "Invitation envoyée !"
+                , el [ centerX ] <| text "Invitation envoyée !"
                 ]

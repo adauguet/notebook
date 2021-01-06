@@ -9,12 +9,10 @@ import Element
         , Orientation(..)
         , alignRight
         , centerY
-        , column
         , el
         , fill
         , height
         , none
-        , padding
         , paddingXY
         , px
         , row
@@ -86,39 +84,36 @@ view device tokens model =
         requests ->
             case ( device.class, device.orientation ) of
                 ( Phone, Portrait ) ->
-                    column [ width fill ]
-                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes envoyées"
-                        , table
-                            [ width fill
-                            , Border.rounded 10
-                            , Background.color Color.white
-                            , Border.width 1
-                            , Border.color Color.gray300
-                            , paddingXY 10 10
-                            ]
-                            { data = requests
-                            , columns =
-                                [ { header = none
-                                  , width = fill
-                                  , view =
-                                        \user ->
-                                            el [ height <| px 40 ] <|
-                                                Route.link
-                                                    [ centerY
-                                                    , paddingXY 20 0
-                                                    , width fill
-                                                    ]
-                                                    { route = Route.Home <| Home.Route.Person user.id
-                                                    , label =
-                                                        row [ spacing 10 ]
-                                                            [ text <| String.toUpper user.lastName
-                                                            , text <| String.toTitleCase user.firstName
-                                                            ]
-                                                    }
-                                  }
-                                ]
-                            }
+                    table
+                        [ width fill
+                        , Border.rounded 10
+                        , Background.color Color.white
+                        , Border.width 1
+                        , Border.color Color.gray300
+                        , paddingXY 10 10
                         ]
+                        { data = requests
+                        , columns =
+                            [ { header = none
+                              , width = fill
+                              , view =
+                                    \user ->
+                                        el [ height <| px 40 ] <|
+                                            Route.link
+                                                [ centerY
+                                                , paddingXY 20 0
+                                                , width fill
+                                                ]
+                                                { route = Route.Home <| Home.Route.Person user.id
+                                                , label =
+                                                    row [ spacing 10 ]
+                                                        [ text <| String.toUpper user.lastName
+                                                        , text <| String.toTitleCase user.firstName
+                                                        ]
+                                                }
+                              }
+                            ]
+                        }
 
                 _ ->
                     table

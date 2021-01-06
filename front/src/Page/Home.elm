@@ -30,6 +30,7 @@ import Element
         , padding
         , paddingEach
         , paddingXY
+        , paragraph
         , px
         , row
         , scrollbars
@@ -437,7 +438,7 @@ view device tokens model =
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
                                 { route = Route.Home Route.Directory
-                                , label = row [] [ text "Rechercher" ]
+                                , label = row [] [ text "Ajouter un contact" ]
                                 }
                             , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
                                 { route = Route.Home Route.SentRequests
@@ -528,7 +529,7 @@ view device tokens model =
                                 [ EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg ]
 
                             Directory m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Rechercher"
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Ajouter un contact"
                                 , Directory.view device m |> Element.map GotDirectoryMsg
                                 ]
 
@@ -589,7 +590,7 @@ phoneView device tokens model =
             , separator
             , link menuAttributes
                 { route = Route.Home Route.Directory
-                , label = row [] [ text "Annuaire" ]
+                , label = row [] [ text "Ajouter un contact" ]
                 }
             , link menuAttributes
                 { route = Route.Home Route.SentRequests
@@ -625,6 +626,11 @@ phoneView device tokens model =
                         ]
                 }
             , separator
+            , link (menuButtonAttributes <| tabForPage model.page == TabInvites)
+                { route = Route.Home Route.Invites
+                , label = row [] [ text "Inviter un proche" ]
+                }
+            , separator
             , Input.button menuAttributes
                 { onPress = Just ClickedLogout
                 , label = text tokens.logOut
@@ -636,41 +642,56 @@ phoneView device tokens model =
             [ width fill
             , Background.color Color.gray50
             , height fill
-
-            -- , clipY
             ]
             [ row [ padding 20, spacing 20 ]
                 [ Input.button [] { onPress = Just ClickedMenu, label = UI.faIcon [] "fas fa-bars fa-lg" }
                 , UI.logo 22
                 ]
-            , el [ width fill, height fill, padding 10 ] <|
+            , column [ width fill, height fill, padding 10 ] <|
                 case model.page of
                     SentRequests m ->
-                        SentRequests.view device tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes envoyées"
+                        , SentRequests.view device tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
+                        ]
 
                     ReceivedRequests m ->
-                        ReceivedRequests.view device tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes reçues"
+                        , ReceivedRequests.view device tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
+                        ]
 
                     Contacts m ->
-                        Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Contacts"
+                        , Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
+                        ]
 
                     Profile m ->
-                        Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mes coordonnées"
+                        , Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
+                        ]
 
                     PersonDetails m ->
-                        PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+                        [ PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+                        ]
 
                     EditProfile m ->
-                        EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                        [ paragraph [ Font.size 22, Font.heavy, padding 10 ] [ text "Modifier mes coordonnées" ]
+                        , EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                        ]
 
                     Directory m ->
-                        Directory.view device m |> Element.map GotDirectoryMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Ajouter un contact"
+                        , Directory.view device m |> Element.map GotDirectoryMsg
+                        ]
 
                     Account _ ->
-                        Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
+                        , Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
+                        ]
 
                     Invites m ->
-                        Invites.view m |> Element.map GotInvitesMsg
+                        [ paragraph [ Font.size 22, Font.heavy, padding 10 ] [ text "Inviter à rejoindre CoRépertoire" ]
+                        , Invites.view m |> Element.map GotInvitesMsg
+                        ]
             ]
 
 

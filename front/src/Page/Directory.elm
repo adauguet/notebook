@@ -226,7 +226,7 @@ view device model =
                 [ Input.text []
                     { onChange = InputSearch
                     , text = model.searchString
-                    , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+                    , placeholder = Just <| Input.placeholder [] <| text "Rechercher ..."
                     , label = Input.labelHidden ""
                     }
                 , case model.state of
@@ -335,7 +335,7 @@ phoneViewLandscape model =
         [ Input.text []
             { onChange = InputSearch
             , text = model.searchString
-            , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+            , placeholder = Just <| Input.placeholder [] <| text "Rechercher ..."
             , label = Input.labelHidden ""
             }
         , case model.state of
@@ -439,7 +439,7 @@ phoneViewPortrait model =
         [ Input.text []
             { onChange = InputSearch
             , text = model.searchString
-            , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+            , placeholder = Just <| Input.placeholder [] <| text "Rechercher ..."
             , label = Input.labelHidden ""
             }
         , case model.state of

@@ -112,17 +112,7 @@ view model =
             column [ spacing 30, centerX, centerY ]
                 [ paragraph [] [ text "Vous ne trouvez pas la personne que vous cherchez ?" ]
                 , text "Invitez-là à rejoindre CoRépertoire !"
-                , Input.email []
-                    { onChange = Input
-                    , text = model.emailString
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] (text "Email")
-                    }
-                , el [ alignRight ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just ClickedInvite
-                        , label = text "Inviter"
-                        }
+                , text "Invitation en cours ..."
                 ]
 
         Error error ->
