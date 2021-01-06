@@ -49,10 +49,11 @@ import Page.Account as Account
 import Page.Contacts as Contacts
 import Page.Directory as Directory
 import Page.EditProfile as EditProfile
+import Page.Invites as Invites
 import Page.PersonDetails as PersonDetails
 import Page.Profile as Profile
-import Page.ReceivedInvites as ReceivedInvites
-import Page.SentInvites as SentInvites
+import Page.ReceivedRequests as ReceivedRequests
+import Page.SentRequests as SentRequests
 import Route exposing (link)
 import Session exposing (Session(..))
 import Tokens exposing (HomeTokens)
@@ -70,41 +71,43 @@ type alias Model =
     , user : CurrentUser
     , query : String
     , contactsCount : Int
-    , sentInvitesCount : Int
-    , receivedInvitesCount : Int
+    , sentRequestsCount : Int
+    , receivedRequestsCount : Int
     , isMenuVisible : Bool
     }
 
 
 type Page
-    = SentInvites SentInvites.Model
-    | ReceivedInvites ReceivedInvites.Model
+    = SentRequests SentRequests.Model
+    | ReceivedRequests ReceivedRequests.Model
     | Contacts Contacts.Model
     | Profile Profile.Model
     | PersonDetails PersonDetails.Model
     | EditProfile EditProfile.Model
     | Directory Directory.Model
     | Account Account.Model
+    | Invites Invites.Model
 
 
 type Tab
     = TabProfile
-    | TabSentInvites
-    | TabReceivedInvites
+    | TabSentRequests
+    | TabReceivedRequests
     | TabContacts
     | TabDirectory
     | TabAccount
     | None
+    | TabInvites
 
 
 tabForPage : Page -> Tab
 tabForPage page =
     case page of
-        SentInvites _ ->
-            TabSentInvites
+        SentRequests _ ->
+            TabSentRequests
 
-        ReceivedInvites _ ->
-            TabReceivedInvites
+        ReceivedRequests _ ->
+            TabReceivedRequests
 
         Contacts _ ->
             TabContacts
@@ -124,6 +127,9 @@ tabForPage page =
         Account _ ->
             TabAccount
 
+        Invites _ ->
+            TabInvites
+
 
 init : Key -> Host -> CurrentUser -> Route -> ( Model, Cmd Msg )
 init key host user route =
@@ -133,11 +139,11 @@ init key host user route =
                 Route.Contacts ->
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
-                Route.SentInvites ->
-                    SentInvites.init host |> lift SentInvites GotInvitedUsersMsg
+                Route.SentRequests ->
+                    SentRequests.init host |> lift SentRequests GotSentRequestsMsg
 
-                Route.ReceivedInvites ->
-                    ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
+                Route.ReceivedRequests ->
+                    ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
                     Profile.init key host user |> lift Profile GotProfileMsg
@@ -153,6 +159,9 @@ init key host user route =
 
                 Route.Account ->
                     Account.init key host |> lift Account GotAccountMsg
+
+                Route.Invites ->
+                    ( Invites.init host, Cmd.none ) |> lift Invites GotInvitesMsg
     in
     ( { key = key
       , host = host
@@ -162,8 +171,8 @@ init key host user route =
       , user = user
       , query = ""
       , contactsCount = 0
-      , sentInvitesCount = 0
-      , receivedInvitesCount = 0
+      , sentRequestsCount = 0
+      , receivedRequestsCount = 0
       , isMenuVisible = False
       }
     , Cmd.batch [ cmd, Api.getCurrentUserCounters host GotCounters ]
@@ -178,8 +187,8 @@ lift toPage toMsg ( m, cmd ) =
 type Msg
     = ClickedLogout
     | DidLogout (Result Error ())
-    | GotInvitedUsersMsg SentInvites.Msg
-    | GotReceivedInvitesMsg ReceivedInvites.Msg
+    | GotSentRequestsMsg SentRequests.Msg
+    | GotReceivedRequestsMsg ReceivedRequests.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
     | DidInputSearchQuery String
@@ -191,6 +200,7 @@ type Msg
     | ClickedMenu
     | ClickedCloseMenu
     | GotAccountMsg Account.Msg
+    | GotInvitesMsg Invites.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -202,23 +212,23 @@ update msg model session =
         DidLogout _ ->
             ( model, Out, Route.pushHome model.key Route.Contacts )
 
-        GotInvitedUsersMsg subMsg ->
+        GotSentRequestsMsg subMsg ->
             case model.page of
-                SentInvites subModel ->
-                    SentInvites.update subMsg subModel
-                        |> updateWith model session SentInvites GotInvitedUsersMsg
+                SentRequests subModel ->
+                    SentRequests.update subMsg subModel
+                        |> updateWith model session SentRequests GotSentRequestsMsg
 
                 _ ->
                     ( model, session, Cmd.none )
 
-        GotReceivedInvitesMsg subMsg ->
+        GotReceivedRequestsMsg subMsg ->
             case model.page of
-                ReceivedInvites subModel ->
+                ReceivedRequests subModel ->
                     let
                         ( m, cmd ) =
-                            ReceivedInvites.update GotReceivedInvitesMsg GotCounters subMsg subModel
+                            ReceivedRequests.update GotReceivedRequestsMsg GotCounters subMsg subModel
                     in
-                    ( { model | page = ReceivedInvites m }, session, cmd )
+                    ( { model | page = ReceivedRequests m }, session, cmd )
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -271,8 +281,8 @@ update msg model session =
         GotCounters (Ok counters) ->
             ( { model
                 | contactsCount = counters.contactsCount
-                , sentInvitesCount = counters.sentInvitesCount
-                , receivedInvitesCount = counters.receivedInvitesCount
+                , sentRequestsCount = counters.sentRequestsCount
+                , receivedRequestsCount = counters.receivedRequestsCount
               }
             , session
             , Cmd.none
@@ -308,6 +318,15 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        GotInvitesMsg subMsg ->
+            case model.page of
+                Invites subModel ->
+                    Invites.update subMsg subModel
+                        |> updateWith model session Invites GotInvitesMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
 updateRoute model session route =
@@ -326,11 +345,11 @@ updateRoute model session route =
                 Route.Contacts ->
                     Contacts.init key host |> lift Contacts GotContactsMsg
 
-                Route.SentInvites ->
-                    SentInvites.init host |> lift SentInvites GotInvitedUsersMsg
+                Route.SentRequests ->
+                    SentRequests.init host |> lift SentRequests GotSentRequestsMsg
 
-                Route.ReceivedInvites ->
-                    ReceivedInvites.init host |> lift ReceivedInvites GotReceivedInvitesMsg
+                Route.ReceivedRequests ->
+                    ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
                     Profile.init key host user |> lift Profile GotProfileMsg
@@ -346,6 +365,9 @@ updateRoute model session route =
 
                 Route.Account ->
                     Account.init key host |> lift Account GotAccountMsg
+
+                Route.Invites ->
+                    ( Invites.init host, Cmd.none ) |> lift Invites GotInvitesMsg
     in
     ( { model | page = page, isMenuVisible = False }, session, cmd )
 
@@ -417,12 +439,12 @@ view device tokens model =
                                 { route = Route.Home Route.Directory
                                 , label = row [] [ text "Rechercher" ]
                                 }
-                            , link (menuButtonAttributes <| tabForPage model.page == TabSentInvites)
-                                { route = Route.Home Route.SentInvites
+                            , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
+                                { route = Route.Home Route.SentRequests
                                 , label =
                                     row [ spaceEvenly, width fill ]
-                                        [ text tokens.sentInvite
-                                        , case model.sentInvitesCount of
+                                        [ text tokens.sentRequest
+                                        , case model.sentRequestsCount of
                                             0 ->
                                                 none
 
@@ -430,12 +452,12 @@ view device tokens model =
                                                 el [ paddingXY 10 5 ] (text <| String.fromInt count)
                                         ]
                                 }
-                            , link (menuButtonAttributes <| tabForPage model.page == TabReceivedInvites)
-                                { route = Route.Home Route.ReceivedInvites
+                            , link (menuButtonAttributes <| tabForPage model.page == TabReceivedRequests)
+                                { route = Route.Home Route.ReceivedRequests
                                 , label =
                                     row [ spaceEvenly, width fill ]
-                                        [ text tokens.receivedInvite
-                                        , case model.receivedInvitesCount of
+                                        [ text tokens.receivedRequest
+                                        , case model.receivedRequestsCount of
                                             0 ->
                                                 none
 
@@ -449,6 +471,11 @@ view device tokens model =
                                                     ]
                                                     (text <| String.fromInt count)
                                         ]
+                                }
+                            , separator
+                            , link (menuButtonAttributes <| tabForPage model.page == TabInvites)
+                                { route = Route.Home Route.Invites
+                                , label = row [] [ text "Inviter un proche" ]
                                 }
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabAccount)
@@ -474,14 +501,14 @@ view device tokens model =
                         , height fill
                         ]
                         (case model.page of
-                            SentInvites m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitations envoyées"
-                                , SentInvites.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                            SentRequests m ->
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes envoyées"
+                                , SentRequests.view device tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
                                 ]
 
-                            ReceivedInvites m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitation reçues"
-                                , ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                            ReceivedRequests m ->
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes reçues"
+                                , ReceivedRequests.view device tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
                                 ]
 
                             Contacts m ->
@@ -508,6 +535,11 @@ view device tokens model =
                             Account _ ->
                                 [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
                                 , Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
+                                ]
+
+                            Invites m ->
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Inviter à rejoindre CoRépertoire"
+                                , Invites.view m |> Element.map GotInvitesMsg
                                 ]
                         )
                     ]
@@ -560,11 +592,11 @@ phoneView device tokens model =
                 , label = row [] [ text "Annuaire" ]
                 }
             , link menuAttributes
-                { route = Route.Home Route.SentInvites
+                { route = Route.Home Route.SentRequests
                 , label =
                     row [ spaceEvenly, width fill ]
-                        [ text tokens.sentInvite
-                        , case model.sentInvitesCount of
+                        [ text tokens.sentRequest
+                        , case model.sentRequestsCount of
                             0 ->
                                 none
 
@@ -573,11 +605,11 @@ phoneView device tokens model =
                         ]
                 }
             , link menuAttributes
-                { route = Route.Home Route.ReceivedInvites
+                { route = Route.Home Route.ReceivedRequests
                 , label =
                     row [ spaceEvenly, width fill ]
-                        [ text tokens.receivedInvite
-                        , case model.receivedInvitesCount of
+                        [ text tokens.receivedRequest
+                        , case model.receivedRequestsCount of
                             0 ->
                                 none
 
@@ -613,11 +645,11 @@ phoneView device tokens model =
                 ]
             , el [ width fill, height fill, padding 10 ] <|
                 case model.page of
-                    SentInvites m ->
-                        SentInvites.view device tokens.sentInvitesTokens m |> Element.map GotInvitedUsersMsg
+                    SentRequests m ->
+                        SentRequests.view device tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
 
-                    ReceivedInvites m ->
-                        ReceivedInvites.view device tokens.receivedInvitesTokens m |> Element.map GotReceivedInvitesMsg
+                    ReceivedRequests m ->
+                        ReceivedRequests.view device tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
 
                     Contacts m ->
                         Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
@@ -636,6 +668,9 @@ phoneView device tokens model =
 
                     Account _ ->
                         Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
+
+                    Invites m ->
+                        Invites.view m |> Element.map GotInvitesMsg
             ]
 
 

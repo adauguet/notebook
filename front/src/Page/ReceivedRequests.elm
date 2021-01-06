@@ -1,4 +1,4 @@
-module Page.ReceivedInvites exposing (Model, Msg, init, update, view)
+module Page.ReceivedRequests exposing (Model, Msg, init, update, view)
 
 import Api
 import Counters exposing (Counters)
@@ -31,13 +31,13 @@ import Element.Input as Input
 import Home.Route
 import Host exposing (Host)
 import Http exposing (Error)
-import InvitingUser exposing (InvitingUser, Response(..))
 import List.Extra as List
+import RequestingUser exposing (RequestingUser, Response(..))
 import Route
 import String.Extra as String
 import Task
 import Time exposing (Posix)
-import Tokens exposing (ReceivedInvitesTokens)
+import Tokens exposing (ReceivedRequestsTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -45,7 +45,7 @@ import UI.Color.Tailwind as Color
 
 type alias Model =
     { host : Host
-    , invites : List InvitingUser
+    , requests : List RequestingUser
     , time : Maybe Posix
     }
 
@@ -53,21 +53,21 @@ type alias Model =
 init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
-      , invites = []
+      , requests = []
       , time = Nothing
       }
     , Cmd.batch
-        [ Api.getReceivedInvites host GotInvites
+        [ Api.getReceivedRequests host GotReceivedRequests
         , Task.perform GotTime Time.now
         ]
     )
 
 
 type Msg
-    = GotInvites (Result Error (List InvitingUser))
+    = GotReceivedRequests (Result Error (List RequestingUser))
     | GotTime Posix
-    | ClickedAccept Int InvitingUser
-    | ClickedIgnore Int InvitingUser
+    | ClickedAccept Int RequestingUser
+    | ClickedIgnore Int RequestingUser
     | DidAccept Int (Result Error ())
     | DidIgnore Int (Result Error ())
 
@@ -75,25 +75,25 @@ type Msg
 update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
 update toParentMsg gotCounters msg model =
     case msg of
-        GotInvites (Ok invites) ->
-            ( { model | invites = invites }, Cmd.none )
+        GotReceivedRequests (Ok requests) ->
+            ( { model | requests = requests }, Cmd.none )
 
-        GotInvites (Err _) ->
+        GotReceivedRequests (Err _) ->
             ( model, Cmd.none )
 
         GotTime time ->
             ( { model | time = Just time }, Cmd.none )
 
-        ClickedAccept index invite ->
-            ( model, Api.acceptInvite model.host invite.id (DidAccept index) |> Cmd.map toParentMsg )
+        ClickedAccept index request ->
+            ( model, Api.acceptRequest model.host request.id (DidAccept index) |> Cmd.map toParentMsg )
 
-        ClickedIgnore index invite ->
-            ( model, Api.ignoreInvite model.host invite.id (DidIgnore index) |> Cmd.map toParentMsg )
+        ClickedIgnore index request ->
+            ( model, Api.ignoreRequest model.host request.id (DidIgnore index) |> Cmd.map toParentMsg )
 
         DidAccept index _ ->
-            ( case List.getAt index model.invites of
-                Just invite ->
-                    { model | invites = List.setAt index { invite | mResponse = Just Accepted } model.invites }
+            ( case List.getAt index model.requests of
+                Just request ->
+                    { model | requests = List.setAt index { request | mResponse = Just Accepted } model.requests }
 
                 Nothing ->
                     model
@@ -101,9 +101,9 @@ update toParentMsg gotCounters msg model =
             )
 
         DidIgnore index _ ->
-            ( case List.getAt index model.invites of
-                Just invite ->
-                    { model | invites = List.setAt index { invite | mResponse = Just Ignored } model.invites }
+            ( case List.getAt index model.requests of
+                Just request ->
+                    { model | requests = List.setAt index { request | mResponse = Just Ignored } model.requests }
 
                 Nothing ->
                     model
@@ -111,13 +111,13 @@ update toParentMsg gotCounters msg model =
             )
 
 
-view : Device -> ReceivedInvitesTokens -> Model -> Element Msg
+view : Device -> ReceivedRequestsTokens -> Model -> Element Msg
 view device tokens model =
-    case model.invites of
+    case model.requests of
         [] ->
-            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noReceivedInvites
+            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noReceivedRequests
 
-        invites ->
+        requests ->
             case ( device.class, device.orientation ) of
                 ( Phone, Portrait ) ->
                     table
@@ -128,12 +128,12 @@ view device tokens model =
                         , Border.color Color.gray300
                         , paddingXY 0 20
                         ]
-                        { data = invites
+                        { data = requests
                         , columns =
                             [ { header = none
                               , width = fill
                               , view =
-                                    \invite ->
+                                    \request ->
                                         el
                                             [ height <| px 40
                                             , paddingXY 20 0
@@ -141,11 +141,11 @@ view device tokens model =
                                             ]
                                         <|
                                             Route.link [ centerY ]
-                                                { route = Route.Home <| Home.Route.Person invite.id
+                                                { route = Route.Home <| Home.Route.Person request.id
                                                 , label =
                                                     row [ spacing 10 ]
-                                                        [ text <| String.toUpper invite.lastName
-                                                        , text <| String.toTitleCase invite.firstName
+                                                        [ text <| String.toUpper request.lastName
+                                                        , text <| String.toTitleCase request.firstName
                                                         ]
                                                 }
                               }
@@ -161,7 +161,7 @@ view device tokens model =
                         , Border.color Color.gray300
                         , paddingXY 0 20
                         ]
-                        { data = invites
+                        { data = requests
                         , columns =
                             let
                                 format posix =
@@ -173,22 +173,22 @@ view device tokens model =
                             [ { header = none
                               , width = fill
                               , view =
-                                    \_ invite ->
+                                    \_ request ->
                                         cell <|
                                             row [ spacing 10, centerY ]
-                                                [ text <| String.toUpper invite.lastName
-                                                , text <| String.toTitleCase invite.firstName
+                                                [ text <| String.toUpper request.lastName
+                                                , text <| String.toTitleCase request.firstName
                                                 ]
                               }
                             , { header = none
                               , width = shrink
-                              , view = \_ invite -> cell <| el [ centerY ] <| format invite.receivedAt
+                              , view = \_ request -> cell <| el [ centerY ] <| format request.receivedAt
                               }
                             , { header = none
                               , width = shrink
                               , view =
-                                    \index invite ->
-                                        case invite.mResponse of
+                                    \index request ->
+                                        case request.mResponse of
                                             Just Ignored ->
                                                 cell <| el [ centerY, alignRight ] <| text tokens.ignored
 
@@ -202,11 +202,11 @@ view device tokens model =
                                                         , width fill
                                                         ]
                                                         [ Input.button UI.textButtonAttributes
-                                                            { onPress = Just <| ClickedIgnore index invite
+                                                            { onPress = Just <| ClickedIgnore index request
                                                             , label = text tokens.ignore
                                                             }
                                                         , Input.button UI.buttonAttributes
-                                                            { onPress = Just <| ClickedAccept index invite
+                                                            { onPress = Just <| ClickedAccept index request
                                                             , label = text tokens.accept
                                                             }
                                                         ]

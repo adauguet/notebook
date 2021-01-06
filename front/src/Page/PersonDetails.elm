@@ -30,11 +30,11 @@ import Element.Input as Input
 import Email exposing (Email)
 import Host exposing (Host)
 import Http exposing (Error)
-import InvitedUser exposing (InvitedUser)
-import Person exposing (Person(..), ReceivedInvite)
+import Person exposing (Person(..), ReceivedRequest)
 import PhoneNumber exposing (PhoneNumber)
+import RequestedUser exposing (RequestedUser)
 import String.Extra as String
-import Tokens exposing (PersonDetailsTokens, ReceivedInviteViewTokens)
+import Tokens exposing (PersonDetailsTokens, ReceivedRequestViewTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -63,8 +63,8 @@ init host id =
 type Msg
     = ClickedConnect User
     | DidConnect (Result Error ())
-    | ClickedAccept ReceivedInvite
-    | ClickedIgnore ReceivedInvite
+    | ClickedAccept ReceivedRequest
+    | ClickedIgnore ReceivedRequest
     | GotPerson (Result Error Person)
     | DidAccept (Result Error ())
     | DidIgnore (Result Error ())
@@ -74,7 +74,7 @@ update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Mo
 update toParentMsg gotCounters msg model =
     case msg of
         ClickedConnect user ->
-            ( model, Api.postInvite model.host user.id DidConnect |> Cmd.map toParentMsg )
+            ( model, Api.postRequest model.host user.id DidConnect |> Cmd.map toParentMsg )
 
         DidConnect (Ok _) ->
             ( model
@@ -87,8 +87,8 @@ update toParentMsg gotCounters msg model =
         DidConnect (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        ClickedAccept receivedInvite ->
-            ( model, Api.acceptInvite model.host receivedInvite.id DidAccept |> Cmd.map toParentMsg )
+        ClickedAccept receivedRequest ->
+            ( model, Api.acceptRequest model.host receivedRequest.id DidAccept |> Cmd.map toParentMsg )
 
         DidAccept (Ok _) ->
             ( model
@@ -101,8 +101,8 @@ update toParentMsg gotCounters msg model =
         DidAccept (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        ClickedIgnore receivedInvite ->
-            ( model, Api.ignoreInvite model.host receivedInvite.id DidIgnore |> Cmd.map toParentMsg )
+        ClickedIgnore receivedRequest ->
+            ( model, Api.ignoreRequest model.host receivedRequest.id DidIgnore |> Cmd.map toParentMsg )
 
         DidIgnore (Ok _) ->
             ( model
@@ -130,11 +130,11 @@ view tokens model =
                 Person.User user ->
                     userView tokens.add user
 
-                Person.InvitedUser sentInvite ->
-                    sentInviteView tokens.invited sentInvite
+                Person.RequestedUser sentRequest ->
+                    sentRequestView tokens.requested sentRequest
 
-                InvitingUser receivedInvite ->
-                    receivedInviteView tokens.receivedInviteViewTokens receivedInvite
+                RequestingUser receivedRequest ->
+                    receivedRequestView tokens.receivedRequestViewTokens receivedRequest
 
                 Contact details ->
                     contactView tokens.noContactInfo details
@@ -168,21 +168,21 @@ userView connectToken user =
         ]
 
 
-sentInviteView : String -> InvitedUser -> Element Msg
-sentInviteView invitedToken sentInvite =
+sentRequestView : String -> RequestedUser -> Element Msg
+sentRequestView requestedToken sentRequest =
     wrappedRow (spacing 40 :: UI.cardAttributes)
         [ el [ width fill ] <| el [ centerX ] <| UI.faIcon [ Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , el [ width fill ] <|
             row [ centerX, spacing 10 ]
-                [ text <| String.toUpper sentInvite.lastName
-                , text <| String.toTitleCase sentInvite.firstName
+                [ text <| String.toUpper sentRequest.lastName
+                , text <| String.toTitleCase sentRequest.firstName
                 ]
-        , el [ width fill ] <| el [ centerX ] <| text invitedToken
+        , el [ width fill ] <| el [ centerX ] <| text requestedToken
         ]
 
 
-receivedInviteView : ReceivedInviteViewTokens -> ReceivedInvite -> Element Msg
-receivedInviteView tokens receivedInvite =
+receivedRequestView : ReceivedRequestViewTokens -> ReceivedRequest -> Element Msg
+receivedRequestView tokens receivedRequest =
     wrappedRow
         [ Border.rounded 10
         , padding 20
@@ -194,10 +194,10 @@ receivedInviteView tokens receivedInvite =
         [ el [ width fill ] <| UI.faIcon [ centerX, Font.color Color.gray200, centerX ] "fas fa-user-circle fa-5x"
         , el [ width fill ] <|
             row [ centerX, spacing 10 ]
-                [ text <| String.toUpper receivedInvite.lastName
-                , text <| String.toTitleCase receivedInvite.firstName
+                [ text <| String.toUpper receivedRequest.lastName
+                , text <| String.toTitleCase receivedRequest.firstName
                 ]
-        , case receivedInvite.ignoredAt of
+        , case receivedRequest.ignoredAt of
             Nothing ->
                 el [ width fill ] <|
                     row [ spacing 5, centerX ]
@@ -208,7 +208,7 @@ receivedInviteView tokens receivedInvite =
                                 [ Background.color Color.gray100
                                 ]
                             ]
-                            { onPress = Just <| ClickedIgnore receivedInvite
+                            { onPress = Just <| ClickedIgnore receivedRequest
                             , label = text tokens.ignore
                             }
                         , Input.button
@@ -221,7 +221,7 @@ receivedInviteView tokens receivedInvite =
                                 [ Background.color Color.gray600
                                 ]
                             ]
-                            { onPress = Just <| ClickedAccept receivedInvite
+                            { onPress = Just <| ClickedAccept receivedRequest
                             , label = text tokens.accept
                             }
                         ]

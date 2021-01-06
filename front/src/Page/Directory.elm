@@ -38,6 +38,7 @@ import Home.Route
 import Host exposing (Host)
 import Http exposing (Error)
 import List.Extra
+import Page.Directory.Invite as Invite
 import Route
 import String.Extra as String
 import UI
@@ -47,20 +48,28 @@ import UI.Color.Tailwind as Color
 
 type alias Model =
     { host : Host
-    , users : List DirectoryUser
+    , state : State
     , searchString : String
     , debounce : Debounce String
+    , mCount : Maybe Int
     }
+
+
+type State
+    = Initial
+    | Results (List DirectoryUser)
+    | Empty Invite.Model
 
 
 init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
-      , users = []
+      , state = Initial
       , searchString = ""
       , debounce = Debounce.init
+      , mCount = Nothing
       }
-    , Cmd.none
+    , Api.getUsersCount host GotUsersCount
     )
 
 
@@ -69,13 +78,15 @@ type Msg
     | GotUsers (Result Error (List DirectoryUser))
     | GotDebounceMsg Debounce.Msg
     | ClickedAddContact Int DirectoryUser
-    | ClickedAcceptInvite Int DirectoryUser
-    | ClickedIgnoreInvite Int DirectoryUser
-    | ClickedCancelInvite Int DirectoryUser
-    | DidPostInvite (Result Error ())
-    | DidAcceptInvite (Result Error ())
-    | DidIgnoreInvite (Result Error ())
-    | DidCancelInvite (Result Error ())
+    | ClickedAcceptRequest Int DirectoryUser
+    | ClickedIgnoreRequest Int DirectoryUser
+    | ClickedCancelRequest Int DirectoryUser
+    | DidPostRequest (Result Error ())
+    | DidAcceptRequest (Result Error ())
+    | DidIgnoreRequest (Result Error ())
+    | DidCancelRequest (Result Error ())
+    | GotUsersCount (Result Error Int)
+    | GotInviteMsg Invite.Msg
 
 
 update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
@@ -90,8 +101,11 @@ update toParentMsg gotCounters msg model =
             , Cmd.map toParentMsg cmd
             )
 
+        GotUsers (Ok []) ->
+            ( { model | state = Empty <| Invite.init model.host }, Cmd.none )
+
         GotUsers (Ok users) ->
-            ( { model | users = users }, Cmd.none )
+            ( { model | state = Results users }, Cmd.none )
 
         GotUsers (Err _) ->
             ( model, Cmd.none )
@@ -109,48 +123,86 @@ update toParentMsg gotCounters msg model =
             )
 
         ClickedAddContact index user ->
-            ( { model | users = List.Extra.setAt index { user | status = Invited Nothing } model.users }
-            , Api.postInvite model.host user.id DidPostInvite |> Cmd.map toParentMsg
-            )
+            case model.state of
+                Results users ->
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = RequestedUser Nothing } users }
+                    , Api.postRequest model.host user.id DidPostRequest |> Cmd.map toParentMsg
+                    )
 
-        DidPostInvite (Ok _) ->
+                _ ->
+                    ( model, Cmd.none )
+
+        DidPostRequest (Ok _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        DidPostInvite (Err _) ->
+        DidPostRequest (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        ClickedAcceptInvite index user ->
-            ( { model | users = List.Extra.setAt index { user | status = Contact Nothing } model.users }
-            , Api.acceptInvite model.host user.id DidAcceptInvite |> Cmd.map toParentMsg
-            )
+        ClickedAcceptRequest index user ->
+            case model.state of
+                Results users ->
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = Contact Nothing } users }
+                    , Api.acceptRequest model.host user.id DidAcceptRequest |> Cmd.map toParentMsg
+                    )
 
-        ClickedIgnoreInvite index user ->
-            ( { model | users = List.Extra.setAt index { user | status = Ignored } model.users }
-            , Api.ignoreInvite model.host user.id DidIgnoreInvite |> Cmd.map toParentMsg
-            )
+                _ ->
+                    ( model, Cmd.none )
 
-        DidAcceptInvite (Ok _) ->
+        ClickedIgnoreRequest index user ->
+            case model.state of
+                Results users ->
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = Ignored } users }
+                    , Api.ignoreRequest model.host user.id DidIgnoreRequest |> Cmd.map toParentMsg
+                    )
+
+                _ ->
+                    ( model, Cmd.none )
+
+        DidAcceptRequest (Ok _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        DidAcceptInvite (Err _) ->
+        DidAcceptRequest (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        DidIgnoreInvite (Ok _) ->
+        DidIgnoreRequest (Ok _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        DidIgnoreInvite (Err _) ->
+        DidIgnoreRequest (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        ClickedCancelInvite index user ->
-            ( { model | users = List.Extra.setAt index { user | status = User } model.users }
-            , Api.cancelInvite model.host user.id DidCancelInvite |> Cmd.map toParentMsg
-            )
+        ClickedCancelRequest index user ->
+            case model.state of
+                Results users ->
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = User } users }
+                    , Api.cancelRequest model.host user.id DidCancelRequest |> Cmd.map toParentMsg
+                    )
 
-        DidCancelInvite (Ok _) ->
+                _ ->
+                    ( model, Cmd.none )
+
+        DidCancelRequest (Ok _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
 
-        DidCancelInvite (Err _) ->
+        DidCancelRequest (Err _) ->
             ( model, Api.getCurrentUserCounters model.host gotCounters )
+
+        GotUsersCount (Ok count) ->
+            ( { model | mCount = Just count }, Cmd.none )
+
+        GotUsersCount (Err _) ->
+            ( model, Cmd.none )
+
+        GotInviteMsg subMsg ->
+            case model.state of
+                Empty subModel ->
+                    let
+                        ( m, cmd ) =
+                            Invite.update subMsg subModel
+                    in
+                    ( { model | state = Empty m }, Cmd.map (toParentMsg << GotInviteMsg) cmd )
+
+                _ ->
+                    ( model, Cmd.none )
 
 
 debounceConfig : Debounce.Config Msg
@@ -177,17 +229,131 @@ view device model =
                     , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
                     , label = Input.labelHidden ""
                     }
-                , indexedTable
+                , case model.state of
+                    Initial ->
+                        none
+
+                    Results users ->
+                        indexedTable
+                            [ Border.rounded 10
+                            , paddingXY 20 5
+                            , Background.color Color.white
+                            , Border.width 1
+                            , Border.color Color.gray300
+                            , height fill
+                            , width fill
+                            , scrollbarY
+                            ]
+                            { data = users
+                            , columns =
+                                [ { header = none
+                                  , width = fill
+                                  , view =
+                                        \index user ->
+                                            row
+                                                [ spacing 10
+                                                , width fill
+                                                , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
+                                                , Border.color Color.gray200
+                                                , height <| px 50
+                                                , clipX
+                                                ]
+                                                [ row [ spacing 10 ]
+                                                    [ text <| String.toUpper user.lastName
+                                                    , text <| String.toTitleCase user.firstName
+                                                    ]
+                                                , el [ alignRight ] <|
+                                                    case user.status of
+                                                        User ->
+                                                            Input.button UI.containedButtonAttributes
+                                                                { onPress = Just <| ClickedAddContact index user
+                                                                , label = text "Ajouter"
+                                                                }
+
+                                                        RequestedUser _ ->
+                                                            row [ spacing 10 ]
+                                                                [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
+                                                                , Input.button
+                                                                    [ paddingXY 20 10
+                                                                    , moveRight 20
+                                                                    , Border.rounded 3
+                                                                    , mouseOver
+                                                                        [ Background.color Color.gray100
+                                                                        ]
+                                                                    ]
+                                                                    { onPress = Just <| ClickedCancelRequest index user
+                                                                    , label = text "Annuler"
+                                                                    }
+                                                                ]
+
+                                                        RequestingUser _ ->
+                                                            row [ spacing 5 ]
+                                                                [ Input.button
+                                                                    [ paddingXY 20 10
+                                                                    , Border.rounded 3
+                                                                    , mouseOver
+                                                                        [ Background.color Color.gray100
+                                                                        ]
+                                                                    ]
+                                                                    { onPress = Just <| ClickedIgnoreRequest index user
+                                                                    , label = text "Ignorer"
+                                                                    }
+                                                                , Input.button UI.containedButtonAttributes
+                                                                    { onPress = Just <| ClickedAcceptRequest index user
+                                                                    , label = text "Accepter"
+                                                                    }
+                                                                ]
+
+                                                        Ignored ->
+                                                            el [] <| text "Ignoré"
+
+                                                        Contact _ ->
+                                                            Route.link
+                                                                [ paddingXY 20 10
+                                                                , moveRight 20
+                                                                , Border.rounded 3
+                                                                , mouseOver
+                                                                    [ Background.color Color.gray100
+                                                                    ]
+                                                                ]
+                                                                { route = Route.Home <| Home.Route.Person user.id
+                                                                , label = text "Voir les coordonnées"
+                                                                }
+                                                ]
+                                  }
+                                ]
+                            }
+
+                    Empty m ->
+                        Invite.view m |> Element.map GotInviteMsg
+                ]
+
+
+phoneViewLandscape : Model -> Element Msg
+phoneViewLandscape model =
+    column [ spacing 10, width fill, clipY, height fill ]
+        [ Input.text []
+            { onChange = InputSearch
+            , text = model.searchString
+            , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
+            , label = Input.labelHidden ""
+            }
+        , case model.state of
+            Initial ->
+                none
+
+            Results users ->
+                indexedTable
                     [ Border.rounded 10
                     , paddingXY 20 5
                     , Background.color Color.white
                     , Border.width 1
                     , Border.color Color.gray300
-                    , height fill
                     , width fill
+                    , height fill
                     , scrollbarY
                     ]
-                    { data = model.users
+                    { data = users
                     , columns =
                         [ { header = none
                           , width = fill
@@ -213,36 +379,30 @@ view device model =
                                                         , label = text "Ajouter"
                                                         }
 
-                                                Invited _ ->
+                                                RequestedUser _ ->
                                                     row [ spacing 10 ]
-                                                        [ el [ Font.color Color.gray400 ] <| text "Invité"
+                                                        [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
                                                         , Input.button
-                                                            [ paddingXY 20 10
-                                                            , moveRight 20
+                                                            [ paddingXY 10 10
+                                                            , moveRight 10
                                                             , Border.rounded 3
-                                                            , mouseOver
-                                                                [ Background.color Color.gray100
-                                                                ]
                                                             ]
-                                                            { onPress = Just <| ClickedCancelInvite index user
+                                                            { onPress = Just <| ClickedCancelRequest index user
                                                             , label = text "Annuler"
                                                             }
                                                         ]
 
-                                                Inviting _ ->
+                                                RequestingUser _ ->
                                                     row [ spacing 5 ]
                                                         [ Input.button
                                                             [ paddingXY 20 10
                                                             , Border.rounded 3
-                                                            , mouseOver
-                                                                [ Background.color Color.gray100
-                                                                ]
                                                             ]
-                                                            { onPress = Just <| ClickedIgnoreInvite index user
+                                                            { onPress = Just <| ClickedIgnoreRequest index user
                                                             , label = text "Ignorer"
                                                             }
                                                         , Input.button UI.containedButtonAttributes
-                                                            { onPress = Just <| ClickedAcceptInvite index user
+                                                            { onPress = Just <| ClickedAcceptRequest index user
                                                             , label = text "Accepter"
                                                             }
                                                         ]
@@ -255,9 +415,6 @@ view device model =
                                                         [ paddingXY 20 10
                                                         , moveRight 20
                                                         , Border.rounded 3
-                                                        , mouseOver
-                                                            [ Background.color Color.gray100
-                                                            ]
                                                         ]
                                                         { route = Route.Home <| Home.Route.Person user.id
                                                         , label = text "Voir les coordonnées"
@@ -266,98 +423,9 @@ view device model =
                           }
                         ]
                     }
-                ]
 
-
-phoneViewLandscape : Model -> Element Msg
-phoneViewLandscape model =
-    column [ spacing 10, width fill, clipY, height fill ]
-        [ Input.text []
-            { onChange = InputSearch
-            , text = model.searchString
-            , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
-            , label = Input.labelHidden ""
-            }
-        , indexedTable
-            [ Border.rounded 10
-            , paddingXY 20 5
-            , Background.color Color.white
-            , Border.width 1
-            , Border.color Color.gray300
-            , width fill
-            , height fill
-            , scrollbarY
-            ]
-            { data = model.users
-            , columns =
-                [ { header = none
-                  , width = fill
-                  , view =
-                        \index user ->
-                            row
-                                [ spacing 10
-                                , width fill
-                                , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
-                                , Border.color Color.gray200
-                                , height <| px 50
-                                , clipX
-                                ]
-                                [ row [ spacing 10 ]
-                                    [ text <| String.toUpper user.lastName
-                                    , text <| String.toTitleCase user.firstName
-                                    ]
-                                , el [ alignRight ] <|
-                                    case user.status of
-                                        User ->
-                                            Input.button UI.containedButtonAttributes
-                                                { onPress = Just <| ClickedAddContact index user
-                                                , label = text "Ajouter"
-                                                }
-
-                                        Invited _ ->
-                                            row [ spacing 10 ]
-                                                [ el [ Font.color Color.gray400 ] <| text "Invité"
-                                                , Input.button
-                                                    [ paddingXY 10 10
-                                                    , moveRight 10
-                                                    , Border.rounded 3
-                                                    ]
-                                                    { onPress = Just <| ClickedCancelInvite index user
-                                                    , label = text "Annuler"
-                                                    }
-                                                ]
-
-                                        Inviting _ ->
-                                            row [ spacing 5 ]
-                                                [ Input.button
-                                                    [ paddingXY 20 10
-                                                    , Border.rounded 3
-                                                    ]
-                                                    { onPress = Just <| ClickedIgnoreInvite index user
-                                                    , label = text "Ignorer"
-                                                    }
-                                                , Input.button UI.containedButtonAttributes
-                                                    { onPress = Just <| ClickedAcceptInvite index user
-                                                    , label = text "Accepter"
-                                                    }
-                                                ]
-
-                                        Ignored ->
-                                            el [] <| text "Ignoré"
-
-                                        Contact _ ->
-                                            Route.link
-                                                [ paddingXY 20 10
-                                                , moveRight 20
-                                                , Border.rounded 3
-                                                ]
-                                                { route = Route.Home <| Home.Route.Person user.id
-                                                , label = text "Voir les coordonnées"
-                                                }
-                                ]
-                  }
-                ]
-            }
+            Empty _ ->
+                none
         ]
 
 
@@ -374,7 +442,15 @@ phoneViewPortrait model =
             , placeholder = Just <| Input.placeholder [] <| text "Rechercher des personnes ..."
             , label = Input.labelHidden ""
             }
-        , column [ spacing 5, width fill ] (List.indexedMap userView model.users)
+        , case model.state of
+            Initial ->
+                none
+
+            Results users ->
+                column [ spacing 5, width fill ] (List.indexedMap userView users)
+
+            Empty m ->
+                Invite.view m |> Element.map GotInviteMsg
         ]
 
 
@@ -401,30 +477,30 @@ userView index user =
                         , label = text "Ajouter"
                         }
 
-                Invited _ ->
+                RequestedUser _ ->
                     row [ spacing 10 ]
-                        [ el [ Font.color Color.gray400 ] <| text "Invité"
+                        [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
                         , Input.button
                             [ paddingXY 10 10
                             , moveRight 10
                             , Border.rounded 3
                             ]
-                            { onPress = Just <| ClickedCancelInvite index user
+                            { onPress = Just <| ClickedCancelRequest index user
                             , label = text "Annuler"
                             }
                         ]
 
-                Inviting _ ->
+                RequestingUser _ ->
                     row [ spacing 5 ]
                         [ Input.button
                             [ paddingXY 20 10
                             , Border.rounded 3
                             ]
-                            { onPress = Just <| ClickedIgnoreInvite index user
+                            { onPress = Just <| ClickedIgnoreRequest index user
                             , label = text "Ignorer"
                             }
                         , Input.button UI.containedButtonAttributes
-                            { onPress = Just <| ClickedAcceptInvite index user
+                            { onPress = Just <| ClickedAcceptRequest index user
                             , label = text "Accepter"
                             }
                         ]

@@ -1,4 +1,4 @@
-module Page.SentInvites exposing (Model, Msg, init, update, view)
+module Page.SentRequests exposing (Model, Msg, init, update, view)
 
 import Api
 import Element
@@ -30,13 +30,13 @@ import Element.Font as Font
 import Home.Route
 import Host exposing (Host)
 import Http exposing (Error)
-import InvitedUser exposing (InvitedUser)
 import Language exposing (Language(..))
+import RequestedUser exposing (RequestedUser)
 import Route
 import String.Extra as String
 import Task
 import Time exposing (Posix)
-import Tokens exposing (SentInvitesTokens)
+import Tokens exposing (SentRequestsTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -44,7 +44,7 @@ import UI.Color.Tailwind as Color
 
 type alias Model =
     { host : Host
-    , invites : List InvitedUser
+    , requests : List RequestedUser
     , time : Maybe Posix
     }
 
@@ -52,42 +52,42 @@ type alias Model =
 init : Host -> ( Model, Cmd Msg )
 init host =
     ( { host = host
-      , invites = []
+      , requests = []
       , time = Nothing
       }
-    , Cmd.batch [ Api.getSentInvites host GotInvites, Task.perform GotTime Time.now ]
+    , Cmd.batch [ Api.getSentRequests host GotRequests, Task.perform GotTime Time.now ]
     )
 
 
 type Msg
-    = GotInvites (Result Error (List InvitedUser))
+    = GotRequests (Result Error (List RequestedUser))
     | GotTime Posix
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        GotInvites (Ok invites) ->
-            ( { model | invites = invites }, Cmd.none )
+        GotRequests (Ok requests) ->
+            ( { model | requests = requests }, Cmd.none )
 
-        GotInvites (Err _) ->
+        GotRequests (Err _) ->
             ( model, Cmd.none )
 
         GotTime time ->
             ( { model | time = Just time }, Cmd.none )
 
 
-view : Device -> SentInvitesTokens -> Model -> Element Msg
+view : Device -> SentRequestsTokens -> Model -> Element Msg
 view device tokens model =
-    case model.invites of
+    case model.requests of
         [] ->
-            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noSentInvites
+            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noSentRequests
 
-        invites ->
+        requests ->
             case ( device.class, device.orientation ) of
                 ( Phone, Portrait ) ->
                     column [ width fill ]
-                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Invitations envoyées"
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes envoyées"
                         , table
                             [ width fill
                             , Border.rounded 10
@@ -96,7 +96,7 @@ view device tokens model =
                             , Border.color Color.gray300
                             , paddingXY 10 10
                             ]
-                            { data = invites
+                            { data = requests
                             , columns =
                                 [ { header = none
                                   , width = fill
@@ -129,7 +129,7 @@ view device tokens model =
                         , Border.color Color.gray300
                         , paddingXY 0 20
                         ]
-                        { data = invites
+                        { data = requests
                         , columns =
                             let
                                 format posix =

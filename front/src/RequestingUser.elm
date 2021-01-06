@@ -1,5 +1,5 @@
-module InvitingUser exposing
-    ( InvitingUser
+module RequestingUser exposing
+    ( RequestingUser
     , Response(..)
     , decoder
     )
@@ -11,7 +11,7 @@ import Time exposing (Posix)
 import UserId exposing (UserId)
 
 
-type alias InvitingUser =
+type alias RequestingUser =
     { id : UserId
     , firstName : String
     , lastName : String
@@ -25,9 +25,9 @@ type Response
     | Accepted
 
 
-decoder : Decoder InvitingUser
+decoder : Decoder RequestingUser
 decoder =
-    D.succeed InvitingUser
+    D.succeed RequestingUser
         |> DP.required "id" UserId.decoder
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string

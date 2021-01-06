@@ -6,26 +6,28 @@ import UserId exposing (UserId)
 
 type Route
     = Contacts
-    | SentInvites
-    | ReceivedInvites
+    | SentRequests
+    | ReceivedRequests
     | Profile
     | EditProfile
     | Person UserId
     | Directory
     | Account
+    | Invites
 
 
 parser : Parser (Route -> a) a
 parser =
     oneOf
         [ map Contacts top
-        , map SentInvites (s "invites" </> s "sent")
-        , map ReceivedInvites (s "invites" </> s "received")
+        , map SentRequests (s "requests" </> s "sent")
+        , map ReceivedRequests (s "requests" </> s "received")
         , map Profile (s "profile")
         , map EditProfile (s "profile" </> s "edit")
         , map Person (s "user" </> map UserId.new int)
         , map Directory (s "directory")
         , map Account (s "account")
+        , map Invites (s "invites")
         ]
 
 
@@ -35,11 +37,11 @@ toPieces route =
         Contacts ->
             []
 
-        SentInvites ->
-            [ "invites", "sent" ]
+        SentRequests ->
+            [ "requests", "sent" ]
 
-        ReceivedInvites ->
-            [ "invites", "received" ]
+        ReceivedRequests ->
+            [ "requests", "received" ]
 
         Profile ->
             [ "profile" ]
@@ -55,3 +57,6 @@ toPieces route =
 
         Account ->
             [ "account" ]
+
+        Invites ->
+            [ "invites" ]

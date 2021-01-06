@@ -19,6 +19,16 @@ module UI.Color.Tailwind exposing
     , gray700
     , gray800
     , gray900
+    , green100
+    , green200
+    , green300
+    , green400
+    , green50
+    , green500
+    , green600
+    , green700
+    , green800
+    , green900
     , red100
     , red200
     , red300
@@ -303,3 +313,53 @@ red800 =
 red900 : Color
 red900 =
     hexToColor 0x007F1D1D
+
+
+green50 : Color
+green50 =
+    hexToColor 0x00F0FDF4
+
+
+green100 : Color
+green100 =
+    hexToColor 0x00DCFCE7
+
+
+green200 : Color
+green200 =
+    hexToColor 0x00BBF7D0
+
+
+green300 : Color
+green300 =
+    hexToColor 0x0086EFAC
+
+
+green400 : Color
+green400 =
+    hexToColor 0x004ADE80
+
+
+green500 : Color
+green500 =
+    hexToColor 0x0022C55E
+
+
+green600 : Color
+green600 =
+    hexToColor 0x0016A34A
+
+
+green700 : Color
+green700 =
+    hexToColor 0x0015803D
+
+
+green800 : Color
+green800 =
+    hexToColor 0x00166534
+
+
+green900 : Color
+green900 =
+    hexToColor 0x0014532D

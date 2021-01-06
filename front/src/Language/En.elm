@@ -29,10 +29,10 @@ import Tokens
         , PasswordErrorTokens
         , PersonDetailsTokens
         , ProfileTokens
-        , ReceivedInviteViewTokens
-        , ReceivedInvitesTokens
+        , ReceivedRequestViewTokens
+        , ReceivedRequestsTokens
         , ResetPasswordTokens
-        , SentInvitesTokens
+        , SentRequestsTokens
         , TitlesTokens
         , Tokens
         )
@@ -142,15 +142,15 @@ createAccountErrorDescriptionTokens =
 
 personDetailsTokens : PersonDetailsTokens
 personDetailsTokens =
-    { receivedInviteViewTokens = receivedInviteViewTokens
+    { receivedRequestViewTokens = receivedRequestViewTokens
     , noContactInfo = "No contact info."
-    , invited = "Invited"
+    , requested = "Requested"
     , add = "Add"
     }
 
 
-receivedInviteViewTokens : ReceivedInviteViewTokens
-receivedInviteViewTokens =
+receivedRequestViewTokens : ReceivedRequestViewTokens
+receivedRequestViewTokens =
     { ignore = "Ignore"
     , accept = "Accept"
     , ignored = "Ignored"
@@ -203,12 +203,12 @@ homeTokens =
     , logOut = "Log out"
     , newContact = "New contact"
     , contacts = "Contacts"
-    , sentInvite = "Sent invites"
-    , receivedInvite = "Received invites"
+    , sentRequest = "Sent requests"
+    , receivedRequest = "Received requests"
     , contactsTokens = contactsTokens
     , contactDetailsTokens = contactDetailsTokens
-    , sentInvitesTokens = sentInvitesTokens
-    , receivedInvitesTokens = receivedInvitesTokens
+    , sentRequestsTokens = sentRequestsTokens
+    , receivedRequestsTokens = receivedRequestsTokens
     , profileTokens = profileTokens
     , deleteAccountTokens = deleteAccountTokens
     , search = "Search"
@@ -308,17 +308,17 @@ contactDetailsTokens =
     }
 
 
-sentInvitesTokens : SentInvitesTokens
-sentInvitesTokens =
+sentRequestsTokens : SentRequestsTokens
+sentRequestsTokens =
     { name = "Name"
-    , inviteDate = "Invite date"
-    , noSentInvites = "No sent invites."
+    , requestDate = "Request date"
+    , noSentRequests = "No sent requests."
     , formatTimeInterval = formatTimeInterval
     }
 
 
-receivedInvitesTokens : ReceivedInvitesTokens
-receivedInvitesTokens =
+receivedRequestsTokens : ReceivedRequestsTokens
+receivedRequestsTokens =
     { name = "Name"
     , receptionDate = "Reception date"
     , ignore = "Ignore"
@@ -326,7 +326,7 @@ receivedInvitesTokens =
     , ignored = "Ignored"
     , accepted = "Accepted"
     , response = "Response"
-    , noReceivedInvites = "No received invites."
+    , noReceivedRequests = "No received requests."
     , formatTimeInterval = formatTimeInterval
     }
 

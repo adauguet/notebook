@@ -18,10 +18,10 @@ module Tokens exposing
     , PasswordErrorTokens
     , PersonDetailsTokens
     , ProfileTokens
-    , ReceivedInviteViewTokens
-    , ReceivedInvitesTokens
+    , ReceivedRequestViewTokens
+    , ReceivedRequestsTokens
     , ResetPasswordTokens
-    , SentInvitesTokens
+    , SentRequestsTokens
     , TitlesTokens
     , Tokens
     )
@@ -83,12 +83,12 @@ type alias HomeTokens =
     , logOut : String
     , newContact : String
     , contacts : String
-    , sentInvite : String
-    , receivedInvite : String
+    , sentRequest : String
+    , receivedRequest : String
     , contactsTokens : ContactsTokens
     , contactDetailsTokens : ContactDetailsTokens
-    , sentInvitesTokens : SentInvitesTokens
-    , receivedInvitesTokens : ReceivedInvitesTokens
+    , sentRequestsTokens : SentRequestsTokens
+    , receivedRequestsTokens : ReceivedRequestsTokens
     , profileTokens : ProfileTokens
     , editProfileTokens : EditProfileTokens
     , deleteAccountTokens : DeleteAccountTokens
@@ -114,15 +114,15 @@ type alias ContactDetailsTokens =
     }
 
 
-type alias SentInvitesTokens =
+type alias SentRequestsTokens =
     { name : String
-    , inviteDate : String
-    , noSentInvites : String
+    , requestDate : String
+    , noSentRequests : String
     , formatTimeInterval : Posix -> Posix -> String
     }
 
 
-type alias ReceivedInvitesTokens =
+type alias ReceivedRequestsTokens =
     { name : String
     , receptionDate : String
     , ignore : String
@@ -130,7 +130,7 @@ type alias ReceivedInvitesTokens =
     , ignored : String
     , accepted : String
     , response : String
-    , noReceivedInvites : String
+    , noReceivedRequests : String
     , formatTimeInterval : Posix -> Posix -> String
     }
 
@@ -227,14 +227,14 @@ type alias ResetPasswordTokens =
 
 
 type alias PersonDetailsTokens =
-    { receivedInviteViewTokens : ReceivedInviteViewTokens
+    { receivedRequestViewTokens : ReceivedRequestViewTokens
     , noContactInfo : String
-    , invited : String
+    , requested : String
     , add : String
     }
 
 
-type alias ReceivedInviteViewTokens =
+type alias ReceivedRequestViewTokens =
     { ignore : String
     , accept : String
     , ignored : String

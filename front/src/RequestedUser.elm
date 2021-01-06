@@ -1,4 +1,4 @@
-module InvitedUser exposing (InvitedUser, decoder)
+module RequestedUser exposing (RequestedUser, decoder)
 
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
@@ -7,7 +7,7 @@ import Time exposing (Posix)
 import UserId exposing (UserId)
 
 
-type alias InvitedUser =
+type alias RequestedUser =
     { id : UserId
     , firstName : String
     , lastName : String
@@ -15,9 +15,9 @@ type alias InvitedUser =
     }
 
 
-decoder : Decoder InvitedUser
+decoder : Decoder RequestedUser
 decoder =
-    D.succeed InvitedUser
+    D.succeed RequestedUser
         |> DP.required "id" UserId.decoder
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string

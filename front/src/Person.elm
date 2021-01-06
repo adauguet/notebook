@@ -1,10 +1,9 @@
-module Person exposing (Person(..), ReceivedInvite, decoder)
+module Person exposing (Person(..), ReceivedRequest, decoder)
 
-import InvitedUser exposing (InvitedUser)
-import InvitingUser exposing (InvitingUser)
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
 import Posix
+import RequestedUser exposing (RequestedUser)
 import Time exposing (Posix)
 import User exposing (User)
 import UserDetails exposing (UserDetails)
@@ -14,21 +13,21 @@ import UserId exposing (UserId)
 type Person
     = User User
     | Contact UserDetails
-    | InvitedUser InvitedUser
-    | InvitingUser ReceivedInvite
+    | RequestedUser RequestedUser
+    | RequestingUser ReceivedRequest
 
 
 decoder : Decoder Person
 decoder =
     D.oneOf
-        [ D.map InvitingUser receivedInviteDecoder
-        , D.map InvitedUser InvitedUser.decoder
+        [ D.map RequestingUser receivedRequestDecoder
+        , D.map RequestedUser RequestedUser.decoder
         , D.map Contact UserDetails.decoder
         , D.map User User.decoder
         ]
 
 
-type alias ReceivedInvite =
+type alias ReceivedRequest =
     { id : UserId
     , firstName : String
     , lastName : String
@@ -37,9 +36,9 @@ type alias ReceivedInvite =
     }
 
 
-receivedInviteDecoder : Decoder ReceivedInvite
-receivedInviteDecoder =
-    D.succeed ReceivedInvite
+receivedRequestDecoder : Decoder ReceivedRequest
+receivedRequestDecoder =
+    D.succeed ReceivedRequest
         |> DP.required "id" UserId.decoder
         |> DP.required "first_name" D.string
         |> DP.required "last_name" D.string

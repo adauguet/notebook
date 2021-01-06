@@ -29,10 +29,10 @@ import Tokens
         , PasswordErrorTokens
         , PersonDetailsTokens
         , ProfileTokens
-        , ReceivedInviteViewTokens
-        , ReceivedInvitesTokens
+        , ReceivedRequestViewTokens
+        , ReceivedRequestsTokens
         , ResetPasswordTokens
-        , SentInvitesTokens
+        , SentRequestsTokens
         , TitlesTokens
         , Tokens
         )
@@ -161,25 +161,25 @@ contactDetailsTokens =
     }
 
 
-sentInvitesTokens : SentInvitesTokens
-sentInvitesTokens =
+sentRequestsTokens : SentRequestsTokens
+sentRequestsTokens =
     { name = "Nom"
-    , inviteDate = "Invitation envoyée"
-    , noSentInvites = "Aucune invitation envoyée."
+    , requestDate = "Demande envoyée"
+    , noSentRequests = "Aucune demande envoyée."
     , formatTimeInterval = formatTimeInterval
     }
 
 
-receivedInvitesTokens : ReceivedInvitesTokens
-receivedInvitesTokens =
+receivedRequestsTokens : ReceivedRequestsTokens
+receivedRequestsTokens =
     { name = "Nom"
-    , receptionDate = "Invitation reçue"
+    , receptionDate = "Demande reçue"
     , ignore = "Ignorer"
     , accept = "Accepter"
     , ignored = "Ignorée"
     , accepted = "Acceptée"
     , response = "Réponse"
-    , noReceivedInvites = "Aucune invitation reçue."
+    , noReceivedRequests = "Aucune demande reçue."
     , formatTimeInterval = formatTimeInterval
     }
 
@@ -209,12 +209,12 @@ homeTokens =
     , logOut = "Se déconnecter"
     , newContact = "Nouveau contact"
     , contacts = "Contacts"
-    , sentInvite = "Invitations envoyées"
-    , receivedInvite = "Invitations reçues"
+    , sentRequest = "Demandes envoyées"
+    , receivedRequest = "Demandes reçues"
     , contactsTokens = contactsTokens
     , contactDetailsTokens = contactDetailsTokens
-    , sentInvitesTokens = sentInvitesTokens
-    , receivedInvitesTokens = receivedInvitesTokens
+    , sentRequestsTokens = sentRequestsTokens
+    , receivedRequestsTokens = receivedRequestsTokens
     , profileTokens = profileTokens
     , deleteAccountTokens = deleteAccountTokens
     , search = "Rechercher"
@@ -311,15 +311,15 @@ titlesTokens =
 
 personDetailsTokens : PersonDetailsTokens
 personDetailsTokens =
-    { receivedInviteViewTokens = receivedInviteViewTokens
+    { receivedRequestViewTokens = receivedRequestViewTokens
     , noContactInfo = "Aucune information"
-    , invited = "Invité"
+    , requested = "Demande envoyée"
     , add = "Ajouter"
     }
 
 
-receivedInviteViewTokens : ReceivedInviteViewTokens
-receivedInviteViewTokens =
+receivedRequestViewTokens : ReceivedRequestViewTokens
+receivedRequestViewTokens =
     { ignore = "Ignorer"
     , accept = "Accepter"
     , ignored = "Ignorée"
@@ -329,7 +329,7 @@ receivedInviteViewTokens =
 createAccountErrorDescriptionTokens : CreateAccountErrorDescriptionTokens
 createAccountErrorDescriptionTokens =
     { userAlreadyExists = "Cet email est déjà utilisé."
-    , badRequest = "Erreur dans la invitation."
+    , badRequest = "Erreur dans la demande."
     , other = \_ -> "Erreur inconnue."
     , authErrorTokens = authErrorTokens
     , accountDataErrorTokens = accountDataErrorTokens
