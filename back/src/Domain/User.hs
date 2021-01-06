@@ -97,8 +97,8 @@ instance ToJSON CurrentUser where
 
 data Counters = Counters
   { countersContactsCount :: Int,
-    countersSentInvitesCount :: Int,
-    countersReceivedInvitesCount :: Int
+    countersSentRequestsCount :: Int,
+    countersReceivedRequestsCount :: Int
   }
   deriving (Show, Eq, Generic)
 

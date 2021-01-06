@@ -61,13 +61,18 @@ data AuthServiceFixture m = Fixture
     _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
     _searchUsers :: D.UserId -> Text -> m [D.User],
     _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),
-    _createInvite :: D.UserId -> D.UserId -> m (Either D.CreateInviteError ()),
-    _fetchAllInvitesSent :: D.UserId -> m [D.InvitedUser],
-    _fetchAllInvitesReceived :: D.UserId -> m [D.InvitingUser],
-    _setInviteAccepted :: D.UserId -> D.UserId -> m (Either Text ()),
-    _setInviteIgnored :: D.UserId -> D.UserId -> m (Either Text ()),
+    _createRequest :: D.UserId -> D.UserId -> m (Either D.CreateRequestError ()),
+    _fetchAllRequestsSent :: D.UserId -> m [D.RequestedUser],
+    _fetchAllRequestsReceived :: D.UserId -> m [D.RequestingUser],
+    _setRequestAccepted :: D.UserId -> D.UserId -> m (Either Text ()),
+    _setRequestIgnored :: D.UserId -> D.UserId -> m (Either Text ()),
     _fetchContacts :: D.UserId -> m [D.Contact],
-    _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails)
+    _fetchContactDetails :: D.UserId -> D.UserId -> m (Either Text D.UserDetails),
+    _getUser :: D.UserId -> m (Either Text D.User),
+    _searchDirectory :: D.UserId -> Text -> m (Either Text [D.DirectoryUser]),
+    _getUsersCount :: m (Either Text Int),
+    _cancelRequest :: D.UserId -> D.UserId -> m (Either Text ()),
+    _getCounters :: D.UserId -> m (Either Text D.Counters)
   }
 
 emptyFixture :: AuthServiceFixture IO
@@ -85,13 +90,18 @@ emptyFixture =
       _setUserDetails = const unimplemented,
       _searchUsers = const unimplemented,
       _fetchPerson = const unimplemented,
-      _createInvite = const unimplemented,
-      _fetchAllInvitesSent = const unimplemented,
-      _fetchAllInvitesReceived = const unimplemented,
-      _setInviteAccepted = const unimplemented,
-      _setInviteIgnored = const unimplemented,
+      _createRequest = const unimplemented,
+      _fetchAllRequestsSent = const unimplemented,
+      _fetchAllRequestsReceived = const unimplemented,
+      _setRequestAccepted = const unimplemented,
+      _setRequestIgnored = const unimplemented,
       _fetchContacts = const unimplemented,
-      _fetchContactDetails = const unimplemented
+      _fetchContactDetails = const unimplemented,
+      _getUser = const unimplemented,
+      _searchDirectory = const unimplemented,
+      _getUsersCount = unimplemented,
+      _cancelRequest = const unimplemented,
+      _getCounters = const unimplemented
     }
 
 newtype App a = App
@@ -120,14 +130,20 @@ instance D.AuthService App where
   searchUsers = dispatch2 _searchUsers
   fetchPerson = dispatch2 _fetchPerson
 
-  createInvite = dispatch2 _createInvite
-  fetchAllInvitesSent = dispatch1 _fetchAllInvitesSent
-  fetchAllInvitesReceived = dispatch1 _fetchAllInvitesReceived
-  setInviteAccepted = dispatch2 _setInviteAccepted
-  setInviteIgnored = dispatch2 _setInviteIgnored
+  createRequest = dispatch2 _createRequest
+  fetchAllRequestsSent = dispatch1 _fetchAllRequestsSent
+  fetchAllRequestsReceived = dispatch1 _fetchAllRequestsReceived
+  setRequestAccepted = dispatch2 _setRequestAccepted
+  setRequestIgnored = dispatch2 _setRequestIgnored
 
   fetchContacts = dispatch1 _fetchContacts
   fetchContactDetails = dispatch2 _fetchContactDetails
+
+  getUser = dispatch1 _getUser
+  searchDirectory = dispatch2 _searchDirectory
+  getUsersCount = dispatch0 _getUsersCount
+  cancelRequest = dispatch2 _cancelRequest
+  getCounters = dispatch1 _getCounters
 
 testConfig :: API.Config
 testConfig =

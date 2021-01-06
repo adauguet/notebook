@@ -3,7 +3,7 @@ module Domain.DirectoryUser where
 import ClassyPrelude
 import Data.Aeson
 import Data.Time.Clock.POSIX
-import Domain.Invite
+import Domain.Request
 import Domain.User
 
 data DirectoryUser = DirectoryUser
@@ -15,8 +15,8 @@ data DirectoryUser = DirectoryUser
 
 data DirectoryUserStatus
   = DirectoryUserStatusUser
-  | DirectoryUserStatusInvitedUser SentInvite
-  | DirectoryUserStatusInvitingUser ReceivedInvite
+  | DirectoryUserStatusRequestedUser SentRequest
+  | DirectoryUserStatusRequestingUser ReceivedRequest
   | DirectoryUserStatusContact UTCTime
 
 instance ToJSON DirectoryUser where
@@ -28,19 +28,19 @@ instance ToJSON DirectoryUser where
             "first_name" .= firstName,
             "last_name" .= lastName
           ]
-      DirectoryUserStatusInvitedUser sentInvite ->
+      DirectoryUserStatusRequestedUser sentRequest ->
         object
           [ "id" .= uId,
             "first_name" .= firstName,
             "last_name" .= lastName,
-            "sent_invite" .= sentInvite
+            "sent_request" .= sentRequest
           ]
-      DirectoryUserStatusInvitingUser receivedInvite ->
+      DirectoryUserStatusRequestingUser receivedRequest ->
         object
           [ "id" .= uId,
             "first_name" .= firstName,
             "last_name" .= lastName,
-            "received_invite" .= receivedInvite
+            "received_request" .= receivedRequest
           ]
       DirectoryUserStatusContact since ->
         object

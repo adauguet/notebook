@@ -118,7 +118,7 @@ searchUsers = selectUsers
 searchDirectory :: (UserRepo m) => UserId -> Text -> m (Either Text [DirectoryUser])
 searchDirectory = selectDirectoryUsers
 
-fetchPerson :: (UserRepo m, ContactRepo m, InviteRepo m) => UserId -> UserId -> m (Either Text Person)
+fetchPerson :: (UserRepo m, ContactRepo m, RequestRepo m) => UserId -> UserId -> m (Either Text Person)
 fetchPerson cUserId uId = do
   res <- getContactDetails cUserId uId
   case res of
@@ -128,13 +128,13 @@ fetchPerson cUserId uId = do
         Left err ->
           return $ Left err
         Right user -> do
-          mSentInvite <- selectSentInvite cUserId uId
-          mReceivedInvite <- selectReceivedInvite cUserId uId
-          case (mSentInvite, mReceivedInvite) of
-            (Just sentInvite, Nothing) ->
-              return $ Right $ PersonAskedUser sentInvite
-            (Nothing, Just receivedInvite) ->
-              return $ Right $ PersonAskingUser receivedInvite
+          mSentRequest <- selectSentRequest cUserId uId
+          mReceivedRequest <- selectReceivedRequest cUserId uId
+          case (mSentRequest, mReceivedRequest) of
+            (Just sentRequest, Nothing) ->
+              return $ Right $ PersonAskedUser sentRequest
+            (Nothing, Just receivedRequest) ->
+              return $ Right $ PersonAskingUser receivedRequest
             (Nothing, Nothing) ->
               return $ Right $ PersonUser user
             (Just _, Just _) ->
@@ -142,32 +142,35 @@ fetchPerson cUserId uId = do
     Right details ->
       return $ Right $ PersonContact details
 
-createInvite :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either CreateInviteError ())
-createInvite senderId recipientId = runExceptT $ do
-  ExceptT $ insertInvite senderId recipientId
-  sender <- withExceptT CreateInviteErrorCouldNotFetchSender $ ExceptT $ selectUser senderId
-  recipient <- withExceptT CreateInviteErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
-  lift $ notifyInvite sender (userEmail recipient)
+getUsersCount :: (UserRepo m) => m (Either Text Int)
+getUsersCount = selectUsersCount
 
-fetchAllInvitesSent :: (InviteRepo m) => UserId -> m [InvitedUser]
-fetchAllInvitesSent = getPendingSentInvites
+createRequest :: (RequestRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either CreateRequestError ())
+createRequest senderId recipientId = runExceptT $ do
+  ExceptT $ insertRequest senderId recipientId
+  sender <- withExceptT CreateRequestErrorCouldNotFetchSender $ ExceptT $ selectUser senderId
+  recipient <- withExceptT CreateRequestErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
+  lift $ notifyRequest sender (userEmail recipient)
 
-fetchAllInvitesReceived :: (InviteRepo m) => UserId -> m [InvitingUser]
-fetchAllInvitesReceived = getPendingReceivedInvites
+fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [RequestedUser]
+fetchAllRequestsSent = getPendingSentRequests
 
-setInviteAccepted :: (InviteRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either Text ())
-setInviteAccepted uId senderId = runExceptT $ do
-  ExceptT $ updateInviteAccepted uId senderId
+fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [RequestingUser]
+fetchAllRequestsReceived = getPendingReceivedRequests
+
+setRequestAccepted :: (RequestRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either Text ())
+setRequestAccepted uId senderId = runExceptT $ do
+  ExceptT $ updateRequestAccepted uId senderId
   recipient <- ExceptT $ selectUser uId
   sender <- ExceptT $ selectUser senderId
-  _ <- lift $ notifyInviteAccept recipient (userEmail sender)
+  _ <- lift $ notifyRequestAccept recipient (userEmail sender)
   return ()
 
-setInviteIgnored :: (InviteRepo m) => UserId -> UserId -> m (Either Text ())
-setInviteIgnored = updateInviteIgnored
+setRequestIgnored :: (RequestRepo m) => UserId -> UserId -> m (Either Text ())
+setRequestIgnored = updateRequestIgnored
 
-cancelInvite :: (InviteRepo m) => UserId -> UserId -> m (Either Text ())
-cancelInvite = deleteInvite
+cancelRequest :: (RequestRepo m) => UserId -> UserId -> m (Either Text ())
+cancelRequest = deleteRequest
 
 fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
 fetchContacts = getContacts
@@ -175,9 +178,9 @@ fetchContacts = getContacts
 fetchContactDetails :: (ContactRepo m) => UserId -> UserId -> m (Either Text UserDetails)
 fetchContactDetails = getContactDetails
 
-getCounters :: (InviteRepo m, ContactRepo m) => UserId -> m (Either Text Counters)
+getCounters :: (RequestRepo m, ContactRepo m) => UserId -> m (Either Text Counters)
 getCounters uId = runExceptT $ do
   contactsCount <- ExceptT $ getContactsCount uId
-  sentInvitesCount <- ExceptT $ getSentInvitesCount uId
-  receivedInvitesCount <- ExceptT $ getReceivedInvitesCount uId
-  return $ Counters contactsCount sentInvitesCount receivedInvitesCount
+  sentRequestsCount <- ExceptT $ getSentRequestsCount uId
+  receivedRequestsCount <- ExceptT $ getReceivedRequestsCount uId
+  return $ Counters contactsCount sentRequestsCount receivedRequestsCount

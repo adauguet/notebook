@@ -13,8 +13,8 @@ import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
 import Scotty.Config
 import qualified Scotty.Contact as Contact
-import qualified Scotty.Invite as Invite
 import qualified Scotty.Login as Login
+import qualified Scotty.Request as Request
 import qualified Scotty.User as User
 import Web.Scotty.Trans
 
@@ -52,13 +52,14 @@ routes conf = do
   get "/users/search" User.search
   get "/users/search_" User.search_
   get "/users/:id" User.fetch
+  get "/users/count" User.count
 
-  post "/invites" Invite.create
-  get "/invites/sent" Invite.fetchSent
-  get "/invites/received" Invite.fetchReceived
-  put "/invites/accept" Invite.accept
-  put "/invites/ignore" Invite.ignore
-  delete "/invites" Invite.cancel
+  post "/requests" Request.create
+  get "/requests/sent" Request.fetchSent
+  get "/requests/received" Request.fetchReceived
+  put "/requests/accept" Request.accept
+  put "/requests/ignore" Request.ignore
+  delete "/requests" Request.cancel
 
   get "/contacts" Contact.fetchAll
   get "/contacts/:id" Contact.fetch

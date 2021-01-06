@@ -10,7 +10,7 @@ CREATE TABLE users (
     created_at timestamptz NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE invites (
+CREATE TABLE requests (
     id bigserial PRIMARY KEY NOT NULL,
     sender_id bigint NOT NULL,
     recipient_id bigint NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE addresses (
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
 
--- This view is designed to simplify queries on table 'invites'.
+-- This view is designed to simplify queries on table 'requests'.
 -- For example when you want to request all contacts from a given user_id.
 -- SELECT * FROM contacts_view WHERE user_id = ?
 CREATE VIEW contacts_view AS
@@ -55,7 +55,7 @@ SELECT
     sender_id AS user_id,
     recipient_id AS contact_id
 FROM
-    invites
+    requests
 WHERE
     accepted_at IS NOT NULL
 UNION
@@ -63,7 +63,7 @@ SELECT
     recipient_id AS user_id,
     sender_id AS contact_id
 FROM
-    invites
+    requests
 WHERE
     accepted_at IS NOT NULL;
 

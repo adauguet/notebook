@@ -49,13 +49,14 @@ instance AuthService App where
   searchUsers = D.searchUsers
   searchDirectory = D.searchDirectory
   fetchPerson = D.fetchPerson
+  getUsersCount = D.getUsersCount
 
-  createInvite = D.createInvite
-  fetchAllInvitesSent = D.fetchAllInvitesSent
-  fetchAllInvitesReceived = D.fetchAllInvitesReceived
-  setInviteAccepted = D.setInviteAccepted
-  setInviteIgnored = D.setInviteIgnored
-  cancelInvite = D.cancelInvite
+  createRequest = D.createRequest
+  fetchAllRequestsSent = D.fetchAllRequestsSent
+  fetchAllRequestsReceived = D.fetchAllRequestsReceived
+  setRequestAccepted = D.setRequestAccepted
+  setRequestIgnored = D.setRequestIgnored
+  cancelRequest = D.cancelRequest
 
   fetchContacts = D.fetchContacts
   fetchContactDetails = D.fetchContactDetails
@@ -78,8 +79,8 @@ instance PasswordHasher App where
 instance EmailNotifier App where
   notifyEmailVerification = SG.sendVerificationEmail
   notifyPasswordReset = SG.sendResetPasswordEmail
-  notifyInvite = SG.sendInviteNotificationEmail
-  notifyInviteAccept = SG.sendAcceptInviteNotificationEmail
+  notifyRequest = SG.sendRequestNotificationEmail
+  notifyRequestAccept = SG.sendAcceptRequestNotificationEmail
 
 instance SessionRepo App where
   newSession = RE.newSession
@@ -97,18 +98,19 @@ instance UserRepo App where
   selectUsers = PG.selectUsers
   selectDirectoryUsers = PG.selectDirectoryUsers
   selectUser = PG.selectUser
+  selectUsersCount = PG.selectUsersCount
 
-instance InviteRepo App where
-  insertInvite = PG.insertInvite
-  getPendingSentInvites = PG.getPendingSentInvites
-  getPendingReceivedInvites = PG.getPendingReceivedInvites
-  updateInviteAccepted = PG.updateInviteAccepted
-  updateInviteIgnored = PG.updateInviteIgnored
-  selectSentInvite = PG.selectSentInvite
-  selectReceivedInvite = PG.selectReceivedInvite
-  getSentInvitesCount = PG.getSentInvitesCount
-  getReceivedInvitesCount = PG.getReceivedInvitesCount
-  deleteInvite = PG.deleteInvite
+instance RequestRepo App where
+  insertRequest = PG.insertRequest
+  getPendingSentRequests = PG.getPendingSentRequests
+  getPendingReceivedRequests = PG.getPendingReceivedRequests
+  updateRequestAccepted = PG.updateRequestAccepted
+  updateRequestIgnored = PG.updateRequestIgnored
+  selectSentRequest = PG.selectSentRequest
+  selectReceivedRequest = PG.selectReceivedRequest
+  getSentRequestsCount = PG.getSentRequestsCount
+  getReceivedRequestsCount = PG.getReceivedRequestsCount
+  deleteRequest = PG.deleteRequest
 
 instance ContactRepo App where
   getContacts = PG.getContacts

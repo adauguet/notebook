@@ -101,28 +101,28 @@ selectDirectoryUsers uId searchString = do
       return $
         Right $
           fmap
-            ( \(id_, firstName, lastName, mSentInviteId, mSendInviteCreatedAt, mSentInviteAcceptedAt, mReceivedInviteId, mReceivedInviteCreatedAt, mReceivedInviteAcceptedAt, mReceivedInviteDeniedAt) ->
-                let mSentInvite = case (mSentInviteId, mSendInviteCreatedAt) of
-                      (Just sentInviteId, Just sentInviteCreatedAt) ->
-                        Just $ SentInvite sentInviteId sentInviteCreatedAt
+            ( \(id_, firstName, lastName, mSentRequestId, mSendRequestCreatedAt, mSentRequestAcceptedAt, mReceivedRequestId, mReceivedRequestCreatedAt, mReceivedRequestAcceptedAt, mReceivedRequestDeniedAt) ->
+                let mSentRequest = case (mSentRequestId, mSendRequestCreatedAt) of
+                      (Just sentRequestId, Just sentRequestCreatedAt) ->
+                        Just $ SentRequest sentRequestId sentRequestCreatedAt
                       _ ->
                         Nothing
-                    mReceivedInvite = case (mReceivedInviteId, mReceivedInviteCreatedAt) of
-                      (Just receivedInviteId, Just receivedInviteCreatedAt) ->
-                        Just $ ReceivedInvite receivedInviteId receivedInviteCreatedAt mReceivedInviteDeniedAt
+                    mReceivedRequest = case (mReceivedRequestId, mReceivedRequestCreatedAt) of
+                      (Just receivedRequestId, Just receivedRequestCreatedAt) ->
+                        Just $ ReceivedRequest receivedRequestId receivedRequestCreatedAt mReceivedRequestDeniedAt
                       _ ->
                         Nothing
-                    status = case (mSentInviteAcceptedAt, mReceivedInviteAcceptedAt) of
+                    status = case (mSentRequestAcceptedAt, mReceivedRequestAcceptedAt) of
                       (Just since, Nothing) ->
                         DirectoryUserStatusContact since
                       (Nothing, Just since) ->
                         DirectoryUserStatusContact since
                       _ ->
-                        case (mSentInvite, mReceivedInvite) of
-                          (Nothing, Just receivedInvite) ->
-                            DirectoryUserStatusInvitingUser receivedInvite
-                          (Just sentInvite, Nothing) ->
-                            DirectoryUserStatusInvitedUser sentInvite
+                        case (mSentRequest, mReceivedRequest) of
+                          (Nothing, Just receivedRequest) ->
+                            DirectoryUserStatusRequestingUser receivedRequest
+                          (Just sentRequest, Nothing) ->
+                            DirectoryUserStatusRequestedUser sentRequest
                           _ ->
                             DirectoryUserStatusUser
                  in DirectoryUser id_ firstName lastName status
@@ -135,20 +135,20 @@ selectDirectoryUsers uId searchString = do
               users.id,
               users.first_name,
               users.last_name,
-              sent_invites.id,
-              sent_invites.created_at,
-              sent_invites.accepted_at,
-              received_invites.id,
-              received_invites.created_at,
-              received_invites.accepted_at,
-              received_invites.denied_at
+              sent_requests.id,
+              sent_requests.created_at,
+              sent_requests.accepted_at,
+              received_requests.id,
+              received_requests.created_at,
+              received_requests.accepted_at,
+              received_requests.denied_at
             FROM users
-            LEFT JOIN invites AS sent_invites
-              ON sent_invites.recipient_id = users.id AND sent_invites.sender_id = ?
-            LEFT JOIN invites AS received_invites
-              ON received_invites.sender_id = users.id AND received_invites.recipient_id = ?
+            LEFT JOIN requests AS sent_requests
+              ON sent_requests.recipient_id = users.id AND sent_requests.sender_id = ?
+            LEFT JOIN requests AS received_requests
+              ON received_requests.sender_id = users.id AND received_requests.recipient_id = ?
             WHERE users.id != ?
-              AND received_invites.denied_at IS NULL
+              AND received_requests.denied_at IS NULL
               AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
             ORDER BY last_name, first_name
           |]
@@ -178,3 +178,16 @@ insertEmail uId email = do
       return $ Right ()
   where
     q = [sql|INSERT INTO emails (user_id, email) VALUES (?, ?)|]
+
+selectUsersCount :: PG r m => m (Either Text Int)
+selectUsersCount = do
+  res <- try $ withConn $ \connection -> query_ connection q
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not select users count: " <> tshow e
+    Right [Only count] ->
+      return $ Right count
+    Right list ->
+      return $ Left $ "could not select users count: expected 1, got " <> tshow (length list) <> " instead"
+  where
+    q = [sql|SELECT COUNT(1) FROM users|]

@@ -49,8 +49,6 @@ search_ = do
     Right users ->
       json users
 
--- status' status200
-
 fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
   currentUserId <- requestValidSession
@@ -75,3 +73,15 @@ getCounters = do
     Right counters -> do
       status status200
       json counters
+
+count :: (D.AuthService m, KatipContext m) => ActionT LText m ()
+count = do
+  _ <- requestValidSession
+  res <- lift $ D.getUsersCount
+  case res of
+    Left err -> do
+      lift $ logLocM WarningS $ ls err
+      status status500
+    Right c -> do
+      json c
+      status status200

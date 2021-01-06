@@ -3,7 +3,7 @@
 module Domain.Types
   ( module Domain.Types,
     module Domain.User,
-    module Domain.Invite,
+    module Domain.Request,
     module Domain.Auth,
     module Domain.Contact,
     module Domain.PhoneNumber,
@@ -22,9 +22,9 @@ import Domain.Address
 import Domain.Auth
 import Domain.Contact
 import Domain.DirectoryUser
-import Domain.Invite
 import Domain.Person
 import Domain.PhoneNumber
+import Domain.Request
 import Domain.ResetPasswordData
 import Domain.SessionId
 import Domain.User
@@ -48,14 +48,15 @@ class (Monad m) => AuthService m where
   searchUsers :: UserId -> Text -> m [User]
   searchDirectory :: UserId -> Text -> m (Either Text [DirectoryUser])
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
+  getUsersCount :: m (Either Text Int)
 
-  -- invite
-  createInvite :: UserId -> UserId -> m (Either CreateInviteError ())
-  fetchAllInvitesSent :: UserId -> m [InvitedUser]
-  fetchAllInvitesReceived :: UserId -> m [InvitingUser]
-  setInviteAccepted :: UserId -> UserId -> m (Either Text ())
-  setInviteIgnored :: UserId -> UserId -> m (Either Text ())
-  cancelInvite :: UserId -> UserId -> m (Either Text ())
+  -- requests
+  createRequest :: UserId -> UserId -> m (Either CreateRequestError ())
+  fetchAllRequestsSent :: UserId -> m [RequestedUser]
+  fetchAllRequestsReceived :: UserId -> m [RequestingUser]
+  setRequestAccepted :: UserId -> UserId -> m (Either Text ())
+  setRequestIgnored :: UserId -> UserId -> m (Either Text ())
+  cancelRequest :: UserId -> UserId -> m (Either Text ())
 
   -- contact
   fetchContacts :: UserId -> m [Contact]
@@ -79,8 +80,8 @@ class (Monad m) => PasswordHasher m where
 class (Monad m) => EmailNotifier m where
   notifyEmailVerification :: Email -> VerificationCode -> m ()
   notifyPasswordReset :: Email -> ResetToken -> m ()
-  notifyInvite :: User -> Email -> m ()
-  notifyInviteAccept :: User -> Email -> m ()
+  notifyRequest :: User -> Email -> m ()
+  notifyRequestAccept :: User -> Email -> m ()
 
 class (Monad m) => SessionRepo m where
   newSession :: UserId -> m (Maybe SessionId)
@@ -98,21 +99,22 @@ class (Monad m) => UserRepo m where
   selectUsers :: UserId -> Text -> m [User]
   selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
   selectUser :: UserId -> m (Either Text User)
+  selectUsersCount :: m (Either Text Int)
 
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())
 
-class (Monad m) => InviteRepo m where
-  insertInvite :: UserId -> UserId -> m (Either CreateInviteError ())
-  getPendingSentInvites :: UserId -> m [InvitedUser]
-  getPendingReceivedInvites :: UserId -> m [InvitingUser]
-  updateInviteAccepted :: UserId -> UserId -> m (Either Text ())
-  updateInviteIgnored :: UserId -> UserId -> m (Either Text ())
-  selectSentInvite :: UserId -> UserId -> m (Maybe InvitedUser)
-  selectReceivedInvite :: UserId -> UserId -> m (Maybe InvitingUser)
-  getSentInvitesCount :: UserId -> m (Either Text Int)
-  getReceivedInvitesCount :: UserId -> m (Either Text Int)
-  deleteInvite :: UserId -> UserId -> m (Either Text ())
+class (Monad m) => RequestRepo m where
+  insertRequest :: UserId -> UserId -> m (Either CreateRequestError ())
+  getPendingSentRequests :: UserId -> m [RequestedUser]
+  getPendingReceivedRequests :: UserId -> m [RequestingUser]
+  updateRequestAccepted :: UserId -> UserId -> m (Either Text ())
+  updateRequestIgnored :: UserId -> UserId -> m (Either Text ())
+  selectSentRequest :: UserId -> UserId -> m (Maybe RequestedUser)
+  selectReceivedRequest :: UserId -> UserId -> m (Maybe RequestingUser)
+  getSentRequestsCount :: UserId -> m (Either Text Int)
+  getReceivedRequestsCount :: UserId -> m (Either Text Int)
+  deleteRequest :: UserId -> UserId -> m (Either Text ())
 
 class (Monad m) => ContactRepo m where
   getContacts :: UserId -> m [Contact]
@@ -168,8 +170,8 @@ data ResetPasswordError
   | ResetPasswordErrorCouldNotDeleteResetToken
   deriving (Show, Eq)
 
-data CreateInviteError
-  = CreateInviteError
-  | CreateInviteErrorCouldNotFetchSender Text
-  | CreateInviteErrorCouldNotFetchRecipient Text
+data CreateRequestError
+  = CreateRequestError
+  | CreateRequestErrorCouldNotFetchSender Text
+  | CreateRequestErrorCouldNotFetchRecipient Text
   deriving (Show, Eq)

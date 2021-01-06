@@ -97,8 +97,8 @@ data Fixture m = Fixture
     _generateSalt :: Int -> m D.Salt,
     _hashPassword :: D.Password -> D.Salt -> m D.HashedPassword,
     _insertEmail :: D.UserId -> D.Email -> m (Either Text ()),
-    _notifyInvite :: D.User -> D.Email -> m (),
-    _notifyInviteAccept :: D.User -> D.Email -> m ()
+    _notifyRequest :: D.User -> D.Email -> m (),
+    _notifyRequestAccept :: D.User -> D.Email -> m ()
   }
 
 emptyFixture :: Fixture m
@@ -117,8 +117,8 @@ emptyFixture =
       _generateSalt = const unimplemented,
       _hashPassword = const unimplemented,
       _insertEmail = const unimplemented,
-      _notifyInvite = const unimplemented,
-      _notifyInviteAccept = const unimplemented
+      _notifyRequest = const unimplemented,
+      _notifyRequestAccept = const unimplemented
     }
 
 newtype App a = App
@@ -136,8 +136,8 @@ instance D.AuthRepo App where
 instance D.EmailNotifier App where
   notifyEmailVerification = dispatch2 _notifyEmailVerification
   notifyPasswordReset = dispatch2 _notifyPasswordReset
-  notifyInvite = dispatch2 _notifyInvite
-  notifyInviteAccept = dispatch2 _notifyInviteAccept
+  notifyRequest = dispatch2 _notifyRequest
+  notifyRequestAccept = dispatch2 _notifyRequestAccept
 
 instance D.SessionRepo App where
   newSession = dispatch1 _newSession

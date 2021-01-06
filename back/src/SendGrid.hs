@@ -109,8 +109,8 @@ sendResetPasswordEmail email token =
           mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
        in sendMailWithLogin' server port_ userName apiKey mail
 
-sendInviteNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
-sendInviteNotificationEmail (D.User _ firstName lastName _) email =
+sendRequestNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
+sendRequestNotificationEmail (D.User _ firstName lastName _) email =
   withConfig $
     \(Config server port_ userName apiKey from _) ->
       let sender = firstName <> " " <> lastName
@@ -130,8 +130,8 @@ sendInviteNotificationEmail (D.User _ firstName lastName _) email =
           mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
        in sendMailWithLogin' server port_ userName apiKey mail
 
-sendAcceptInviteNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
-sendAcceptInviteNotificationEmail (D.User _ firstName lastName _) email =
+sendAcceptRequestNotificationEmail :: (SG r m) => D.User -> D.Email -> m ()
+sendAcceptRequestNotificationEmail (D.User _ firstName lastName _) email =
   withConfig $
     \(Config server port_ userName apiKey from _) ->
       let recipient = firstName <> " " <> lastName
