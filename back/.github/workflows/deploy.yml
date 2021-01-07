@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: stack --docker build --pedantic --copy-bins
 
-      - run: ls .
+      - run: ls -a
 
       - name: Upload files
         uses: appleboy/scp-action@master
