@@ -16,6 +16,7 @@ jobs:
           elm-version: 0.19.1
 
       - run: ls .
+      - run: ls ~
 
       - name: Cache dependencies
         uses: actions/cache@v2
