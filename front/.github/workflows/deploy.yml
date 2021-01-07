@@ -20,7 +20,7 @@ jobs:
       - name: Cache dependencies
         uses: actions/cache@v2
         with:
-          path: ~/elm-stuff
+          path: ./elm-stuff
           key: elm-dependencies
 
       - name: Build Elm code
