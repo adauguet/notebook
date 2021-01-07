@@ -84,6 +84,7 @@ instance EmailNotifier App where
   notifyRequest = SG.sendRequestNotificationEmail
   notifyRequestAccept = SG.sendAcceptRequestNotificationEmail
   notifyInvite = SG.sendInviteEmail
+  sendNewAccountCreated = SG.sendNewAccountCreated
 
 instance SessionRepo App where
   newSession = RE.newSession

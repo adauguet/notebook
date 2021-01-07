@@ -21,6 +21,7 @@ register (AccountData email password firstName lastName) = runExceptT $ do
   _ <- withExceptT RegistrationErrorCouldNotDeleteInvites $ ExceptT $ deleteInvites email
   -- send email verification email
   lift $ notifyEmailVerification email vCode
+  lift $ sendNewAccountCreated firstName lastName
 
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
 verifyEmail = setEmailVerified

@@ -86,6 +86,7 @@ class (Monad m) => EmailNotifier m where
   notifyRequest :: User -> Email -> m ()
   notifyRequestAccept :: User -> Email -> m ()
   notifyInvite :: User -> Email -> m ()
+  sendNewAccountCreated :: Text -> Text -> m ()
 
 class (Monad m) => SessionRepo m where
   newSession :: UserId -> m (Maybe SessionId)

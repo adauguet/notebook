@@ -172,6 +172,19 @@ sendInviteEmail (D.User _ firstName lastName _) email =
           mail = simpleMail (fromAddress from) (to email) [] [] subject [body, html]
        in sendMailWithLogin' server port_ userName apiKey mail
 
+sendNewAccountCreated :: (SG r m) => Text -> Text -> m ()
+sendNewAccountCreated firstName lastName =
+  withConfig $
+    \(Config server port_ userName apiKey from _) ->
+      let user = firstName <> " " <> lastName
+          subject = user <> " a créé son compte sur CoRépertoire"
+          body = plainPart $ fromStrict $ user <> " a créé son compte sur CoRépertoire."
+          html = htmlPart $
+            renderHtml $ do
+              H.text $ user <> " a créé son compte sur CoRépertoire."
+          mail = simpleMail (fromAddress from) [Address Nothing "person19@example.com"] [] [] subject [body, html]
+       in sendMailWithLogin' server port_ userName apiKey mail
+
 infixl 0 |>
 
 (|>) :: a -> (a -> b) -> b
