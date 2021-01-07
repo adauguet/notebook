@@ -10,20 +10,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Cache dependencies
+      - name: Cache .stack-work
         uses: actions/cache@v2
         with:
-          path: |
-            ./.stack-work
-            /home/runner/.stack
-          key: ${{ runner.os }}-stack-
+          path: .stack-work
+          key: ${{ runner.os }}-stack-work
 
-      - run: ls .
+      - name: Cache .stack
+        uses: actions/cache@v2
+        with:
+          path: /home/runner/.stack
+          key: ${{ runner.os }}-stack
 
       - name: Build
         run: stack --docker build --pedantic --copy-bins
-
-      - run: ls -a
 
       - name: Upload files
         uses: appleboy/scp-action@master
