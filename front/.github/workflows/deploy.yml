@@ -26,6 +26,8 @@ jobs:
       - name: Build Elm code
         run: elm make src/Main.elm --optimize --output=elm.min.js
 
+      - run: ls .
+
       - name: Copy files
         uses: appleboy/scp-action@master
         with:
