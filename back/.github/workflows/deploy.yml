@@ -13,7 +13,7 @@ jobs:
       - name: Cache dependencies
         uses: actions/cache@v2
         with:
-          path: ./.stack
+          path: ./.stack-work
           key: ${{ runner.os }}-stack-
 
       - run: ls .
