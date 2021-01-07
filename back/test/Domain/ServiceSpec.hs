@@ -28,7 +28,8 @@ spec = do
                 _insertEmail = \_ _ -> return $ Right (),
                 _selectInvitesSendersIds = \_ -> return $ Right [],
                 _deleteInvites = \_ -> return $ Right (),
-                _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode)
+                _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode),
+                _sendNewAccountCreated = \_ _ -> return ()
               }
       runApp fixture (register accountData) `shouldReturn` Right ()
       readTVarIO tvar `shouldReturn` Just (email, "vcode")
@@ -50,7 +51,8 @@ spec = do
                 _insertInvite = \uId e -> fmap Right . atomically . writeTVar invites_tvar $ Just (uId, e),
                 _selectUser = \_ -> return $ Right (D.User (D.UserId 0) "" "" (D.Email "")),
                 _notifyInvite = \_ _ -> return (),
-                _insertRequest = \sender_id recipient_id -> fmap Right . atomically . writeTVar requests_tvar $ Just (sender_id, recipient_id)
+                _insertRequest = \sender_id recipient_id -> fmap Right . atomically . writeTVar requests_tvar $ Just (sender_id, recipient_id),
+                _sendNewAccountCreated = \_ _ -> return ()
               }
       runApp
         fixture
@@ -151,7 +153,8 @@ data Fixture m = Fixture
     _selectDirectoryUsers :: D.UserId -> Text -> m (Either Text [D.DirectoryUser]),
     _selectUser :: D.UserId -> m (Either Text D.User),
     _selectUsersCount :: m (Either Text Int),
-    _selectUserByEmail :: D.Email -> m (Either D.SelectUserByEmailError D.User)
+    _selectUserByEmail :: D.Email -> m (Either D.SelectUserByEmailError D.User),
+    _sendNewAccountCreated :: Text -> Text -> m ()
   }
 
 emptyFixture :: Fixture m
@@ -192,7 +195,8 @@ emptyFixture =
       _selectDirectoryUsers = const unimplemented,
       _selectUser = const unimplemented,
       _selectUsersCount = unimplemented,
-      _selectUserByEmail = const unimplemented
+      _selectUserByEmail = const unimplemented,
+      _sendNewAccountCreated = const unimplemented
     }
 
 newtype App a = App
@@ -213,6 +217,7 @@ instance D.EmailNotifier App where
   notifyRequest = dispatch2 _notifyRequest
   notifyRequestAccept = dispatch2 _notifyRequestAccept
   notifyInvite = dispatch2 _notifyInvite
+  sendNewAccountCreated = dispatch2 _sendNewAccountCreated
 
 instance D.SessionRepo App where
   newSession = dispatch1 _newSession
