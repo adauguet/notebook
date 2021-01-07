@@ -10,14 +10,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Cache ~/.stack-work
+      - name: Cache dependencies
         uses: actions/cache@v2
         with:
-          path: |
-            ~/.stack-work
-            ~/.stack
-            /home/runnner/.stack
-            /var/lib/docker/overlay2
+          path: ./.stack
           key: ${{ runner.os }}-stack-
 
       - name: Build
