@@ -15,9 +15,6 @@ jobs:
         with:
           elm-version: 0.19.1
 
-      - run: ls .
-      - run: ls ~
-
       - name: Cache dependencies
         uses: actions/cache@v2
         with:
@@ -26,8 +23,6 @@ jobs:
 
       - name: Build Elm code
         run: elm make src/Main.elm --optimize --output=elm.min.js
-
-      - run: ls .
 
       - name: Copy files
         uses: appleboy/scp-action@master
