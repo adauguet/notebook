@@ -16,8 +16,12 @@ jobs:
           path: ./.stack
           key: ${{ runner.os }}-stack-
 
+      - run: ls .
+
       - name: Build
         run: stack --docker build --pedantic --copy-bins
+
+      - run: ls .
 
       - name: Upload files
         uses: appleboy/scp-action@master
