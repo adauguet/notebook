@@ -14,6 +14,7 @@ insertRequest uId recipientId = do
       connection
       [sql| INSERT INTO requests (sender_id, recipient_id, created_at)
             VALUES (?, ?, ?)
+            ON CONFLICT DO NOTHING
       |]
       (uId, recipientId, now)
   case res of

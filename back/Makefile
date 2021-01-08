@@ -26,3 +26,7 @@ deploy:
 
 	# remove the bin
 	rm notebook-exe
+
+deploy_conf:
+	scp prod.conf.yaml notebook:/var/www/notebook/backend/conf.yaml
+	ssh -t notebook 'sudo systemctl restart notebook'

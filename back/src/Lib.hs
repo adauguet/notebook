@@ -9,14 +9,14 @@ import Domain.Types
 import Katip
 import Log
 import qualified PostgreSQL.Main as PG
+import qualified Postmark as PM
 import qualified Redis.Common as RE
 import qualified Redis.ResetTokenRepo as RE
 import qualified Redis.SessionRepo as RE
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
-import qualified SendGrid as SG
 
-type State = (PG.State, SG.Config, RE.State, API.Config)
+type State = (PG.State, PM.Config, RE.State, API.Config)
 
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
@@ -79,12 +79,12 @@ instance PasswordHasher App where
   hashPassword = C.hashPassword
 
 instance EmailNotifier App where
-  notifyEmailVerification = SG.sendVerificationEmail
-  notifyPasswordReset = SG.sendResetPasswordEmail
-  notifyRequest = SG.sendRequestNotificationEmail
-  notifyRequestAccept = SG.sendAcceptRequestNotificationEmail
-  notifyInvite = SG.sendInviteEmail
-  sendNewAccountCreated = SG.sendNewAccountCreated
+  notifyEmailVerification = PM.sendVerificationEmail
+  notifyPasswordReset = PM.sendResetPasswordEmail
+  notifyRequest = PM.sendRequestNotificationEmail
+  notifyRequestAccept = PM.sendAcceptRequestNotificationEmail
+  notifyInvite = PM.sendInviteEmail
+  sendNewAccountCreated = PM.sendNewAccountCreated
 
 instance SessionRepo App where
   newSession = RE.newSession

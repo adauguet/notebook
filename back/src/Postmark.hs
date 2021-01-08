@@ -1,4 +1,4 @@
-module SendGrid where
+module Postmark where
 
 import ClassyPrelude
 import qualified Clay as C

@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: fd176825538bbfd55f598a3bee8734fcc8b65d4ee9789570824ad30fc97dd6aa
+-- hash: 62228c3a017e72289ea98817842fd6ea8dd691b865680baa61b8b85c500cf85f
 
 name:           notebook
 version:        0.1.0.0
@@ -52,6 +52,7 @@ library
       PostgreSQL.Main
       PostgreSQL.Request
       PostgreSQL.User
+      Postmark
       Redis.Common
       Redis.ResetTokenRepo
       Redis.SessionRepo
@@ -65,7 +66,6 @@ library
       Scotty.Login
       Scotty.Request
       Scotty.User
-      SendGrid
   other-modules:
       Paths_notebook
   hs-source-dirs:
