@@ -50,7 +50,8 @@ CREATE TABLE addresses (
 CREATE TABLE invites (
     id bigserial PRIMARY KEY NOT NULL,
     sender_id bigint NOT NULL,
-    email text NOT NULL
+    email text NOT NULL,
+    UNIQUE (sender_id, email)
 );
 
 -- This view is designed to simplify queries on table 'requests'.
