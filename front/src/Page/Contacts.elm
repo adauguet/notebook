@@ -119,7 +119,7 @@ view device tokens model =
                                     cell contact model.currentIndex index <|
                                         row [ spacing 10 ]
                                             [ text <| String.toUpper contact.lastName
-                                            , text <| String.toTitleCase contact.firstName
+                                            , text <| String.toTitleCase <| String.toLower contact.firstName
                                             ]
                             }
 
