@@ -33,13 +33,14 @@ import Page.CreateAccount as CreateAccount
 import Page.ForgotPassword as ForgotPassword
 import Page.Home as Home
 import Page.Landing as Landing
+import Page.Legal as Legal
 import Page.Login as Login
 import Page.ResetPassword as ResetPassword
 import Route exposing (Route)
 import Session exposing (Session(..))
 import Tokens exposing (Tokens)
 import UI
-import UI.Color
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 import Url exposing (Url)
 
@@ -66,6 +67,7 @@ type Page
     | ForgotPassword ForgotPassword.Model
     | EmailVerification
     | ResetPassword ResetPassword.Model
+    | Legal
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
@@ -190,11 +192,17 @@ changeRoute mRoute model =
                             Home.init key host user subRoute
                                 |> updateWith model Home GotHomeMsg
 
+                Just Route.Legal ->
+                    ( { model | page = Legal }, Cmd.none )
+
                 _ ->
                     ( { model | page = Redirect }, Route.pushHome key Route.Contacts )
 
         Out ->
             case mRoute of
+                Just Route.Legal ->
+                    ( { model | page = Legal }, Cmd.none )
+
                 Just (Route.Home Route.Contacts) ->
                     ( { model | page = Landing }, Cmd.none )
 
@@ -250,7 +258,7 @@ wrap tokens model { title, body } =
             , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
             , Font.letterSpacing 1
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
-            , Background.color Color.gray400
+            , Background.color Color.white
             ]
             body
         ]
@@ -273,7 +281,7 @@ overlay element =
     el
         [ width fill
         , height fill
-        , Background.color UI.Color.foo
+        , Background.color Color.foo
         ]
         element
 
@@ -327,6 +335,11 @@ document tokens model =
         ResetPassword m ->
             { title = tokens.titlesTokens.resetPassword
             , body = ResetPassword.view tokens.resetPasswordTokens m |> Element.map GotResetPasswordMsg
+            }
+
+        Legal ->
+            { title = "Mentions légales"
+            , body = Legal.view
             }
 
 

@@ -18,6 +18,7 @@ type Route
     | ForgotPassword
     | VerifyEmail (Maybe VerificationCode) (Maybe Email)
     | ResetPassword (Maybe ResetToken) (Maybe Email)
+    | Legal
 
 
 parser : Parser (Route -> a) a
@@ -29,6 +30,7 @@ parser =
         , map Login (s "login")
         , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> email "email")
         , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> email "email")
+        , map Legal (s "legal")
         ]
 
 
@@ -57,6 +59,9 @@ toPieces route =
 
         ResetPassword _ _ ->
             [ "login", "reset" ]
+
+        Legal ->
+            [ "legal" ]
 
 
 toString : Route -> String

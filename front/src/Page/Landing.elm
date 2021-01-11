@@ -32,7 +32,7 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Route
+import Route exposing (link)
 import Tokens exposing (LandingTokens)
 import UI
 import UI.Color as Color
@@ -103,8 +103,8 @@ view device tokens =
                         [ column [ spacing 0, Font.color gray, Font.medium, Font.size fontSize ]
                             [ paragraph [] [ text "Le carnet d'adresses" ]
                             , paragraph []
-                                [ el [ Font.color red ] <| text "partagé, "
-                                , el [ Font.color blue ] <| text "sécurisé,"
+                                [ el [ Font.color red ] <| text "en réseau, "
+                                , el [ Font.color blue ] <| text "privé,"
                                 , text " à jour."
                                 ]
                             ]
@@ -165,6 +165,10 @@ view device tokens =
                         , paragraph [] [ text "Seuls vos contacts peuvent consulter vos coordonnées." ]
                         ]
                     ]
+                , link [ centerX, Font.color Color.gray400 ]
+                    { route = Route.Legal
+                    , label = text "Mentions légales"
+                    }
                 ]
             ]
 

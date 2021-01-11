@@ -19,8 +19,10 @@ import Element
         , Device
         , DeviceClass(..)
         , Element
+        , alignBottom
         , alignRight
         , alignTop
+        , centerX
         , column
         , el
         , fill
@@ -544,6 +546,12 @@ view device tokens model =
                                 ]
                         )
                     ]
+                , row [ centerX, paddingXY 0 20 ]
+                    [ link [ centerX, Font.color Color.gray400 ]
+                        { route = Route.Legal
+                        , label = text "Mentions légales"
+                        }
+                    ]
                 ]
 
 
@@ -635,6 +643,12 @@ phoneView device tokens model =
                 { onPress = Just ClickedLogout
                 , label = text tokens.logOut
                 }
+            , row [ centerX, paddingXY 0 20, alignBottom ]
+                [ link [ centerX, Font.color Color.gray400 ]
+                    { route = Route.Legal
+                    , label = text "Mentions légales"
+                    }
+                ]
             ]
 
     else
