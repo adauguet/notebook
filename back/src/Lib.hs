@@ -47,7 +47,6 @@ instance AuthService App where
   getUser = D.getUser
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
-  searchUsers = D.searchUsers
   searchDirectory = D.searchDirectory
   fetchPerson = D.fetchPerson
   getUsersCount = D.getUsersCount
@@ -100,7 +99,6 @@ instance ResetPasswordRepo App where
 instance UserRepo App where
   selectUserDetails = PG.selectUserDetails
   updateUserDetails = PG.updateUserDetails
-  selectUsers = PG.selectUsers
   selectDirectoryUsers = PG.selectDirectoryUsers
   selectUser = PG.selectUser
   selectUsersCount = PG.selectUsersCount

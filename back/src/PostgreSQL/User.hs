@@ -77,21 +77,6 @@ updateUserDetails uId (UserDetails firstName lastName emails phoneNumbers addres
     Right _ ->
       return $ Right ()
 
-selectUsers :: PG r m => UserId -> Text -> m [User]
-selectUsers cUserId string = do
-  if string == ""
-    then return []
-    else do
-      withConn $ \connection -> do query connection q (cUserId, string)
-  where
-    q =
-      [sql|
-            SELECT id, first_name, last_name, email
-            FROM users
-            WHERE id != ? AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
-            LIMIT 5
-          |]
-
 selectDirectoryUsers :: PG r m => UserId -> Text -> m (Either Text [DirectoryUser])
 selectDirectoryUsers uId searchString = do
   case searchString of

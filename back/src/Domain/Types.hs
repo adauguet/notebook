@@ -45,7 +45,6 @@ class (Monad m) => AuthService m where
   getUser :: UserId -> m (Either Text User)
   getUserDetails :: UserId -> m (Either Text UserDetails)
   setUserDetails :: UserId -> UserDetails -> m (Either Text ())
-  searchUsers :: UserId -> Text -> m [User]
   searchDirectory :: UserId -> Text -> m (Either Text [DirectoryUser])
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
   getUsersCount :: m (Either Text Int)
@@ -101,7 +100,6 @@ class (Monad m) => ResetPasswordRepo m where
 class (Monad m) => UserRepo m where
   selectUserDetails :: UserId -> m (Either Text UserDetails)
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
-  selectUsers :: UserId -> Text -> m [User]
   selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
   selectUser :: UserId -> m (Either Text User)
   selectUsersCount :: m (Either Text Int)

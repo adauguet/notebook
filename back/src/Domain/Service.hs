@@ -121,9 +121,6 @@ getUserDetails = selectUserDetails
 setUserDetails :: (UserRepo m) => UserId -> UserDetails -> m (Either Text ())
 setUserDetails = updateUserDetails
 
-searchUsers :: (UserRepo m) => UserId -> Text -> m [User]
-searchUsers = selectUsers
-
 searchDirectory :: (UserRepo m) => UserId -> Text -> m (Either Text [DirectoryUser])
 searchDirectory = selectDirectoryUsers
 

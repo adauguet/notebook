@@ -51,7 +51,6 @@ routes conf = do
   get "/user/counters" User.getCounters
 
   get "/users/search" User.search
-  get "/users/search_" User.search_
   get "/users/:id" User.fetch
   get "/users/count" User.count
 

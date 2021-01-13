@@ -34,14 +34,6 @@ search :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 search = do
   currentUserId <- requestValidSession
   query <- param "query"
-  users <- lift $ D.searchUsers currentUserId query
-  status status200
-  json users
-
-search_ :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
-search_ = do
-  currentUserId <- requestValidSession
-  query <- param "query"
   res <- lift $ D.searchDirectory currentUserId query
   case res of
     Left t ->
