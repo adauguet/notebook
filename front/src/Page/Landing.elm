@@ -110,7 +110,7 @@ view device tokens =
                             ]
                         , column [ spacing 10 ]
                             [ paragraph [] [ text "CoRépertoire vous permet de vous constituer un carnet d'adresses toujours à jour." ]
-                            , paragraph [] [ text "Nous ne faisons aucun usage de vos données : vos coordonnées sont privées, et elle le resteront !" ]
+                            , paragraph [] [ text "Nous ne faisons aucun usage de vos données : vos coordonnées sont privées, et elles le resteront !" ]
                             ]
                         , wrappedRow [ spacing 10 ]
                             [ Input.button
