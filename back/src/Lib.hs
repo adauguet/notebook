@@ -13,10 +13,11 @@ import qualified Postmark as PM
 import qualified Redis.Common as RE
 import qualified Redis.ResetTokenRepo as RE
 import qualified Redis.SessionRepo as RE
+import qualified SMTP
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
 
-type State = (PG.State, PM.Config, RE.State, API.Config)
+type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config)
 
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
@@ -79,12 +80,12 @@ instance PasswordHasher App where
   hashPassword = C.hashPassword
 
 instance EmailNotifier App where
-  notifyEmailVerification = PM.sendVerificationEmail
-  notifyPasswordReset = PM.sendResetPasswordEmail
-  notifyRequest = PM.sendRequestNotificationEmail
-  notifyRequestAccept = PM.sendAcceptRequestNotificationEmail
+  notifyEmailVerification = SMTP.sendVerificationEmail
+  notifyPasswordReset = SMTP.sendResetPasswordEmail
+  notifyRequest = SMTP.sendRequestNotificationEmail
+  notifyRequestAccept = SMTP.sendAcceptRequestNotificationEmail
   notifyInvite = PM.sendInviteEmail
-  sendNewAccountCreated = PM.sendNewAccountCreated
+  sendNewAccountCreated = SMTP.sendNewAccountCreated
 
 instance SessionRepo App where
   newSession = RE.newSession
@@ -132,10 +133,10 @@ instance InviteRepo App where
 
 main :: IO ()
 main = do
-  (Config scotty postgres sendgrid environment) <- Config.read "conf.yaml"
+  (Config scotty postgres smtp postmark environment) <- Config.read "conf.yaml"
   withKatip environment $ \logEnvironment ->
     PG.withState postgres $ \pgState -> do
       RE.withState $ \redisState -> do
-        let state = (pgState, sendgrid, redisState, scotty)
+        let state = (pgState, smtp, postmark, redisState, scotty)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main scotty runner

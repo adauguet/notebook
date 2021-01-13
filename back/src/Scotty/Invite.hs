@@ -28,3 +28,6 @@ create = do
     Left (CreateInviteErrorCouldNotCreateInvite e) -> do
       lift $ logLocM WarningS $ ls $ tshow e
       status status500
+    Left (CreateInviteErrorCouldNotSendEmail _) -> do
+      lift $ logLocM WarningS "could not send invite email"
+      status status500

@@ -5,13 +5,15 @@ import Data.Aeson
 import qualified Data.Yaml as Y
 import Katip
 import qualified PostgreSQL.Config as PG
-import qualified Postmark as SG
+import qualified Postmark as PM
+import qualified SMTP
 import qualified Scotty.Config as API
 
 data Config = Config
   { configScotty :: API.Config,
     configPostgres :: PG.Config,
-    configSendGrid :: SG.Config,
+    configSMTP :: SMTP.Config,
+    configPostmark :: PM.Config,
     configEnvironment :: Environment
   }
   deriving (Generic)
@@ -21,7 +23,8 @@ instance FromJSON Config where
     Config
       <$> o .: "scotty"
       <*> o .: "postgres"
-      <*> o .: "sendgrid"
+      <*> o .: "smtp"
+      <*> o .: "postmark"
       <*> o .: "environment"
 
 read :: String -> IO Config

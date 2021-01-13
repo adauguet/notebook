@@ -85,7 +85,7 @@ class (Monad m) => EmailNotifier m where
   notifyPasswordReset :: Email -> ResetToken -> m ()
   notifyRequest :: User -> Email -> m ()
   notifyRequestAccept :: User -> Email -> m ()
-  notifyInvite :: User -> Email -> m ()
+  notifyInvite :: User -> Email -> m (Either SendInviteEmailError ())
   sendNewAccountCreated :: Text -> Text -> m ()
 
 class (Monad m) => SessionRepo m where
@@ -194,8 +194,12 @@ data CreateInviteError
   | CreateInviteErrorCountNotSelectUser Text
   | CreateInviteErrorCouldNotSelectUserByEmail Text
   | CreateInviteErrorCouldNotCreateInvite Text
+  | CreateInviteErrorCouldNotSendEmail SendInviteEmailError
 
 data SelectUserByEmailError
   = SelectUserByEmailErrorNotFound
   | SelectUserByEmailMultipleResults Int
   | SelectUserByEmailErrorUnexpected Text
+
+data SendInviteEmailError
+  = SendInviteEmailErrorCouldNotSendEmail

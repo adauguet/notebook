@@ -199,9 +199,10 @@ createInvite uId email = do
   res <- selectUserByEmail email
   case res of
     Left D.SelectUserByEmailErrorNotFound -> runExceptT $ do
-      ExceptT $ insertInvite uId email
       user <- withExceptT CreateInviteErrorCountNotSelectUser $ ExceptT $ selectUser uId
-      lift $ notifyInvite user email
+      _ <- withExceptT CreateInviteErrorCouldNotSendEmail $ ExceptT $ notifyInvite user email
+      ExceptT $ insertInvite uId email
+      return ()
     Left (D.SelectUserByEmailErrorUnexpected e) ->
       return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail e
     Left (D.SelectUserByEmailMultipleResults count) ->

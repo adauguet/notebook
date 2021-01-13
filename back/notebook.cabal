@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 62228c3a017e72289ea98817842fd6ea8dd691b865680baa61b8b85c500cf85f
+-- hash: 82f4c0c212cf342eaaddb0fa0291020754ad5b9802960110a82cd6e3cfd650d8
 
 name:           notebook
 version:        0.1.0.0
@@ -66,6 +66,7 @@ library
       Scotty.Login
       Scotty.Request
       Scotty.User
+      SMTP
   other-modules:
       Paths_notebook
   hs-source-dirs:
@@ -85,6 +86,7 @@ library
     , data-has
     , exceptions
     , hedis
+    , http-conduit
     , http-types
     , katip
     , mime-mail
@@ -128,6 +130,7 @@ executable notebook-exe
     , data-has
     , exceptions
     , hedis
+    , http-conduit
     , http-types
     , katip
     , mime-mail
@@ -181,6 +184,7 @@ test-suite notebook-test
     , hspec
     , hspec-wai
     , hspec-wai-json
+    , http-conduit
     , http-types
     , katip
     , mime-mail
