@@ -1,5 +1,6 @@
 module UI exposing
-    ( buttonAttributes
+    ( blue
+    , buttonAttributes
     , call
     , cardAttributes
     , containedButtonAttributes
@@ -140,7 +141,6 @@ logo fontSize =
         ]
         [ el [ Font.color red ] <| text "Co"
         , el [ Font.color blue ] <| text "Répertoire"
-        , el [ Font.color gray ] <| text ".com"
         ]
 
 
@@ -152,11 +152,6 @@ red =
 blue : Color
 blue =
     rgb255 85 191 209
-
-
-gray : Color
-gray =
-    rgb255 67 67 78
 
 
 

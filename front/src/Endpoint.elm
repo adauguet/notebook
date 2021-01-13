@@ -17,7 +17,6 @@ module Endpoint exposing
     , requests
     , reset
     , searchUsers
-    , searchUsers_
     , sentRequests
     , user
     , users
@@ -73,11 +72,6 @@ counters host =
 searchUsers : Host -> String -> Endpoint
 searchUsers host query =
     url host [ "users", "search" ] [ string "query" query ]
-
-
-searchUsers_ : Host -> String -> Endpoint
-searchUsers_ host query =
-    url host [ "users", "search_" ] [ string "query" query ]
 
 
 users : Host -> UserId -> Endpoint

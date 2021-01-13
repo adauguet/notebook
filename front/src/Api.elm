@@ -21,7 +21,6 @@ module Api exposing
     , putCurrentUserDetails
     , resetPassword
     , searchDirectory
-    , searchUsers
     , verifyEmail
     )
 
@@ -134,18 +133,10 @@ resetPassword host email password token msg =
 -- users
 
 
-searchUsers : Host -> String -> (Result Error (List User) -> msg) -> Cmd msg
-searchUsers host query msg =
-    get
-        { endpoint = Endpoint.searchUsers host query
-        , expect = expectJson msg (D.list User.decoder)
-        }
-
-
 searchDirectory : Host -> String -> (Result Error (List DirectoryUser) -> msg) -> Cmd msg
 searchDirectory host query msg =
     get
-        { endpoint = Endpoint.searchUsers_ host query
+        { endpoint = Endpoint.searchUsers host query
         , expect = expectJson msg (D.list DirectoryUser.decoder)
         }
 

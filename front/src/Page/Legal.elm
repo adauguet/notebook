@@ -41,7 +41,7 @@ view =
         , paragraph [] [ text "Conformément aux dispositions de la loi n° 2004-575 du 21 juin 2004 pour la confiance en l’économie numérique, il est précisé aux utilisateurs du site corepertoire.com l’identité des différents intervenants dans le cadre de sa réalisation et de son suivi." ]
         , column [ spacing 10 ]
             [ el subtitleAttributes <| text "Edition du site"
-            , paragraph [] [ text "Le site corepertoire.com est édité par Antoine DAUGUET, entrepreneur, domicilié au 1 rue de la Paix 75002 PARIS, SIRET 000 000 000.\n" ]
+            , paragraph [] [ text "Le site corepertoire.com est édité par Antoine DAUGUET, entrepreneur, domicilié au 1 rue de la Paix 75002 PARIS, SIREN 000 000 000.\n" ]
             ]
         , column [ spacing 10 ]
             [ el subtitleAttributes <| text "Responsable de publication"
