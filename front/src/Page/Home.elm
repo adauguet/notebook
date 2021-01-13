@@ -550,7 +550,9 @@ view device tokens model =
                                 [ PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg ]
 
                             EditProfile m ->
-                                [ EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg ]
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Modifier mes coordonnées"
+                                , EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
+                                ]
 
                             Directory m ->
                                 [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Ajouter un contact"

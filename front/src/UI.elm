@@ -9,6 +9,7 @@ module UI exposing
     , logo
     , mailTo
     , modalAttributes
+    , red
     , shadow2xl
     , shadowInner
     , shadowLg
@@ -62,11 +63,11 @@ buttonAttributes : List (Attribute msg)
 buttonAttributes =
     [ paddingXY 20 10
     , Border.rounded 3
-    , Background.color Color.gray500
+    , Background.color blue
     , Font.color Color.white
     , shadowLg
     , mouseOver
-        [ Background.color Color.gray600
+        [ Background.color red
         ]
     ]
 

@@ -104,9 +104,13 @@ view device tokens =
                             [ paragraph [] [ text "Le carnet d'adresses" ]
                             , paragraph []
                                 [ el [ Font.color red ] <| text "en réseau, "
-                                , el [ Font.color blue ] <| text "privé,"
+                                , el [ Font.color blue ] <| text "privé, sécurisé,"
                                 , text " à jour."
                                 ]
+                            ]
+                        , column [ spacing 10 ]
+                            [ paragraph [] [ text "CoRépertoire vous permet de vous constituer un carnet d'adresses toujours à jour." ]
+                            , paragraph [] [ text "Nous ne faisons aucun usage de vos données : vos coordonnées sont privées, et elle le resteront !" ]
                             ]
                         , wrappedRow [ spacing 10 ]
                             [ Input.button
@@ -126,13 +130,14 @@ view device tokens =
                                 [ paddingXY 24 12
                                 , Border.rounded 3
                                 , Border.width 1
-                                , Border.color Color.gray500
-                                , Background.color Color.gray500
+                                , Border.color UI.blue
+                                , Background.color UI.blue
                                 , Font.color Color.white
                                 , Font.center
                                 , UI.shadowLg
                                 , mouseOver
-                                    [ Background.color Color.gray600
+                                    [ Background.color UI.red
+                                    , Border.color UI.red
                                     ]
                                 , width fill
                                 ]
