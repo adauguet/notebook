@@ -243,25 +243,22 @@ view device tokens model =
                 , spacing 40
                 , width fill
                 ]
-                [ row [ width fill, spacing 30 ]
-                    [ el [ width <| px 0 ] none
-                    , row [ width fill, spacing 10 ]
-                        [ wrappedRow [ width fill, spacing 10 ]
-                            [ Input.text [ width <| minimum 150 <| fill ]
-                                { onChange = DidInputFirstName
-                                , text = model.firstName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.firstName
-                                }
-                            , Input.text [ width <| minimum 150 <| fill ]
-                                { onChange = DidInputLastName
-                                , text = model.lastName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.lastName
-                                }
-                            ]
-                        , el [ width <| px rightColumnWidth ] none
+                [ row [ width fill, spacing 10 ]
+                    [ wrappedRow [ width fill, spacing 10 ]
+                        [ Input.text [ width <| minimum 150 <| fill ]
+                            { onChange = DidInputFirstName
+                            , text = model.firstName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.firstName
+                            }
+                        , Input.text [ width <| minimum 150 <| fill ]
+                            { onChange = DidInputLastName
+                            , text = model.lastName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.lastName
+                            }
                         ]
+                    , el [ width <| px rightColumnWidth ] none
                     ]
                 , emailsView tokens model.emails
                 , phoneNumbersView tokens model.phoneNumbers
@@ -292,25 +289,22 @@ view device tokens model =
                 , spacing 40
                 , width shrink
                 ]
-                [ row [ width fill, spacing 30 ]
-                    [ el [ width <| px 0 ] none
-                    , row [ width fill, spacing 10 ]
-                        [ wrappedRow [ width fill, spacing 10 ]
-                            [ Input.text [ width <| minimum 150 <| fill ]
-                                { onChange = DidInputFirstName
-                                , text = model.firstName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.firstName
-                                }
-                            , Input.text [ width <| minimum 150 <| fill ]
-                                { onChange = DidInputLastName
-                                , text = model.lastName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.lastName
-                                }
-                            ]
-                        , el [ width <| px rightColumnWidth ] none
+                [ row [ width fill, spacing 10 ]
+                    [ wrappedRow [ width fill, spacing 10 ]
+                        [ Input.text [ width <| minimum 150 <| fill ]
+                            { onChange = DidInputFirstName
+                            , text = model.firstName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.firstName
+                            }
+                        , Input.text [ width <| minimum 150 <| fill ]
+                            { onChange = DidInputLastName
+                            , text = model.lastName
+                            , placeholder = Nothing
+                            , label = Input.labelAbove [] <| text tokens.lastName
+                            }
                         ]
+                    , el [ width <| px rightColumnWidth ] none
                     ]
                 , emailsView tokens model.emails
                 , phoneNumbersView tokens model.phoneNumbers
@@ -334,13 +328,11 @@ view device tokens model =
 
 emailsView : EditProfileTokens -> NonEmpty String -> Element Msg
 emailsView tokens emails =
-    row [ width fill, spacing 10 ]
-        [ el
-            [ width <| px 20
-            , height <| px 40
-            , alignTop
+    column [ width fill, spacing 10 ]
+        [ row [ spacing 10 ]
+            [ UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-at"
+            , text "Emails"
             ]
-            (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-at")
         , column [ width fill, spacing 10 ]
             [ column [ width fill, spacing 5 ] <|
                 List.indexedMap
@@ -374,13 +366,11 @@ emailView tokens emails index email =
 
 phoneNumbersView : EditProfileTokens -> NonEmpty String -> Element Msg
 phoneNumbersView tokens phoneNumbers =
-    row [ width fill, spacing 10 ]
-        [ el
-            [ width <| px 20
-            , height <| px 40
-            , alignTop
+    column [ width fill, spacing 10 ]
+        [ row [ spacing 10 ]
+            [ UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-phone"
+            , text "Numéros de téléphone"
             ]
-            (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "fas fa-phone")
         , column [ width fill, spacing 10 ]
             [ column [ width fill, spacing 5 ] <|
                 List.indexedMap
@@ -414,13 +404,9 @@ phoneNumberView tokens phoneNumbers index phoneNumber =
 
 addressesView : EditProfileTokens -> NonEmpty Address -> Element Msg
 addressesView tokens addresses =
-    row [ width fill, spacing 10 ]
-        [ el
-            [ width <| px 20
-            , height <| px 40
-            , alignTop
-            ]
-            (UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "far fa-envelope")
+    column [ width fill, spacing 10 ]
+        [ row [ spacing 10 ]
+            [ UI.faIcon [ centerX, centerY, Font.color Color.gray400 ] "far fa-envelope", text "Adresses" ]
         , column [ width fill, spacing 10 ]
             [ column [ width fill, spacing 5 ] <|
                 List.indexedMap
@@ -465,7 +451,7 @@ addressView tokens addresses index address =
                     , placeholder = Nothing
                     , label = Input.labelAbove [] <| text tokens.postalCode
                     }
-                , Input.text [ width fill ]
+                , Input.text [ width <| minimum 100 <| fill ]
                     { onChange = DidInputCity index address
                     , text = address.city
                     , placeholder = Nothing

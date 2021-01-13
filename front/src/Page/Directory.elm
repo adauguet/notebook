@@ -11,7 +11,6 @@ import Element
         , Element
         , Orientation(..)
         , alignRight
-        , clipX
         , clipY
         , column
         , el
@@ -256,7 +255,6 @@ view device model =
                                                 , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
                                                 , Border.color Color.gray200
                                                 , height <| px 50
-                                                , clipX
                                                 ]
                                                 [ row [ spacing 10 ]
                                                     [ text <| String.toUpper user.lastName
@@ -317,7 +315,7 @@ view device model =
                                                                     ]
                                                                 ]
                                                                 { route = Route.Home <| Home.Route.Person user.id
-                                                                , label = text "Voir les coordonnées"
+                                                                , label = text "Afficher"
                                                                 }
                                                 ]
                                   }
@@ -365,7 +363,6 @@ phoneViewLandscape model =
                                         , Border.widthEach { top = 0, left = 0, right = 0, bottom = 1 }
                                         , Border.color Color.gray200
                                         , height <| px 50
-                                        , clipX
                                         ]
                                         [ row [ spacing 10 ]
                                             [ text <| String.toUpper user.lastName
@@ -417,7 +414,7 @@ phoneViewLandscape model =
                                                         , Border.rounded 3
                                                         ]
                                                         { route = Route.Home <| Home.Route.Person user.id
-                                                        , label = text "Voir les coordonnées"
+                                                        , label = text "Afficher"
                                                         }
                                         ]
                           }
@@ -515,6 +512,6 @@ userView index user =
                         , Border.rounded 3
                         ]
                         { route = Route.Home <| Home.Route.Person user.id
-                        , label = text "Voir les coordonnées"
+                        , label = text "Afficher"
                         }
         ]

@@ -36,7 +36,6 @@ import Element
         , px
         , row
         , scrollbars
-        , spaceEvenly
         , spacing
         , text
         , width
@@ -419,47 +418,58 @@ view device tokens model =
                                         ]
                                         none
                           in
-                          column [ height fill, width <| px 250 ]
+                          column [ height fill ]
                             [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
                                 { route = Route.Home Route.Profile
-                                , label = row [] [ text tokens.myInfos ]
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon "fas fa-address-card"
+                                        , text tokens.myInfos
+                                        ]
                                 }
                             , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
                                 { route = Route.Home Route.Contacts
                                 , label =
-                                    row [ spaceEvenly, width fill ]
-                                        [ text tokens.contacts
+                                    row [ spacing 15, width fill ]
+                                        [ menuIcon "fas fa-address-book"
+                                        , text tokens.contacts
                                         , case model.contactsCount of
                                             0 ->
                                                 none
 
                                             count ->
-                                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                                el [ paddingXY 10 5, alignRight ] (text <| String.fromInt count)
                                         ]
                                 }
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
                                 { route = Route.Home Route.Directory
-                                , label = row [] [ text "Ajouter un contact" ]
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon "fas fa-user-plus"
+                                        , text "Ajouter un contact"
+                                        ]
                                 }
                             , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
                                 { route = Route.Home Route.SentRequests
                                 , label =
-                                    row [ spaceEvenly, width fill ]
-                                        [ text tokens.sentRequest
+                                    row [ spacing 15, width fill ]
+                                        [ menuIcon "fas fa-paper-plane"
+                                        , text tokens.sentRequest
                                         , case model.sentRequestsCount of
                                             0 ->
                                                 none
 
                                             count ->
-                                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                                el [ alignRight, paddingXY 10 5 ] (text <| String.fromInt count)
                                         ]
                                 }
                             , link (menuButtonAttributes <| tabForPage model.page == TabReceivedRequests)
                                 { route = Route.Home Route.ReceivedRequests
                                 , label =
-                                    row [ spaceEvenly, width fill ]
-                                        [ text tokens.receivedRequest
+                                    row [ spacing 15, width fill ]
+                                        [ menuIcon "fas fa-inbox"
+                                        , text tokens.receivedRequest
                                         , case model.receivedRequestsCount of
                                             0 ->
                                                 none
@@ -478,12 +488,20 @@ view device tokens model =
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabInvites)
                                 { route = Route.Home Route.Invites
-                                , label = row [] [ text "Inviter un proche" ]
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon "fas fa-envelope"
+                                        , text "Inviter un proche"
+                                        ]
                                 }
                             , separator
                             , link (menuButtonAttributes <| tabForPage model.page == TabAccount)
                                 { route = Route.Home Route.Account
-                                , label = row [] [ text "Mon compte" ]
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon "fas fa-user-circle"
+                                        , text "Mon compte"
+                                        ]
                                 }
                             , Input.button
                                 [ paddingXY 20 0
@@ -493,7 +511,11 @@ view device tokens model =
                                 , width fill
                                 ]
                                 { onPress = Just ClickedLogout
-                                , label = text tokens.logOut
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon "fas fa-sign-out-alt"
+                                        , text tokens.logOut
+                                        ]
                                 }
                             ]
                         ]
@@ -541,7 +563,8 @@ view device tokens model =
                                 ]
 
                             Invites m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Inviter à rejoindre CoRépertoire"
+                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Inviter un proche"
+                                , paragraph [ padding 10 ] [ text "Votre contact n'est pas encore inscrit ? Invitez-le à rejoindre CoRépertoire !" ]
                                 , Invites.view m |> Element.map GotInvitesMsg
                                 ]
                         )
@@ -580,44 +603,55 @@ phoneView device tokens model =
             [ Input.button [ alignRight, padding 30 ] { onPress = Just ClickedCloseMenu, label = UI.faIcon [] "fas fa-times fa-lg" }
             , link menuAttributes
                 { route = Route.Home Route.Profile
-                , label = row [] [ text tokens.myInfos ]
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon "fas fa-address-card"
+                        , text tokens.myInfos
+                        ]
                 }
             , link menuAttributes
                 { route = Route.Home Route.Contacts
                 , label =
-                    row [ spaceEvenly, width fill ]
-                        [ text tokens.contacts
+                    row [ spacing 15, width fill ]
+                        [ menuIcon "fas fa-address-book"
+                        , text tokens.contacts
                         , case model.contactsCount of
                             0 ->
                                 none
 
                             count ->
-                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                el [ paddingXY 10 5, alignRight ] (text <| String.fromInt count)
                         ]
                 }
             , separator
             , link menuAttributes
                 { route = Route.Home Route.Directory
-                , label = row [] [ text "Ajouter un contact" ]
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon "fas fa-user-plus"
+                        , text "Ajouter un contact"
+                        ]
                 }
             , link menuAttributes
                 { route = Route.Home Route.SentRequests
                 , label =
-                    row [ spaceEvenly, width fill ]
-                        [ text tokens.sentRequest
+                    row [ spacing 15, width fill ]
+                        [ menuIcon "fas fa-paper-plane"
+                        , text tokens.sentRequest
                         , case model.sentRequestsCount of
                             0 ->
                                 none
 
                             count ->
-                                el [ paddingXY 10 5 ] (text <| String.fromInt count)
+                                el [ alignRight, paddingXY 10 5 ] (text <| String.fromInt count)
                         ]
                 }
             , link menuAttributes
                 { route = Route.Home Route.ReceivedRequests
                 , label =
-                    row [ spaceEvenly, width fill ]
-                        [ text tokens.receivedRequest
+                    row [ spacing 15, width fill ]
+                        [ menuIcon "fas fa-inbox"
+                        , text tokens.receivedRequest
                         , case model.receivedRequestsCount of
                             0 ->
                                 none
@@ -634,17 +668,33 @@ phoneView device tokens model =
                         ]
                 }
             , separator
-            , link (menuButtonAttributes <| tabForPage model.page == TabInvites)
+            , link menuAttributes
                 { route = Route.Home Route.Invites
-                , label = row [] [ text "Inviter un proche" ]
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon "fas fa-envelope"
+                        , text "Inviter un proche"
+                        ]
                 }
             , separator
+            , link menuAttributes
+                { route = Route.Home Route.Account
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon "fas fa-user-circle"
+                        , text "Mon compte"
+                        ]
+                }
             , Input.button menuAttributes
                 { onPress = Just ClickedLogout
-                , label = text tokens.logOut
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon "fas fa-sign-out-alt"
+                        , text tokens.logOut
+                        ]
                 }
             , row [ centerX, paddingXY 0 20, alignBottom ]
-                [ link [ centerX, Font.color Color.gray400 ]
+                [ link [ centerX, Font.color Color.gray400, Font.size 14 ]
                     { route = Route.Legal
                     , label = text "Mentions légales"
                     }
@@ -703,7 +753,8 @@ phoneView device tokens model =
                         ]
 
                     Invites m ->
-                        [ paragraph [ Font.size 22, Font.heavy, padding 10 ] [ text "Inviter à rejoindre CoRépertoire" ]
+                        [ paragraph [ Font.size 22, Font.heavy, padding 10 ] [ text "Inviter un proche" ]
+                        , paragraph [ padding 10 ] [ text "Votre contact n'est pas encore inscrit ? Inviter-le à rejoindre CoRépertoire !" ]
                         , Invites.view m |> Element.map GotInvitesMsg
                         ]
             ]
@@ -728,3 +779,8 @@ menuButtonAttributes isSelected =
         , width fill
         , mouseOver [ Background.color Color.gray100 ]
         ]
+
+
+menuIcon : String -> Element msg
+menuIcon string =
+    el [ width <| px 20 ] <| UI.faIcon [ Font.color Color.gray500, centerX ] string

@@ -98,7 +98,7 @@ view tokens =
         , spacing 40
         , width fill
         ]
-        [ Input.button UI.buttonAttributes
+        [ Input.button UI.containedButtonAttributes
             { onPress = Just ClickedDeleteAccount
             , label = text tokens.deleteMyAccount
             }
