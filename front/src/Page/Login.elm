@@ -148,48 +148,49 @@ view device tokens model =
             phoneView tokens model
 
         _ ->
-            column
-                [ centerX
-                , centerY
-                , spacing 30
-                , width (px 450)
-                , Border.rounded 5
-                , UI.shadowLg
-                , padding 50
-                , Background.color UI.Color.white
-                ]
-                [ UI.logo 22
-                , case model.state of
-                    Default ->
-                        none
-
-                    Error error ->
-                        paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
-                , Input.email []
-                    { onChange = DidInputEmail
-                    , text = model.email
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.email
-                    }
-                , Input.currentPassword []
-                    { onChange = DidInputCurrentPassword
-                    , text = model.currentPassword
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.password
-                    , show = False
-                    }
-                , row [ width fill ]
-                    [ Input.button [ paddingXY 0 10 ]
-                        { onPress = Just ClickedForgotPassword
-                        , label = text tokens.forgotPassword
-                        }
-                    , el [ alignRight ] <|
-                        Input.button UI.buttonAttributes
-                            { onPress = Just ClickedLogIn
-                            , label = text tokens.logIn
-                            }
+            el [ width fill, height fill, Background.color Color.gray700 ] <|
+                column
+                    [ centerX
+                    , centerY
+                    , spacing 30
+                    , width (px 450)
+                    , Border.rounded 5
+                    , UI.shadowLg
+                    , padding 50
+                    , Background.color UI.Color.white
                     ]
-                ]
+                    [ UI.logo 22
+                    , case model.state of
+                        Default ->
+                            none
+
+                        Error error ->
+                            paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
+                    , Input.email []
+                        { onChange = DidInputEmail
+                        , text = model.email
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.email
+                        }
+                    , Input.currentPassword []
+                        { onChange = DidInputCurrentPassword
+                        , text = model.currentPassword
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.password
+                        , show = False
+                        }
+                    , row [ width fill ]
+                        [ Input.button [ paddingXY 0 10 ]
+                            { onPress = Just ClickedForgotPassword
+                            , label = text tokens.forgotPassword
+                            }
+                        , el [ alignRight ] <|
+                            Input.button UI.buttonAttributes
+                                { onPress = Just ClickedLogIn
+                                , label = text tokens.logIn
+                                }
+                        ]
+                    ]
 
 
 phoneView : LoginTokens -> Model -> Element Msg

@@ -362,10 +362,24 @@ main =
         { init = init
         , view = view
         , update = update
-        , subscriptions = \_ -> onDevice GotDevice
+        , subscriptions = subscriptions
         , onUrlChange = UrlChanged
         , onUrlRequest = ClickedLink
         }
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    Sub.batch
+        [ onDevice GotDevice
+        , case model.page of
+            CreateAccount m ->
+                CreateAccount.subscriptions m
+                    |> Sub.map GotCreateAccountMsg
+
+            _ ->
+                Sub.none
+        ]
 
 
 

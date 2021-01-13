@@ -2,12 +2,14 @@ module Page.CreateAccount exposing
     ( Model
     , Msg
     , init
+    , subscriptions
     , update
     , view
     )
 
 import AccountData
 import Api
+import Browser.Events exposing (onAnimationFrameDelta)
 import Browser.Navigation exposing (Key)
 import Element
     exposing
@@ -25,6 +27,8 @@ import Element
         , none
         , padding
         , paragraph
+        , px
+        , rotate
         , row
         , scrollbarY
         , shrink
@@ -38,6 +42,7 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
+import Email exposing (Email(..))
 import Host exposing (Host)
 import Http
 import Route
@@ -72,14 +77,14 @@ init key host =
     , email = ""
     , password = ""
     , confirmPassword = ""
-    , state = Form Initial
+    , state = Loading 0
     }
 
 
 type State
     = Form FormState
-    | Loading
-    | Success
+    | Loading Float
+    | Success Email
 
 
 type FormState
@@ -119,7 +124,8 @@ type Msg
     | OnInputPassword String
     | OnInputConfirmPassword String
     | OnClickCreateAccount
-    | DidCreateAccount (Result Error ())
+    | DidCreateAccount Email (Result Error ())
+    | GotAngle Float
 
 
 makeError : Http.Error -> Error
@@ -156,8 +162,8 @@ update msg model =
         OnClickCreateAccount ->
             case AccountData.make model.firstName model.lastName model.email model.password model.confirmPassword of
                 Ok data ->
-                    ( { model | state = Loading }
-                    , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount)
+                    ( { model | state = Loading 0 }
+                    , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount data.email)
                     )
 
                 Err errors ->
@@ -165,11 +171,19 @@ update msg model =
                     , Cmd.none
                     )
 
-        DidCreateAccount (Ok _) ->
-            ( { model | state = Success }, Cmd.none )
+        DidCreateAccount email (Ok _) ->
+            ( { model | state = Success email }, Cmd.none )
 
-        DidCreateAccount (Err error) ->
+        DidCreateAccount _ (Err error) ->
             ( { model | state = Form <| Error error }, Cmd.none )
+
+        GotAngle angle ->
+            case model.state of
+                Loading step ->
+                    ( { model | state = Loading <| angle + step }, Cmd.none )
+
+                _ ->
+                    ( model, Cmd.none )
 
 
 view : Device -> CreateAccountTokens -> Model -> Element Msg
@@ -181,83 +195,111 @@ view device tokens model =
         _ ->
             case model.state of
                 Form formState ->
-                    column
-                        [ centerX
-                        , centerY
-                        , spacing 30
-                        , Border.rounded 5
-                        , UI.shadowLg
-                        , padding 50
-                        , Background.color Color.white
-                        , height shrink
-                        ]
-                        [ column [ width fill, spacing 50 ]
-                            [ UI.logo 22
-                            , el [ Font.size 18 ] <| text tokens.createYourAccount
+                    el [ width fill, height fill, Background.color Color.gray700 ] <|
+                        column
+                            [ centerX
+                            , centerY
+                            , spacing 30
+                            , Border.rounded 5
+                            , UI.shadowLg
+                            , padding 50
+                            , Background.color Color.white
+                            , height shrink
                             ]
-                        , case formState of
-                            Initial ->
-                                none
+                            [ column [ width fill, spacing 50 ]
+                                [ UI.logo 22
+                                , el [ Font.size 18 ] <| text tokens.createYourAccount
+                                ]
+                            , case formState of
+                                Initial ->
+                                    none
 
-                            Error error ->
-                                el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
-                        , row [ spacing 10, width fill ]
-                            [ Input.text []
-                                { onChange = DidInputFirstName
-                                , text = model.firstName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.firstName
-                                }
-                            , Input.text []
-                                { onChange = DidInputLastName
-                                , text = model.lastName
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.lastName
-                                }
-                            ]
-                        , Input.email []
-                            { onChange = OnInputEmail
-                            , text = model.email
-                            , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.email
-                            }
-                        , column [ width fill, spacing 10 ]
-                            [ Input.newPassword [ width fill ]
-                                { onChange = OnInputPassword
-                                , text = model.password
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.password
-                                , show = False
-                                }
-                            , Input.newPassword [ width fill ]
-                                { onChange = OnInputConfirmPassword
-                                , text = model.confirmPassword
-                                , placeholder = Nothing
-                                , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                                , show = False
-                                }
-                            ]
-                        , row [ width fill, spacing 10 ]
-                            [ Route.link []
-                                { route = Route.Login, label = text tokens.logInInstead }
-                            , el [ alignRight ] <|
-                                Input.button
-                                    UI.buttonAttributes
-                                    { onPress = Just OnClickCreateAccount
-                                    , label = text tokens.createAccount
+                                Error error ->
+                                    el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
+                            , row [ spacing 10, width fill ]
+                                [ Input.text []
+                                    { onChange = DidInputFirstName
+                                    , text = model.firstName
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text tokens.firstName
                                     }
+                                , Input.text []
+                                    { onChange = DidInputLastName
+                                    , text = model.lastName
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text tokens.lastName
+                                    }
+                                ]
+                            , Input.email []
+                                { onChange = OnInputEmail
+                                , text = model.email
+                                , placeholder = Nothing
+                                , label = Input.labelAbove [] <| text tokens.email
+                                }
+                            , column [ width fill, spacing 10 ]
+                                [ Input.newPassword [ width fill ]
+                                    { onChange = OnInputPassword
+                                    , text = model.password
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text tokens.password
+                                    , show = False
+                                    }
+                                , Input.newPassword [ width fill ]
+                                    { onChange = OnInputConfirmPassword
+                                    , text = model.confirmPassword
+                                    , placeholder = Nothing
+                                    , label = Input.labelAbove [] <| text tokens.confirmYourPassword
+                                    , show = False
+                                    }
+                                ]
+                            , row [ width fill, spacing 10 ]
+                                [ Route.link []
+                                    { route = Route.Login, label = text tokens.logInInstead }
+                                , el [ alignRight ] <|
+                                    Input.button
+                                        UI.buttonAttributes
+                                        { onPress = Just OnClickCreateAccount
+                                        , label = text tokens.createAccount
+                                        }
+                                ]
                             ]
-                        ]
 
-                Loading ->
-                    column UI.modalAttributes
-                        [ text tokens.creatingYourAccount ]
+                Loading angle ->
+                    el [ width fill, height fill, Background.color Color.gray700 ] <|
+                        column UI.modalAttributes
+                            [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color UI.blue ] "fas fa-spinner"
+                            , el [ centerX ] <| text tokens.creatingYourAccount
+                            ]
 
-                Success ->
-                    column UI.modalAttributes
-                        [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
-                        , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
-                        ]
+                Success email ->
+                    el [ width fill, height fill, Background.color Color.gray700 ] <|
+                        column
+                            [ centerX
+                            , centerY
+                            , spacing 30
+                            , Border.rounded 5
+                            , UI.shadowLg
+                            , padding 50
+                            , Background.color Color.white
+                            , width (px 500)
+                            ]
+                            [ UI.faIcon
+                                [ centerX
+                                , Font.color Color.green600
+                                , Font.size 36
+                                ]
+                                "fas fa-check-circle"
+                            , paragraph [ Font.center ] [ text "Votre compte a été créé avec succès !" ]
+                            , column [ spacing 15 ]
+                                [ paragraph []
+                                    [ text "Nous avons envoyé un email de confirmation à l'adresse "
+                                    , el [ Font.bold ] <| text <| Email.raw email
+                                    , text "."
+                                    ]
+                                , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail pour afin de confirmer votre adresse email." ]
+                                , paragraph [] [ text "À tout de suite ! 😉" ]
+                                ]
+                            ]
 
 
 phoneView : CreateAccountTokens -> Model -> Element Msg
@@ -326,12 +368,22 @@ phoneView tokens model =
                         }
                     ]
 
-        Loading ->
+        Loading angle ->
             column UI.modalAttributes
                 [ text tokens.creatingYourAccount ]
 
-        Success ->
+        Success email ->
             column UI.modalAttributes
                 [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
                 , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
                 ]
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.state of
+        Loading _ ->
+            onAnimationFrameDelta (\f -> f / 4 |> degrees) |> Sub.map GotAngle
+
+        _ ->
+            Sub.none
