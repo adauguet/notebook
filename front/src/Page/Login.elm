@@ -40,7 +40,7 @@ import Route
 import Session exposing (Session(..))
 import Tokens exposing (LoginErrorTokens, LoginTokens)
 import UI
-import UI.Color
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 
 
@@ -158,7 +158,6 @@ view device tokens model =
                 [ width fill
                 , height fill
                 , Background.color Color.gray700
-                , Font.letterSpacing 0
                 ]
             <|
                 column
@@ -169,7 +168,7 @@ view device tokens model =
                     , Border.rounded 5
                     , UI.shadowLg
                     , padding 50
-                    , Background.color UI.Color.white
+                    , Background.color Color.white
                     ]
                     [ UI.logo 22
                     , case model.state of
@@ -193,7 +192,7 @@ view device tokens model =
                                 Input.labelAbove [] <|
                                     row [ width fill, spaceEvenly ]
                                         [ text tokens.password
-                                        , Input.button [ Font.size 13, Font.color UI.blue ]
+                                        , Input.button [ Font.size 13, Font.color Color.cr_blue500 ]
                                             { onPress = Just ClickedForgotPassword
                                             , label = text tokens.forgotPassword
                                             }
@@ -222,9 +221,8 @@ phoneView tokens model =
     el
         [ width fill
         , height fill
-        , Background.color UI.Color.white
+        , Background.color Color.white
         , padding 20
-        , Font.letterSpacing 0
         ]
     <|
         column
@@ -256,7 +254,7 @@ phoneView tokens model =
                             Input.labelAbove [] <|
                                 row [ width fill, spaceEvenly ]
                                     [ text tokens.password
-                                    , Input.button [ Font.size 13, Font.color UI.blue ]
+                                    , Input.button [ Font.size 13, Font.color Color.cr_blue500 ]
                                         { onPress = Just ClickedForgotPassword
                                         , label = text tokens.forgotPassword
                                         }

@@ -338,7 +338,7 @@ emailsView tokens emails =
                 List.indexedMap
                     (emailView tokens emails)
                     (NonEmpty.toList emails)
-            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+            , Input.button [ Font.size 14, Font.medium ]
                 { onPress = Just ClickedAddEmail
                 , label = text "+ Ajouter un email"
                 }
@@ -376,7 +376,7 @@ phoneNumbersView tokens phoneNumbers =
                 List.indexedMap
                     (phoneNumberView tokens phoneNumbers)
                     (NonEmpty.toList phoneNumbers)
-            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+            , Input.button [ Font.size 14, Font.medium ]
                 { onPress = Just ClickedAddPhoneNumber
                 , label = text "+ Ajouter un numéro de téléphone"
                 }
@@ -412,7 +412,7 @@ addressesView tokens addresses =
                 List.indexedMap
                     (addressView tokens addresses)
                     (NonEmpty.toList addresses)
-            , Input.button [ Font.size 14, Font.letterSpacing 0.5, Font.medium ]
+            , Input.button [ Font.size 14, Font.medium ]
                 { onPress = Just ClickedAddAddress
                 , label = text "+ Ajouter une adresse"
                 }

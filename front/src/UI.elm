@@ -1,6 +1,5 @@
 module UI exposing
-    ( blue
-    , buttonAttributes
+    ( buttonAttributes
     , call
     , cardAttributes
     , containedButtonAttributes
@@ -9,7 +8,6 @@ module UI exposing
     , logo
     , mailTo
     , modalAttributes
-    , red
     , shadow2xl
     , shadowInner
     , shadowLg
@@ -25,7 +23,6 @@ module UI exposing
 import Element
     exposing
         ( Attribute
-        , Color
         , Element
         , centerX
         , centerY
@@ -40,7 +37,6 @@ import Element
         , paddingXY
         , paragraph
         , px
-        , rgb255
         , rgba
         , shrink
         , spacing
@@ -63,11 +59,11 @@ buttonAttributes : List (Attribute msg)
 buttonAttributes =
     [ paddingXY 20 10
     , Border.rounded 3
-    , Background.color blue
+    , Background.color Color.cr_blue500
     , Font.color Color.white
     , shadowLg
     , mouseOver
-        [ Background.color red
+        [ Background.color Color.cr_blue550
         ]
     ]
 
@@ -138,21 +134,10 @@ logo fontSize =
             [ Font.typeface "Montserrat"
             , Font.sansSerif
             ]
-        , Font.letterSpacing 0
         ]
-        [ el [ Font.color red ] <| text "Co"
-        , el [ Font.color blue ] <| text "Répertoire"
+        [ el [ Font.color Color.red ] <| text "Co"
+        , el [ Font.color Color.cr_blue500 ] <| text "Répertoire"
         ]
-
-
-red : Color
-red =
-    rgb255 235 76 99
-
-
-blue : Color
-blue =
-    rgb255 85 191 209
 
 
 

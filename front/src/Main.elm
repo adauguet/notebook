@@ -19,6 +19,7 @@ import Element
         , layout
         , none
         , paragraph
+        , rgba255
         , text
         , width
         )
@@ -256,7 +257,6 @@ wrap tokens model { title, body } =
             , height fill
             , Font.size 16
             , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
-            , Font.letterSpacing 1
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
             , Background.color Color.white
             ]
@@ -281,7 +281,7 @@ overlay element =
     el
         [ width fill
         , height fill
-        , Background.color Color.foo
+        , Background.color <| rgba255 0 0 0 0.2
         ]
         element
 

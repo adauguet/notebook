@@ -130,14 +130,14 @@ view device tokens =
                                 [ paddingXY 24 12
                                 , Border.rounded 3
                                 , Border.width 1
-                                , Border.color UI.blue
-                                , Background.color UI.blue
+                                , Border.color Color.cr_blue500
+                                , Background.color Color.cr_blue500
                                 , Font.color Color.white
                                 , Font.center
                                 , UI.shadowLg
                                 , mouseOver
-                                    [ Background.color UI.red
-                                    , Border.color UI.red
+                                    [ Background.color Color.cr_blue500
+                                    , Border.color Color.cr_blue500
                                     ]
                                 , width fill
                                 ]

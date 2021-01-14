@@ -243,7 +243,7 @@ editProfileTokens =
 createAccountTokens : CreateAccountTokens
 createAccountTokens =
     { title = "CoRépertoire"
-    , createYourAccount = "Créer mon compte CoRépertoire"
+    , createYourAccount = "Créer votre compte CoRépertoire"
     , firstName = "Prénom"
     , lastName = "Nom"
     , email = "Email"

@@ -19,7 +19,6 @@ import Element
         , alignRight
         , centerX
         , centerY
-        , clipX
         , column
         , el
         , fill
@@ -32,8 +31,6 @@ import Element
         , rotate
         , row
         , scrollbarY
-        , shrink
-        , spaceEvenly
         , spacing
         , spacingXY
         , text
@@ -212,14 +209,11 @@ view device tokens model =
                             , UI.shadowLg
                             , padding 50
                             , Background.color Color.white
-
-                            -- , height shrink
                             , width <| px 500
-                            , Font.letterSpacing 0
                             ]
-                            [ column [ width fill, spacing 50 ]
+                            [ column [ width fill, spacing 20 ]
                                 [ UI.logo 22
-                                , el [ Font.size 18 ] <| text tokens.createYourAccount
+                                , el [ Font.size 20 ] <| text tokens.createYourAccount
                                 ]
                             , case formState of
                                 Initial ->
@@ -291,7 +285,7 @@ view device tokens model =
                 Loading angle ->
                     el [ width fill, height fill, Background.color Color.gray700 ] <|
                         column UI.modalAttributes
-                            [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color UI.blue ] "fas fa-spinner"
+                            [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color Color.cr_blue500 ] "fas fa-spinner"
                             , el [ centerX ] <| text tokens.creatingYourAccount
                             ]
 
@@ -339,9 +333,9 @@ phoneView tokens model =
                     , padding 20
                     , scrollbarY
                     ]
-                    [ column [ width fill, spacing 50 ]
+                    [ column [ width fill, spacing 20 ]
                         [ UI.logo 22
-                        , paragraph [ Font.size 18 ] [ text tokens.createYourAccount ]
+                        , paragraph [ Font.size 20 ] [ text tokens.createYourAccount ]
                         ]
                     , case formState of
                         Initial ->
@@ -369,15 +363,15 @@ phoneView tokens model =
                         , placeholder = Nothing
                         , label = Input.labelAbove [] <| text tokens.email
                         }
+                    , Input.newPassword [ width fill ]
+                        { onChange = OnInputPassword
+                        , text = model.password
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.password
+                        , show = model.showPassword
+                        }
                     , column [ width fill, spacing 10 ]
                         [ Input.newPassword [ width fill ]
-                            { onChange = OnInputPassword
-                            , text = model.password
-                            , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.password
-                            , show = model.showPassword
-                            }
-                        , Input.newPassword [ width fill ]
                             { onChange = OnInputConfirmPassword
                             , text = model.confirmPassword
                             , placeholder = Nothing
@@ -402,7 +396,7 @@ phoneView tokens model =
 
         Loading angle ->
             column [ centerX, centerY, spacing 30, width fill, padding 20 ]
-                [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color UI.blue ] "fas fa-spinner"
+                [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color Color.cr_blue500 ] "fas fa-spinner"
                 , paragraph [ Font.center ] [ text tokens.creatingYourAccount ]
                 ]
 
