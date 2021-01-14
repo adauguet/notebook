@@ -314,7 +314,7 @@ view device tokens model =
                                     , el [ Font.bold ] <| text <| Email.raw email
                                     , text "."
                                     ]
-                                , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail pour afin de confirmer votre adresse email." ]
+                                , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail afin de confirmer votre adresse email." ]
                                 , paragraph [] [ text "À tout de suite ! 😉" ]
                                 ]
                             ]

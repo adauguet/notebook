@@ -272,7 +272,7 @@ forgotPasswordTokens =
     , resetPassword = "Réinitialiser"
     , resettingYourPassword = "Réinitialisation de votre mot de passe ..."
     , emailSent =
-        "Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de vérifier votre boîte mail."
+        "Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de consulter votre boîte mail."
     , errors = forgotPasswordErrorTokens
     }
 

@@ -7,12 +7,23 @@ import Element
     exposing
         ( Element
         , alignRight
+        , centerX
+        , centerY
         , column
         , el
+        , fill
+        , height
+        , minimum
         , none
+        , padding
         , paragraph
+        , shrink
+        , spacing
         , text
+        , width
         )
+import Element.Background as Background
+import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email exposing (Email)
@@ -23,6 +34,7 @@ import ResetToken exposing (ResetToken)
 import Route
 import Tokens exposing (ResetPasswordTokens)
 import UI
+import UI.Color as Color
 import UI.Color.Tailwind as Color
 
 
@@ -103,38 +115,48 @@ view : ResetPasswordTokens -> Model -> Element Msg
 view tokens model =
     case model.state of
         Form state ->
-            column UI.modalAttributes
-                [ UI.logo 22
-                , text tokens.resetYourPassword
-                , case state of
-                    Default ->
-                        none
+            el [ width fill, height fill, Background.color Color.gray700 ] <|
+                column
+                    [ centerX
+                    , centerY
+                    , spacing 30
+                    , Border.rounded 5
+                    , UI.shadowLg
+                    , padding 50
+                    , Background.color Color.white
+                    , width (shrink |> minimum 400)
+                    ]
+                    [ UI.logo 22
+                    , text tokens.resetYourPassword
+                    , case state of
+                        Default ->
+                            none
 
-                    Error errorMessage ->
-                        paragraph [ Font.color Color.red600 ] [ text errorMessage ]
+                        Error errorMessage ->
+                            paragraph [ Font.color Color.red600 ] [ text errorMessage ]
 
-                    AuthError error ->
-                        paragraph [ Font.color Color.red600 ] [ text <| Auth.errorDescription tokens.authErrorTokens error ]
-                , Input.newPassword []
-                    { onChange = DidInputPassword
-                    , text = model.password
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.password
-                    , show = False
-                    }
-                , Input.newPassword []
-                    { onChange = DidInputConfirmPassword
-                    , text = model.confirmPassword
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                    , show = False
-                    }
-                , el [ alignRight ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just ClickedReset
-                        , label = text tokens.resetPassword
+                        AuthError error ->
+                            paragraph [ Font.color Color.red600 ] [ text <| Auth.errorDescription tokens.authErrorTokens error ]
+                    , Input.newPassword []
+                        { onChange = DidInputPassword
+                        , text = model.password
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.password
+                        , show = False
                         }
-                ]
+                    , Input.newPassword []
+                        { onChange = DidInputConfirmPassword
+                        , text = model.confirmPassword
+                        , placeholder = Nothing
+                        , label = Input.labelAbove [] <| text tokens.confirmYourPassword
+                        , show = False
+                        }
+                    , el [ alignRight ] <|
+                        Input.button UI.buttonAttributes
+                            { onPress = Just ClickedReset
+                            , label = text tokens.resetPassword
+                            }
+                    ]
 
         Success ->
             column UI.modalAttributes

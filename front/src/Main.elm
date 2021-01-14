@@ -322,14 +322,15 @@ document tokens model =
         EmailVerification ->
             { title = tokens.titlesTokens.emailVerification
             , body =
-                column UI.modalAttributes
-                    [ paragraph [] [ text tokens.emailVerificationTokens.yourEmailHasBeenSuccessfullyVerified ]
-                    , el [ alignRight ] <|
-                        Input.button UI.buttonAttributes
-                            { onPress = Just ClickedLogIn
-                            , label = text tokens.emailVerificationTokens.logIn
-                            }
-                    ]
+                el [ width fill, height fill, Background.color Color.gray700 ] <|
+                    column UI.modalAttributes
+                        [ paragraph [] [ text tokens.emailVerificationTokens.yourEmailHasBeenSuccessfullyVerified ]
+                        , el [ alignRight ] <|
+                            Input.button UI.buttonAttributes
+                                { onPress = Just ClickedLogIn
+                                , label = text tokens.emailVerificationTokens.logIn
+                                }
+                        ]
             }
 
         ResetPassword m ->
@@ -376,6 +377,10 @@ subscriptions model =
             CreateAccount m ->
                 CreateAccount.subscriptions m
                     |> Sub.map GotCreateAccountMsg
+
+            ForgotPassword m ->
+                ForgotPassword.subscriptions m
+                    |> Sub.map GotForgotPasswordMsg
 
             _ ->
                 Sub.none
