@@ -19,6 +19,7 @@ import Element
         , alignRight
         , centerX
         , centerY
+        , clipX
         , column
         , el
         , fill
@@ -211,7 +212,10 @@ view device tokens model =
                             , UI.shadowLg
                             , padding 50
                             , Background.color Color.white
-                            , height shrink
+
+                            -- , height shrink
+                            , width <| px 500
+                            , Font.letterSpacing 0
                             ]
                             [ column [ width fill, spacing 50 ]
                                 [ UI.logo 22
@@ -261,7 +265,9 @@ view device tokens model =
                                             , show = model.showPassword
                                             }
                                         ]
-                                    , el [ Font.size 12, Font.color Color.gray500 ] <| text "Utilisez au moins 8 caractères."
+                                    , paragraph
+                                        [ Font.size 12, Font.color Color.gray500 ]
+                                        [ text "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence." ]
                                     ]
                                 , Input.checkbox []
                                     { onChange = CheckedShowPassword
@@ -369,16 +375,16 @@ phoneView tokens model =
                             , text = model.password
                             , placeholder = Nothing
                             , label = Input.labelAbove [] <| text tokens.password
-                            , show = False
+                            , show = model.showPassword
                             }
                         , Input.newPassword [ width fill ]
                             { onChange = OnInputConfirmPassword
                             , text = model.confirmPassword
                             , placeholder = Nothing
                             , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                            , show = False
+                            , show = model.showPassword
                             }
-                        , el [ Font.size 12, Font.color Color.gray500 ] <| text "Utilisez au moins 8 caractères."
+                        , paragraph [ Font.size 12, Font.color Color.gray500 ] [ text "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence." ]
                         ]
                     , Input.checkbox []
                         { onChange = CheckedShowPassword
