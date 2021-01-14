@@ -19,10 +19,10 @@ import Element
         , minimum
         , none
         , padding
-        , paddingXY
         , paragraph
         , px
         , row
+        , spaceEvenly
         , spacing
         , spacingXY
         , text
@@ -32,7 +32,7 @@ import Element
 import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
-import Element.Input as Input
+import Element.Input as Input exposing (defaultCheckbox)
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
@@ -50,6 +50,7 @@ type alias Model =
     , email : String
     , currentPassword : String
     , state : State
+    , showPassword : Bool
     }
 
 
@@ -103,6 +104,7 @@ init key host { email, password } =
     , email = email
     , currentPassword = password
     , state = Default
+    , showPassword = False
     }
 
 
@@ -112,6 +114,7 @@ type Msg
     | ClickedForgotPassword
     | ClickedLogIn
     | DidLogin (Result LoginError CurrentUser)
+    | CheckedShowPassword Bool
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -140,6 +143,9 @@ update msg model session =
         DidLogin (Err error) ->
             ( { model | state = Error error }, session, Cmd.none )
 
+        CheckedShowPassword isChecked ->
+            ( { model | showPassword = isChecked }, session, Cmd.none )
+
 
 view : Device -> LoginTokens -> Model -> Element Msg
 view device tokens model =
@@ -148,7 +154,13 @@ view device tokens model =
             phoneView tokens model
 
         _ ->
-            el [ width fill, height fill, Background.color Color.gray700 ] <|
+            el
+                [ width fill
+                , height fill
+                , Background.color Color.gray700
+                , Font.letterSpacing 0
+                ]
+            <|
                 column
                     [ centerX
                     , centerY
@@ -172,19 +184,31 @@ view device tokens model =
                         , placeholder = Nothing
                         , label = Input.labelAbove [] <| text tokens.email
                         }
-                    , Input.currentPassword []
-                        { onChange = DidInputCurrentPassword
-                        , text = model.currentPassword
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.password
-                        , show = False
-                        }
-                    , row [ width fill ]
-                        [ Input.button [ paddingXY 0 10 ]
-                            { onPress = Just ClickedForgotPassword
-                            , label = text tokens.forgotPassword
+                    , column [ width fill, spacing 10 ]
+                        [ Input.currentPassword []
+                            { onChange = DidInputCurrentPassword
+                            , text = model.currentPassword
+                            , placeholder = Nothing
+                            , label =
+                                Input.labelAbove [] <|
+                                    row [ width fill, spaceEvenly ]
+                                        [ text tokens.password
+                                        , Input.button [ Font.size 13, Font.color UI.blue ]
+                                            { onPress = Just ClickedForgotPassword
+                                            , label = text tokens.forgotPassword
+                                            }
+                                        ]
+                            , show = model.showPassword
                             }
-                        , el [ alignRight ] <|
+                        , Input.checkbox []
+                            { onChange = CheckedShowPassword
+                            , icon = defaultCheckbox
+                            , checked = model.showPassword
+                            , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                            }
+                        ]
+                    , row [ width fill ]
+                        [ el [ alignRight ] <|
                             Input.button UI.buttonAttributes
                                 { onPress = Just ClickedLogIn
                                 , label = text tokens.logIn
@@ -200,6 +224,7 @@ phoneView tokens model =
         , height fill
         , Background.color UI.Color.white
         , padding 20
+        , Font.letterSpacing 0
         ]
     <|
         column
@@ -222,20 +247,32 @@ phoneView tokens model =
                     , placeholder = Nothing
                     , label = Input.labelAbove [] <| text tokens.email
                     }
-                , Input.currentPassword [ width <| minimum 200 <| fill ]
-                    { onChange = DidInputCurrentPassword
-                    , text = model.currentPassword
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.password
-                    , show = False
-                    }
+                , column [ width fill, spacing 10 ]
+                    [ Input.currentPassword [ width <| minimum 200 <| fill ]
+                        { onChange = DidInputCurrentPassword
+                        , text = model.currentPassword
+                        , placeholder = Nothing
+                        , label =
+                            Input.labelAbove [] <|
+                                row [ width fill, spaceEvenly ]
+                                    [ text tokens.password
+                                    , Input.button [ Font.size 13, Font.color UI.blue ]
+                                        { onPress = Just ClickedForgotPassword
+                                        , label = text tokens.forgotPassword
+                                        }
+                                    ]
+                        , show = False
+                        }
+                    , Input.checkbox []
+                        { onChange = CheckedShowPassword
+                        , icon = defaultCheckbox
+                        , checked = model.showPassword
+                        , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                        }
+                    ]
                 ]
-            , wrappedRow [ width fill, spacingXY 20 30 ]
-                [ Input.button [ paddingXY 0 10 ]
-                    { onPress = Just ClickedForgotPassword
-                    , label = text tokens.forgotPassword
-                    }
-                , el [ alignRight ] <|
+            , row [ width fill, spacingXY 20 5 ]
+                [ el [ alignRight ] <|
                     Input.button UI.buttonAttributes
                         { onPress = Just ClickedLogIn
                         , label = text tokens.logIn

@@ -32,6 +32,7 @@ import Element
         , row
         , scrollbarY
         , shrink
+        , spaceEvenly
         , spacing
         , spacingXY
         , text
@@ -41,7 +42,7 @@ import Element
 import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
-import Element.Input as Input
+import Element.Input as Input exposing (defaultCheckbox)
 import Email exposing (Email(..))
 import Host exposing (Host)
 import Http
@@ -65,6 +66,7 @@ type alias Model =
     , password : String
     , confirmPassword : String
     , state : State
+    , showPassword : Bool
     }
 
 
@@ -78,6 +80,7 @@ init key host =
     , password = ""
     , confirmPassword = ""
     , state = Form Initial
+    , showPassword = False
     }
 
 
@@ -126,6 +129,7 @@ type Msg
     | OnClickCreateAccount
     | DidCreateAccount Email (Result Error ())
     | GotAngle Float
+    | CheckedShowPassword Bool
 
 
 makeError : Http.Error -> Error
@@ -185,6 +189,9 @@ update msg model =
                 _ ->
                     ( model, Cmd.none )
 
+        CheckedShowPassword isChecked ->
+            ( { model | showPassword = isChecked }, Cmd.none )
+
 
 view : Device -> CreateAccountTokens -> Model -> Element Msg
 view device tokens model =
@@ -236,20 +243,31 @@ view device tokens model =
                                 , placeholder = Nothing
                                 , label = Input.labelAbove [] <| text tokens.email
                                 }
-                            , column [ width fill, spacing 10 ]
-                                [ Input.newPassword [ width fill ]
-                                    { onChange = OnInputPassword
-                                    , text = model.password
-                                    , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.password
-                                    , show = False
-                                    }
-                                , Input.newPassword [ width fill ]
-                                    { onChange = OnInputConfirmPassword
-                                    , text = model.confirmPassword
-                                    , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                                    , show = False
+                            , column [ width fill, spacing 15 ]
+                                [ column [ width fill, spacing 5 ]
+                                    [ row [ spacing 10, width fill ]
+                                        [ Input.newPassword [ width fill ]
+                                            { onChange = OnInputPassword
+                                            , text = model.password
+                                            , placeholder = Nothing
+                                            , label = Input.labelAbove [] <| text tokens.password
+                                            , show = model.showPassword
+                                            }
+                                        , Input.newPassword [ width fill ]
+                                            { onChange = OnInputConfirmPassword
+                                            , text = model.confirmPassword
+                                            , placeholder = Nothing
+                                            , label = Input.labelAbove [] <| text tokens.confirmYourPassword
+                                            , show = model.showPassword
+                                            }
+                                        ]
+                                    , el [ Font.size 12, Font.color Color.gray500 ] <| text "Utilisez au moins 8 caractères."
+                                    ]
+                                , Input.checkbox []
+                                    { onChange = CheckedShowPassword
+                                    , icon = defaultCheckbox
+                                    , checked = model.showPassword
+                                    , label = Input.labelRight [] <| text "Afficher le mot de passe"
                                     }
                                 ]
                             , row [ width fill, spacing 10 ]
@@ -360,7 +378,14 @@ phoneView tokens model =
                             , label = Input.labelAbove [] <| text tokens.confirmYourPassword
                             , show = False
                             }
+                        , el [ Font.size 12, Font.color Color.gray500 ] <| text "Utilisez au moins 8 caractères."
                         ]
+                    , Input.checkbox []
+                        { onChange = CheckedShowPassword
+                        , icon = defaultCheckbox
+                        , checked = model.showPassword
+                        , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                        }
                     , el [ alignRight ] <|
                         Input.button
                             UI.buttonAttributes
