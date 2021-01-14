@@ -19,6 +19,7 @@ module UI.Color exposing
     , cr_blue850
     , cr_blue900
     , cr_blue950
+    , gray
     , hexToColor
     , red
     , white
@@ -40,6 +41,11 @@ black =
 red : Color
 red =
     rgb255 235 76 99
+
+
+gray : Color
+gray =
+    rgb255 67 67 78
 
 
 cr_blue50 : Color

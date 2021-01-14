@@ -3,8 +3,7 @@ module Page.Landing exposing (Msg, update, view)
 import Browser.Navigation exposing (Key)
 import Element
     exposing
-        ( Color
-        , Device
+        ( Device
         , DeviceClass(..)
         , Element
         , alignRight
@@ -20,7 +19,6 @@ import Element
         , paddingEach
         , paddingXY
         , paragraph
-        , rgb255
         , row
         , scrollbarY
         , spacing
@@ -100,11 +98,11 @@ view device tokens =
               column [ width fill, height fill, paddingEach { noPadding | top = topPadding, bottom = 50 }, spacing mainSpacing ] <|
                 [ row [ height fill ]
                     [ column [ width fill, spacing 40 ] <|
-                        [ column [ spacing 0, Font.color gray, Font.medium, Font.size fontSize ]
+                        [ column [ spacing 5, Font.color Color.gray, Font.medium, Font.size fontSize ]
                             [ paragraph [] [ text "Le carnet d'adresses" ]
                             , paragraph []
-                                [ el [ Font.color red ] <| text "en réseau, "
-                                , el [ Font.color blue ] <| text "privé, sécurisé,"
+                                [ el [ Font.color Color.red ] <| text "en réseau, "
+                                , el [ Font.color Color.cr_blue500 ] <| text "privé, sécurisé,"
                                 , text " à jour."
                                 ]
                             ]
@@ -136,8 +134,8 @@ view device tokens =
                                 , Font.center
                                 , UI.shadowLg
                                 , mouseOver
-                                    [ Background.color Color.cr_blue500
-                                    , Border.color Color.cr_blue500
+                                    [ Background.color Color.cr_blue550
+                                    , Border.color Color.cr_blue550
                                     ]
                                 , width fill
                                 ]
@@ -181,18 +179,3 @@ view device tokens =
 noPadding : { top : Int, left : Int, right : Int, bottom : Int }
 noPadding =
     { top = 0, left = 0, right = 0, bottom = 0 }
-
-
-red : Color
-red =
-    rgb255 235 76 99
-
-
-blue : Color
-blue =
-    rgb255 85 191 209
-
-
-gray : Color
-gray =
-    rgb255 67 67 78
