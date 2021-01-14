@@ -77,7 +77,7 @@ init key host =
     , email = ""
     , password = ""
     , confirmPassword = ""
-    , state = Loading 0
+    , state = Form Initial
     }
 
 
@@ -317,7 +317,7 @@ phoneView tokens model =
                     ]
                     [ column [ width fill, spacing 50 ]
                         [ UI.logo 22
-                        , el [ Font.size 18 ] <| text tokens.createYourAccount
+                        , paragraph [ Font.size 18 ] [ text tokens.createYourAccount ]
                         ]
                     , case formState of
                         Initial ->
@@ -361,21 +361,45 @@ phoneView tokens model =
                             , show = False
                             }
                         ]
-                    , Input.button
-                        UI.buttonAttributes
-                        { onPress = Just OnClickCreateAccount
-                        , label = text tokens.createAccount
-                        }
+                    , el [ alignRight ] <|
+                        Input.button
+                            UI.buttonAttributes
+                            { onPress = Just OnClickCreateAccount
+                            , label = text tokens.createAccount
+                            }
                     ]
 
         Loading angle ->
-            column UI.modalAttributes
-                [ text tokens.creatingYourAccount ]
+            column [ centerX, centerY, spacing 30, width fill, padding 20 ]
+                [ UI.faIcon [ rotate angle, centerX, Font.size 24, Font.color UI.blue ] "fas fa-spinner"
+                , paragraph [ Font.center ] [ text tokens.creatingYourAccount ]
+                ]
 
         Success email ->
-            column UI.modalAttributes
-                [ paragraph [] [ text tokens.weSentYouAConfirmationEmail ]
-                , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
+            column
+                [ centerX
+                , centerY
+                , spacing 30
+                , Background.color Color.white
+                , width fill
+                , padding 20
+                ]
+                [ UI.faIcon
+                    [ centerX
+                    , Font.color Color.green600
+                    , Font.size 36
+                    ]
+                    "fas fa-check-circle"
+                , paragraph [ Font.center ] [ text "Votre compte a été créé avec succès !" ]
+                , column [ spacing 30 ]
+                    [ paragraph []
+                        [ text "Nous avons envoyé un email de confirmation à l'adresse "
+                        , el [ Font.bold ] <| text <| Email.raw email
+                        , text "."
+                        ]
+                    , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail pour afin de confirmer votre adresse email." ]
+                    , paragraph [] [ text "À tout de suite ! 😉" ]
+                    ]
                 ]
 
 

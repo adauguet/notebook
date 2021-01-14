@@ -243,14 +243,14 @@ editProfileTokens =
 createAccountTokens : CreateAccountTokens
 createAccountTokens =
     { title = "CoRépertoire"
-    , createYourAccount = "Créer un compte CoRépertoire"
+    , createYourAccount = "Créer mon compte CoRépertoire"
     , firstName = "Prénom"
     , lastName = "Nom"
     , email = "Email"
     , password = "Mot de passe"
     , confirmYourPassword = "Confirmer le mot de passe"
-    , createAccount = "Créer un compte"
-    , creatingYourAccount = "Création de votre compte..."
+    , createAccount = "Créer mon compte"
+    , creatingYourAccount = "Création de votre compte ..."
     , weSentYouAConfirmationEmail = "Nous vous avons envoyé un email de confirmation."
     , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de vérifier votre boîte mail et de confirmer votre email."
     , errorDescription = createAccountErrorDescriptionTokens
