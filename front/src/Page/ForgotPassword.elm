@@ -1,4 +1,13 @@
-module Page.ForgotPassword exposing (Model, Msg, init, subscriptions, update, view)
+module Page.ForgotPassword exposing
+    ( Error(..)
+    , Model
+    , Msg
+    , State(..)
+    , init
+    , subscriptions
+    , update
+    , view
+    )
 
 import Api
 import Browser.Events exposing (onAnimationFrameDelta)
@@ -110,91 +119,31 @@ update msg model =
 
 view : Device -> ForgotPasswordTokens -> Model -> Element Msg
 view device tokens model =
-    case device.class of
-        Phone ->
-            phoneView tokens model
-
-        _ ->
+    let
+        contentView =
             case model.state of
                 Initial ->
-                    el [ width fill, height fill, Background.color Color.gray700 ] <|
-                        column
-                            [ centerX
-                            , centerY
-                            , spacing 30
-                            , Border.rounded 5
-                            , UI.shadowLg
-                            , padding 50
-                            , Background.color Color.white
-                            , width <| maximum 450 <| fill
-                            ]
-                            (initialContentView model tokens)
-
-                Loading angle ->
-                    el [ width fill, height fill, Background.color Color.gray700 ] <|
-                        column
-                            [ centerX
-                            , centerY
-                            , spacing 30
-                            , Border.rounded 5
-                            , UI.shadowLg
-                            , padding 50
-                            , Background.color Color.white
-                            , width <| maximum 450 <| fill
-                            ]
-                            (loadingContentView tokens angle)
-
-                Success email ->
-                    el [ width fill, height fill, Background.color Color.gray700 ] <|
-                        column
-                            [ centerX
-                            , centerY
-                            , spacing 30
-                            , Border.rounded 5
-                            , UI.shadowLg
-                            , padding 50
-                            , Background.color Color.white
-                            , width <| maximum 450 <| fill
-                            ]
-                            (successContentView email)
-
-                Error error ->
-                    el [ width fill, height fill, Background.color Color.gray700 ] <|
-                        column
-                            [ centerX
-                            , centerY
-                            , spacing 30
-                            , Border.rounded 5
-                            , UI.shadowLg
-                            , padding 50
-                            , Background.color Color.white
-                            , width <| maximum 450 <| fill
-                            ]
-                            (errorContentView tokens model.email error)
-
-
-phoneView : ForgotPasswordTokens -> Model -> Element Msg
-phoneView tokens model =
-    case model.state of
-        Initial ->
-            el [ Background.color Color.white, width fill, height fill ] <|
-                column [ centerX, centerY, spacing 30, width <| maximum 450 <| fill, padding 20 ] <|
                     initialContentView model tokens
 
-        Loading angle ->
-            el [ Background.color Color.white, width fill, height fill ] <|
-                column [ centerX, centerY, spacing 30, width <| maximum 450 <| fill, padding 20 ]
-                    (loadingContentView tokens angle)
+                Loading angle ->
+                    loadingContentView tokens angle
 
-        Success email ->
-            el [ Background.color Color.white, width fill, height fill ] <|
-                column [ centerX, centerY, spacing 30, width <| maximum 450 <| fill, padding 20 ]
-                    (successContentView email)
+                Success email ->
+                    successContentView email
 
-        Error error ->
+                Error error ->
+                    errorContentView tokens model.email error
+    in
+    case device.class of
+        Phone ->
             el [ Background.color Color.white, width fill, height fill ] <|
-                column [ centerX, centerY, spacing 30, width <| maximum 450 <| fill, padding 20 ]
-                    (errorContentView tokens model.email error)
+                column [ centerX, centerY, spacing 30, width <| maximum 450 <| fill, padding 20 ] <|
+                    contentView
+
+        _ ->
+            el [ width fill, height fill, Background.color Color.gray700 ] <|
+                column [ centerX, centerY, spacing 30, Border.rounded 5, UI.shadowLg, padding 50, Background.color Color.white, width <| maximum 450 <| fill ] <|
+                    contentView
 
 
 initialContentView : Model -> ForgotPasswordTokens -> List (Element Msg)

@@ -288,9 +288,9 @@ resetPasswordTokens : ResetPasswordTokens
 resetPasswordTokens =
     { resetYourPassword = "Réinitialisation du mot de passe"
     , password = "Nouveau mot de passe"
-    , confirmYourPassword = "Confirmation du nouveau mot de passe"
-    , resetPassword = "Réinitialiser mon mot de passe"
-    , yourPasswordHasBeenSuccessfullyReset = "Votre mot de passe a été changé avec succès."
+    , confirmYourPassword = "Confirmation"
+    , resetPassword = "Réinitialiser"
+    , yourPasswordHasBeenSuccessfullyReset = "Votre mot de passe a été changé avec succès !"
     , logIn = "Se connecter"
     , authErrorTokens = authErrorTokens
     }

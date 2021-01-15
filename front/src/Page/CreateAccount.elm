@@ -1,6 +1,9 @@
 module Page.CreateAccount exposing
-    ( Model
+    ( Error(..)
+    , FormState(..)
+    , Model
     , Msg
+    , State(..)
     , init
     , subscriptions
     , update

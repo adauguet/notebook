@@ -219,7 +219,7 @@ detailsView device tokens details =
 
 emailView : Email -> Element msg
 emailView email =
-    UI.mailTo [ Font.color Color.blue600, width fill, height fill ]
+    UI.mailTo [ Font.color Color.cr_blue500, width fill, height fill ]
         { email = email
         , label = text <| Email.raw email
         }
@@ -227,7 +227,7 @@ emailView email =
 
 phoneNumberView : PhoneNumber -> Element msg
 phoneNumberView phoneNumber =
-    UI.call [ Font.color Color.blue600 ]
+    UI.call [ Font.color Color.cr_blue500 ]
         { phoneNumber = phoneNumber
         , label = text <| PhoneNumber.format phoneNumber
         }

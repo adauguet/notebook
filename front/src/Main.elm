@@ -335,7 +335,7 @@ document tokens model =
 
         ResetPassword m ->
             { title = tokens.titlesTokens.resetPassword
-            , body = ResetPassword.view tokens.resetPasswordTokens m |> Element.map GotResetPasswordMsg
+            , body = ResetPassword.view model.device tokens.resetPasswordTokens m |> Element.map GotResetPasswordMsg
             }
 
         Legal ->
@@ -381,6 +381,10 @@ subscriptions model =
             ForgotPassword m ->
                 ForgotPassword.subscriptions m
                     |> Sub.map GotForgotPasswordMsg
+
+            Login m ->
+                Login.subscriptions m
+                    |> Sub.map GotLoginMsg
 
             _ ->
                 Sub.none

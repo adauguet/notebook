@@ -1,4 +1,14 @@
-module Email exposing (Email, Error(..), decoder, errorDescription, make, parser, raw, toValue)
+module Email exposing
+    ( Email
+    , Error(..)
+    , decoder
+    , demo
+    , errorDescription
+    , make
+    , parser
+    , raw
+    , toValue
+    )
 
 import Json.Decode as D exposing (Decoder)
 import Json.Encode as E exposing (Value)
@@ -22,6 +32,11 @@ import Parser
 
 type Email
     = Email String
+
+
+demo : Email
+demo =
+    Email "person10@example.com"
 
 
 raw : Email -> String

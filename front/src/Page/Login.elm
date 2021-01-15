@@ -1,7 +1,17 @@
-module Page.Login exposing (Model, Msg, init, update, view)
+module Page.Login exposing
+    ( LoginError(..)
+    , Model
+    , Msg
+    , State(..)
+    , init
+    , subscriptions
+    , update
+    , view
+    )
 
 import Api
 import Auth
+import Browser.Events exposing (onAnimationFrameDelta)
 import Browser.Navigation exposing (Key)
 import CurrentUser exposing (CurrentUser)
 import Element
@@ -12,22 +22,23 @@ import Element
         , alignRight
         , centerX
         , centerY
+        , clipX
         , column
         , el
         , fill
         , height
-        , minimum
+        , inFront
         , none
         , padding
         , paragraph
         , px
+        , rgba255
+        , rotate
         , row
         , spaceEvenly
         , spacing
-        , spacingXY
         , text
         , width
-        , wrappedRow
         )
 import Element.Background as Background
 import Element.Border as Border
@@ -56,6 +67,7 @@ type alias Model =
 
 type State
     = Default
+    | Loading Float
     | Error LoginError
 
 
@@ -115,6 +127,7 @@ type Msg
     | ClickedLogIn
     | DidLogin (Result LoginError CurrentUser)
     | CheckedShowPassword Bool
+    | GotAngle Float
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -132,7 +145,7 @@ update msg model session =
         ClickedLogIn ->
             case Auth.make model.email model.currentPassword of
                 Ok auth ->
-                    ( { model | state = Default }, session, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
+                    ( { model | state = Loading 0 }, session, Api.login model.host auth (Result.mapError makeError >> DidLogin) )
 
                 Err errors ->
                     ( { model | state = Error <| AuthErrors errors }, session, Cmd.none )
@@ -146,20 +159,34 @@ update msg model session =
         CheckedShowPassword isChecked ->
             ( { model | showPassword = isChecked }, session, Cmd.none )
 
+        GotAngle angle ->
+            case model.state of
+                Loading step ->
+                    ( { model | state = Loading <| angle + step }, session, Cmd.none )
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 view : Device -> LoginTokens -> Model -> Element Msg
 view device tokens model =
+    let
+        overlay =
+            case model.state of
+                Loading angle ->
+                    loadingOverlay angle
+
+                _ ->
+                    none
+    in
     case device.class of
         Phone ->
-            phoneView tokens model
+            el [ width fill, height fill, Background.color Color.white, padding 20 ] <|
+                column [ centerX, centerY, spacing 30, width fill, inFront overlay ]
+                    (contentView tokens model)
 
         _ ->
-            el
-                [ width fill
-                , height fill
-                , Background.color Color.gray700
-                ]
-            <|
+            el [ width fill, height fill, Background.color Color.gray700 ] <|
                 column
                     [ centerX
                     , centerY
@@ -169,111 +196,85 @@ view device tokens model =
                     , UI.shadowLg
                     , padding 50
                     , Background.color Color.white
+                    , clipX
+                    , inFront overlay
                     ]
-                    [ UI.logo 22
-                    , case model.state of
-                        Default ->
-                            none
-
-                        Error error ->
-                            paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
-                    , Input.email []
-                        { onChange = DidInputEmail
-                        , text = model.email
-                        , placeholder = Nothing
-                        , label = Input.labelAbove [] <| text tokens.email
-                        }
-                    , column [ width fill, spacing 10 ]
-                        [ Input.currentPassword []
-                            { onChange = DidInputCurrentPassword
-                            , text = model.currentPassword
-                            , placeholder = Nothing
-                            , label =
-                                Input.labelAbove [] <|
-                                    row [ width fill, spaceEvenly ]
-                                        [ text tokens.password
-                                        , Input.button [ Font.size 13, Font.color Color.cr_blue500 ]
-                                            { onPress = Just ClickedForgotPassword
-                                            , label = text tokens.forgotPassword
-                                            }
-                                        ]
-                            , show = model.showPassword
-                            }
-                        , Input.checkbox []
-                            { onChange = CheckedShowPassword
-                            , icon = defaultCheckbox
-                            , checked = model.showPassword
-                            , label = Input.labelRight [] <| text "Afficher le mot de passe"
-                            }
-                        ]
-                    , row [ width fill ]
-                        [ el [ alignRight ] <|
-                            Input.button UI.buttonAttributes
-                                { onPress = Just ClickedLogIn
-                                , label = text tokens.logIn
-                                }
-                        ]
-                    ]
+                    (contentView tokens model)
 
 
-phoneView : LoginTokens -> Model -> Element Msg
-phoneView tokens model =
+loadingOverlay : Float -> Element Msg
+loadingOverlay angle =
     el
         [ width fill
         , height fill
-        , Background.color Color.white
-        , padding 20
+        , Background.color <| rgba255 255 255 255 0.5
         ]
     <|
-        column
-            [ centerX
+        UI.faIcon
+            [ rotate angle
+            , centerX
             , centerY
-            , spacing 30
-            , width fill
+            , Font.size 24
+            , Font.color Color.cr_blue500
             ]
-            [ UI.logo 22
-            , case model.state of
-                Default ->
-                    none
+            "fas fa-spinner"
 
-                Error error ->
-                    paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
-            , wrappedRow [ width fill, spacingXY 20 30 ]
-                [ Input.email [ width <| minimum 200 <| fill ]
-                    { onChange = DidInputEmail
-                    , text = model.email
-                    , placeholder = Nothing
-                    , label = Input.labelAbove [] <| text tokens.email
-                    }
-                , column [ width fill, spacing 10 ]
-                    [ Input.currentPassword [ width <| minimum 200 <| fill ]
-                        { onChange = DidInputCurrentPassword
-                        , text = model.currentPassword
-                        , placeholder = Nothing
-                        , label =
-                            Input.labelAbove [] <|
-                                row [ width fill, spaceEvenly ]
-                                    [ text tokens.password
-                                    , Input.button [ Font.size 13, Font.color Color.cr_blue500 ]
-                                        { onPress = Just ClickedForgotPassword
-                                        , label = text tokens.forgotPassword
-                                        }
-                                    ]
-                        , show = False
-                        }
-                    , Input.checkbox []
-                        { onChange = CheckedShowPassword
-                        , icon = defaultCheckbox
-                        , checked = model.showPassword
-                        , label = Input.labelRight [] <| text "Afficher le mot de passe"
-                        }
-                    ]
-                ]
-            , row [ width fill, spacingXY 20 5 ]
-                [ el [ alignRight ] <|
-                    Input.button UI.buttonAttributes
-                        { onPress = Just ClickedLogIn
-                        , label = text tokens.logIn
-                        }
-                ]
+
+contentView : LoginTokens -> Model -> List (Element Msg)
+contentView tokens model =
+    [ UI.logo 22
+    , case model.state of
+        Error error ->
+            paragraph [ Font.color Color.red600 ] [ text <| errorDescription tokens.errors error ]
+
+        _ ->
+            none
+    , column [ width fill, spacing 20 ]
+        [ Input.email []
+            { onChange = DidInputEmail
+            , text = model.email
+            , placeholder = Nothing
+            , label = Input.labelAbove [] <| text tokens.email
+            }
+        , column [ width fill, spacing 20 ]
+            [ Input.currentPassword []
+                { onChange = DidInputCurrentPassword
+                , text = model.currentPassword
+                , placeholder = Nothing
+                , label =
+                    Input.labelAbove [] <|
+                        row [ width fill, spaceEvenly ]
+                            [ text tokens.password
+                            , Input.button [ Font.size 13, Font.color Color.cr_blue500 ]
+                                { onPress = Just ClickedForgotPassword
+                                , label = text tokens.forgotPassword
+                                }
+                            ]
+                , show = model.showPassword
+                }
+            , Input.checkbox []
+                { onChange = CheckedShowPassword
+                , icon = defaultCheckbox
+                , checked = model.showPassword
+                , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                }
             ]
+        ]
+    , row [ width fill ]
+        [ el [ alignRight ] <|
+            Input.button UI.buttonAttributes
+                { onPress = Just ClickedLogIn
+                , label = text tokens.logIn
+                }
+        ]
+    ]
+
+
+subscriptions : Model -> Sub Msg
+subscriptions model =
+    case model.state of
+        Loading _ ->
+            onAnimationFrameDelta (\f -> f / 4 |> degrees) |> Sub.map GotAngle
+
+        _ ->
+            Sub.none

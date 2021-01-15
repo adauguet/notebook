@@ -4,6 +4,9 @@ build:
 run:
 	elm-live src/Main.elm --pushstate --port=8000 -- --output=elm.min.js
 
+demo:
+	elm-live src/Demo.elm --pushstate --port=8000 --start-page=demo.html -- --output=elm.min.js
+
 analyse:
 	elm-analyse -s -p 3001
 
