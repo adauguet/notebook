@@ -17,6 +17,7 @@ spec = do
       accountData = D.AccountData email password firstName lastName
       auth = D.Auth email password
       currentUser = D.CurrentUser (D.UserId 1) firstName lastName email hashedPassword salt "vCode" True
+      user = D.User (D.UserId 1) firstName lastName email
   describe "register" $ do
     it "should notify email verification upon successful registration" $ do
       tvar <- newTVarIO Nothing
@@ -27,12 +28,14 @@ spec = do
                 _insertUser = \_ _ _ _ _ -> return $ Right (D.UserId 1, "vcode"),
                 _insertEmail = \_ _ -> return $ Right (),
                 _selectInvitesSendersIds = \_ -> return $ Right [],
+                _insertRequest = \_ _ -> return $ Right (),
                 _deleteInvites = \_ -> return $ Right (),
-                _notifyEmailVerification = \e vCode -> atomically . writeTVar tvar $ Just (e, vCode),
-                _sendNewAccountCreated = \_ _ -> return ()
+                _selectUser = \_ -> return $ Right user,
+                _notifyEmailVerification = \u vCode -> atomically . writeTVar tvar $ Just (u, vCode),
+                _notifyNewAccountCreated = \_ _ -> return ()
               }
       runApp fixture (register accountData) `shouldReturn` Right ()
-      readTVarIO tvar `shouldReturn` Just (email, "vcode")
+      readTVarIO tvar `shouldReturn` Just (user, "vcode")
     it "should create requests when previously invited" $ do
       invites_tvar <- newTVarIO Nothing
       requests_tvar <- newTVarIO Nothing
@@ -52,7 +55,7 @@ spec = do
                 _selectUser = \_ -> return $ Right (D.User (D.UserId 0) "" "" (D.Email "")),
                 _notifyInvite = \_ _ -> return (),
                 _insertRequest = \sender_id recipient_id -> fmap Right . atomically . writeTVar requests_tvar $ Just (sender_id, recipient_id),
-                _sendNewAccountCreated = \_ _ -> return ()
+                _notifyNewAccountCreated = \_ _ -> return ()
               }
       runApp
         fixture
@@ -123,7 +126,7 @@ data Fixture m = Fixture
     _getCurrentUser :: D.Email -> m (Maybe D.CurrentUser),
     _deleteAuth :: D.Email -> D.HashedPassword -> m (Either D.AccountDeletionError ()),
     _updatePassword :: D.Email -> D.HashedPassword -> m (Either D.ResetPasswordError ()),
-    _notifyEmailVerification :: D.Email -> D.VerificationCode -> m (),
+    _notifyEmailVerification :: D.User -> D.VerificationCode -> m (),
     _notifyPasswordReset :: D.Email -> D.ResetToken -> m (),
     _newSession :: D.UserId -> m (Maybe D.SessionId),
     _isSessionValid :: D.SessionId -> m (Maybe D.UserId),
@@ -154,7 +157,7 @@ data Fixture m = Fixture
     _selectUser :: D.UserId -> m (Either Text D.User),
     _selectUsersCount :: m (Either Text Int),
     _selectUserByEmail :: D.Email -> m (Either D.SelectUserByEmailError D.User),
-    _sendNewAccountCreated :: Text -> Text -> m ()
+    _notifyNewAccountCreated :: Text -> Text -> m ()
   }
 
 emptyFixture :: Fixture m
@@ -196,7 +199,7 @@ emptyFixture =
       _selectUser = const unimplemented,
       _selectUsersCount = unimplemented,
       _selectUserByEmail = const unimplemented,
-      _sendNewAccountCreated = const unimplemented
+      _notifyNewAccountCreated = const unimplemented
     }
 
 newtype App a = App
@@ -217,7 +220,7 @@ instance D.EmailNotifier App where
   notifyRequest = dispatch2 _notifyRequest
   notifyRequestAccept = dispatch2 _notifyRequestAccept
   notifyInvite = dispatch2 _notifyInvite
-  sendNewAccountCreated = dispatch2 _sendNewAccountCreated
+  notifyNewAccountCreated = dispatch2 _notifyNewAccountCreated
 
 instance D.SessionRepo App where
   newSession = dispatch1 _newSession
@@ -253,7 +256,6 @@ instance D.RequestRepo App where
 instance D.UserRepo App where
   selectUserDetails = dispatch1 _selectUserDetails
   updateUserDetails = dispatch2 _updateUserDetails
-  selectUsers = dispatch2 _selectUsers
   selectDirectoryUsers = dispatch2 _selectDirectoryUsers
   selectUser = dispatch1 _selectUser
   selectUsersCount = dispatch0 _selectUsersCount

@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 82f4c0c212cf342eaaddb0fa0291020754ad5b9802960110a82cd6e3cfd650d8
+-- hash: ce9daac74c03a47fe1c572202ae99a6988c8d33b7f87cb7b41cab4207c87e7d7
 
 name:           notebook
 version:        0.1.0.0
@@ -76,6 +76,7 @@ library
   build-depends:
       aeson
     , aeson-casing
+    , aeson-qq
     , base >=4.7 && <5
     , blaze-html
     , classy-prelude
@@ -120,6 +121,7 @@ executable notebook-exe
   build-depends:
       aeson
     , aeson-casing
+    , aeson-qq
     , base >=4.7 && <5
     , blaze-html
     , classy-prelude
@@ -171,6 +173,7 @@ test-suite notebook-test
   build-depends:
       aeson
     , aeson-casing
+    , aeson-qq
     , base >=4.7 && <5
     , blaze-html
     , classy-prelude

@@ -75,7 +75,6 @@ data AuthServiceFixture m = Fixture
     _authenticate :: D.SessionId -> m (Either Text D.UserId),
     _getUserDetails :: D.UserId -> m (Either Text D.UserDetails),
     _setUserDetails :: D.UserId -> D.UserDetails -> m (Either Text ()),
-    _searchUsers :: D.UserId -> Text -> m [D.User],
     _fetchPerson :: D.UserId -> D.UserId -> m (Either Text D.Person),
     _createRequest :: D.UserId -> D.UserId -> m (Either D.CreateRequestError ()),
     _fetchAllRequestsSent :: D.UserId -> m [D.RequestedUser],
@@ -105,7 +104,6 @@ emptyFixture =
       _authenticate = const unimplemented,
       _getUserDetails = const unimplemented,
       _setUserDetails = const unimplemented,
-      _searchUsers = const unimplemented,
       _fetchPerson = const unimplemented,
       _createRequest = const unimplemented,
       _fetchAllRequestsSent = const unimplemented,
@@ -145,7 +143,6 @@ instance D.AuthService App where
 
   getUserDetails = dispatch1 _getUserDetails
   setUserDetails = dispatch2 _setUserDetails
-  searchUsers = dispatch2 _searchUsers
   fetchPerson = dispatch2 _fetchPerson
 
   createRequest = dispatch2 _createRequest

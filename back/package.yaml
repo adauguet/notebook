@@ -42,8 +42,9 @@ dependencies:
 - scotty
 - classy-prelude
 - aeson
-- http-types
 - aeson-casing
+- aeson-qq
+- http-types
 - postgresql-simple
 - pcre-heavy
 - wai

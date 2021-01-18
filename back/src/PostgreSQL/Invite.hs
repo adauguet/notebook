@@ -28,11 +28,7 @@ selectInvitesSendersIds email = do
   where
     q =
       [sql|
-          SELECT
-            id,
-            first_name,
-            last_name,
-            email
+          SELECT id
           FROM (SELECT sender_id FROM invites WHERE email = ?) AS invites
           LEFT JOIN users ON invites.sender_id = users.id
           |]

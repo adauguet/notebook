@@ -79,12 +79,12 @@ instance PasswordHasher App where
   hashPassword = C.hashPassword
 
 instance EmailNotifier App where
-  notifyEmailVerification = SMTP.sendVerificationEmail
+  notifyEmailVerification = PM.sendEmailVerification
   notifyPasswordReset = SMTP.sendResetPasswordEmail
   notifyRequest = SMTP.sendRequestNotificationEmail
   notifyRequestAccept = SMTP.sendAcceptRequestNotificationEmail
-  notifyInvite = PM.sendInviteEmail
-  sendNewAccountCreated = SMTP.sendNewAccountCreated
+  notifyInvite = PM.sendInvite
+  notifyNewAccountCreated = SMTP.sendNewAccountCreated
 
 instance SessionRepo App where
   newSession = RE.newSession

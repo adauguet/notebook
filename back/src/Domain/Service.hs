@@ -6,7 +6,7 @@ import ClassyPrelude hiding (mapM_)
 import Control.Monad.Except
 import Domain.Types as D
 
-register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m, InviteRepo m, RequestRepo m) => AccountData -> m (Either RegistrationError ())
+register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m, InviteRepo m, RequestRepo m, UserRepo m) => AccountData -> m (Either RegistrationError ())
 register (AccountData email password firstName lastName) = runExceptT $ do
   -- generate salt, hash password
   (Salt salt) <- lift $ generateSalt 64
@@ -20,8 +20,9 @@ register (AccountData email password firstName lastName) = runExceptT $ do
   lift $ mapM_ (`insertRequest` uId) sendersIds
   _ <- withExceptT RegistrationErrorCouldNotDeleteInvites $ ExceptT $ deleteInvites email
   -- send email verification email
-  lift $ notifyEmailVerification email vCode
-  lift $ sendNewAccountCreated firstName lastName
+  user <- withExceptT RegistrationErrorCouldNotSelectUser $ ExceptT $ selectUser uId
+  _ <- lift $ notifyEmailVerification user vCode
+  lift $ notifyNewAccountCreated firstName lastName
 
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
 verifyEmail = setEmailVerified
@@ -197,8 +198,8 @@ createInvite uId email = do
   case res of
     Left D.SelectUserByEmailErrorNotFound -> runExceptT $ do
       user <- withExceptT CreateInviteErrorCountNotSelectUser $ ExceptT $ selectUser uId
-      _ <- withExceptT CreateInviteErrorCouldNotSendEmail $ ExceptT $ notifyInvite user email
       ExceptT $ insertInvite uId email
+      lift $ notifyInvite user email
       return ()
     Left (D.SelectUserByEmailErrorUnexpected e) ->
       return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail e

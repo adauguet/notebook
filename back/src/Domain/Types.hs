@@ -80,12 +80,12 @@ class (Monad m) => PasswordHasher m where
   hashPassword :: Password -> Salt -> m HashedPassword
 
 class (Monad m) => EmailNotifier m where
-  notifyEmailVerification :: Email -> VerificationCode -> m ()
+  notifyEmailVerification :: User -> VerificationCode -> m ()
   notifyPasswordReset :: Email -> ResetToken -> m ()
   notifyRequest :: User -> Email -> m ()
   notifyRequestAccept :: User -> Email -> m ()
-  notifyInvite :: User -> Email -> m (Either SendInviteEmailError ())
-  sendNewAccountCreated :: Text -> Text -> m ()
+  notifyInvite :: User -> Email -> m ()
+  notifyNewAccountCreated :: Text -> Text -> m ()
 
 class (Monad m) => SessionRepo m where
   newSession :: UserId -> m (Maybe SessionId)
@@ -98,10 +98,10 @@ class (Monad m) => ResetPasswordRepo m where
   deleteResetToken :: Email -> m (Either ResetPasswordError ())
 
 class (Monad m) => UserRepo m where
+  selectUser :: UserId -> m (Either Text User)
   selectUserDetails :: UserId -> m (Either Text UserDetails)
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
   selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
-  selectUser :: UserId -> m (Either Text User)
   selectUsersCount :: m (Either Text Int)
   selectUserByEmail :: Email -> m (Either SelectUserByEmailError User)
 
@@ -145,6 +145,7 @@ data RegistrationError
   | RegistrationErrorSqlError Text
   | RegistrationErrorCouldNotSelectInvites Text
   | RegistrationErrorCouldNotDeleteInvites Text
+  | RegistrationErrorCouldNotSelectUser Text
   deriving (Show, Eq)
 
 data LoginError
@@ -192,12 +193,8 @@ data CreateInviteError
   | CreateInviteErrorCountNotSelectUser Text
   | CreateInviteErrorCouldNotSelectUserByEmail Text
   | CreateInviteErrorCouldNotCreateInvite Text
-  | CreateInviteErrorCouldNotSendEmail SendInviteEmailError
 
 data SelectUserByEmailError
   = SelectUserByEmailErrorNotFound
   | SelectUserByEmailMultipleResults Int
   | SelectUserByEmailErrorUnexpected Text
-
-data SendInviteEmailError
-  = SendInviteEmailErrorCouldNotSendEmail

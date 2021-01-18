@@ -29,6 +29,9 @@ create = do
     Left (D.RegistrationErrorCouldNotDeleteInvites err) -> do
       lift $ logLocM WarningS $ "Could not register user: could not delete invites: " <> ls err
       status status500
+    Left (D.RegistrationErrorCouldNotSelectUser err) -> do
+      lift $ logLocM WarningS $ "Could not register user: could not select user:" <> ls err
+      status status500
     Right _ -> do
       status status200
 
