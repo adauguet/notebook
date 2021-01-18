@@ -81,9 +81,9 @@ class (Monad m) => PasswordHasher m where
 
 class (Monad m) => EmailNotifier m where
   notifyEmailVerification :: User -> VerificationCode -> m ()
-  notifyPasswordReset :: Email -> ResetToken -> m ()
-  notifyRequest :: User -> Email -> m ()
-  notifyRequestAccept :: User -> Email -> m ()
+  notifyPasswordReset :: User -> ResetToken -> m ()
+  notifyRequest :: User -> User -> m ()
+  notifyRequestAccept :: User -> User -> m ()
   notifyInvite :: User -> Email -> m ()
   notifyNewAccountCreated :: Text -> Text -> m ()
 
@@ -173,6 +173,7 @@ data LogoutError
 
 data ForgotPasswordError
   = ForgotPasswordErrorCouldNotCreateResetToken
+  | ForgotPasswordErrorCouldNotSelectUser
   deriving (Show, Eq)
 
 data ResetPasswordError

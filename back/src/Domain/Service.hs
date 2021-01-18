@@ -75,15 +75,20 @@ left f value =
 logout :: (SessionRepo m) => UserId -> SessionId -> m (Either LogoutError ())
 logout _ = deleteSession
 
-forgotPassword :: (ResetPasswordRepo m, EmailNotifier m) => Email -> m (Either ForgotPasswordError ())
+forgotPassword :: (ResetPasswordRepo m, EmailNotifier m, UserRepo m) => Email -> m (Either ForgotPasswordError ())
 forgotPassword email = do
   res <- newResetToken email
   case res of
     Left err ->
       return $ Left err
     Right token -> do
-      notifyPasswordReset email token
-      return $ Right ()
+      res2 <- selectUserByEmail email
+      case res2 of
+        Left _ ->
+          return $ Left ForgotPasswordErrorCouldNotSelectUser
+        Right user -> do
+          notifyPasswordReset user token
+          return $ Right ()
 
 resetPassword :: (ResetPasswordRepo m, AuthRepo m, PasswordHasher m) => ResetPasswordData -> m (Either ResetPasswordError ())
 resetPassword (ResetPasswordData email password token) = do
@@ -157,7 +162,7 @@ createRequest senderId recipientId = runExceptT $ do
   ExceptT $ insertRequest senderId recipientId
   sender <- withExceptT CreateRequestErrorCouldNotFetchSender $ ExceptT $ selectUser senderId
   recipient <- withExceptT CreateRequestErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
-  lift $ notifyRequest sender (userEmail recipient)
+  lift $ notifyRequest sender recipient
 
 fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [RequestedUser]
 fetchAllRequestsSent = getPendingSentRequests
@@ -170,7 +175,7 @@ setRequestAccepted uId senderId = runExceptT $ do
   ExceptT $ updateRequestAccepted uId senderId
   recipient <- ExceptT $ selectUser uId
   sender <- ExceptT $ selectUser senderId
-  _ <- lift $ notifyRequestAccept recipient (userEmail sender)
+  _ <- lift $ notifyRequestAccept sender recipient
   return ()
 
 setRequestIgnored :: (RequestRepo m) => UserId -> UserId -> m (Either Text ())

@@ -70,6 +70,9 @@ forgot = do
     Left D.ForgotPasswordErrorCouldNotCreateResetToken -> do
       lift $ logLocM WarningS "Could not create reset token"
       status status500
+    Left D.ForgotPasswordErrorCouldNotSelectUser -> do
+      lift $ logLocM WarningS "Could not select user by email"
+      status status500
     Right _ ->
       status status200
 

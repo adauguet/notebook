@@ -80,9 +80,9 @@ instance PasswordHasher App where
 
 instance EmailNotifier App where
   notifyEmailVerification = PM.sendEmailVerification
-  notifyPasswordReset = SMTP.sendResetPasswordEmail
-  notifyRequest = SMTP.sendRequestNotificationEmail
-  notifyRequestAccept = SMTP.sendAcceptRequestNotificationEmail
+  notifyPasswordReset = PM.sendResetPasswordEmail
+  notifyRequest = PM.sendRequestNotificationEmail
+  notifyRequestAccept = PM.sendAcceptRequestNotificationEmail
   notifyInvite = PM.sendInvite
   notifyNewAccountCreated = SMTP.sendNewAccountCreated
 
