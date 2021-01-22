@@ -3,16 +3,32 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 52;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB9333CC25B6E806002B5C08 /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333CB25B6E806002B5C08 /* Contact.swift */; };
+		BB9333D225B70A9F002B5C08 /* CryptoSwift in Frameworks */ = {isa = PBXBuildFile; productRef = BB9333D125B70A9F002B5C08 /* CryptoSwift */; };
+		BB9333D725B714D1002B5C08 /* Auth.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333D625B714D1002B5C08 /* Auth.swift */; };
+		BB9333DF25B73A8D002B5C08 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333DE25B73A8D002B5C08 /* LoginView.swift */; };
+		BB9333E425B73AD8002B5C08 /* ContactsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333E325B73AD8002B5C08 /* ContactsList.swift */; };
+		BB9333E925B73B3A002B5C08 /* ContactDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333E825B73B3A002B5C08 /* ContactDetailView.swift */; };
+		BB97C0C325BA0ED80059BCE0 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB97C0C225BA0ED80059BCE0 /* Search.swift */; };
+		BB97C0C825BA1EA20059BCE0 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB97C0C725BA1EA20059BCE0 /* Logo.swift */; };
+		BB97C0CD25BA23DD0059BCE0 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = BB97C0CC25BA23DD0059BCE0 /* LaunchScreen.storyboard */; };
+		BBA33DAB25B8E0C000E02385 /* SearchBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA33DAA25B8E0C000E02385 /* SearchBar.swift */; };
+		BBA33DB025B985ED00E02385 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA33DAF25B985ED00E02385 /* User.swift */; };
 		BBA6135C25B6D7DE00B4A8C8 /* NotebookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6135B25B6D7DE00B4A8C8 /* NotebookApp.swift */; };
 		BBA6135E25B6D7DE00B4A8C8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6135D25B6D7DE00B4A8C8 /* ContentView.swift */; };
 		BBA6136025B6D7DF00B4A8C8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBA6135F25B6D7DF00B4A8C8 /* Assets.xcassets */; };
 		BBA6136325B6D7DF00B4A8C8 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBA6136225B6D7DF00B4A8C8 /* Preview Assets.xcassets */; };
 		BBA6136E25B6D7E000B4A8C8 /* NotebookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6136D25B6D7E000B4A8C8 /* NotebookTests.swift */; };
 		BBA6137925B6D7E000B4A8C8 /* NotebookUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6137825B6D7E000B4A8C8 /* NotebookUITests.swift */; };
+		BBF9706D25B822C700637B50 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = BBF9706C25B822C700637B50 /* Logging */; };
+		BBF9707225B8263E00637B50 /* WebService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF9707125B8263E00637B50 /* WebService.swift */; };
+		BBF970A225B8561E00637B50 /* RequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970A125B8561E00637B50 /* RequestsView.swift */; };
+		BBF970AA25B8702600637B50 /* RequestedUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970A925B8702600637B50 /* RequestedUser.swift */; };
+		BBF970AF25B8705600637B50 /* RequestingUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970AE25B8705600637B50 /* RequestingUser.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,6 +49,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		BB9333CB25B6E806002B5C08 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
+		BB9333D625B714D1002B5C08 /* Auth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Auth.swift; sourceTree = "<group>"; };
+		BB9333DE25B73A8D002B5C08 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		BB9333E325B73AD8002B5C08 /* ContactsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsList.swift; sourceTree = "<group>"; };
+		BB9333E825B73B3A002B5C08 /* ContactDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactDetailView.swift; sourceTree = "<group>"; };
+		BB97C0C225BA0ED80059BCE0 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		BB97C0C725BA1EA20059BCE0 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
+		BB97C0CC25BA23DD0059BCE0 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		BBA33DAA25B8E0C000E02385 /* SearchBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchBar.swift; sourceTree = "<group>"; };
+		BBA33DAF25B985ED00E02385 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		BBA6135825B6D7DE00B4A8C8 /* Notebook.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Notebook.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBA6135B25B6D7DE00B4A8C8 /* NotebookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookApp.swift; sourceTree = "<group>"; };
 		BBA6135D25B6D7DE00B4A8C8 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -45,6 +71,10 @@
 		BBA6137425B6D7E000B4A8C8 /* NotebookUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NotebookUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBA6137825B6D7E000B4A8C8 /* NotebookUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookUITests.swift; sourceTree = "<group>"; };
 		BBA6137A25B6D7E000B4A8C8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BBF9707125B8263E00637B50 /* WebService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebService.swift; sourceTree = "<group>"; };
+		BBF970A125B8561E00637B50 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestsView.swift; sourceTree = "<group>"; };
+		BBF970A925B8702600637B50 /* RequestedUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestedUser.swift; sourceTree = "<group>"; };
+		BBF970AE25B8705600637B50 /* RequestingUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestingUser.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +82,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBF9706D25B822C700637B50 /* Logging in Frameworks */,
+				BB9333D225B70A9F002B5C08 /* CryptoSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,6 +104,18 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BB97C0D125BA29B30059BCE0 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				BB9333DE25B73A8D002B5C08 /* LoginView.swift */,
+				BB9333E325B73AD8002B5C08 /* ContactsList.swift */,
+				BBF970A125B8561E00637B50 /* RequestsView.swift */,
+				BB9333E825B73B3A002B5C08 /* ContactDetailView.swift */,
+				BB97C0C225BA0ED80059BCE0 /* Search.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
 		BBA6134F25B6D7DE00B4A8C8 = {
 			isa = PBXGroup;
 			children = (
@@ -97,9 +141,15 @@
 			children = (
 				BBA6135B25B6D7DE00B4A8C8 /* NotebookApp.swift */,
 				BBA6135D25B6D7DE00B4A8C8 /* ContentView.swift */,
+				BB97C0D125BA29B30059BCE0 /* Views */,
+				BBF970C525B872BD00637B50 /* Domain */,
 				BBA6135F25B6D7DF00B4A8C8 /* Assets.xcassets */,
 				BBA6136425B6D7DF00B4A8C8 /* Info.plist */,
+				BBF9707125B8263E00637B50 /* WebService.swift */,
+				BBA33DAA25B8E0C000E02385 /* SearchBar.swift */,
 				BBA6136125B6D7DF00B4A8C8 /* Preview Content */,
+				BB97C0C725BA1EA20059BCE0 /* Logo.swift */,
+				BB97C0CC25BA23DD0059BCE0 /* LaunchScreen.storyboard */,
 			);
 			path = Notebook;
 			sourceTree = "<group>";
@@ -130,6 +180,18 @@
 			path = NotebookUITests;
 			sourceTree = "<group>";
 		};
+		BBF970C525B872BD00637B50 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				BB9333D625B714D1002B5C08 /* Auth.swift */,
+				BB9333CB25B6E806002B5C08 /* Contact.swift */,
+				BBF970A925B8702600637B50 /* RequestedUser.swift */,
+				BBF970AE25B8705600637B50 /* RequestingUser.swift */,
+				BBA33DAF25B985ED00E02385 /* User.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -146,6 +208,10 @@
 			dependencies = (
 			);
 			name = Notebook;
+			packageProductDependencies = (
+				BB9333D125B70A9F002B5C08 /* CryptoSwift */,
+				BBF9706C25B822C700637B50 /* Logging */,
+			);
 			productName = Notebook;
 			productReference = BBA6135825B6D7DE00B4A8C8 /* Notebook.app */;
 			productType = "com.apple.product-type.application";
@@ -217,6 +283,10 @@
 				Base,
 			);
 			mainGroup = BBA6134F25B6D7DE00B4A8C8;
+			packageReferences = (
+				BB9333D025B70A9F002B5C08 /* XCRemoteSwiftPackageReference "CryptoSwift" */,
+				BBF9706B25B822C700637B50 /* XCRemoteSwiftPackageReference "swift-log" */,
+			);
 			productRefGroup = BBA6135925B6D7DE00B4A8C8 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -233,6 +303,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BB97C0CD25BA23DD0059BCE0 /* LaunchScreen.storyboard in Resources */,
 				BBA6136325B6D7DF00B4A8C8 /* Preview Assets.xcassets in Resources */,
 				BBA6136025B6D7DF00B4A8C8 /* Assets.xcassets in Resources */,
 			);
@@ -259,8 +330,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BBA33DB025B985ED00E02385 /* User.swift in Sources */,
+				BB97C0C825BA1EA20059BCE0 /* Logo.swift in Sources */,
+				BB9333CC25B6E806002B5C08 /* Contact.swift in Sources */,
+				BBF970AF25B8705600637B50 /* RequestingUser.swift in Sources */,
 				BBA6135E25B6D7DE00B4A8C8 /* ContentView.swift in Sources */,
+				BBF9707225B8263E00637B50 /* WebService.swift in Sources */,
+				BB9333E925B73B3A002B5C08 /* ContactDetailView.swift in Sources */,
+				BBA33DAB25B8E0C000E02385 /* SearchBar.swift in Sources */,
+				BB9333E425B73AD8002B5C08 /* ContactsList.swift in Sources */,
+				BBF970AA25B8702600637B50 /* RequestedUser.swift in Sources */,
 				BBA6135C25B6D7DE00B4A8C8 /* NotebookApp.swift in Sources */,
+				BB9333DF25B73A8D002B5C08 /* LoginView.swift in Sources */,
+				BBF970A225B8561E00637B50 /* RequestsView.swift in Sources */,
+				BB9333D725B714D1002B5C08 /* Auth.swift in Sources */,
+				BB97C0C325BA0ED80059BCE0 /* Search.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,6 +503,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"Notebook/Preview Content\"";
+				DEVELOPMENT_TEAM = AGP77XRAQE;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Notebook/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
@@ -440,6 +525,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_ASSET_PATHS = "\"Notebook/Preview Content\"";
+				DEVELOPMENT_TEAM = AGP77XRAQE;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Notebook/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
@@ -574,6 +660,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BB9333D025B70A9F002B5C08 /* XCRemoteSwiftPackageReference "CryptoSwift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/krzyzanowskim/CryptoSwift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.3.8;
+			};
+		};
+		BBF9706B25B822C700637B50 /* XCRemoteSwiftPackageReference "swift-log" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-log.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB9333D125B70A9F002B5C08 /* CryptoSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB9333D025B70A9F002B5C08 /* XCRemoteSwiftPackageReference "CryptoSwift" */;
+			productName = CryptoSwift;
+		};
+		BBF9706C25B822C700637B50 /* Logging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBF9706B25B822C700637B50 /* XCRemoteSwiftPackageReference "swift-log" */;
+			productName = Logging;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = BBA6135025B6D7DE00B4A8C8 /* Project object */;
 }

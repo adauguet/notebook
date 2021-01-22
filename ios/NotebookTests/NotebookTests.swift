@@ -29,5 +29,77 @@ class NotebookTests: XCTestCase {
             // Put the code you want to measure the time of here.
         }
     }
+}
 
+class DecodingUserTests: XCTestCase {
+    
+    lazy var decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .secondsSince1970
+        return decoder
+    }()
+    
+    func testStatusUser() throws {
+        let data = """
+            {
+                "id":1,
+                "first_name":"Antoine",
+                "last_name":"DAUGUET"
+            }
+        """.data(using: .utf8)!
+        let user = try decoder.decode(User.self, from: data)
+        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .user))
+    }
+    
+    func testStatusRequested() throws {
+        let data = """
+            {
+                "id":1,
+                "first_name":"Antoine",
+                "last_name":"DAUGUET",
+                "sent_request":{
+                    "id": 1,
+                    "first_name": "Antoine",
+                    "last_name": "DAUGUET",
+                    "sent_at": 1
+                }
+            }
+        """.data(using: .utf8)!
+        let user = try decoder.decode(User.self, from: data)
+        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .requested(sentRequest: RequestedUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", sentAt: Date(timeIntervalSince1970: 1)))))
+    }
+    
+    func testStatusRequesting() throws {
+        let data = """
+            {
+                "id":1,
+                "first_name":"Antoine",
+                "last_name":"DAUGUET",
+                "received_request":{
+                    "id": 1,
+                    "first_name": "Antoine",
+                    "last_name": "DAUGUET",
+                    "received_at": 1,
+                    "ignored_at": 2
+                }
+            }
+        """.data(using: .utf8)!
+        let user = try decoder.decode(User.self, from: data)
+        let receivedRequest = RequestingUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", receivedAt: Date(timeIntervalSince1970: 1), ignoredAt: Date(timeIntervalSince1970: 2))
+        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .requesting(receivedRequest: receivedRequest)))
+    }
+    
+    func testStatusContact() throws {
+        let data = """
+            {
+                "id":1,
+                "first_name":"Antoine",
+                "last_name":"DAUGUET",
+                "since":1
+            }
+        """.data(using: .utf8)!
+        let user = try decoder.decode(User.self, from: data)
+        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .contact(since: Date(timeIntervalSince1970: 1))))
+    }
 }
