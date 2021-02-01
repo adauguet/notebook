@@ -101,29 +101,6 @@ func (h *Handler) HandlePropfindAddressBook(c *gin.Context) {
 	ServeMultistatus(c.Writer, ms)
 }
 
-// func (h *Handler) HandlePropfindAddressObject(w http.ResponseWriter, r *http.Request) error {
-// 	var propfind Propfind
-// 	if err := DecodeXMLRequest(r, &propfind); err != nil {
-// 		return err
-// 	}
-
-// 	depth := DepthInfinity
-// 	if s := r.Header.Get("Depth"); s != "" {
-// 		var err error
-// 		depth, err = ParseDepth(s)
-// 		if err != nil {
-// 			return &HTTPError{http.StatusBadRequest, err}
-// 		}
-// 	}
-
-// 	ms, err := h.PropfindAddressObject(r, &propfind, depth)
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	return ServeMultistatus(w, ms)
-// }
-
 func (h *Handler) HandleReport(c *gin.Context) {
 	var report reportReq
 	if err := DecodeXMLRequest(c.Request, &report); err != nil {
@@ -377,24 +354,6 @@ func (h *Handler) PropfindAddressBook(r *http.Request, propfind *Propfind, depth
 
 	return NewMultistatus(resps...), nil
 }
-
-// func (h *Handler) PropfindAddressObject(r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
-// 	var dataReq AddressDataRequest
-// 	var resps []Response
-
-// 	ao, err := h.Backend.GetAddressObject(r.URL.Path, &dataReq)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	resp, err := h.propfindAddressObject(propfind, ao)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// 	resps = append(resps, *resp)
-
-// 	return NewMultistatus(resps...), nil
-// }
 
 func (h *Handler) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{

@@ -8,16 +8,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// func main() {
-
-// 	h := carddav.Handler{
-// 		Backend: backend.New(),
-// 	}
-
-// 	middlewares := basicAuth(&h, "antoine", "coucou")
-// 	http.ListenAndServe(":8080", middlewares)
-// }
-
 func main() {
 	r := gin.Default()
 
