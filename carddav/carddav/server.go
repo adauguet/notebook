@@ -9,9 +9,8 @@ import (
 	"strings"
 
 	"github.com/emersion/go-vcard"
+	"github.com/gin-gonic/gin"
 )
-
-// TODO: add support for multiple address books
 
 // Backend is a CardDAV server backend.
 type Backend interface {
@@ -25,37 +24,6 @@ type Backend interface {
 // server.
 type Handler struct {
 	Backend Backend
-}
-
-// ServeHTTP implements http.Handler.
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if h.Backend == nil {
-		http.Error(w, "carddav: no backend available", http.StatusInternalServerError)
-		return
-	}
-
-	if r.URL.Path == "/.well-known/carddav" {
-		http.Redirect(w, r, "/", http.StatusMovedPermanently)
-		return
-	}
-
-	var err error
-	switch r.Method {
-	case "REPORT":
-		err = h.handleReport(w, r)
-	case http.MethodOptions:
-		err = h.handleOptions(w, r)
-	case http.MethodGet, http.MethodHead:
-		err = h.HeadGet(w, r)
-	case "PROPFIND":
-		err = h.handlePropfind(w, r)
-	default:
-		err = HTTPErrorf(http.StatusMethodNotAllowed, "webdav: unsupported method")
-	}
-
-	if err != nil {
-		ServeError(w, err)
-	}
 }
 
 func ServeError(w http.ResponseWriter, err error) {
@@ -90,57 +58,97 @@ func ServeMultistatus(w http.ResponseWriter, ms *Multistatus) error {
 	return ServeXML(w).Encode(ms)
 }
 
-func (h *Handler) handleOptions(w http.ResponseWriter, r *http.Request) error {
-	caps, allow, err := h.Options(r)
+func (h *Handler) HandleOptions(c *gin.Context) {
+	caps, allow, err := h.Options(c.Request)
 	if err != nil {
-		return err
+		ServeError(c.Writer, err)
+		return
 	}
 
-	const class1 = "1"
-	const class3 = "3"
+	const Class1 = "1"
+	const Class3 = "3"
 
-	caps = append([]string{class1, class3}, caps...)
+	caps = append([]string{Class1, Class3}, caps...)
 
-	w.Header().Add("DAV", strings.Join(caps, ", "))
-	w.Header().Add("Allow", strings.Join(allow, ", "))
-	w.WriteHeader(http.StatusNoContent)
-	return nil
+	c.Header("DAV", strings.Join(caps, ", "))
+	c.Header("Allow", strings.Join(allow, ", "))
+	c.Status(http.StatusNoContent)
 }
 
-func (h *Handler) handlePropfind(w http.ResponseWriter, r *http.Request) error {
+func (h *Handler) HandlePropfindAddressBook(c *gin.Context) {
 	var propfind Propfind
-	if err := DecodeXMLRequest(r, &propfind); err != nil {
-		return err
+	if err := DecodeXMLRequest(c.Request, &propfind); err != nil {
+		ServeError(c.Writer, err)
+		return
 	}
 
 	depth := DepthInfinity
-	if s := r.Header.Get("Depth"); s != "" {
+	if s := c.Request.Header.Get("Depth"); s != "" {
 		var err error
 		depth, err = ParseDepth(s)
 		if err != nil {
-			return &HTTPError{http.StatusBadRequest, err}
+			ServeError(c.Writer, &HTTPError{http.StatusBadRequest, err})
+			return
 		}
 	}
 
-	ms, err := h.Propfind(r, &propfind, depth)
+	ms, err := h.PropfindAddressBook(c.Request, &propfind, depth)
 	if err != nil {
-		return err
+		ServeError(c.Writer, err)
+		return
 	}
 
-	return ServeMultistatus(w, ms)
+	ServeMultistatus(c.Writer, ms)
 }
 
-func (h *Handler) handleReport(w http.ResponseWriter, r *http.Request) error {
+// func (h *Handler) HandlePropfindAddressObject(w http.ResponseWriter, r *http.Request) error {
+// 	var propfind Propfind
+// 	if err := DecodeXMLRequest(r, &propfind); err != nil {
+// 		return err
+// 	}
+
+// 	depth := DepthInfinity
+// 	if s := r.Header.Get("Depth"); s != "" {
+// 		var err error
+// 		depth, err = ParseDepth(s)
+// 		if err != nil {
+// 			return &HTTPError{http.StatusBadRequest, err}
+// 		}
+// 	}
+
+// 	ms, err := h.PropfindAddressObject(r, &propfind, depth)
+// 	if err != nil {
+// 		return err
+// 	}
+
+// 	return ServeMultistatus(w, ms)
+// }
+
+func (h *Handler) HandleReport(c *gin.Context) {
 	var report reportReq
-	if err := DecodeXMLRequest(r, &report); err != nil {
-		return err
+	if err := DecodeXMLRequest(c.Request, &report); err != nil {
+		ServeError(c.Writer, err)
+		return
 	}
 	if report.Query != nil {
-		return h.handleQuery(w, report.Query)
+		err := h.handleQuery(c.Writer, report.Query)
+		if err != nil {
+			ServeError(c.Writer, err)
+			return
+		} else {
+			return
+		}
 	} else if report.Multiget != nil {
-		return h.handleMultiget(w, report.Multiget)
+		err := h.handleMultiget(c.Writer, report.Multiget)
+		if err != nil {
+			ServeError(c.Writer, err)
+			return
+		} else {
+			return
+		}
 	}
-	return HTTPErrorf(http.StatusBadRequest, "carddav: expected addressbook-query or addressbook-multiget element in REPORT request")
+	err := HTTPErrorf(http.StatusBadRequest, "carddav: expected addressbook-query or addressbook-multiget element in REPORT request")
+	ServeError(c.Writer, err)
 }
 
 func decodePropFilter(el *propFilter) (*PropFilter, error) {
@@ -296,7 +304,7 @@ func (h *Handler) Options(r *http.Request) (caps []string, allow []string, err e
 	var dataReq AddressDataRequest
 	_, err = h.Backend.GetAddressObject(r.URL.Path, &dataReq)
 	if httpErr, ok := err.(*HTTPError); ok && httpErr.Code == http.StatusNotFound {
-		return caps, []string{http.MethodOptions, http.MethodPut}, nil
+		return caps, []string{http.MethodOptions}, nil
 	} else if err != nil {
 		return nil, nil, err
 	}
@@ -305,106 +313,88 @@ func (h *Handler) Options(r *http.Request) (caps []string, allow []string, err e
 		http.MethodOptions,
 		http.MethodHead,
 		http.MethodGet,
-		http.MethodPut,
-		http.MethodDelete,
 		"PROPFIND",
 	}, nil
 }
 
-func (h *Handler) HeadGet(w http.ResponseWriter, r *http.Request) error {
-	if r.URL.Path == "/" {
-		return &HTTPError{Code: http.StatusMethodNotAllowed}
+func (h *Handler) HandleGet(c *gin.Context) {
+	if c.Request.URL.Path == "/" {
+		ServeError(c.Writer, &HTTPError{Code: http.StatusMethodNotAllowed})
+		return
 	}
 
 	var dataReq AddressDataRequest
-	if r.Method != http.MethodHead {
+	if c.Request.Method != http.MethodHead {
 		dataReq.AllProp = true
 	}
-	ao, err := h.Backend.GetAddressObject(r.URL.Path, &dataReq)
+	ao, err := h.Backend.GetAddressObject(c.Request.URL.Path, &dataReq)
 	if err != nil {
-		return err
+		ServeError(c.Writer, err)
+		return
 	}
 
-	w.Header().Set("Content-Type", vcard.MIMEType)
+	c.Writer.Header().Set("Content-Type", vcard.MIMEType)
 	// TODO: set ETag, Last-Modified
 
-	if r.Method != http.MethodHead {
-		return vcard.NewEncoder(w).Encode(ao.Card)
+	if c.Request.Method != http.MethodHead {
+		err := vcard.NewEncoder(c.Writer).Encode(ao.Card)
+		if err != nil {
+			ServeError(c.Writer, err)
+		}
 	}
-	return nil
 }
 
-func (h *Handler) Propfind(r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
+func (h *Handler) PropfindAddressBook(r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
 	var dataReq AddressDataRequest
 
 	var resps []Response
-	if r.URL.Path == "/" {
-		ab, err := h.Backend.AddressBook()
+
+	ab, err := h.Backend.AddressBook()
+	if err != nil {
+		return nil, err
+	}
+
+	resp, err := h.propfindAddressBook(propfind, ab)
+	if err != nil {
+		return nil, err
+	}
+	resps = append(resps, *resp)
+
+	if depth != DepthZero {
+		aos, err := h.Backend.ListAddressObjects(&dataReq)
 		if err != nil {
 			return nil, err
 		}
 
-		resp, err := h.propfindAddressBook(propfind, ab)
-		if err != nil {
-			return nil, err
-		}
-		resps = append(resps, *resp)
-
-		if depth != DepthZero {
-			aos, err := h.Backend.ListAddressObjects(&dataReq)
+		for _, ao := range aos {
+			resp, err := h.propfindAddressObject(propfind, &ao)
 			if err != nil {
 				return nil, err
 			}
-
-			for _, ao := range aos {
-				resp, err := h.propfindAddressObject(propfind, &ao)
-				if err != nil {
-					return nil, err
-				}
-				resps = append(resps, *resp)
-			}
+			resps = append(resps, *resp)
 		}
-	} else if r.URL.Path == "/adauguet/" {
-		ab, err := h.Backend.AddressBook()
-		if err != nil {
-			return nil, err
-		}
-
-		resp, err := h.propfindAddressBook(propfind, ab)
-		if err != nil {
-			return nil, err
-		}
-		resps = append(resps, *resp)
-
-		if depth != DepthZero {
-			aos, err := h.Backend.ListAddressObjects(&dataReq)
-			if err != nil {
-				return nil, err
-			}
-
-			for _, ao := range aos {
-				resp, err := h.propfindAddressObject(propfind, &ao)
-				if err != nil {
-					return nil, err
-				}
-				resps = append(resps, *resp)
-			}
-		}
-	} else {
-		ao, err := h.Backend.GetAddressObject(r.URL.Path, &dataReq)
-		if err != nil {
-			return nil, err
-		}
-
-		resp, err := h.propfindAddressObject(propfind, ao)
-		if err != nil {
-			return nil, err
-		}
-		resps = append(resps, *resp)
 	}
 
 	return NewMultistatus(resps...), nil
 }
+
+// func (h *Handler) PropfindAddressObject(r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
+// 	var dataReq AddressDataRequest
+// 	var resps []Response
+
+// 	ao, err := h.Backend.GetAddressObject(r.URL.Path, &dataReq)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+
+// 	resp, err := h.propfindAddressObject(propfind, ao)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	resps = append(resps, *resp)
+
+// 	return NewMultistatus(resps...), nil
+// }
 
 func (h *Handler) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{
@@ -444,7 +434,7 @@ func (h *Handler) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Res
 		}
 	}
 
-	return NewPropfindResponse("/", propfind, props)
+	return NewPropfindResponse("/adauguet/", propfind, props)
 }
 
 func (h *Handler) propfindAddressObject(propfind *Propfind, ao *AddressObject) (*Response, error) {

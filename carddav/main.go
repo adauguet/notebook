@@ -1,58 +1,64 @@
 package main
 
 import (
-	"crypto/subtle"
-	"fmt"
-	"io"
 	"net/http"
-	"os"
-
-	"github.com/emersion/go-vcard"
 
 	"github.com/adauguet/notebook-carddav/backend"
 	"github.com/adauguet/notebook-carddav/carddav"
+	"github.com/gin-gonic/gin"
 )
 
+// func main() {
+
+// 	h := carddav.Handler{
+// 		Backend: backend.New(),
+// 	}
+
+// 	middlewares := basicAuth(&h, "antoine", "coucou")
+// 	http.ListenAndServe(":8080", middlewares)
+// }
+
 func main() {
+	r := gin.Default()
+
+	r.Use(gin.BasicAuth(gin.Accounts{
+		"antoine": "coucou",
+	}))
 
 	h := carddav.Handler{
 		Backend: backend.New(),
 	}
 
-	middlewares := basicAuth(&h, "antoine", "coucou")
-	http.ListenAndServe(":8080", middlewares)
+	const PROPFIND = "PROPFIND"
+	const REPORT = "REPORT"
+
+	r.Handle(PROPFIND, "/.well-known/carddav", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/carddav")
+	})
+
+	dav := r.Group("/carddav")
+	{
+		dav.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
+		dav.Handle(REPORT, "/", h.HandleReport)
+	}
+
+	adauguet := r.Group("/adauguet")
+	{
+		adauguet.OPTIONS("/", h.HandleOptions)
+		adauguet.GET("/", h.HandleGet)
+		adauguet.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
+		adauguet.Handle(REPORT, "/", h.HandleReport)
+
+		id := adauguet.Group("/:id")
+		{
+			id.PUT("/", methodNotAllowed)
+			id.DELETE("/", methodNotAllowed)
+		}
+	}
+
+	r.Run()
 }
 
-func basicAuth(next http.Handler, username, password string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		user, pass, ok := r.BasicAuth()
-		if !ok || subtle.ConstantTimeCompare([]byte(user), []byte(username)) != 1 || subtle.ConstantTimeCompare([]byte(pass), []byte(password)) != 1 {
-			w.Header().Set("WWW-Authenticate", `Basic`)
-			w.WriteHeader(401)
-			return
-		}
-		next.ServeHTTP(w, r)
-	}
-}
-
-func parseVCFFile(fn string) ([]vcard.Card, error) {
-	f, err := os.Open(fn)
-	if err != nil {
-		return []vcard.Card{}, fmt.Errorf("could not open %s: %v", fn, err)
-	}
-	defer f.Close()
-
-	decoder := vcard.NewDecoder(f)
-	var cards []vcard.Card
-	for {
-		card, err := decoder.Decode()
-		if err == io.EOF {
-			break
-		} else if err != nil {
-			return []vcard.Card{}, fmt.Errorf("could not parse vCards: %v", err)
-		}
-		cards = append(cards, card)
-	}
-
-	return cards, nil
+func methodNotAllowed(c *gin.Context) {
+	c.Status(http.StatusMethodNotAllowed)
 }

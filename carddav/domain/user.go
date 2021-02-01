@@ -55,9 +55,9 @@ func (user User) ToVCard() vcard.Card {
 }
 
 // ToAddressObject converts a user to an carddav.AddressObject
-func ToAddressObject(user User) carddav.AddressObject {
+func ToAddressObject(root string, user User) carddav.AddressObject {
 	return carddav.AddressObject{
-		Path:    "/adauguet/" + fmt.Sprint(user.ID),
+		Path:    root + fmt.Sprint(user.ID),
 		ModTime: user.LastUpdate,
 		ETag:    user.LastUpdate.Format("2006-01-02T15:04:05.000000-09:00"),
 		Card:    user.ToVCard(),

@@ -13,7 +13,11 @@ import (
 
 // Backend ...
 type Backend struct {
-	Users map[int64]domain.User
+	Users                map[int64]domain.User
+	AddressBookPath      string
+	HomeSet              string
+	PrincipalURL         string
+	CurrentUserPrincipal string
 }
 
 func New() Backend {
@@ -75,14 +79,18 @@ func New() Backend {
 	}
 
 	return Backend{
-		Users: usersMap,
+		Users:                usersMap,
+		AddressBookPath:      "/adauguet/",
+		HomeSet:              "/adauguet/",
+		PrincipalURL:         "/adauguet/",
+		CurrentUserPrincipal: "/adauguet/",
 	}
 }
 
 // AddressBook ...
 func (b Backend) AddressBook() (*carddav.AddressBook, error) {
 	return &carddav.AddressBook{
-		Path:            "/adauguet/",
+		Path:            b.AddressBookPath,
 		Name:            "CoRépertoire",
 		Description:     "CoRépertoire est le premier répertoire privé en réseau !",
 		MaxResourceSize: 4096,
@@ -92,9 +100,9 @@ func (b Backend) AddressBook() (*carddav.AddressBook, error) {
 				Version:     "3.0",
 			},
 		},
-		HomeSet:              "/adauguet/",
-		PrincipalURL:         "/adauguet/",
-		CurrentUserPrincipal: "/adauguet/",
+		HomeSet:              b.HomeSet,
+		PrincipalURL:         b.PrincipalURL,
+		CurrentUserPrincipal: b.CurrentUserPrincipal,
 	}, nil
 }
 
@@ -105,7 +113,7 @@ func (b Backend) GetAddressObject(path string, req *carddav.AddressDataRequest) 
 	if err != nil {
 		return nil, nil
 	}
-	ao := domain.ToAddressObject(b.Users[id])
+	ao := domain.ToAddressObject(b.AddressBookPath, b.Users[id])
 	return &ao, nil
 }
 
@@ -113,7 +121,7 @@ func (b Backend) GetAddressObject(path string, req *carddav.AddressDataRequest) 
 func (b Backend) ListAddressObjects(req *carddav.AddressDataRequest) ([]carddav.AddressObject, error) {
 	values := make([]carddav.AddressObject, len(b.Users))
 	for _, v := range b.Users {
-		values = append(values, domain.ToAddressObject(v))
+		values = append(values, domain.ToAddressObject(b.AddressBookPath, v))
 	}
 	return values, nil
 }
@@ -122,7 +130,7 @@ func (b Backend) ListAddressObjects(req *carddav.AddressDataRequest) ([]carddav.
 func (b Backend) QueryAddressObjects(query *carddav.AddressBookQuery) ([]carddav.AddressObject, error) {
 	values := make([]carddav.AddressObject, len(b.Users))
 	for _, v := range b.Users {
-		values = append(values, domain.ToAddressObject(v))
+		values = append(values, domain.ToAddressObject(b.AddressBookPath, v))
 	}
 	return values, nil
 }
