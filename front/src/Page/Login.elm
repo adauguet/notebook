@@ -75,7 +75,7 @@ type LoginError
     = AuthErrors (List Auth.Error)
     | InvalidAuth
     | EmailNotVerified
-    | Network Http.Error
+    | Network
 
 
 errorDescription : LoginErrorTokens -> LoginError -> String
@@ -92,7 +92,7 @@ errorDescription tokens error =
         EmailNotVerified ->
             tokens.errorEmailNotVerified
 
-        Network _ ->
+        Network ->
             tokens.errorUnknown
 
 
@@ -105,8 +105,8 @@ makeError error =
         Http.BadStatus 403 ->
             EmailNotVerified
 
-        e ->
-            Network e
+        _ ->
+            Network
 
 
 init : Key -> Host -> { email : String, password : String } -> Model

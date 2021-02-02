@@ -30,8 +30,8 @@ type alias UserDetails =
 
 
 type Error
-    = Email Email.Error
-    | PhoneNumber PhoneNumber.Error
+    = Email
+    | PhoneNumber
 
 
 make : String -> String -> List String -> List String -> List Address -> Result (List Error) UserDetails
@@ -39,8 +39,8 @@ make firstName lastName emailStrings phoneNumberStrings addresses =
     Ok UserDetails
         |> with (Ok firstName)
         |> with (Ok lastName)
-        |> withError Email (emails_ emailStrings)
-        |> withError PhoneNumber (phoneNumbers_ phoneNumberStrings)
+        |> withError (\_ -> Email) (emails_ emailStrings)
+        |> withError (\_ -> PhoneNumber) (phoneNumbers_ phoneNumberStrings)
         |> with (Ok addresses)
 
 

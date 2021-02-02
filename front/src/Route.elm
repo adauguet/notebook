@@ -14,6 +14,7 @@ import VerificationCode exposing (VerificationCode)
 type Route
     = Home Home.Route
     | CreateAccount
+    | Onboarding
     | Login
     | ForgotPassword
     | VerifyEmail (Maybe VerificationCode) (Maybe Email)
@@ -26,6 +27,7 @@ parser =
     oneOf
         [ map Home Home.parser
         , map CreateAccount (s "create")
+        , map Onboarding (s "onboarding")
         , map ForgotPassword (s "login" </> s "forgot-password")
         , map Login (s "login")
         , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> email "email")
@@ -47,6 +49,9 @@ toPieces route =
 
         CreateAccount ->
             [ "create" ]
+
+        Onboarding ->
+            [ "onboarding" ]
 
         Login ->
             [ "login" ]

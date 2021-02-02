@@ -63,7 +63,7 @@ type alias Model =
 
 type State
     = Default
-    | Error (List UserDetails.Error)
+    | Error
 
 
 init : Key -> Host -> ( Model, Cmd Msg )
@@ -161,8 +161,8 @@ update msg model =
                 Ok details ->
                     ( model, Api.putCurrentUserDetails model.host details DidUpdateUserDetails )
 
-                Err errors ->
-                    ( { model | state = Error errors }, Cmd.none )
+                Err _ ->
+                    ( { model | state = Error }, Cmd.none )
 
         DidUpdateUserDetails (Ok _) ->
             ( model, Route.pushHome model.key Route.Profile )

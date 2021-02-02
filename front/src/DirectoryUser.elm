@@ -4,8 +4,7 @@ import Contact exposing (Contact)
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
 import Posix
-import ReceivedRequest exposing (ReceivedRequest)
-import Time exposing (Posix)
+import ReceivedRequest
 import User exposing (User)
 import UserId exposing (UserId)
 
@@ -29,17 +28,17 @@ decoder =
 
 type Status
     = User
-    | RequestedUser (Maybe Posix)
-    | RequestingUser (Maybe ReceivedRequest)
-    | Contact (Maybe Posix)
+    | RequestedUser
+    | RequestingUser
+    | Contact
     | Ignored
 
 
 statusDecoder : Decoder Status
 statusDecoder =
     D.oneOf
-        [ D.map (Just >> RequestedUser) <| D.at [ "sent_request", "sent_at" ] Posix.decoder
-        , D.map (Just >> RequestingUser) <| D.field "received_request" ReceivedRequest.decoder
-        , D.map (Just >> Contact) <| D.field "since" Posix.decoder
+        [ D.map (Just >> (\_ -> RequestedUser)) <| D.at [ "sent_request", "sent_at" ] Posix.decoder
+        , D.map (Just >> (\_ -> RequestingUser)) <| D.field "received_request" ReceivedRequest.decoder
+        , D.map (Just >> (\_ -> Contact)) <| D.field "since" Posix.decoder
         , D.succeed User
         ]

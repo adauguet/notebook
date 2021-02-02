@@ -1,4 +1,4 @@
-module VerificationCode exposing (VerificationCode, encode, new, parser)
+module VerificationCode exposing (VerificationCode, encode, parser)
 
 import Json.Encode as E exposing (Value)
 import Url.Parser.Query as Query exposing (Parser)
@@ -6,11 +6,6 @@ import Url.Parser.Query as Query exposing (Parser)
 
 type VerificationCode
     = VerificationCode String
-
-
-new : String -> VerificationCode
-new =
-    VerificationCode
 
 
 encode : VerificationCode -> Value

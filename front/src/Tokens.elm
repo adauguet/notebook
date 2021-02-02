@@ -222,7 +222,7 @@ type alias ResetPasswordTokens =
     , resetPassword : String
     , yourPasswordHasBeenSuccessfullyReset : String
     , logIn : String
-    , authErrorTokens : AuthErrorTokens
+    , passwordErrorTokens : PasswordErrorTokens
     }
 
 

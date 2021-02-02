@@ -1,6 +1,5 @@
 module Language.Fr exposing
-    ( formatTimeInterval
-    , monthToString
+    ( monthToString
     , tokens
     , weekdayToString
     )
@@ -292,7 +291,7 @@ resetPasswordTokens =
     , resetPassword = "Réinitialiser"
     , yourPasswordHasBeenSuccessfullyReset = "Votre mot de passe a été changé avec succès !"
     , logIn = "Se connecter"
-    , authErrorTokens = authErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
     }
 
 

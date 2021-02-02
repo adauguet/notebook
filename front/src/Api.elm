@@ -6,7 +6,6 @@ module Api exposing
     , deleteAccount
     , fetchPerson
     , forgotPassword
-    , getContactDetails
     , getContacts
     , getCurrentUserCounters
     , getCurrentUserDetails
@@ -31,7 +30,7 @@ import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
 import DirectoryUser exposing (DirectoryUser)
 import Email exposing (Email)
-import Endpoint exposing (delete, get, post, put, requests)
+import Endpoint exposing (delete, get, post, put)
 import Host exposing (Host)
 import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
 import Json.Decode as D
@@ -250,14 +249,6 @@ getContacts host msg =
     get
         { endpoint = Endpoint.contacts host
         , expect = expectJson msg (D.list Contact.decoder)
-        }
-
-
-getContactDetails : Host -> UserId -> (Result Error UserDetails -> msg) -> Cmd msg
-getContactDetails host contactId msg =
-    get
-        { endpoint = Endpoint.contact host contactId
-        , expect = expectJson msg UserDetails.decoder
         }
 
 

@@ -2,7 +2,6 @@ module Endpoint exposing
     ( Endpoint(..)
     , acceptRequest
     , account
-    , contact
     , contacts
     , counters
     , delete
@@ -24,7 +23,7 @@ module Endpoint exposing
     , verify
     )
 
-import Host exposing (Host, raw)
+import Host exposing (Host)
 import Http exposing (Body, Expect, emptyBody)
 import Url.Builder exposing (QueryParameter, crossOrigin, string)
 import UserId exposing (UserId)
@@ -112,11 +111,6 @@ ignoreRequest host =
 contacts : Host -> Endpoint
 contacts host =
     url host [ "contacts" ] []
-
-
-contact : Host -> UserId -> Endpoint
-contact host contactId =
-    url host [ "contacts", UserId.toString contactId ] []
 
 
 invites : Host -> Endpoint

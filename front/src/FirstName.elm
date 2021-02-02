@@ -1,4 +1,4 @@
-module FirstName exposing (Error(..), FirstName, encode, errorDescription, make, toString)
+module FirstName exposing (Error(..), FirstName, encode, errorDescription, make)
 
 import Json.Encode as E exposing (Value)
 
@@ -30,8 +30,3 @@ make string =
 encode : FirstName -> Value
 encode (FirstName firstName) =
     E.string firstName
-
-
-toString : FirstName -> String
-toString (FirstName firstName) =
-    firstName

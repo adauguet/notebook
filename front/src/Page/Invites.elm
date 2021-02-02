@@ -40,7 +40,7 @@ type State
 
 type Error
     = Email Email.Error
-    | Http Http.Error
+    | Http
 
 
 errorDescription : Error -> String
@@ -49,7 +49,7 @@ errorDescription error =
         Email Email.Invalid ->
             "Email invalide."
 
-        Http _ ->
+        Http ->
             "Une erreur est survenue."
 
 
@@ -86,8 +86,8 @@ update msg model =
         DidInvite (Ok _) ->
             ( { model | state = Success }, Cmd.none )
 
-        DidInvite (Err error) ->
-            ( { model | state = Error <| Http error }, Cmd.none )
+        DidInvite (Err _) ->
+            ( { model | state = Error Http }, Cmd.none )
 
 
 view : Model -> Element Msg

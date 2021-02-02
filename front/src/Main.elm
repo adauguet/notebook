@@ -36,6 +36,7 @@ import Page.Home as Home
 import Page.Landing as Landing
 import Page.Legal as Legal
 import Page.Login as Login
+import Page.Onboarding as Onboarding
 import Page.ResetPassword as ResetPassword
 import Route exposing (Route)
 import Session exposing (Session(..))
@@ -62,6 +63,7 @@ type alias Model =
 type Page
     = Landing
     | CreateAccount CreateAccount.Model
+    | Onboarding Onboarding.Model
     | Login Login.Model
     | Redirect
     | Home Home.Model
@@ -196,6 +198,9 @@ changeRoute mRoute model =
                 Just Route.Legal ->
                     ( { model | page = Legal }, Cmd.none )
 
+                Just Route.Onboarding ->
+                    ( { model | page = Onboarding <| Onboarding.init key host }, Cmd.none )
+
                 _ ->
                     ( { model | page = Redirect }, Route.pushHome key Route.Contacts )
 
@@ -297,6 +302,11 @@ document tokens model =
         CreateAccount m ->
             { title = tokens.titlesTokens.createAccount
             , body = CreateAccount.view model.device tokens.createAccountTokens m |> Element.map GotCreateAccountMsg
+            }
+
+        Onboarding m ->
+            { title = "Onboarding"
+            , body = Onboarding.view m
             }
 
         Login m ->

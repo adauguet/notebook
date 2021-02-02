@@ -18,7 +18,6 @@ import Element
         , fill
         , height
         , indexedTable
-        , link
         , minimum
         , none
         , paddingXY

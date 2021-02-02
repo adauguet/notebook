@@ -4,8 +4,8 @@ module PhoneNumber exposing
     , decoder
     , format
     , isCharValid
-    , make
     , parser
+    , raw
     , toValue
     , validate
     )
@@ -36,6 +36,16 @@ import String.Extra as String
 type PhoneNumber
     = PhoneNumber String
     | PhoneNumberInvalid String
+
+
+raw : PhoneNumber -> String
+raw phoneNumber =
+    case phoneNumber of
+        PhoneNumber string ->
+            string
+
+        PhoneNumberInvalid string ->
+            string
 
 
 type Error

@@ -60,7 +60,7 @@ type State
 
 type Error
     = Email Email.Error
-    | Network Http.Error
+    | Network
 
 
 errorDescription : ForgotPasswordErrorTokens -> Error -> String
@@ -69,7 +69,7 @@ errorDescription tokens error =
         Email e ->
             Email.errorDescription tokens.email e
 
-        Network _ ->
+        Network ->
             tokens.network
 
 
@@ -105,8 +105,8 @@ update msg model =
         DidForgotPassword email (Ok _) ->
             ( { model | state = Success email }, Cmd.none )
 
-        DidForgotPassword _ (Err error) ->
-            ( { model | state = Error <| Network error }, Cmd.none )
+        DidForgotPassword _ (Err _) ->
+            ( { model | state = Error Network }, Cmd.none )
 
         GotAngle angle ->
             case model.state of

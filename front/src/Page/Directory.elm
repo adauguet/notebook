@@ -124,7 +124,7 @@ update toParentMsg gotCounters msg model =
         ClickedAddContact index user ->
             case model.state of
                 Results users ->
-                    ( { model | state = Results <| List.Extra.setAt index { user | status = RequestedUser Nothing } users }
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = RequestedUser } users }
                     , Api.postRequest model.host user.id DidPostRequest |> Cmd.map toParentMsg
                     )
 
@@ -140,7 +140,7 @@ update toParentMsg gotCounters msg model =
         ClickedAcceptRequest index user ->
             case model.state of
                 Results users ->
-                    ( { model | state = Results <| List.Extra.setAt index { user | status = Contact Nothing } users }
+                    ( { model | state = Results <| List.Extra.setAt index { user | status = Contact } users }
                     , Api.acceptRequest model.host user.id DidAcceptRequest |> Cmd.map toParentMsg
                     )
 
@@ -268,7 +268,7 @@ view device model =
                                                                 , label = text "Ajouter"
                                                                 }
 
-                                                        RequestedUser _ ->
+                                                        RequestedUser ->
                                                             row [ spacing 10 ]
                                                                 [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
                                                                 , Input.button
@@ -284,7 +284,7 @@ view device model =
                                                                     }
                                                                 ]
 
-                                                        RequestingUser _ ->
+                                                        RequestingUser ->
                                                             row [ spacing 5 ]
                                                                 [ Input.button
                                                                     [ paddingXY 20 10
@@ -305,7 +305,7 @@ view device model =
                                                         Ignored ->
                                                             el [] <| text "Ignoré"
 
-                                                        Contact _ ->
+                                                        Contact ->
                                                             Route.link
                                                                 [ paddingXY 20 10
                                                                 , moveRight 20
@@ -376,7 +376,7 @@ phoneViewLandscape model =
                                                         , label = text "Ajouter"
                                                         }
 
-                                                RequestedUser _ ->
+                                                RequestedUser ->
                                                     row [ spacing 10 ]
                                                         [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
                                                         , Input.button
@@ -389,7 +389,7 @@ phoneViewLandscape model =
                                                             }
                                                         ]
 
-                                                RequestingUser _ ->
+                                                RequestingUser ->
                                                     row [ spacing 5 ]
                                                         [ Input.button
                                                             [ paddingXY 20 10
@@ -407,7 +407,7 @@ phoneViewLandscape model =
                                                 Ignored ->
                                                     el [] <| text "Ignoré"
 
-                                                Contact _ ->
+                                                Contact ->
                                                     Route.link
                                                         [ paddingXY 20 10
                                                         , moveRight 20
@@ -474,7 +474,7 @@ userView index user =
                         , label = text "Ajouter"
                         }
 
-                RequestedUser _ ->
+                RequestedUser ->
                     row [ spacing 10 ]
                         [ el [ Font.color Color.gray400 ] <| text "Demande envoyée"
                         , Input.button
@@ -487,7 +487,7 @@ userView index user =
                             }
                         ]
 
-                RequestingUser _ ->
+                RequestingUser ->
                     row [ spacing 5 ]
                         [ Input.button
                             [ paddingXY 20 10
@@ -505,7 +505,7 @@ userView index user =
                 Ignored ->
                     el [] <| text "Ignoré"
 
-                Contact _ ->
+                Contact ->
                     Route.link
                         [ paddingXY 20 10
                         , moveRight 20

@@ -9,7 +9,6 @@ module Page.ResetPassword exposing
     )
 
 import Api
-import Auth
 import Browser.Navigation exposing (Key)
 import Element
     exposing
@@ -71,7 +70,7 @@ type FormState
     = Default
     | ErrorPasswordsDoNotMatch
     | ErrorCouldNotResetPassword
-    | AuthError Auth.Error
+    | PasswordError Password.Error
 
 
 init : Key -> Host -> Email -> ResetToken -> Model
@@ -115,7 +114,7 @@ update msg model =
                         ( model, Api.resetPassword model.host model.email password model.token DidResetPassword )
 
                     Err error ->
-                        ( { model | state = Form <| AuthError <| Auth.PasswordError error }, Cmd.none )
+                        ( { model | state = Form <| PasswordError error }, Cmd.none )
 
         DidResetPassword (Ok _) ->
             ( { model | state = Success }, Cmd.none )
@@ -158,6 +157,7 @@ formContentView tokens model state =
     [ column [ spacing 20 ]
         [ UI.logo 22
         , paragraph [ Font.size 20 ] [ text "Réinitialisation de votre mot de passe" ]
+        , paragraph [ Font.bold ] [ text <| Email.raw model.email ]
         ]
     , case state of
         Default ->
@@ -169,8 +169,8 @@ formContentView tokens model state =
         ErrorCouldNotResetPassword ->
             paragraph [ Font.color Color.red600 ] [ text "Une erreur est survenue." ]
 
-        AuthError error ->
-            paragraph [ Font.color Color.red600 ] [ text <| Auth.errorDescription tokens.authErrorTokens error ]
+        PasswordError error ->
+            paragraph [ Font.color Color.red600 ] [ text <| Password.errorDescription tokens.passwordErrorTokens error ]
     , column [ width fill, spacing 15 ]
         [ column [ width fill, spacing 5 ]
             [ wrappedRow [ spacing 10, width fill ]

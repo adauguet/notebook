@@ -38,7 +38,7 @@ make email password =
         in
         pbkdf2 ( hmacSha1, 20 ) p s 4096 32
             |> Result.map (Hex.toString >> String.toLower >> Password)
-            |> Result.mapError PasswordHashingError
+            |> Result.mapError (\_ -> PasswordHashingError)
 
     else
         Err <| PasswordIsLessThan minimumLength
@@ -46,7 +46,7 @@ make email password =
 
 type Error
     = PasswordIsLessThan Int
-    | PasswordHashingError PBKDF2.Error
+    | PasswordHashingError
 
 
 errorDescription : PasswordErrorTokens -> Error -> String
@@ -55,7 +55,7 @@ errorDescription tokens error =
         PasswordIsLessThan int ->
             tokens.passwordMustBeAtLeast int
 
-        PasswordHashingError _ ->
+        PasswordHashingError ->
             tokens.hashingError
 
 

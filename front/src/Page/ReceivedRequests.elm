@@ -68,8 +68,8 @@ type Msg
     | GotTime Posix
     | ClickedAccept Int RequestingUser
     | ClickedIgnore Int RequestingUser
-    | DidAccept Int (Result Error ())
-    | DidIgnore Int (Result Error ())
+    | DidAccept Int
+    | DidIgnore Int
 
 
 update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
@@ -85,12 +85,12 @@ update toParentMsg gotCounters msg model =
             ( { model | time = Just time }, Cmd.none )
 
         ClickedAccept index request ->
-            ( model, Api.acceptRequest model.host request.id (DidAccept index) |> Cmd.map toParentMsg )
+            ( model, Api.acceptRequest model.host request.id (\_ -> DidAccept index) |> Cmd.map toParentMsg )
 
         ClickedIgnore index request ->
-            ( model, Api.ignoreRequest model.host request.id (DidIgnore index) |> Cmd.map toParentMsg )
+            ( model, Api.ignoreRequest model.host request.id (\_ -> DidIgnore index) |> Cmd.map toParentMsg )
 
-        DidAccept index _ ->
+        DidAccept index ->
             ( case List.getAt index model.requests of
                 Just request ->
                     { model | requests = List.setAt index { request | mResponse = Just Accepted } model.requests }
@@ -100,7 +100,7 @@ update toParentMsg gotCounters msg model =
             , Api.getCurrentUserCounters model.host gotCounters
             )
 
-        DidIgnore index _ ->
+        DidIgnore index ->
             ( case List.getAt index model.requests of
                 Just request ->
                     { model | requests = List.setAt index { request | mResponse = Just Ignored } model.requests }

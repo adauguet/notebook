@@ -8,7 +8,6 @@ import Element
         , Orientation(..)
         , column
         , fill
-        , none
         , padding
         , spacing
         , text

@@ -1,14 +1,12 @@
 module Posix.Format exposing
     ( char
     , day
-    , format
     , formatWithLanguage
     , group
     , hour
     , minute
     , month
     , second
-    , text
     , weekday
     , year
     )
@@ -32,11 +30,6 @@ group separator formatters language zone posix =
 formatWithLanguage : Language -> List Formatter -> Zone -> Posix -> String
 formatWithLanguage language formatters zone posix =
     apply3 language zone posix formatters |> String.join ""
-
-
-format : List Formatter -> Zone -> Posix -> String
-format formatters zone posix =
-    apply3 Language.EN zone posix formatters |> String.join ""
 
 
 
@@ -106,11 +99,6 @@ second _ zone posix =
     Time.toSecond zone posix
         |> String.fromInt
         |> String.padLeft 2 '0'
-
-
-text : String -> Formatter
-text string =
-    \_ _ _ -> string
 
 
 char : Char -> Formatter

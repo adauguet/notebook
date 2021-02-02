@@ -260,7 +260,7 @@ resetPasswordTokens =
     , resetPassword = "Reset password"
     , yourPasswordHasBeenSuccessfullyReset = "Your password has been successfully reset."
     , logIn = "Log in"
-    , authErrorTokens = authErrorTokens
+    , passwordErrorTokens = passwordErrorTokens
     }
 
 

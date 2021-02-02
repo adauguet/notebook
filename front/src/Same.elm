@@ -1,4 +1,4 @@
-module Same exposing (Same, andThenResult, map, mapResult, new, raw)
+module Same exposing (Same, andThenResult, new, raw)
 
 
 type Same a
@@ -17,16 +17,6 @@ new a b =
 raw : Same a -> a
 raw (Same a) =
     a
-
-
-map : (a -> b) -> Same a -> Same b
-map f (Same a) =
-    Same (f a)
-
-
-mapResult : (a -> Result x b) -> Same a -> Result x (Same b)
-mapResult f (Same a) =
-    f a |> Result.map Same
 
 
 andThenResult : (a -> Result x b) -> Result x (Same a) -> Result x (Same b)

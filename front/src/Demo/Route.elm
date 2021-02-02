@@ -45,7 +45,7 @@ type ForgotPasswordRoute
 type ResetPasswordRoute
     = ResetPasswordInitial
     | ResetPasswordError
-    | ResetPasswordAuthError
+    | ResetPasswordPasswordError
     | ResetPasswordSuccess
 
 
@@ -65,7 +65,7 @@ parser =
         , map (ForgotPassword ForgotPasswordSuccess) (s "forgot-password" </> s "success")
         , map (ResetPassword ResetPasswordInitial) (s "reset-password" </> s "initial")
         , map (ResetPassword ResetPasswordError) (s "reset-password" </> s "error")
-        , map (ResetPassword ResetPasswordAuthError) (s "reset-password" </> s "auth-error")
+        , map (ResetPassword ResetPasswordPasswordError) (s "reset-password" </> s "password-error")
         , map (ResetPassword ResetPasswordSuccess) (s "reset-password" </> s "success")
         ]
 
@@ -112,8 +112,8 @@ toPieces route =
         ResetPassword ResetPasswordError ->
             [ "reset-password", "error" ]
 
-        ResetPassword ResetPasswordAuthError ->
-            [ "reset-password", "auth-error" ]
+        ResetPassword ResetPasswordPasswordError ->
+            [ "reset-password", "password-error" ]
 
         ResetPassword ResetPasswordSuccess ->
             [ "reset-password", "success" ]

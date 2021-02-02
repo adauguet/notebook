@@ -8,6 +8,7 @@ module UI exposing
     , logo
     , mailTo
     , modalAttributes
+    , shadow
     , shadow2xl
     , shadowInner
     , shadowLg

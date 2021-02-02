@@ -1,6 +1,5 @@
 module Demo exposing (main)
 
-import Auth
 import Browser exposing (Document, UrlRequest)
 import Browser.Events exposing (onResize)
 import Browser.Navigation exposing (Key)
@@ -19,7 +18,6 @@ import Element
         , layout
         , mouseOver
         , moveRight
-        , none
         , padding
         , row
         , shrink
@@ -36,6 +34,7 @@ import Page.CreateAccount as CreateAccount
 import Page.ForgotPassword as ForgotPassword
 import Page.Login as Login
 import Page.ResetPassword as ResetPassword
+import Password
 import ResetToken
 import Tokens exposing (Tokens)
 import UI.Color as Color
@@ -57,7 +56,6 @@ type Page
     | ForgotPassword ForgotPassword.Model
     | ResetPassword ResetPassword.Model
     | Redirect
-    | Error String
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
@@ -73,10 +71,10 @@ type Msg
     = UrlChanged Url
     | ClickedLink UrlRequest
     | GotDevice Device
-    | GotCreateAccountMsg CreateAccount.Msg
-    | GotLoginMsg Login.Msg
-    | GotForgotPasswordMsg ForgotPassword.Msg
-    | GotResetPasswordMsg ResetPassword.Msg
+    | GotCreateAccountMsg
+    | GotLoginMsg
+    | GotForgotPasswordMsg
+    | GotResetPasswordMsg
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -101,16 +99,16 @@ update msg model =
         GotDevice device ->
             ( { model | device = device }, Cmd.none )
 
-        GotCreateAccountMsg _ ->
+        GotCreateAccountMsg ->
             ( model, Cmd.none )
 
-        GotLoginMsg _ ->
+        GotLoginMsg ->
             ( model, Cmd.none )
 
-        GotForgotPasswordMsg _ ->
+        GotForgotPasswordMsg ->
             ( model, Cmd.none )
 
-        GotResetPasswordMsg _ ->
+        GotResetPasswordMsg ->
             ( model, Cmd.none )
 
 
@@ -192,8 +190,8 @@ changeRoute mRoute model =
                         Route.ResetPasswordError ->
                             ( { model | page = ResetPassword { resetPasswordModel | state = ResetPassword.Form <| ResetPassword.ErrorCouldNotResetPassword } }, Cmd.none )
 
-                        Route.ResetPasswordAuthError ->
-                            ( { model | page = ResetPassword { resetPasswordModel | state = ResetPassword.Form <| ResetPassword.AuthError <| Auth.EmailError Email.Invalid } }, Cmd.none )
+                        Route.ResetPasswordPasswordError ->
+                            ( { model | page = ResetPassword { resetPasswordModel | state = ResetPassword.Form <| ResetPassword.PasswordError <| Password.PasswordIsLessThan 8 } }, Cmd.none )
 
                         Route.ResetPasswordSuccess ->
                             ( { model | page = ResetPassword { resetPasswordModel | state = ResetPassword.Success } }, Cmd.none )
@@ -265,7 +263,7 @@ menu =
             [ text "Reset password"
             , menuLink (Route.ResetPassword Route.ResetPasswordInitial) "Default"
             , menuLink (Route.ResetPassword Route.ResetPasswordError) "Error"
-            , menuLink (Route.ResetPassword Route.ResetPasswordAuthError) "AuthError"
+            , menuLink (Route.ResetPassword Route.ResetPasswordPasswordError) "PasswordError"
             , menuLink (Route.ResetPassword Route.ResetPasswordSuccess) "Success"
             ]
         ]
@@ -290,20 +288,17 @@ pageView tokens device page =
         Redirect ->
             el [ width fill, height fill ] <| el [ centerX, centerY ] <| text "..."
 
-        Error error ->
-            el [ width fill, height fill ] <| el [ centerX, centerY ] <| text error
-
         CreateAccount model ->
-            CreateAccount.view device tokens.createAccountTokens model |> Element.map GotCreateAccountMsg
+            CreateAccount.view device tokens.createAccountTokens model |> Element.map (\_ -> GotCreateAccountMsg)
 
         Login model ->
-            Login.view device tokens.loginTokens model |> Element.map GotLoginMsg
+            Login.view device tokens.loginTokens model |> Element.map (\_ -> GotLoginMsg)
 
         ForgotPassword model ->
-            ForgotPassword.view device tokens.forgotPasswordTokens model |> Element.map GotForgotPasswordMsg
+            ForgotPassword.view device tokens.forgotPasswordTokens model |> Element.map (\_ -> GotForgotPasswordMsg)
 
         ResetPassword model ->
-            ResetPassword.view device tokens.resetPasswordTokens model |> Element.map GotResetPasswordMsg
+            ResetPassword.view device tokens.resetPasswordTokens model |> Element.map (\_ -> GotResetPasswordMsg)
 
 
 type alias Flags =
@@ -335,11 +330,11 @@ subscriptions model =
         , case model.page of
             CreateAccount subModel ->
                 CreateAccount.subscriptions subModel
-                    |> Sub.map GotCreateAccountMsg
+                    |> Sub.map (\_ -> GotCreateAccountMsg)
 
             ForgotPassword subModel ->
                 ForgotPassword.subscriptions subModel
-                    |> Sub.map GotForgotPasswordMsg
+                    |> Sub.map (\_ -> GotForgotPasswordMsg)
 
             _ ->
                 Sub.none

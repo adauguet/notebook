@@ -71,7 +71,8 @@ type alias Model =
     , email : String
     , password : String
     , user : CurrentUser
-    , query : String
+
+    -- , query : String
     , contactsCount : Int
     , sentRequestsCount : Int
     , receivedRequestsCount : Int
@@ -171,7 +172,6 @@ init key host user route =
       , email = ""
       , password = ""
       , user = user
-      , query = ""
       , contactsCount = 0
       , sentRequestsCount = 0
       , receivedRequestsCount = 0
@@ -188,13 +188,11 @@ lift toPage toMsg ( m, cmd ) =
 
 type Msg
     = ClickedLogout
-    | DidLogout (Result Error ())
+    | DidLogout
     | GotSentRequestsMsg SentRequests.Msg
     | GotReceivedRequestsMsg ReceivedRequests.Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
-    | DidInputSearchQuery String
-    | ClickedClearQuery
     | GotPersonDetailsMsg PersonDetails.Msg
     | GotEditProfileMsg EditProfile.Msg
     | GotCounters (Result Error Counters)
@@ -209,9 +207,9 @@ update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
 update msg model session =
     case msg of
         ClickedLogout ->
-            ( model, session, Api.logout model.host DidLogout )
+            ( model, session, Api.logout model.host (\_ -> DidLogout) )
 
-        DidLogout _ ->
+        DidLogout ->
             ( model, Out, Route.pushHome model.key Route.Contacts )
 
         GotSentRequestsMsg subMsg ->
@@ -252,12 +250,6 @@ update msg model session =
 
                 _ ->
                     ( model, session, Cmd.none )
-
-        DidInputSearchQuery string ->
-            ( { model | query = string }, session, Cmd.none )
-
-        ClickedClearQuery ->
-            ( { model | query = "" }, session, Cmd.none )
 
         GotPersonDetailsMsg subMsg ->
             case model.page of

@@ -1,12 +1,9 @@
 module NonEmpty exposing
     ( NonEmpty
     , add
-    , all
-    , any
     , fromElement
     , fromList
     , isSingleton
-    , length
     , removeAt
     , setAt
     , toList
@@ -73,21 +70,6 @@ add element (NonEmpty x xs) =
 isSingleton : NonEmpty a -> Bool
 isSingleton (NonEmpty _ xs) =
     List.isEmpty xs
-
-
-all : (a -> Bool) -> NonEmpty a -> Bool
-all f (NonEmpty x xs) =
-    f x && List.all f xs
-
-
-length : NonEmpty a -> Int
-length (NonEmpty _ xs) =
-    1 + List.length xs
-
-
-any : (a -> Bool) -> NonEmpty a -> Bool
-any f (NonEmpty x xs) =
-    f x || List.any f xs
 
 
 withDefault : a -> Maybe (NonEmpty a) -> NonEmpty a

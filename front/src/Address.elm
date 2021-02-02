@@ -3,7 +3,6 @@ module Address exposing
     , blank
     , decoder
     , format
-    , isBlank
     , toValue
     )
 
@@ -24,11 +23,6 @@ type alias Address =
 blank : Address
 blank =
     Address "" "" "" "" ""
-
-
-isBlank : Address -> Bool
-isBlank =
-    (==) blank
 
 
 decoder : Decoder Address
