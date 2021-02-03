@@ -3,7 +3,6 @@ package carddav
 import (
 	"bytes"
 	"encoding/xml"
-	"fmt"
 	"mime"
 	"net/http"
 	"strings"
@@ -17,13 +16,53 @@ type Backend interface {
 	AddressBook() (*AddressBook, error)
 	GetAddressObject(path string, req *AddressDataRequest) (*AddressObject, error)
 	ListAddressObjects(req *AddressDataRequest) ([]AddressObject, error)
-	QueryAddressObjects(query *AddressBookQuery) ([]AddressObject, error)
 }
 
 // Handler handles CardDAV HTTP requests. It can be used to create a CardDAV
 // server.
 type Handler struct {
 	Backend Backend
+}
+
+const PROPFIND = "PROPFIND"
+const REPORT = "REPORT"
+
+func (h *Handler) Run() {
+	r := gin.Default()
+
+	r.Use(gin.BasicAuth(gin.Accounts{
+		"antoine": "coucou",
+	}))
+
+	r.Handle(PROPFIND, "/.well-known/carddav", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/carddav")
+	})
+
+	dav := r.Group("/carddav")
+	{
+		dav.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
+		dav.Handle(REPORT, "/", h.HandleReport)
+	}
+
+	adauguet := r.Group("/adauguet")
+	{
+		adauguet.OPTIONS("/", h.HandleOptions)
+		adauguet.GET("/", h.HandleGet)
+		adauguet.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
+		adauguet.Handle(REPORT, "/", h.HandleReport)
+
+		id := adauguet.Group("/:id")
+		{
+			id.PUT("/", methodNotAllowed)
+			id.DELETE("/", methodNotAllowed)
+		}
+	}
+
+	r.Run()
+}
+
+func methodNotAllowed(c *gin.Context) {
+	c.Status(http.StatusMethodNotAllowed)
 }
 
 func ServeError(w http.ResponseWriter, err error) {
@@ -107,15 +146,7 @@ func (h *Handler) HandleReport(c *gin.Context) {
 		ServeError(c.Writer, err)
 		return
 	}
-	if report.Query != nil {
-		err := h.handleQuery(c.Writer, report.Query)
-		if err != nil {
-			ServeError(c.Writer, err)
-			return
-		} else {
-			return
-		}
-	} else if report.Multiget != nil {
+	if report.Multiget != nil {
 		err := h.handleMultiget(c.Writer, report.Multiget)
 		if err != nil {
 			ServeError(c.Writer, err)
@@ -128,49 +159,6 @@ func (h *Handler) HandleReport(c *gin.Context) {
 	ServeError(c.Writer, err)
 }
 
-func decodePropFilter(el *propFilter) (*PropFilter, error) {
-	pf := &PropFilter{Name: el.Name, Test: FilterTest(el.Test)}
-	if el.IsNotDefined != nil {
-		if len(el.TextMatches) > 0 || len(el.Params) > 0 {
-			return nil, fmt.Errorf("carddav: failed to parse prop-filter: if is-not-defined is provided, text-match or param-filter can't be provided")
-		}
-		pf.IsNotDefined = true
-	}
-	for _, tm := range el.TextMatches {
-		pf.TextMatches = append(pf.TextMatches, *decodeTextMatch(&tm))
-	}
-	for _, paramEl := range el.Params {
-		param, err := decodeParamFilter(&paramEl)
-		if err != nil {
-			return nil, err
-		}
-		pf.Params = append(pf.Params, *param)
-	}
-	return pf, nil
-}
-
-func decodeParamFilter(el *paramFilter) (*ParamFilter, error) {
-	pf := &ParamFilter{Name: el.Name}
-	if el.IsNotDefined != nil {
-		if el.TextMatch != nil {
-			return nil, fmt.Errorf("carddav: failed to parse param-filter: if is-not-defined is provided, text-match can't be provided")
-		}
-		pf.IsNotDefined = true
-	}
-	if el.TextMatch != nil {
-		pf.TextMatch = decodeTextMatch(el.TextMatch)
-	}
-	return pf, nil
-}
-
-func decodeTextMatch(tm *textMatch) *TextMatch {
-	return &TextMatch{
-		Text:            tm.Text,
-		NegateCondition: bool(tm.NegateCondition),
-		MatchType:       MatchType(tm.MatchType),
-	}
-}
-
 func decodeAddressDataReq(addressData *addressDataReq) (*AddressDataRequest, error) {
 	if addressData.Allprop != nil && len(addressData.Props) > 0 {
 		return nil, HTTPErrorf(http.StatusBadRequest, "carddav: only one of allprop or prop can be specified in address-data")
@@ -181,57 +169,6 @@ func decodeAddressDataReq(addressData *addressDataReq) (*AddressDataRequest, err
 		req.Props = append(req.Props, p.Name)
 	}
 	return req, nil
-}
-
-func (h *Handler) handleQuery(w http.ResponseWriter, query *addressbookQuery) error {
-	var q AddressBookQuery
-	if query.Prop != nil {
-		var addressData addressDataReq
-		if err := query.Prop.Decode(&addressData); err != nil && !IsNotFound(err) {
-			return err
-		}
-		req, err := decodeAddressDataReq(&addressData)
-		if err != nil {
-			return err
-		}
-		q.DataRequest = *req
-	}
-	q.FilterTest = FilterTest(query.Filter.Test)
-	for _, el := range query.Filter.Props {
-		pf, err := decodePropFilter(&el)
-		if err != nil {
-			return &HTTPError{Code: http.StatusBadRequest, Err: err}
-		}
-		q.PropFilters = append(q.PropFilters, *pf)
-	}
-	if query.Limit != nil {
-		q.Limit = int(query.Limit.NResults)
-		if q.Limit <= 0 {
-			return ServeMultistatus(w, NewMultistatus())
-		}
-	}
-
-	aos, err := h.Backend.QueryAddressObjects(&q)
-	if err != nil {
-		return err
-	}
-
-	var resps []Response
-	for _, ao := range aos {
-		propfind := Propfind{
-			Prop:     query.Prop,
-			AllProp:  query.AllProp,
-			PropName: query.PropName,
-		}
-		resp, err := h.propfindAddressObject(&propfind, &ao)
-		if err != nil {
-			return err
-		}
-		resps = append(resps, *resp)
-	}
-
-	ms := NewMultistatus(resps...)
-	return ServeMultistatus(w, ms)
 }
 
 func (h *Handler) handleMultiget(w http.ResponseWriter, multiget *addressbookMultiget) error {
@@ -275,22 +212,14 @@ func (h *Handler) Options(r *http.Request) (caps []string, allow []string, err e
 	caps = []string{"addressbook"}
 
 	if r.URL.Path == "/" {
-		return caps, []string{http.MethodOptions, "PROPFIND", "REPORT"}, nil
-	}
-
-	var dataReq AddressDataRequest
-	_, err = h.Backend.GetAddressObject(r.URL.Path, &dataReq)
-	if httpErr, ok := err.(*HTTPError); ok && httpErr.Code == http.StatusNotFound {
-		return caps, []string{http.MethodOptions}, nil
-	} else if err != nil {
-		return nil, nil, err
+		return caps, []string{http.MethodOptions, PROPFIND, REPORT}, nil
 	}
 
 	return caps, []string{
 		http.MethodOptions,
 		http.MethodHead,
 		http.MethodGet,
-		"PROPFIND",
+		PROPFIND,
 	}, nil
 }
 

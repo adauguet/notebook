@@ -1,0 +1,29 @@
+package config
+
+import (
+	"fmt"
+	"io/ioutil"
+
+	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
+	"gopkg.in/yaml.v2"
+)
+
+// Config holds the app configuation
+type Config struct {
+	Host     string          `yaml:"host"`
+	Postgres postgres.Config `yaml:"postgres"`
+}
+
+// ReadConfigYAML parses the configuration file
+func ReadConfigYAML(fileName string) (Config, error) {
+	yamlFile, err := ioutil.ReadFile(fileName)
+	if err != nil {
+		return Config{}, fmt.Errorf("could not read conf  file: %v", err)
+	}
+	var config Config
+	err = yaml.Unmarshal(yamlFile, &config)
+	if err != nil {
+		return Config{}, fmt.Errorf("could not unmarshal YAML file %s to config: %v", yamlFile, err)
+	}
+	return config, nil
+}

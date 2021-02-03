@@ -53,101 +53,101 @@ type maxResourceSize struct {
 	Size    int64    `xml:",chardata"`
 }
 
-// https://tools.ietf.org/html/rfc6352#section-10.3
-type addressbookQuery struct {
-	XMLName  xml.Name  `xml:"urn:ietf:params:xml:ns:carddav addressbook-query"`
-	Prop     *Prop     `xml:"DAV: prop,omitempty"`
-	AllProp  *struct{} `xml:"DAV: allprop,omitempty"`
-	PropName *struct{} `xml:"DAV: propname,omitempty"`
-	Filter   filter    `xml:"filter"`
-	Limit    *limit    `xml:"limit,omitempty"`
-}
+// // https://tools.ietf.org/html/rfc6352#section-10.3
+// type addressbookQuery struct {
+// 	XMLName  xml.Name  `xml:"urn:ietf:params:xml:ns:carddav addressbook-query"`
+// 	Prop     *Prop     `xml:"DAV: prop,omitempty"`
+// 	AllProp  *struct{} `xml:"DAV: allprop,omitempty"`
+// 	PropName *struct{} `xml:"DAV: propname,omitempty"`
+// 	Filter   filter    `xml:"filter"`
+// 	Limit    *limit    `xml:"limit,omitempty"`
+// }
 
-// https://tools.ietf.org/html/rfc6352#section-10.5
-type filter struct {
-	XMLName xml.Name     `xml:"urn:ietf:params:xml:ns:carddav filter"`
-	Test    filterTest   `xml:"test,attr,omitempty"`
-	Props   []propFilter `xml:"prop-filter"`
-}
+// // https://tools.ietf.org/html/rfc6352#section-10.5
+// type filter struct {
+// 	XMLName xml.Name     `xml:"urn:ietf:params:xml:ns:carddav filter"`
+// 	Test    filterTest   `xml:"test,attr,omitempty"`
+// 	Props   []propFilter `xml:"prop-filter"`
+// }
 
-type filterTest string
+// type filterTest string
 
-func (ft *filterTest) UnmarshalText(b []byte) error {
-	switch FilterTest(b) {
-	case FilterAnyOf, FilterAllOf:
-		*ft = filterTest(b)
-		return nil
-	default:
-		return fmt.Errorf("carddav: invalid filter test value: %q", string(b))
-	}
-}
+// func (ft *filterTest) UnmarshalText(b []byte) error {
+// 	switch FilterTest(b) {
+// 	case FilterAnyOf, FilterAllOf:
+// 		*ft = filterTest(b)
+// 		return nil
+// 	default:
+// 		return fmt.Errorf("carddav: invalid filter test value: %q", string(b))
+// 	}
+// }
 
-// https://tools.ietf.org/html/rfc6352#section-10.5.1
-type propFilter struct {
-	XMLName xml.Name   `xml:"urn:ietf:params:xml:ns:carddav prop-filter"`
-	Name    string     `xml:"name,attr"`
-	Test    filterTest `xml:"test,attr,omitempty"`
+// // https://tools.ietf.org/html/rfc6352#section-10.5.1
+// type propFilter struct {
+// 	XMLName xml.Name   `xml:"urn:ietf:params:xml:ns:carddav prop-filter"`
+// 	Name    string     `xml:"name,attr"`
+// 	Test    filterTest `xml:"test,attr,omitempty"`
 
-	IsNotDefined *struct{}     `xml:"is-not-defined,omitempty"`
-	TextMatches  []textMatch   `xml:"text-match,omitempty"`
-	Params       []paramFilter `xml:"param-filter,omitempty"`
-}
+// 	IsNotDefined *struct{}     `xml:"is-not-defined,omitempty"`
+// 	TextMatches  []textMatch   `xml:"text-match,omitempty"`
+// 	Params       []paramFilter `xml:"param-filter,omitempty"`
+// }
 
-// https://tools.ietf.org/html/rfc6352#section-10.5.4
-type textMatch struct {
-	XMLName         xml.Name        `xml:"urn:ietf:params:xml:ns:carddav text-match"`
-	Text            string          `xml:",chardata"`
-	Collation       string          `xml:"collation,attr,omitempty"`
-	NegateCondition negateCondition `xml:"negate-condition,attr,omitempty"`
-	MatchType       matchType       `xml:"match-type,attr,omitempty"`
-}
+// // https://tools.ietf.org/html/rfc6352#section-10.5.4
+// type textMatch struct {
+// 	XMLName         xml.Name        `xml:"urn:ietf:params:xml:ns:carddav text-match"`
+// 	Text            string          `xml:",chardata"`
+// 	Collation       string          `xml:"collation,attr,omitempty"`
+// 	NegateCondition negateCondition `xml:"negate-condition,attr,omitempty"`
+// 	MatchType       matchType       `xml:"match-type,attr,omitempty"`
+// }
 
-type negateCondition bool
+// type negateCondition bool
 
-func (nc *negateCondition) UnmarshalText(b []byte) error {
-	switch s := string(b); s {
-	case "yes":
-		*nc = true
-	case "no":
-		*nc = false
-	default:
-		return fmt.Errorf("carddav: invalid negate-condition value: %q", s)
-	}
-	return nil
-}
+// func (nc *negateCondition) UnmarshalText(b []byte) error {
+// 	switch s := string(b); s {
+// 	case "yes":
+// 		*nc = true
+// 	case "no":
+// 		*nc = false
+// 	default:
+// 		return fmt.Errorf("carddav: invalid negate-condition value: %q", s)
+// 	}
+// 	return nil
+// }
 
-func (nc negateCondition) MarshalText() ([]byte, error) {
-	if nc {
-		return []byte("yes"), nil
-	}
-	return nil, nil
-}
+// func (nc negateCondition) MarshalText() ([]byte, error) {
+// 	if nc {
+// 		return []byte("yes"), nil
+// 	}
+// 	return nil, nil
+// }
 
-type matchType MatchType
+// type matchType MatchType
 
-func (mt *matchType) UnmarshalText(b []byte) error {
-	switch MatchType(b) {
-	case MatchEquals, MatchContains, MatchStartsWith, MatchEndsWith:
-		*mt = matchType(b)
-		return nil
-	default:
-		return fmt.Errorf("carddav: invalid match type value: %q", string(b))
-	}
-}
+// func (mt *matchType) UnmarshalText(b []byte) error {
+// 	switch MatchType(b) {
+// 	case MatchEquals, MatchContains, MatchStartsWith, MatchEndsWith:
+// 		*mt = matchType(b)
+// 		return nil
+// 	default:
+// 		return fmt.Errorf("carddav: invalid match type value: %q", string(b))
+// 	}
+// }
 
-// https://tools.ietf.org/html/rfc6352#section-10.5.2
-type paramFilter struct {
-	XMLName      xml.Name   `xml:"urn:ietf:params:xml:ns:carddav param-filter"`
-	Name         string     `xml:"name,attr"`
-	IsNotDefined *struct{}  `xml:"is-not-defined"`
-	TextMatch    *textMatch `xml:"text-match"`
-}
+// // https://tools.ietf.org/html/rfc6352#section-10.5.2
+// type paramFilter struct {
+// 	XMLName      xml.Name   `xml:"urn:ietf:params:xml:ns:carddav param-filter"`
+// 	Name         string     `xml:"name,attr"`
+// 	IsNotDefined *struct{}  `xml:"is-not-defined"`
+// 	TextMatch    *textMatch `xml:"text-match"`
+// }
 
-// https://tools.ietf.org/html/rfc6352#section-10.6
-type limit struct {
-	XMLName  xml.Name `xml:"urn:ietf:params:xml:ns:carddav limit"`
-	NResults uint     `xml:"nresults"`
-}
+// // https://tools.ietf.org/html/rfc6352#section-10.6
+// type limit struct {
+// 	XMLName  xml.Name `xml:"urn:ietf:params:xml:ns:carddav limit"`
+// 	NResults uint     `xml:"nresults"`
+// }
 
 // https://tools.ietf.org/html/rfc6352#section-8.7
 type addressbookMultiget struct {
@@ -179,22 +179,16 @@ type addressDataResp struct {
 }
 
 type reportReq struct {
-	Query    *addressbookQuery
+	// Query    *addressbookQuery
 	Multiget *addressbookMultiget
 }
 
 func (r *reportReq) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
-	var v interface{}
-	switch start.Name {
-	case addressBookQueryName:
-		r.Query = &addressbookQuery{}
-		v = r.Query
-	case addressBookMultigetName:
-		r.Multiget = &addressbookMultiget{}
-		v = r.Multiget
-	default:
+	if start.Name != addressBookMultigetName {
 		return fmt.Errorf("carddav: unsupported REPORT root %q %q", start.Name.Space, start.Name.Local)
 	}
-
+	var v interface{}
+	r.Multiget = &addressbookMultiget{}
+	v = r.Multiget
 	return d.DecodeElement(v, &start)
 }

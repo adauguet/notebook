@@ -1,54 +1,28 @@
 package main
 
 import (
-	"net/http"
+	"log"
 
-	"github.com/adauguet/notebook-carddav/backend"
 	"github.com/adauguet/notebook-carddav/carddav"
-	"github.com/gin-gonic/gin"
+	"github.com/adauguet/notebook-carddav/config"
+	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
+	"github.com/adauguet/notebook-carddav/store"
 )
 
 func main() {
-	r := gin.Default()
+	c, err := config.ReadConfigYAML("conf.yaml")
+	if err != nil {
+		log.Fatalf("could not read configuration YAML file: %v", err)
+	}
 
-	r.Use(gin.BasicAuth(gin.Accounts{
-		"antoine": "coucou",
-	}))
+	db, err := postgres.New(c.Postgres)
+	if err != nil {
+		log.Fatalf("could not create database: %v", err)
+	}
 
 	h := carddav.Handler{
-		Backend: backend.New(),
+		Backend: store.New(db),
 	}
 
-	const PROPFIND = "PROPFIND"
-	const REPORT = "REPORT"
-
-	r.Handle(PROPFIND, "/.well-known/carddav", func(c *gin.Context) {
-		c.Redirect(http.StatusMovedPermanently, "/carddav")
-	})
-
-	dav := r.Group("/carddav")
-	{
-		dav.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
-		dav.Handle(REPORT, "/", h.HandleReport)
-	}
-
-	adauguet := r.Group("/adauguet")
-	{
-		adauguet.OPTIONS("/", h.HandleOptions)
-		adauguet.GET("/", h.HandleGet)
-		adauguet.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
-		adauguet.Handle(REPORT, "/", h.HandleReport)
-
-		id := adauguet.Group("/:id")
-		{
-			id.PUT("/", methodNotAllowed)
-			id.DELETE("/", methodNotAllowed)
-		}
-	}
-
-	r.Run()
-}
-
-func methodNotAllowed(c *gin.Context) {
-	c.Status(http.StatusMethodNotAllowed)
+	h.Run()
 }

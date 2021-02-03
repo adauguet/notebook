@@ -23,24 +23,18 @@ type User struct {
 // ToVCard converts a user to a vCard
 func (user User) ToVCard() vcard.Card {
 	card := vcard.Card{}
-
 	card.AddValue(vcard.FieldVersion, "3.0")
-
 	card.AddValue(vcard.FieldUID, strconv.FormatInt(user.ID, 10))
-
 	card.AddName(&vcard.Name{
 		FamilyName: user.LastName,
 		GivenName:  user.FirstName,
 	})
-
 	for _, e := range user.Emails {
 		card.AddValue(vcard.FieldEmail, e)
 	}
-
 	for _, pn := range user.PhoneNumbers {
 		card.AddValue(vcard.FieldTelephone, pn)
 	}
-
 	for _, a := range user.Addresses {
 		card.AddAddress(&vcard.Address{
 			StreetAddress:   a.Street,
@@ -50,7 +44,6 @@ func (user User) ToVCard() vcard.Card {
 			Country:         a.Country,
 		})
 	}
-
 	return card
 }
 
