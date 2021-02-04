@@ -2,7 +2,6 @@ package store
 
 import (
 	"fmt"
-	"log"
 	"strconv"
 	"strings"
 
@@ -46,9 +45,8 @@ func (b backend) AddressBook() (*carddav.AddressBook, error) {
 	}, nil
 }
 
-func (b backend) GetAddressObject(path string, req *carddav.AddressDataRequest) (*carddav.AddressObject, error) {
+func (b backend) GetAddressObject(userId int64, path string, req *carddav.AddressDataRequest) (*carddav.AddressObject, error) {
 	components := strings.Split(path, "/")
-	log.Printf("path components: %v %d", components, len(components))
 	if len(components) != 3 {
 		return nil, fmt.Errorf("path is invalid")
 	}
@@ -56,7 +54,7 @@ func (b backend) GetAddressObject(path string, req *carddav.AddressDataRequest) 
 	if err != nil {
 		return nil, fmt.Errorf("could not parse int: %v", err)
 	}
-	user, err := b.Database.GetUser(id)
+	user, err := b.Database.GetUser(userId, id)
 	if err != nil {
 		return nil, fmt.Errorf("could not get user: %v", err)
 	}
@@ -67,8 +65,8 @@ func (b backend) GetAddressObject(path string, req *carddav.AddressDataRequest) 
 	return &ao, nil
 }
 
-func (b backend) ListAddressObjects(req *carddav.AddressDataRequest) ([]carddav.AddressObject, error) {
-	users, err := b.Database.GetUsers()
+func (b backend) ListAddressObjects(userId int64, req *carddav.AddressDataRequest) ([]carddav.AddressObject, error) {
+	users, err := b.Database.GetUsers(userId)
 	if err != nil {
 		return []carddav.AddressObject{}, err
 	}

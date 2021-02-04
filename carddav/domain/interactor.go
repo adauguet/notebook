@@ -1,6 +1,7 @@
 package domain
 
 type Database interface {
-	GetUser(id int64) (*User, error)
-	GetUsers() ([]User, error)
+	GetUser(currentUserId int64, userId int64) (*User, error)
+	GetUsers(currentUserId int64) ([]User, error)
+	GetCurrentUserByEmail(email string) (*CurrentUser, error)
 }

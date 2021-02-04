@@ -2,7 +2,10 @@ package carddav
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/xml"
+	"fmt"
+	"log"
 	"mime"
 	"net/http"
 	"strings"
@@ -14,25 +17,33 @@ import (
 // Backend is a CardDAV server backend.
 type Backend interface {
 	AddressBook() (*AddressBook, error)
-	GetAddressObject(path string, req *AddressDataRequest) (*AddressObject, error)
-	ListAddressObjects(req *AddressDataRequest) ([]AddressObject, error)
+	GetAddressObject(userId int64, path string, req *AddressDataRequest) (*AddressObject, error)
+	ListAddressObjects(userId int64, req *AddressDataRequest) ([]AddressObject, error)
 }
 
-// Handler handles CardDAV HTTP requests. It can be used to create a CardDAV
+// AuthRepo is able to authenticate a given user
+type AuthRepo interface {
+	Authenticate(username, password string) (userId int64, err error)
+}
+
+// Router handles CardDAV HTTP requests. It can be used to create a CardDAV
 // server.
-type Handler struct {
-	Backend Backend
+type Router struct {
+	Backend  Backend
+	AuthRepo AuthRepo
 }
 
-const PROPFIND = "PROPFIND"
-const REPORT = "REPORT"
+const (
+	PROPFIND = "PROPFIND"
+	REPORT   = "REPORT"
+	Class1   = "1"
+	Class3   = "3"
+)
 
-func (h *Handler) Run() {
+func (router *Router) Run() {
 	r := gin.Default()
 
-	r.Use(gin.BasicAuth(gin.Accounts{
-		"antoine": "coucou",
-	}))
+	r.Use(basicAuth(router.AuthRepo))
 
 	r.Handle(PROPFIND, "/.well-known/carddav", func(c *gin.Context) {
 		c.Redirect(http.StatusMovedPermanently, "/carddav")
@@ -40,16 +51,16 @@ func (h *Handler) Run() {
 
 	dav := r.Group("/carddav")
 	{
-		dav.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
-		dav.Handle(REPORT, "/", h.HandleReport)
+		dav.Handle(PROPFIND, "/", router.HandlePropfindAddressBook)
+		dav.Handle(REPORT, "/", router.HandleReport)
 	}
 
 	adauguet := r.Group("/adauguet")
 	{
-		adauguet.OPTIONS("/", h.HandleOptions)
-		adauguet.GET("/", h.HandleGet)
-		adauguet.Handle(PROPFIND, "/", h.HandlePropfindAddressBook)
-		adauguet.Handle(REPORT, "/", h.HandleReport)
+		adauguet.OPTIONS("/", router.HandleOptions)
+		adauguet.GET("/", router.HandleGet)
+		adauguet.Handle(PROPFIND, "/", router.HandlePropfindAddressBook)
+		adauguet.Handle(REPORT, "/", router.HandleReport)
 
 		id := adauguet.Group("/:id")
 		{
@@ -63,6 +74,39 @@ func (h *Handler) Run() {
 
 func methodNotAllowed(c *gin.Context) {
 	c.Status(http.StatusMethodNotAllowed)
+}
+
+func basicAuth(authRepo AuthRepo) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userId, err := authorize(authRepo, c.Request.Header.Get("Authorization"))
+		if err != nil {
+			log.Printf("could not authorize user: %v", err)
+			c.Header("WWW-Authenticate", "Basic")
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+		c.Set("current-user-id", userId)
+	}
+}
+
+func authorize(authRepo AuthRepo, header string) (userId int64, err error) {
+	auth := strings.SplitN(header, " ", 2)
+	if len(auth) != 2 || auth[0] != "Basic" {
+		return 0, fmt.Errorf("could not decode basic authorization header")
+	}
+	payload, err := base64.StdEncoding.DecodeString(auth[1])
+	if err != nil {
+		return 0, fmt.Errorf("could not decode base64 string: %v", err)
+	}
+	pair := strings.SplitN(string(payload), ":", 2)
+	if len(pair) != 2 {
+		return 0, fmt.Errorf("could not decode username password")
+	}
+	userId, err = authRepo.Authenticate(pair[0], pair[1])
+	if err != nil {
+		return 0, fmt.Errorf("could not authenticate user %s: %v", pair[0], err)
+	}
+	return userId, nil
 }
 
 func ServeError(w http.ResponseWriter, err error) {
@@ -97,15 +141,12 @@ func ServeMultistatus(w http.ResponseWriter, ms *Multistatus) error {
 	return ServeXML(w).Encode(ms)
 }
 
-func (h *Handler) HandleOptions(c *gin.Context) {
-	caps, allow, err := h.Options(c.Request)
+func (router *Router) HandleOptions(c *gin.Context) {
+	caps, allow, err := router.Options(c.Request)
 	if err != nil {
 		ServeError(c.Writer, err)
 		return
 	}
-
-	const Class1 = "1"
-	const Class3 = "3"
 
 	caps = append([]string{Class1, Class3}, caps...)
 
@@ -114,7 +155,7 @@ func (h *Handler) HandleOptions(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func (h *Handler) HandlePropfindAddressBook(c *gin.Context) {
+func (router *Router) HandlePropfindAddressBook(c *gin.Context) {
 	var propfind Propfind
 	if err := DecodeXMLRequest(c.Request, &propfind); err != nil {
 		ServeError(c.Writer, err)
@@ -131,7 +172,9 @@ func (h *Handler) HandlePropfindAddressBook(c *gin.Context) {
 		}
 	}
 
-	ms, err := h.PropfindAddressBook(c.Request, &propfind, depth)
+	userId := c.MustGet("current-user-id").(int64)
+
+	ms, err := router.PropfindAddressBook(userId, c.Request, &propfind, depth)
 	if err != nil {
 		ServeError(c.Writer, err)
 		return
@@ -140,14 +183,17 @@ func (h *Handler) HandlePropfindAddressBook(c *gin.Context) {
 	ServeMultistatus(c.Writer, ms)
 }
 
-func (h *Handler) HandleReport(c *gin.Context) {
+func (router *Router) HandleReport(c *gin.Context) {
 	var report reportReq
 	if err := DecodeXMLRequest(c.Request, &report); err != nil {
 		ServeError(c.Writer, err)
 		return
 	}
+
+	userId := c.MustGet("current-user-id").(int64)
+
 	if report.Multiget != nil {
-		err := h.handleMultiget(c.Writer, report.Multiget)
+		err := router.handleMultiget(userId, c.Writer, report.Multiget)
 		if err != nil {
 			ServeError(c.Writer, err)
 			return
@@ -171,7 +217,7 @@ func decodeAddressDataReq(addressData *addressDataReq) (*AddressDataRequest, err
 	return req, nil
 }
 
-func (h *Handler) handleMultiget(w http.ResponseWriter, multiget *addressbookMultiget) error {
+func (router *Router) handleMultiget(userId int64, w http.ResponseWriter, multiget *addressbookMultiget) error {
 	var dataReq AddressDataRequest
 	if multiget.Prop != nil {
 		var addressData addressDataReq
@@ -187,7 +233,7 @@ func (h *Handler) handleMultiget(w http.ResponseWriter, multiget *addressbookMul
 
 	var resps []Response
 	for _, href := range multiget.Hrefs {
-		ao, err := h.Backend.GetAddressObject(href.Path, &dataReq)
+		ao, err := router.Backend.GetAddressObject(userId, href.Path, &dataReq)
 		if err != nil {
 			return err // TODO: create Response with error
 		}
@@ -197,7 +243,7 @@ func (h *Handler) handleMultiget(w http.ResponseWriter, multiget *addressbookMul
 			AllProp:  multiget.AllProp,
 			PropName: multiget.PropName,
 		}
-		resp, err := h.propfindAddressObject(&propfind, ao)
+		resp, err := router.propfindAddressObject(&propfind, ao)
 		if err != nil {
 			return err
 		}
@@ -208,7 +254,7 @@ func (h *Handler) handleMultiget(w http.ResponseWriter, multiget *addressbookMul
 	return ServeMultistatus(w, ms)
 }
 
-func (h *Handler) Options(r *http.Request) (caps []string, allow []string, err error) {
+func (router *Router) Options(r *http.Request) (caps []string, allow []string, err error) {
 	caps = []string{"addressbook"}
 
 	if r.URL.Path == "/" {
@@ -223,17 +269,19 @@ func (h *Handler) Options(r *http.Request) (caps []string, allow []string, err e
 	}, nil
 }
 
-func (h *Handler) HandleGet(c *gin.Context) {
+func (router *Router) HandleGet(c *gin.Context) {
 	if c.Request.URL.Path == "/" {
 		ServeError(c.Writer, &HTTPError{Code: http.StatusMethodNotAllowed})
 		return
 	}
 
+	userId := c.MustGet("current-user-id").(int64)
+
 	var dataReq AddressDataRequest
 	if c.Request.Method != http.MethodHead {
 		dataReq.AllProp = true
 	}
-	ao, err := h.Backend.GetAddressObject(c.Request.URL.Path, &dataReq)
+	ao, err := router.Backend.GetAddressObject(userId, c.Request.URL.Path, &dataReq)
 	if err != nil {
 		ServeError(c.Writer, err)
 		return
@@ -246,34 +294,35 @@ func (h *Handler) HandleGet(c *gin.Context) {
 		err := vcard.NewEncoder(c.Writer).Encode(ao.Card)
 		if err != nil {
 			ServeError(c.Writer, err)
+			return
 		}
 	}
 }
 
-func (h *Handler) PropfindAddressBook(r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
+func (router *Router) PropfindAddressBook(userId int64, r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
 	var dataReq AddressDataRequest
 
 	var resps []Response
 
-	ab, err := h.Backend.AddressBook()
+	ab, err := router.Backend.AddressBook()
 	if err != nil {
 		return nil, err
 	}
 
-	resp, err := h.propfindAddressBook(propfind, ab)
+	resp, err := router.propfindAddressBook(propfind, ab)
 	if err != nil {
 		return nil, err
 	}
 	resps = append(resps, *resp)
 
 	if depth != DepthZero {
-		aos, err := h.Backend.ListAddressObjects(&dataReq)
+		aos, err := router.Backend.ListAddressObjects(userId, &dataReq)
 		if err != nil {
 			return nil, err
 		}
 
 		for _, ao := range aos {
-			resp, err := h.propfindAddressObject(propfind, &ao)
+			resp, err := router.propfindAddressObject(propfind, &ao)
 			if err != nil {
 				return nil, err
 			}
@@ -284,7 +333,7 @@ func (h *Handler) PropfindAddressBook(r *http.Request, propfind *Propfind, depth
 	return NewMultistatus(resps...), nil
 }
 
-func (h *Handler) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Response, error) {
+func (router *Router) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{
 		ResourceTypeName: func(*RawXMLValue) (interface{}, error) {
 			return NewResourceType(CollectionName, addressBookName), nil
@@ -325,7 +374,7 @@ func (h *Handler) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Res
 	return NewPropfindResponse("/adauguet/", propfind, props)
 }
 
-func (h *Handler) propfindAddressObject(propfind *Propfind, ao *AddressObject) (*Response, error) {
+func (router *Router) propfindAddressObject(propfind *Propfind, ao *AddressObject) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{
 		GetContentTypeName: func(*RawXMLValue) (interface{}, error) {
 			return &GetContentType{Type: vcard.MIMEType}, nil

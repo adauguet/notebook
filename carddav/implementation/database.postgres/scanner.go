@@ -23,3 +23,45 @@ func scanUser(s scanner) (domain.User, error) {
 		LastName:  lastName,
 	}, nil
 }
+
+func scanCurrentUser(s scanner) (domain.CurrentUser, error) {
+	var id int64
+	var firstName, lastName, email string
+	var salt, password []byte
+	err := s.Scan(&id, &firstName, &lastName, &email, &salt, &password)
+	if err != nil {
+		return domain.CurrentUser{}, fmt.Errorf("could not scan user: %v", err)
+	}
+	return domain.CurrentUser{
+		ID:        id,
+		FirstName: firstName,
+		LastName:  lastName,
+		Email:     email,
+		Salt:      salt,
+		Password:  password,
+	}, nil
+}
+
+func scanString(s scanner) (string, error) {
+	var str string
+	err := s.Scan(&str)
+	if err != nil {
+		return "", fmt.Errorf("could not scan string: %v", err)
+	}
+	return str, nil
+}
+
+func scanAddress(s scanner) (domain.Address, error) {
+	var street, streetLine2, postalCode, city, country string
+	err := s.Scan(&street, &streetLine2, &postalCode, &city, &country)
+	if err != nil {
+		return domain.Address{}, fmt.Errorf("could not scan address: %v", err)
+	}
+	return domain.Address{
+		Street:      street,
+		StreetLine2: streetLine2,
+		PostalCode:  postalCode,
+		City:        city,
+		Country:     country,
+	}, nil
+}

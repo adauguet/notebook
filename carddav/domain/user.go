@@ -52,7 +52,7 @@ func ToAddressObject(root string, user User) carddav.AddressObject {
 	return carddav.AddressObject{
 		Path:    root + fmt.Sprint(user.ID),
 		ModTime: user.LastUpdate,
-		ETag:    user.LastUpdate.Format("2006-01-02T15:04:05.000000-09:00"),
+		ETag:    time.Now().Format("2006-01-02T15:04:05.000000-09:00"),
 		Card:    user.ToVCard(),
 	}
 }
