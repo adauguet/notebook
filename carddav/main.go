@@ -6,7 +6,9 @@ import (
 	"github.com/adauguet/notebook-carddav/carddav"
 	"github.com/adauguet/notebook-carddav/config"
 	"github.com/adauguet/notebook-carddav/implementation/authrepo"
+	backend "github.com/adauguet/notebook-carddav/implementation/carddav.backend"
 	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
+	"github.com/adauguet/notebook-carddav/router"
 )
 
 func main() {
@@ -20,11 +22,11 @@ func main() {
 		log.Fatalf("could not create database: %v", err)
 	}
 
-	ar := authrepo.New(db)
-
-	r := carddav.Router{
-		Backend:  carddav.New(db),
-		AuthRepo: ar,
+	r := router.Router{
+		AuthRepo: authrepo.New(db),
+		CardDAV: carddav.Server{
+			Backend: backend.New(db),
+		},
 	}
 
 	r.Run()

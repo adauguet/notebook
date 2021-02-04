@@ -1,4 +1,4 @@
-package carddav
+package domain
 
 // Backend is a CardDAV server backend.
 type Backend interface {

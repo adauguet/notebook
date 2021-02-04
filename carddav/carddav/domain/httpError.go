@@ -1,4 +1,4 @@
-package carddav
+package domain
 
 import (
 	"fmt"

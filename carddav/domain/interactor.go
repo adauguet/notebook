@@ -6,10 +6,6 @@ type Database interface {
 	GetCurrentUserByEmail(email string) (*CurrentUser, error)
 }
 
-type Router interface {
-	Run()
-}
-
 // AuthRepo is able to authenticate a given user
 type AuthRepo interface {
 	Authenticate(username, password string) (userId int64, err error)

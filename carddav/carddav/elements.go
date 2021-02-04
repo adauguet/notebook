@@ -3,6 +3,8 @@ package carddav
 import (
 	"encoding/xml"
 	"fmt"
+
+	"github.com/adauguet/notebook-carddav/carddav/domain"
 )
 
 const namespace = "urn:ietf:params:xml:ns:carddav"
@@ -24,8 +26,8 @@ var (
 
 // https://tools.ietf.org/html/rfc6352#section-7.1.1
 type addressbookHomeSet struct {
-	XMLName xml.Name `xml:"urn:ietf:params:xml:ns:carddav addressbook-home-set"`
-	Href    Href     `xml:"DAV: href"`
+	XMLName xml.Name    `xml:"urn:ietf:params:xml:ns:carddav addressbook-home-set"`
+	Href    domain.Href `xml:"DAV: href"`
 }
 
 // https://tools.ietf.org/html/rfc6352#section-6.2.1
@@ -55,11 +57,11 @@ type maxResourceSize struct {
 
 // https://tools.ietf.org/html/rfc6352#section-8.7
 type addressbookMultiget struct {
-	XMLName  xml.Name  `xml:"urn:ietf:params:xml:ns:carddav addressbook-multiget"`
-	Hrefs    []Href    `xml:"DAV: href"`
-	Prop     *Prop     `xml:"DAV: prop,omitempty"`
-	AllProp  *struct{} `xml:"DAV: allprop,omitempty"`
-	PropName *struct{} `xml:"DAV: propname,omitempty"`
+	XMLName  xml.Name      `xml:"urn:ietf:params:xml:ns:carddav addressbook-multiget"`
+	Hrefs    []domain.Href `xml:"DAV: href"`
+	Prop     *domain.Prop  `xml:"DAV: prop,omitempty"`
+	AllProp  *struct{}     `xml:"DAV: allprop,omitempty"`
+	PropName *struct{}     `xml:"DAV: propname,omitempty"`
 }
 
 // https://tools.ietf.org/html/rfc6352#section-10.4
@@ -82,12 +84,12 @@ type addressDataResp struct {
 	Data    []byte   `xml:",chardata"`
 }
 
-type reportReq struct {
+type ReportReq struct {
 	// Query    *addressbookQuery
 	Multiget *addressbookMultiget
 }
 
-func (r *reportReq) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+func (r *ReportReq) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 	if start.Name != addressBookMultigetName {
 		return fmt.Errorf("carddav: unsupported REPORT root %q %q", start.Name.Space, start.Name.Local)
 	}

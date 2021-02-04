@@ -1,16 +1,12 @@
-package carddav
+package domain
 
 import (
 	"encoding/xml"
 	"fmt"
 	"net/http"
-	"net/url"
 	"path"
 	"strconv"
-	"strings"
 	"time"
-
-	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
 )
 
 const Namespace = "DAV:"
@@ -26,70 +22,6 @@ var (
 	CurrentUserPrincipalName = xml.Name{Space: "DAV:", Local: "current-user-principal"}
 	PrincipalURLName         = xml.Name{Space: "DAV:", Local: "principal-URL"}
 )
-
-type Status struct {
-	Code int
-	Text string
-}
-
-func (s *Status) MarshalText() ([]byte, error) {
-	text := s.Text
-	if text == "" {
-		text = http.StatusText(s.Code)
-	}
-	return []byte(fmt.Sprintf("HTTP/1.1 %v %v", s.Code, text)), nil
-}
-
-func (s *Status) UnmarshalText(b []byte) error {
-	if len(b) == 0 {
-		return nil
-	}
-
-	parts := strings.SplitN(string(b), " ", 3)
-	if len(parts) != 3 {
-		return fmt.Errorf("webdav: invalid HTTP status %q: expected 3 fields", s)
-	}
-	code, err := strconv.Atoi(parts[1])
-	if err != nil {
-		return fmt.Errorf("webdav: invalid HTTP status %q: failed to parse code: %v", s, err)
-	}
-
-	s.Code = code
-	s.Text = parts[2]
-	return nil
-}
-
-func (s *Status) Err() error {
-	if s == nil {
-		return nil
-	}
-
-	// TODO: handle 2xx, 3xx
-	if s.Code != http.StatusOK {
-		return &carddav.HTTPError{Code: s.Code}
-	}
-	return nil
-}
-
-type Href url.URL
-
-func (h *Href) String() string {
-	u := (*url.URL)(h)
-	return u.String()
-}
-
-func (h *Href) MarshalText() ([]byte, error) {
-	return []byte(h.String()), nil
-}
-
-func (h *Href) UnmarshalText(b []byte) error {
-	u, err := url.Parse(string(b))
-	if err != nil {
-		return err
-	}
-	*h = Href(*u)
-	return nil
-}
 
 // https://tools.ietf.org/html/rfc4918#section-14.16
 type Multistatus struct {
@@ -168,7 +100,7 @@ func (resp *Response) DecodeProp(values ...interface{}) error {
 			}
 			return raw.Decode(v)
 		}
-		return carddav.HTTPErrorf(http.StatusNotFound, "missing property %s", name)
+		return HTTPErrorf(http.StatusNotFound, "missing property %s", name)
 	}
 
 	return nil
@@ -246,7 +178,7 @@ func (p *Prop) Decode(v interface{}) error {
 
 	raw := p.Get(name)
 	if raw == nil {
-		return carddav.HTTPErrorf(http.StatusNotFound, "missing property %s", name)
+		return HTTPErrorf(http.StatusNotFound, "missing property %s", name)
 	}
 
 	return raw.Decode(v)
