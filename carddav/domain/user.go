@@ -1,11 +1,9 @@
 package domain
 
 import (
-	"fmt"
 	"strconv"
 	"time"
 
-	"github.com/adauguet/notebook-carddav/carddav"
 	"github.com/emersion/go-vcard"
 )
 
@@ -45,14 +43,4 @@ func (user User) ToVCard() vcard.Card {
 		})
 	}
 	return card
-}
-
-// ToAddressObject converts a user to an carddav.AddressObject
-func ToAddressObject(root string, user User) carddav.AddressObject {
-	return carddav.AddressObject{
-		Path:    root + fmt.Sprint(user.ID),
-		ModTime: user.LastUpdate,
-		ETag:    time.Now().Format("2006-01-02T15:04:05.000000-09:00"),
-		Card:    user.ToVCard(),
-	}
 }

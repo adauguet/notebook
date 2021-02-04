@@ -7,7 +7,6 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/adauguet/notebook-carddav/carddav"
 	"github.com/adauguet/notebook-carddav/domain"
 	"golang.org/x/crypto/pbkdf2"
 )
@@ -16,7 +15,7 @@ type authrepo struct {
 	Database domain.Database
 }
 
-func New(db domain.Database) carddav.AuthRepo {
+func New(db domain.Database) domain.AuthRepo {
 	return authrepo{
 		Database: db,
 	}

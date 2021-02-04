@@ -9,8 +9,11 @@ import (
 func (p postgres) GetUser(currentUserId int64, userId int64) (*domain.User, error) {
 	row := p.db.QueryRow(`
 		SELECT id, first_name, last_name
-		FROM users
-		WHERE id = $1`, userId)
+		FROM (
+			SELECT contact_id
+			FROM contacts_view
+			WHERE user_id = $1 AND contact_id = $2) contacts
+		INNER JOIN users ON contacts.contact_id = users.id`, currentUserId, userId)
 	user, err := scanUser(row)
 	if err != nil {
 		return nil, err

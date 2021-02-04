@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
 )
 
 const Namespace = "DAV:"
@@ -64,7 +66,7 @@ func (s *Status) Err() error {
 
 	// TODO: handle 2xx, 3xx
 	if s.Code != http.StatusOK {
-		return &HTTPError{Code: s.Code}
+		return &carddav.HTTPError{Code: s.Code}
 	}
 	return nil
 }
@@ -166,7 +168,7 @@ func (resp *Response) DecodeProp(values ...interface{}) error {
 			}
 			return raw.Decode(v)
 		}
-		return HTTPErrorf(http.StatusNotFound, "missing property %s", name)
+		return carddav.HTTPErrorf(http.StatusNotFound, "missing property %s", name)
 	}
 
 	return nil
@@ -244,7 +246,7 @@ func (p *Prop) Decode(v interface{}) error {
 
 	raw := p.Get(name)
 	if raw == nil {
-		return HTTPErrorf(http.StatusNotFound, "missing property %s", name)
+		return carddav.HTTPErrorf(http.StatusNotFound, "missing property %s", name)
 	}
 
 	return raw.Decode(v)

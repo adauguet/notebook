@@ -10,27 +10,17 @@ import (
 	"net/http"
 	"strings"
 
+	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
+	"github.com/adauguet/notebook-carddav/domain"
 	"github.com/emersion/go-vcard"
 	"github.com/gin-gonic/gin"
 )
 
-// Backend is a CardDAV server backend.
-type Backend interface {
-	AddressBook() (*AddressBook, error)
-	GetAddressObject(userId int64, path string, req *AddressDataRequest) (*AddressObject, error)
-	ListAddressObjects(userId int64, req *AddressDataRequest) ([]AddressObject, error)
-}
-
-// AuthRepo is able to authenticate a given user
-type AuthRepo interface {
-	Authenticate(username, password string) (userId int64, err error)
-}
-
 // Router handles CardDAV HTTP requests. It can be used to create a CardDAV
 // server.
 type Router struct {
-	Backend  Backend
-	AuthRepo AuthRepo
+	Backend  carddav.Backend
+	AuthRepo domain.AuthRepo
 }
 
 const (
@@ -76,7 +66,7 @@ func methodNotAllowed(c *gin.Context) {
 	c.Status(http.StatusMethodNotAllowed)
 }
 
-func basicAuth(authRepo AuthRepo) gin.HandlerFunc {
+func basicAuth(authRepo domain.AuthRepo) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userId, err := authorize(authRepo, c.Request.Header.Get("Authorization"))
 		if err != nil {
@@ -89,7 +79,7 @@ func basicAuth(authRepo AuthRepo) gin.HandlerFunc {
 	}
 }
 
-func authorize(authRepo AuthRepo, header string) (userId int64, err error) {
+func authorize(authRepo domain.AuthRepo, header string) (userId int64, err error) {
 	auth := strings.SplitN(header, " ", 2)
 	if len(auth) != 2 || auth[0] != "Basic" {
 		return 0, fmt.Errorf("could not decode basic authorization header")
@@ -111,7 +101,7 @@ func authorize(authRepo AuthRepo, header string) (userId int64, err error) {
 
 func ServeError(w http.ResponseWriter, err error) {
 	code := http.StatusInternalServerError
-	if httpErr, ok := err.(*HTTPError); ok {
+	if httpErr, ok := err.(*carddav.HTTPError); ok {
 		code = httpErr.Code
 	}
 	http.Error(w, err.Error(), code)
@@ -120,11 +110,11 @@ func ServeError(w http.ResponseWriter, err error) {
 func DecodeXMLRequest(r *http.Request, v interface{}) error {
 	t, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if t != "application/xml" && t != "text/xml" {
-		return HTTPErrorf(http.StatusBadRequest, "webdav: expected application/xml request")
+		return carddav.HTTPErrorf(http.StatusBadRequest, "webdav: expected application/xml request")
 	}
 
 	if err := xml.NewDecoder(r.Body).Decode(v); err != nil {
-		return &HTTPError{http.StatusBadRequest, err}
+		return &carddav.HTTPError{Code: http.StatusBadRequest, Err: err}
 	}
 	return nil
 }
@@ -162,12 +152,12 @@ func (router *Router) HandlePropfindAddressBook(c *gin.Context) {
 		return
 	}
 
-	depth := DepthInfinity
+	depth := carddav.DepthInfinity
 	if s := c.Request.Header.Get("Depth"); s != "" {
 		var err error
-		depth, err = ParseDepth(s)
+		depth, err = carddav.ParseDepth(s)
 		if err != nil {
-			ServeError(c.Writer, &HTTPError{http.StatusBadRequest, err})
+			ServeError(c.Writer, &carddav.HTTPError{Code: http.StatusBadRequest, Err: err})
 			return
 		}
 	}
@@ -201,16 +191,16 @@ func (router *Router) HandleReport(c *gin.Context) {
 			return
 		}
 	}
-	err := HTTPErrorf(http.StatusBadRequest, "carddav: expected addressbook-query or addressbook-multiget element in REPORT request")
+	err := carddav.HTTPErrorf(http.StatusBadRequest, "carddav: expected addressbook-query or addressbook-multiget element in REPORT request")
 	ServeError(c.Writer, err)
 }
 
-func decodeAddressDataReq(addressData *addressDataReq) (*AddressDataRequest, error) {
+func decodeAddressDataReq(addressData *addressDataReq) (*carddav.AddressDataRequest, error) {
 	if addressData.Allprop != nil && len(addressData.Props) > 0 {
-		return nil, HTTPErrorf(http.StatusBadRequest, "carddav: only one of allprop or prop can be specified in address-data")
+		return nil, carddav.HTTPErrorf(http.StatusBadRequest, "carddav: only one of allprop or prop can be specified in address-data")
 	}
 
-	req := &AddressDataRequest{AllProp: addressData.Allprop != nil}
+	req := &carddav.AddressDataRequest{AllProp: addressData.Allprop != nil}
 	for _, p := range addressData.Props {
 		req.Props = append(req.Props, p.Name)
 	}
@@ -218,10 +208,10 @@ func decodeAddressDataReq(addressData *addressDataReq) (*AddressDataRequest, err
 }
 
 func (router *Router) handleMultiget(userId int64, w http.ResponseWriter, multiget *addressbookMultiget) error {
-	var dataReq AddressDataRequest
+	var dataReq carddav.AddressDataRequest
 	if multiget.Prop != nil {
 		var addressData addressDataReq
-		if err := multiget.Prop.Decode(&addressData); err != nil && !IsNotFound(err) {
+		if err := multiget.Prop.Decode(&addressData); err != nil && !carddav.IsNotFound(err) {
 			return err
 		}
 		decoded, err := decodeAddressDataReq(&addressData)
@@ -271,13 +261,13 @@ func (router *Router) Options(r *http.Request) (caps []string, allow []string, e
 
 func (router *Router) HandleGet(c *gin.Context) {
 	if c.Request.URL.Path == "/" {
-		ServeError(c.Writer, &HTTPError{Code: http.StatusMethodNotAllowed})
+		ServeError(c.Writer, &carddav.HTTPError{Code: http.StatusMethodNotAllowed})
 		return
 	}
 
 	userId := c.MustGet("current-user-id").(int64)
 
-	var dataReq AddressDataRequest
+	var dataReq carddav.AddressDataRequest
 	if c.Request.Method != http.MethodHead {
 		dataReq.AllProp = true
 	}
@@ -299,8 +289,8 @@ func (router *Router) HandleGet(c *gin.Context) {
 	}
 }
 
-func (router *Router) PropfindAddressBook(userId int64, r *http.Request, propfind *Propfind, depth Depth) (*Multistatus, error) {
-	var dataReq AddressDataRequest
+func (router *Router) PropfindAddressBook(userId int64, r *http.Request, propfind *Propfind, depth carddav.Depth) (*Multistatus, error) {
+	var dataReq carddav.AddressDataRequest
 
 	var resps []Response
 
@@ -315,7 +305,7 @@ func (router *Router) PropfindAddressBook(userId int64, r *http.Request, propfin
 	}
 	resps = append(resps, *resp)
 
-	if depth != DepthZero {
+	if depth != carddav.DepthZero {
 		aos, err := router.Backend.ListAddressObjects(userId, &dataReq)
 		if err != nil {
 			return nil, err
@@ -333,7 +323,7 @@ func (router *Router) PropfindAddressBook(userId int64, r *http.Request, propfin
 	return NewMultistatus(resps...), nil
 }
 
-func (router *Router) propfindAddressBook(propfind *Propfind, ab *AddressBook) (*Response, error) {
+func (router *Router) propfindAddressBook(propfind *Propfind, ab *carddav.AddressBook) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{
 		ResourceTypeName: func(*RawXMLValue) (interface{}, error) {
 			return NewResourceType(CollectionName, addressBookName), nil
@@ -374,7 +364,7 @@ func (router *Router) propfindAddressBook(propfind *Propfind, ab *AddressBook) (
 	return NewPropfindResponse("/adauguet/", propfind, props)
 }
 
-func (router *Router) propfindAddressObject(propfind *Propfind, ao *AddressObject) (*Response, error) {
+func (router *Router) propfindAddressObject(propfind *Propfind, ao *carddav.AddressObject) (*Response, error) {
 	props := map[xml.Name]PropfindFunc{
 		GetContentTypeName: func(*RawXMLValue) (interface{}, error) {
 			return &GetContentType{Type: vcard.MIMEType}, nil
@@ -432,7 +422,7 @@ func NewPropfindResponse(path string, propfind *Propfind, props map[xml.Name]Pro
 			code := http.StatusOK
 			if err != nil {
 				// TODO: don't throw away error message here
-				code = HTTPErrorFromError(err).Code
+				code = carddav.HTTPErrorFromError(err).Code
 				val = emptyVal
 			}
 
@@ -455,7 +445,7 @@ func NewPropfindResponse(path string, propfind *Propfind, props map[xml.Name]Pro
 			if ok {
 				if v, err := f(&raw); err != nil {
 					// TODO: don't throw away error message here
-					code = HTTPErrorFromError(err).Code
+					code = carddav.HTTPErrorFromError(err).Code
 				} else {
 					code = http.StatusOK
 					val = v
@@ -469,7 +459,7 @@ func NewPropfindResponse(path string, propfind *Propfind, props map[xml.Name]Pro
 			}
 		}
 	} else {
-		return nil, HTTPErrorf(http.StatusBadRequest, "webdav: request missing propname, allprop or prop element")
+		return nil, carddav.HTTPErrorf(http.StatusBadRequest, "webdav: request missing propname, allprop or prop element")
 	}
 
 	return resp, nil

@@ -7,7 +7,6 @@ import (
 	"github.com/adauguet/notebook-carddav/config"
 	"github.com/adauguet/notebook-carddav/implementation/authrepo"
 	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
-	"github.com/adauguet/notebook-carddav/store"
 )
 
 func main() {
@@ -23,10 +22,10 @@ func main() {
 
 	ar := authrepo.New(db)
 
-	h := carddav.Router{
-		Backend:  store.New(db),
+	r := carddav.Router{
+		Backend:  carddav.New(db),
 		AuthRepo: ar,
 	}
 
-	h.Run()
+	r.Run()
 }

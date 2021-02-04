@@ -1,11 +1,12 @@
-package store
+package carddav
 
 import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
-	"github.com/adauguet/notebook-carddav/carddav"
+	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
 	"github.com/adauguet/notebook-carddav/domain"
 )
 
@@ -61,7 +62,7 @@ func (b backend) GetAddressObject(userId int64, path string, req *carddav.Addres
 	if user == nil {
 		return nil, fmt.Errorf("user not found")
 	}
-	ao := domain.ToAddressObject(b.AddressBookPath, *user)
+	ao := ToAddressObject(b.AddressBookPath, *user)
 	return &ao, nil
 }
 
@@ -72,7 +73,17 @@ func (b backend) ListAddressObjects(userId int64, req *carddav.AddressDataReques
 	}
 	values := make([]carddav.AddressObject, len(users))
 	for _, v := range users {
-		values = append(values, domain.ToAddressObject(b.AddressBookPath, v))
+		values = append(values, ToAddressObject(b.AddressBookPath, v))
 	}
 	return values, nil
+}
+
+// ToAddressObject converts a user to an carddav.AddressObject
+func ToAddressObject(root string, user domain.User) carddav.AddressObject {
+	return carddav.AddressObject{
+		Path:    root + fmt.Sprint(user.ID),
+		ModTime: user.LastUpdate,
+		ETag:    time.Now().Format("2006-01-02T15:04:05.000000-09:00"),
+		Card:    user.ToVCard(),
+	}
 }
