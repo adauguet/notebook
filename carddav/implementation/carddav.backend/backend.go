@@ -11,26 +11,27 @@ import (
 )
 
 type backend struct {
-	AddressBookPath      string
-	HomeSet              string
-	PrincipalURL         string
-	CurrentUserPrincipal string
-	Database             domain.Database
+	Database domain.Database
+	Config   Config
 }
 
-func New(db domain.Database) carddav.Backend {
+type Config struct {
+	AddressBookPath      string `yaml:"address_book_path"`
+	HomeSet              string `yaml:"home_set"`
+	PrincipalURL         string `yaml:"principal_url"`
+	CurrentUserPrincipal string `yaml:"current_user_principal"`
+}
+
+func New(db domain.Database, c Config) carddav.Backend {
 	return backend{
-		AddressBookPath:      "/adauguet/",
-		HomeSet:              "/adauguet/",
-		PrincipalURL:         "/adauguet/",
-		CurrentUserPrincipal: "/adauguet/",
-		Database:             db,
+		Config:   c,
+		Database: db,
 	}
 }
 
 func (b backend) AddressBook() (*carddav.AddressBook, error) {
 	return &carddav.AddressBook{
-		Path:            b.AddressBookPath,
+		Path:            b.Config.AddressBookPath,
 		Name:            "CoRépertoire",
 		Description:     "CoRépertoire est le premier répertoire privé en réseau !",
 		MaxResourceSize: 4096,
@@ -40,9 +41,9 @@ func (b backend) AddressBook() (*carddav.AddressBook, error) {
 				Version:     "3.0",
 			},
 		},
-		HomeSet:              b.HomeSet,
-		PrincipalURL:         b.PrincipalURL,
-		CurrentUserPrincipal: b.CurrentUserPrincipal,
+		HomeSet:              b.Config.HomeSet,
+		PrincipalURL:         b.Config.PrincipalURL,
+		CurrentUserPrincipal: b.Config.CurrentUserPrincipal,
 	}, nil
 }
 
@@ -62,7 +63,7 @@ func (b backend) GetAddressObject(userId int64, path string, req *carddav.Addres
 	if user == nil {
 		return nil, fmt.Errorf("user not found")
 	}
-	ao := ToAddressObject(b.AddressBookPath, *user)
+	ao := NewAddressObject(b.Config.AddressBookPath, *user)
 	return &ao, nil
 }
 
@@ -72,14 +73,14 @@ func (b backend) ListAddressObjects(userId int64, req *carddav.AddressDataReques
 		return []carddav.AddressObject{}, err
 	}
 	values := make([]carddav.AddressObject, len(users))
-	for _, v := range users {
-		values = append(values, ToAddressObject(b.AddressBookPath, v))
+	for i, v := range users {
+		values[i] = NewAddressObject(b.Config.AddressBookPath, v)
 	}
 	return values, nil
 }
 
-// ToAddressObject converts a user to an carddav.AddressObject
-func ToAddressObject(root string, user domain.User) carddav.AddressObject {
+// NewAddressObject converts a user to an carddav.AddressObject
+func NewAddressObject(root string, user domain.User) carddav.AddressObject {
 	return carddav.AddressObject{
 		Path:    root + fmt.Sprint(user.ID),
 		ModTime: user.LastUpdate,

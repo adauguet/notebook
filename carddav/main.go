@@ -22,10 +22,12 @@ func main() {
 		log.Fatalf("could not create database: %v", err)
 	}
 
+	log.Println(c.AddressBook)
+
 	r := router.Router{
 		AuthRepo: authrepo.New(db),
 		CardDAV: carddav.Server{
-			Backend: backend.New(db),
+			Backend: backend.New(db, c.AddressBook),
 		},
 	}
 

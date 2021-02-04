@@ -20,8 +20,8 @@ type Router struct {
 }
 
 const (
-	methodPropfind = "PROPFIND"
-	methodReport   = "REPORT"
+	PROPFIND = "PROPFIND"
+	REPORT   = "REPORT"
 )
 
 func (r *Router) Run() {
@@ -29,28 +29,23 @@ func (r *Router) Run() {
 
 	e.Use(r.basicAuth())
 
-	e.Handle(methodPropfind, "/.well-known/carddav", func(c *gin.Context) {
-		c.Redirect(http.StatusMovedPermanently, "/carddav")
+	e.Handle(PROPFIND, "/.well-known/carddav", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/carddav/")
 	})
 
-	dav := e.Group("/carddav")
-	{
-		dav.Handle(methodPropfind, "/", r.handlePropfindAddressBook)
-		dav.Handle(methodReport, "/", r.handleReport)
-	}
+	e.Handle(PROPFIND, "/carddav", r.handlePropfindAddressBook)
+	e.Handle(REPORT, "/carddav", r.handleReport)
 
-	adauguet := e.Group("/adauguet")
-	{
-		adauguet.OPTIONS("/", r.handleOptions)
-		adauguet.Handle(methodPropfind, "/", r.handlePropfindAddressBook)
-		adauguet.Handle(methodReport, "/", r.handleReport)
+	e.OPTIONS("/current-user-principal", r.handleOptions)
+	e.Handle(PROPFIND, "/current-user-principal", r.handlePropfindAddressBook)
 
-		id := adauguet.Group("/:id")
-		{
-			id.PUT("/", methodNotAllowed)
-			id.DELETE("/", methodNotAllowed)
-		}
-	}
+	e.Handle(PROPFIND, "/home-set", r.handlePropfindAddressBook)
+
+	e.Handle(PROPFIND, "/propfind-response-path", r.handlePropfindAddressBook)
+	e.Handle(REPORT, "/propfind-response-path", r.handleReport)
+
+	e.PUT("/address-book-path/:id", methodNotAllowed)
+	e.DELETE("/address-book-path/:id", methodNotAllowed)
 
 	e.Run()
 }
@@ -93,7 +88,7 @@ func (r *Router) handlePropfindAddressBook(c *gin.Context) {
 
 func (router *Router) handleOptions(c *gin.Context) {
 	c.Header("DAV", strings.Join([]string{"addressbook", "1", "3"}, ", "))
-	c.Header("Allow", strings.Join([]string{http.MethodOptions, http.MethodHead, methodPropfind, methodReport}, ", "))
+	c.Header("Allow", strings.Join([]string{http.MethodOptions, PROPFIND, REPORT}, ", "))
 	c.Status(http.StatusNoContent)
 }
 

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+	"log"
 	"net/http"
 
 	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
@@ -28,6 +29,7 @@ func (s *Server) PropfindAddressBook(userId int64, propfind *carddav.Propfind, d
 
 	if depth != carddav.DepthZero {
 		aos, err := s.Backend.ListAddressObjects(userId, &dataReq)
+		log.Printf("address objects count: %d", len(aos))
 		if err != nil {
 			return nil, err
 		}
@@ -82,7 +84,7 @@ func (s *Server) propfindAddressBook(propfind *carddav.Propfind, ab *carddav.Add
 		}
 	}
 
-	return newPropfindResponse("/adauguet/", propfind, props)
+	return newPropfindResponse("/propfind-response-path/", propfind, props)
 }
 
 func (s *Server) propfindAddressObject(propfind *carddav.Propfind, ao *carddav.AddressObject) (*carddav.Response, error) {

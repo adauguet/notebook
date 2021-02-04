@@ -4,14 +4,16 @@ import (
 	"fmt"
 	"io/ioutil"
 
+	backend "github.com/adauguet/notebook-carddav/implementation/carddav.backend"
 	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
 	"gopkg.in/yaml.v2"
 )
 
 // Config holds the app configuation
 type Config struct {
-	Host     string          `yaml:"host"`
-	Postgres postgres.Config `yaml:"postgres"`
+	Host        string          `yaml:"host"`
+	Postgres    postgres.Config `yaml:"postgres"`
+	AddressBook backend.Config  `yaml:"address_book"`
 }
 
 // ReadConfigYAML parses the configuration file
