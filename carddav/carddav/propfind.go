@@ -4,14 +4,13 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
-	"log"
 	"net/http"
 
 	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
 	"github.com/emersion/go-vcard"
 )
 
-func (s *Server) PropfindAddressBook(userId int64, propfind *carddav.Propfind, depth carddav.Depth) (*carddav.Multistatus, error) {
+func (s *Server) PropfindAddressBook(path string, userId int64, propfind *carddav.Propfind, depth carddav.Depth) (*carddav.Multistatus, error) {
 	var dataReq carddav.AddressDataRequest
 
 	var resps []carddav.Response
@@ -21,7 +20,7 @@ func (s *Server) PropfindAddressBook(userId int64, propfind *carddav.Propfind, d
 		return nil, err
 	}
 
-	resp, err := s.propfindAddressBook(propfind, ab)
+	resp, err := s.propfindAddressBook(path, propfind, ab)
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +28,6 @@ func (s *Server) PropfindAddressBook(userId int64, propfind *carddav.Propfind, d
 
 	if depth != carddav.DepthZero {
 		aos, err := s.Backend.ListAddressObjects(userId, &dataReq)
-		log.Printf("address objects count: %d", len(aos))
 		if err != nil {
 			return nil, err
 		}
@@ -46,7 +44,7 @@ func (s *Server) PropfindAddressBook(userId int64, propfind *carddav.Propfind, d
 	return carddav.NewMultistatus(resps...), nil
 }
 
-func (s *Server) propfindAddressBook(propfind *carddav.Propfind, ab *carddav.AddressBook) (*carddav.Response, error) {
+func (s *Server) propfindAddressBook(path string, propfind *carddav.Propfind, ab *carddav.AddressBook) (*carddav.Response, error) {
 	props := map[xml.Name]PropfindFunc{
 		carddav.ResourceTypeName: func(*carddav.RawXMLValue) (interface{}, error) {
 			return carddav.NewResourceType(carddav.CollectionName, addressBookName), nil
@@ -84,7 +82,7 @@ func (s *Server) propfindAddressBook(propfind *carddav.Propfind, ab *carddav.Add
 		}
 	}
 
-	return newPropfindResponse("/propfind-response-path/", propfind, props)
+	return newPropfindResponse(path, propfind, props)
 }
 
 func (s *Server) propfindAddressObject(propfind *carddav.Propfind, ao *carddav.AddressObject) (*carddav.Response, error) {

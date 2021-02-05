@@ -33,19 +33,24 @@ func (r *Router) Run() {
 		c.Redirect(http.StatusMovedPermanently, "/carddav/")
 	})
 
-	e.Handle(PROPFIND, "/carddav", r.handlePropfindAddressBook)
-	e.Handle(REPORT, "/carddav", r.handleReport)
+	path := "/carddav/propfind-response-path"
 
-	e.OPTIONS("/current-user-principal", r.handleOptions)
-	e.Handle(PROPFIND, "/current-user-principal", r.handlePropfindAddressBook)
+	c := e.Group("/carddav")
+	{
+		c.Handle(PROPFIND, "/", r.handlePropfindAddressBook(path))
+		c.Handle(REPORT, "/", r.handleReport)
 
-	e.Handle(PROPFIND, "/home-set", r.handlePropfindAddressBook)
+		c.OPTIONS("/current-user-principal", r.handleOptions)
+		c.Handle(PROPFIND, "/current-user-principal", r.handlePropfindAddressBook(path))
 
-	e.Handle(PROPFIND, "/propfind-response-path", r.handlePropfindAddressBook)
-	e.Handle(REPORT, "/propfind-response-path", r.handleReport)
+		c.Handle(PROPFIND, "/home-set", r.handlePropfindAddressBook(path))
 
-	e.PUT("/address-book-path/:id", methodNotAllowed)
-	e.DELETE("/address-book-path/:id", methodNotAllowed)
+		c.Handle(PROPFIND, "/propfind-response-path", r.handlePropfindAddressBook(path))
+		c.Handle(REPORT, "/propfind-response-path", r.handleReport)
+
+		c.PUT("/address-book-path/:id", methodNotAllowed)
+		c.DELETE("/address-book-path/:id", methodNotAllowed)
+	}
 
 	e.Run()
 }
@@ -54,36 +59,38 @@ func methodNotAllowed(c *gin.Context) {
 	c.Status(http.StatusMethodNotAllowed)
 }
 
-func (r *Router) handlePropfindAddressBook(c *gin.Context) {
-	var propfind carddav.Propfind
-	if err := decodeXMLRequest(c.Request, &propfind); err != nil {
-		log.Printf("could not decode XML request: %v", err)
-		c.AbortWithStatus(http.StatusBadRequest)
-		return
-	}
-
-	depth := carddav.DepthInfinity
-	if s := c.Request.Header.Get("Depth"); s != "" {
-		var err error
-		depth, err = carddav.ParseDepth(s)
-		if err != nil {
-			log.Printf("could not parse depth: %v", err)
-			c.AbortWithStatus(http.StatusBadGateway)
+func (r *Router) handlePropfindAddressBook(path string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var propfind carddav.Propfind
+		if err := decodeXMLRequest(c.Request, &propfind); err != nil {
+			log.Printf("could not decode XML request: %v", err)
+			c.AbortWithStatus(http.StatusBadRequest)
 			return
 		}
+
+		depth := carddav.DepthInfinity
+		if s := c.Request.Header.Get("Depth"); s != "" {
+			var err error
+			depth, err = carddav.ParseDepth(s)
+			if err != nil {
+				log.Printf("could not parse depth: %v", err)
+				c.AbortWithStatus(http.StatusBadGateway)
+				return
+			}
+		}
+
+		// Get current user id provided by the basic auth middleware
+		userId := c.MustGet("current-user-id").(int64)
+
+		ms, err := r.CardDAV.PropfindAddressBook(path, userId, &propfind, depth)
+		if err != nil {
+			log.Printf("could not execute propfind address book: %v", err)
+			c.AbortWithStatus(http.StatusBadRequest)
+			return
+		}
+
+		serveMultistatus(c.Writer, ms)
 	}
-
-	// Get current user id provided by the basic auth middleware
-	userId := c.MustGet("current-user-id").(int64)
-
-	ms, err := r.CardDAV.PropfindAddressBook(userId, &propfind, depth)
-	if err != nil {
-		log.Printf("could not execute propfind address book: %v", err)
-		c.AbortWithStatus(http.StatusBadRequest)
-		return
-	}
-
-	serveMultistatus(c.Writer, ms)
 }
 
 func (router *Router) handleOptions(c *gin.Context) {

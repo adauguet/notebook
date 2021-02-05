@@ -49,10 +49,11 @@ func (b backend) AddressBook() (*carddav.AddressBook, error) {
 
 func (b backend) GetAddressObject(userId int64, path string, req *carddav.AddressDataRequest) (*carddav.AddressObject, error) {
 	components := strings.Split(path, "/")
-	if len(components) != 3 {
-		return nil, fmt.Errorf("path is invalid")
+
+	if len(components) < 1 {
+		return nil, fmt.Errorf("path [%s] is invalid", path)
 	}
-	id, err := strconv.ParseInt(components[2], 10, 64)
+	id, err := strconv.ParseInt(components[len(components)-1], 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("could not parse int: %v", err)
 	}
