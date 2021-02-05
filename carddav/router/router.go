@@ -6,6 +6,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"strconv"
 	"strings"
 
 	carddav_ "github.com/adauguet/notebook-carddav/carddav"
@@ -24,7 +25,7 @@ const (
 	REPORT   = "REPORT"
 )
 
-func (r *Router) Run() {
+func (r *Router) Run(port int) {
 	e := gin.Default()
 
 	e.Use(r.basicAuth())
@@ -52,7 +53,7 @@ func (r *Router) Run() {
 		c.DELETE("/address-book-path/:id", methodNotAllowed)
 	}
 
-	e.Run()
+	e.Run(":" + strconv.Itoa(port))
 }
 
 func methodNotAllowed(c *gin.Context) {

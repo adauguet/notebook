@@ -11,7 +11,7 @@ import (
 
 // Config holds the app configuation
 type Config struct {
-	Host        string          `yaml:"host"`
+	Port        int             `yaml:"port"`
 	Postgres    postgres.Config `yaml:"postgres"`
 	AddressBook backend.Config  `yaml:"address_book"`
 }

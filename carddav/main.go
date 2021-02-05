@@ -31,5 +31,5 @@ func main() {
 		},
 	}
 
-	r.Run()
+	r.Run(c.Port)
 }
