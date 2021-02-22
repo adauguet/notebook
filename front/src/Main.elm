@@ -30,6 +30,7 @@ import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Language
+import Page.CGU as CGU
 import Page.CreateAccount as CreateAccount
 import Page.ForgotPassword as ForgotPassword
 import Page.Home as Home
@@ -71,6 +72,7 @@ type Page
     | EmailVerification
     | ResetPassword ResetPassword.Model
     | Legal
+    | CGU
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
@@ -198,6 +200,9 @@ changeRoute mRoute model =
                 Just Route.Legal ->
                     ( { model | page = Legal }, Cmd.none )
 
+                Just Route.CGU ->
+                    ( { model | page = CGU }, Cmd.none )
+
                 Just Route.Onboarding ->
                     ( { model | page = Onboarding <| Onboarding.init key host }, Cmd.none )
 
@@ -208,6 +213,9 @@ changeRoute mRoute model =
             case mRoute of
                 Just Route.Legal ->
                     ( { model | page = Legal }, Cmd.none )
+
+                Just Route.CGU ->
+                    ( { model | page = CGU }, Cmd.none )
 
                 Just (Route.Home Route.Contacts) ->
                     ( { model | page = Landing }, Cmd.none )
@@ -351,6 +359,11 @@ document tokens model =
         Legal ->
             { title = "Mentions légales"
             , body = Legal.view
+            }
+
+        CGU ->
+            { title = "CGU"
+            , body = CGU.view
             }
 
 

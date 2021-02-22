@@ -168,10 +168,16 @@ view device tokens =
                         , paragraph [] [ text "Seuls vos contacts peuvent consulter vos coordonnées." ]
                         ]
                     ]
-                , link [ centerX, Font.color Color.gray400 ]
-                    { route = Route.Legal
-                    , label = text "Mentions légales"
-                    }
+                , row [ centerX, spacing 30 ]
+                    [ link [ centerX, Font.color Color.gray400 ]
+                        { route = Route.Legal
+                        , label = text "Mentions légales"
+                        }
+                    , link [ centerX, Font.color Color.gray400 ]
+                        { route = Route.CGU
+                        , label = text "CGU"
+                        }
+                    ]
                 ]
             ]
 

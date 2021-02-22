@@ -20,6 +20,7 @@ type Route
     | VerifyEmail (Maybe VerificationCode) (Maybe Email)
     | ResetPassword (Maybe ResetToken) (Maybe Email)
     | Legal
+    | CGU
 
 
 parser : Parser (Route -> a) a
@@ -33,6 +34,7 @@ parser =
         , map VerifyEmail (s "account" </> s "verify" <?> VerificationCode.parser "code" <?> email "email")
         , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> email "email")
         , map Legal (s "legal")
+        , map CGU (s "cgu")
         ]
 
 
@@ -67,6 +69,9 @@ toPieces route =
 
         Legal ->
             [ "legal" ]
+
+        CGU ->
+            [ "cgu" ]
 
 
 toString : Route -> String

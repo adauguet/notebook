@@ -568,6 +568,10 @@ view device tokens model =
                         { route = Route.Legal
                         , label = text "Mentions légales"
                         }
+                    , link [ centerX, Font.color Color.gray400 ]
+                        { route = Route.CGU
+                        , label = text "CGU"
+                        }
                     ]
                 ]
 
@@ -691,6 +695,10 @@ phoneView device tokens model =
                 [ link [ centerX, Font.color Color.gray400, Font.size 14 ]
                     { route = Route.Legal
                     , label = text "Mentions légales"
+                    }
+                , link [ centerX, Font.color Color.gray400, Font.size 14 ]
+                    { route = Route.CGU
+                    , label = text "CGU"
                     }
                 ]
             ]
