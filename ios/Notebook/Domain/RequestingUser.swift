@@ -12,5 +12,5 @@ struct RequestingUser: Decodable, Identifiable, Equatable {
     let firstName: String
     let lastName: String
     let receivedAt: Date
-    let ignoredAt: Date
+    let deniedAt: Date?
 }

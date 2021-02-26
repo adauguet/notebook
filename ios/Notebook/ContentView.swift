@@ -22,13 +22,15 @@ struct ContentView: View {
         switch model.state {
         case .loading:
             Logo(size: 32).onAppear {
-                print("onAppear")
-                WebService().connect { error in
-                    print("Connection failed: \(error?.localizedDescription ?? "Unknown error")")
-                    model.state = .loggedOut
-                } success: {
-                    print("Connection succeeded!")
-                    model.state = .loggedIn
+                WebService().connect { result in
+                    switch result {
+                    case .failure:
+                        print("logged out")
+                        model.state = .loggedOut
+                    case .success:
+                        print("logged in")
+                        model.state = .loggedIn
+                    }
                 }
             }
         case .loggedIn:
@@ -42,6 +44,11 @@ struct ContentView: View {
                     .tabItem {
                         Image(systemName: "bell.fill")
                         Text("Demandes")
+                    }
+                AccountView()
+                    .tabItem {
+                        Image(systemName: "person.fill")
+                        Text("Compte")
                     }
             }
         case .loggedOut:

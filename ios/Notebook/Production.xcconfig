@@ -1,0 +1,15 @@
+//
+//  Production.xcconfig
+//  Notebook
+//
+//  Created by Antoine DAUGUET on 15/02/2021.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+
+ROOT_URL = http:/$()/corepertoire.com/api
+
+// Default configuration
+DEFAULT_USERNAME =
+DEFAULT_PASSWORD =

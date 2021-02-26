@@ -24,12 +24,21 @@ struct ContactDetailView: View {
             List {
                 Section(header: Text("Emails")) {
                     ForEach(contact.emails, id: \.self) { email in
-                        Text(email)
+                        Button(email) {
+                            if let url = URL(string: "mailto:\(email)") {
+                                UIApplication.shared.open(url)
+                            }
+                        }
                     }
                 }
                 Section(header: Text("Numéros de téléphone")) {
                     ForEach(contact.phoneNumbers, id: \.self) { phoneNumber in
-                        Text(phoneNumber)
+                        Button(phoneNumber) {
+                            let str = phoneNumber.filter { !" ".contains($0)}
+                            if let url = URL(string: "tel:\(str)") {
+                                UIApplication.shared.open(url)
+                            }
+                        }
                     }
                 }
                 Section(header: Text("Adresses")) {
@@ -49,7 +58,7 @@ struct AddressView: View {
         VStack(alignment: .leading, spacing: 2) {
             ifNotEmpty(string: address.street)
             ifNotEmpty(string: address.streetLine2)
-            HStack {
+            HStack(spacing: 5) {
                 ifNotEmpty(string: address.postalCode)
                 Text(address.city)
             }

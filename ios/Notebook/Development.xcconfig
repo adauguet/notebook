@@ -1,0 +1,15 @@
+//
+//  Development.xcconfig
+//  Notebook
+//
+//  Created by Antoine DAUGUET on 15/02/2021.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://help.apple.com/xcode/#/dev745c5c974
+
+ROOT_URL = http:/$()/localhost:3000
+
+// Default configuration
+DEFAULT_USERNAME = person2@example.com
+DEFAULT_PASSWORD = abcdefghijklmnopqrstuvwxyz

@@ -22,7 +22,7 @@ struct Logo: View {
 
 struct Logo_Previews: PreviewProvider {
     static var previews: some View {
-        Logo(size: 32
-        )
+        Logo(size: 32)
+            .previewLayout(.fixed(width: 300, height: 100.0))
     }
 }

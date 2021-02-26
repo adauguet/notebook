@@ -53,5 +53,6 @@ struct SentRequest: Decodable, Equatable {
 struct ReceivedRequest: Decodable, Equatable {
     let id: Int
     let receivedAt: Date
-    let ignoredAt: Date
+    let ignoredAt: Date?
+    
 }

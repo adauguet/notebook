@@ -6,17 +6,13 @@
 //
 
 import Foundation
-import CryptoSwift
 
 struct Auth: Encodable {
     let email: String
-    let password: String
+    let password: Password
     
     init(email: String, password: String) throws {
-        let salt = Array((email + "UQZbWhg2FFJ7da9e").utf8)
         self.email = email
-        self.password = try PKCS5.PBKDF2(password: Array(password.utf8), salt: salt, iterations: 4096, keyLength: 32, variant: .sha1)
-            .calculate()
-            .toHexString()
+        self.password = try Password(email: email, password: password)
     }
 }

@@ -16,42 +16,80 @@ struct ContactsList: View {
     
     var body: some View {
         NavigationView {
-            List(viewModel.contacts) { contact in
-                NavigationLink(destination: ContactDetailView(contact: contact)) {
-                    HStack {
-                        Text(contact.lastName)
-                        Text(contact.firstName)
+            contentView(state: viewModel.state)
+                .onAppear {
+                    self.viewModel.loadContacts()
+                }
+                .navigationBarTitle("Contacts")
+                .navigationBarItems(trailing: Button("Ajouter") {
+                    self.isPresentingSearchViewModal.toggle()
+                })
+                .sheet(isPresented: $isPresentingSearchViewModal) {
+                    SearchView(isPresented: self.$isPresentingSearchViewModal)
+                }
+        }
+    }
+    
+    @ViewBuilder
+    func contentView(state: ViewModel.State) -> some View {
+        switch viewModel.state {
+        case .loading:
+            ProgressView()
+        case .loaded(let contacts):
+            switch contacts.count {
+            case 0:
+                VStack {
+                    Text("Aucun contact")
+                        .font(.title)
+                        .fontWeight(.bold)
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/, maxHeight: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/)
+                .padding()
+            default:
+                List(contacts) { contact in
+                    NavigationLink(destination: ContactDetailView(contact: contact)) {
+                        HStack(spacing: 5) {
+                            Text(contact.lastName)
+                            Text(contact.firstName)
+                        }
                     }
                 }
+                .listStyle(PlainListStyle())
             }
-            .listStyle(PlainListStyle())
-            .onAppear {
+        case .error:
+            Text("Une erreur s'est produite")
+            Button("Recommencer") {
                 self.viewModel.loadContacts()
             }
-            .navigationBarTitle("Contacts")
-            .navigationBarItems(trailing: Button("Ajouter") {
-                self.isPresentingSearchViewModal.toggle()
-            })
-            .sheet(isPresented: $isPresentingSearchViewModal) {
-                Search(isPresented: self.$isPresentingSearchViewModal)
-            }
         }
+        
     }
 }
 
-
-
 extension ContactsList {
     class ViewModel: ObservableObject {
-        init(contacts: [Contact] = []) {
-            self.contacts = contacts
+        enum State {
+            case loading
+            case loaded(contacts: [Contact])
+            case error
+        }
+
+        @Published private(set) var state: State
+
+        init(state: State = .loading) {
+            self.state = state
         }
         
-        @Published private(set) var contacts: [Contact]
-        
         func loadContacts() {
-            WebService().getContacts { contacts in
-                self.contacts = contacts
+            WebService().getContacts { results in
+                switch results {
+                case .success(let contacts):
+                    self.state = .loaded(contacts: contacts)
+                case .failure:
+                    self.state = .error
+                }
             }
         }
     }
@@ -62,6 +100,7 @@ struct ContactsList_Previews: PreviewProvider {
     static let alice = Contact(id: 2, firstName: "Alice", lastName: "DAUGUET", emails: [], phoneNumbers: [], addresses: [])
     
     static var previews: some View {
-        ContactsList(viewModel: ContactsList.ViewModel(contacts: [antoine, alice]))
+        ContactsList(viewModel: ContactsList.ViewModel(state: .loaded(contacts: [antoine, alice])))
+        ContactsList(viewModel: ContactsList.ViewModel())
     }
 }
