@@ -34,7 +34,7 @@ struct ContactsList: View {
     func contentView(state: ViewModel.State) -> some View {
         switch viewModel.state {
         case .loading:
-            ProgressView()
+            LoadingView()
         case .loaded(let contacts):
             switch contacts.count {
             case 0:

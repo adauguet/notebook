@@ -46,7 +46,21 @@ struct ContactDetailView: View {
                         AddressView(address: address)
                     }
                 }
-            }.listStyle(InsetGroupedListStyle())
+            }.modifier(GroupedListModifier())
+        }
+    }
+}
+
+struct GroupedListModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        Group {
+            if #available(iOS 14, *) {
+                content
+                    .listStyle(InsetGroupedListStyle())
+            } else {
+                content
+                    .listStyle(GroupedListStyle())
+            }
         }
     }
 }

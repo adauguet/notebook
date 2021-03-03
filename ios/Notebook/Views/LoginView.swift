@@ -78,7 +78,7 @@ struct LoginView: View {
                                     .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                 Spacer()
                             }
-                            .background(Color.accentColor.opacity(0.2))
+                            .background(Color.accent.opacity(0.2))
                             .cornerRadius(5)
                         }
                     }
@@ -88,9 +88,14 @@ struct LoginView: View {
                 switch viewModel.state {
                 case .loading:
                     ZStack {
-                        Color(.sRGB, white: 1, opacity: 0.5)
-                            .ignoresSafeArea()
-                        ProgressView()
+                        if #available(iOS 14.0, *) {
+                            Color(.sRGB, white: 1, opacity: 0.5)
+                                .ignoresSafeArea()
+                        } else {
+                            Color(.sRGB, white: 1, opacity: 0.5)
+                                .edgesIgnoringSafeArea(.all)
+                        }
+                        LoadingView()
                     }
                 default:
                     EmptyView()

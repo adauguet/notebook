@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BB644D0325EE2E890019804F /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0225EE2E890019804F /* LoadingView.swift */; };
+		BB644D0825EE3C310019804F /* ActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0725EE3C310019804F /* ActivityIndicator.swift */; };
 		BB8C48A625BB155D00DD3C4A /* SentRequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8C48A525BB155D00DD3C4A /* SentRequestsView.swift */; };
 		BB8C48AE25BB185500DD3C4A /* ReceivedRequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8C48AD25BB185500DD3C4A /* ReceivedRequestsView.swift */; };
 		BB9333CC25B6E806002B5C08 /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333CB25B6E806002B5C08 /* Contact.swift */; };
@@ -39,6 +41,7 @@
 		BBF970A225B8561E00637B50 /* RequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970A125B8561E00637B50 /* RequestsView.swift */; };
 		BBF970AA25B8702600637B50 /* RequestedUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970A925B8702600637B50 /* RequestedUser.swift */; };
 		BBF970AF25B8705600637B50 /* RequestingUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF970AE25B8705600637B50 /* RequestingUser.swift */; };
+		BBFAAD4D25EFDB2700F4DEDB /* Color+.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBFAAD4C25EFDB2700F4DEDB /* Color+.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +62,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		BB644D0225EE2E890019804F /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		BB644D0725EE3C310019804F /* ActivityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityIndicator.swift; sourceTree = "<group>"; };
 		BB8C48A525BB155D00DD3C4A /* SentRequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SentRequestsView.swift; path = ../../../../Playgrounds/SentRequestsView.swift; sourceTree = "<group>"; };
 		BB8C48AD25BB185500DD3C4A /* ReceivedRequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReceivedRequestsView.swift; path = ../../../../Playgrounds/ReceivedRequestsView.swift; sourceTree = "<group>"; };
 		BB9333CB25B6E806002B5C08 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
@@ -97,6 +102,7 @@
 		BBF970A125B8561E00637B50 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestsView.swift; sourceTree = "<group>"; };
 		BBF970A925B8702600637B50 /* RequestedUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestedUser.swift; sourceTree = "<group>"; };
 		BBF970AE25B8705600637B50 /* RequestingUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestingUser.swift; sourceTree = "<group>"; };
+		BBFAAD4C25EFDB2700F4DEDB /* Color+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -140,6 +146,8 @@
 				BB8C48AD25BB185500DD3C4A /* ReceivedRequestsView.swift */,
 				BBE9D20325E65E0900C1ED69 /* FilledButton.swift */,
 				BBE9D23625E92AE400C1ED69 /* AccountView.swift */,
+				BB644D0225EE2E890019804F /* LoadingView.swift */,
+				BB644D0725EE3C310019804F /* ActivityIndicator.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -181,6 +189,7 @@
 				BBDDC61B25DADBA50011A40F /* Development.xcconfig */,
 				BBDDC61C25DADC690011A40F /* Production.xcconfig */,
 				BBDDC62325DADDF40011A40F /* Environment.swift */,
+				BBFAAD4C25EFDB2700F4DEDB /* Color+.swift */,
 			);
 			path = Notebook;
 			sourceTree = "<group>";
@@ -375,14 +384,17 @@
 				BBF970AF25B8705600637B50 /* RequestingUser.swift in Sources */,
 				BBA6135E25B6D7DE00B4A8C8 /* ContentView.swift in Sources */,
 				BBE9D22F25E9002900C1ED69 /* ForgotPasswordView.swift in Sources */,
+				BB644D0325EE2E890019804F /* LoadingView.swift in Sources */,
 				BBF9707225B8263E00637B50 /* WebService.swift in Sources */,
 				BB9333E925B73B3A002B5C08 /* ContactDetailView.swift in Sources */,
 				BBA33DAB25B8E0C000E02385 /* SearchBar.swift in Sources */,
 				BBE9D21B25E6A82100C1ED69 /* Email.swift in Sources */,
+				BB644D0825EE3C310019804F /* ActivityIndicator.swift in Sources */,
 				BB9333E425B73AD8002B5C08 /* ContactsList.swift in Sources */,
 				BBF970AA25B8702600637B50 /* RequestedUser.swift in Sources */,
 				BBA6135C25B6D7DE00B4A8C8 /* NotebookApp.swift in Sources */,
 				BBDDC62425DADDF40011A40F /* Environment.swift in Sources */,
+				BBFAAD4D25EFDB2700F4DEDB /* Color+.swift in Sources */,
 				BBE9D23725E92AE400C1ED69 /* AccountView.swift in Sources */,
 				BB9333DF25B73A8D002B5C08 /* LoginView.swift in Sources */,
 				BBF970A225B8561E00637B50 /* RequestsView.swift in Sources */,
@@ -548,16 +560,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"Notebook/Preview Content\"";
 				DEVELOPMENT_TEAM = AGP77XRAQE;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Notebook/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.adauguet.Notebook;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -571,16 +584,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"Notebook/Preview Content\"";
 				DEVELOPMENT_TEAM = AGP77XRAQE;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = Notebook/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.adauguet.Notebook;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

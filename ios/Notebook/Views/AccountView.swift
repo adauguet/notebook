@@ -21,6 +21,7 @@ struct AccountView: View {
         } label: {
             Text("Se déconnecter")
                 .fontWeight(.semibold)
+                .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         }
         .buttonStyle(FilledButton())
     }
