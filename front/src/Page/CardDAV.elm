@@ -117,7 +117,9 @@ view device tokens model =
 contentView : EmailErrorTokens -> Model -> List (Element Msg)
 contentView tokens model =
     [ UI.logo 24
-    , text "Ajouter mes contacts sur mon iPhone"
+    , paragraph [] [ text "Ajout sur iOS" ]
+    , paragraph [] [ text "Vous pouvez ajouter votre compte CoRépertoire dans iOS et ainsi utiliser vos contacts CoRépertoire directement sur votre iPhone." ]
+    , paragraph [] [ text "Il vous suffit de renseigner votre email et votre mot de passe pour générer le fichier de configuration." ]
     , column [ width fill, spacing 36 ]
         [ Input.text
             [ below <|
@@ -125,7 +127,7 @@ contentView tokens model =
                     Just error ->
                         paragraph
                             [ Font.color Color.red600
-                            , Font.size 16
+                            , Font.size 14
                             , moveDown 5
                             ]
                             [ text <|
@@ -146,7 +148,7 @@ contentView tokens model =
                     Just error ->
                         paragraph
                             [ Font.color Color.red600
-                            , Font.size 16
+                            , Font.size 14
                             , moveDown 5
                             ]
                             [ text error
@@ -163,7 +165,9 @@ contentView tokens model =
             , text = model.password
             }
         ]
-    , paragraph [] [ text "Ces informations sont nécessaires pour créer le fichier de configuration. Elles ne sont pas transmises sur nos serveurs." ]
+    , paragraph [ Font.size 14, Font.color Color.gray400 ]
+        [ text "Ces informations ne sont pas transmises sur nos serveurs."
+        ]
     , Input.button
         [ Border.rounded 3
         , Background.color Color.cr_blue500
@@ -175,7 +179,7 @@ contentView tokens model =
         , paddingXY 20 10
         , width fill
         ]
-        { label = el [ centerX ] <| text "Télécharger"
+        { label = el [ centerX ] <| text "Installer sur mon iPhone"
         , onPress = Just ClickedDownloadConfigurationProfile
         }
     ]
