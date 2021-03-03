@@ -39,6 +39,7 @@ type alias Tokens =
     , forgotPasswordTokens : ForgotPasswordTokens
     , resetPasswordTokens : ResetPasswordTokens
     , titlesTokens : TitlesTokens
+    , emailErrorTokens : EmailErrorTokens
     }
 
 

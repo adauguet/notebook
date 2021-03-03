@@ -112,6 +112,7 @@ tokens =
     , forgotPasswordTokens = forgotPasswordTokens
     , resetPasswordTokens = resetPasswordTokens
     , titlesTokens = titlesTokens
+    , emailErrorTokens = emailErrorTokens
     }
 
 
