@@ -21,7 +21,6 @@ type Route
     | ResetPassword (Maybe ResetToken) (Maybe Email)
     | Legal
     | CGU
-    | CardDAV
 
 
 parser : Parser (Route -> a) a
@@ -36,7 +35,6 @@ parser =
         , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> email "email")
         , map Legal (s "legal")
         , map CGU (s "cgu")
-        , map CardDAV (s "ios")
         ]
 
 
@@ -74,9 +72,6 @@ toPieces route =
 
         CGU ->
             [ "cgu" ]
-
-        CardDAV ->
-            [ "ios" ]
 
 
 toString : Route -> String

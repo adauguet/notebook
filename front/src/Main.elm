@@ -31,7 +31,6 @@ import Host exposing (Host)
 import Http exposing (Error)
 import Language
 import Page.CGU as CGU
-import Page.CardDAV as CardDAV
 import Page.CreateAccount as CreateAccount
 import Page.ForgotPassword as ForgotPassword
 import Page.Home as Home
@@ -74,7 +73,6 @@ type Page
     | ResetPassword ResetPassword.Model
     | Legal
     | CGU
-    | CardDAV CardDAV.Model
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
@@ -107,7 +105,6 @@ type Msg
     | DidVerifyEmail (Result Error ())
     | ClickedLogIn
     | GotDevice Device
-    | GotCardDAVMsg CardDAV.Msg
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -174,10 +171,6 @@ update msg model =
         ( _, GotDevice device ) ->
             ( { model | device = device }, Cmd.none )
 
-        ( CardDAV subModel, GotCardDAVMsg subMsg ) ->
-            CardDAV.update subMsg subModel
-                |> updateWith model CardDAV GotCardDAVMsg
-
         _ ->
             ( model, Cmd.none )
 
@@ -213,9 +206,6 @@ changeRoute mRoute model =
                 Just Route.Onboarding ->
                     ( { model | page = Onboarding <| Onboarding.init key host }, Cmd.none )
 
-                Just Route.CardDAV ->
-                    ( { model | page = CardDAV <| CardDAV.init }, Cmd.none )
-
                 _ ->
                     ( { model | page = Redirect }, Route.pushHome key Route.Contacts )
 
@@ -247,9 +237,6 @@ changeRoute mRoute model =
 
                 Just (Route.ResetPassword (Just token) (Just email)) ->
                     ( { model | page = ResetPassword <| ResetPassword.init key host email token }, Cmd.none )
-
-                Just Route.CardDAV ->
-                    ( { model | page = CardDAV <| CardDAV.init }, Cmd.none )
 
                 _ ->
                     ( { model | page = Redirect }, Route.push key Route.Login )
@@ -377,11 +364,6 @@ document tokens model =
         CGU ->
             { title = "CGU"
             , body = CGU.view
-            }
-
-        CardDAV m ->
-            { title = "CardDAV"
-            , body = CardDAV.view model.device tokens.emailErrorTokens m |> Element.map GotCardDAVMsg
             }
 
 
