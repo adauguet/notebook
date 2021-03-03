@@ -79,8 +79,8 @@ update msg model =
                     ( { m | emailError = Just error }, Cmd.none )
 
                 Ok email ->
-                    if String.length m.password >= 8 then
-                        ( { m | passwordError = Just "" }, Cmd.none )
+                    if String.length m.password < 8 then
+                        ( { m | passwordError = Just "Erreur" }, Cmd.none )
 
                     else
                         let
