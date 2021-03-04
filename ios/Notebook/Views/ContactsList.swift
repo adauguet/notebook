@@ -20,14 +20,14 @@ struct ContactsList: View {
                 .onAppear {
                     self.viewModel.loadContacts()
                 }
-                .navigationBarTitle("Contacts")
-                .navigationBarItems(trailing: Button("Ajouter") {
+                .navigationBarTitle("contacts_list.contacts")
+                .navigationBarItems(trailing: Button("contacts_list.add") {
                     self.isPresentingSearchViewModal.toggle()
                 })
                 .sheet(isPresented: $isPresentingSearchViewModal) {
                     SearchView(isPresented: self.$isPresentingSearchViewModal)
                 }
-        }
+        }.navigationViewStyle(StackNavigationViewStyle())
     }
     
     @ViewBuilder
@@ -39,7 +39,7 @@ struct ContactsList: View {
             switch contacts.count {
             case 0:
                 VStack {
-                    Text("Aucun contact")
+                    Text("contacts_list.no_contacts")
                         .font(.title)
                         .fontWeight(.bold)
                         .foregroundColor(.gray)
@@ -59,8 +59,8 @@ struct ContactsList: View {
                 .listStyle(PlainListStyle())
             }
         case .error:
-            Text("Une erreur s'est produite")
-            Button("Recommencer") {
+            Text("contacts_list.an_error_occured")
+            Button("contacts_list.try_again") {
                 self.viewModel.loadContacts()
             }
         }

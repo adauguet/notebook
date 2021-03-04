@@ -19,7 +19,7 @@ struct AccountView: View {
                 print("could not log out")
             }
         } label: {
-            Text("Se déconnecter")
+            Text("account_view.log_out")
                 .fontWeight(.semibold)
                 .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         }
@@ -32,10 +32,8 @@ extension AccountView {
         func logout(success: @escaping () -> Void, failure: @escaping () -> Void) {
             DispatchQueue.global().async {
                 WebService().logout() { result in
-                    print(result)
                     switch result {
-                    case .failure(let error):
-                        print(error)
+                    case .failure:
                         failure()
                     case .success:
                         success()

@@ -1,0 +1,91 @@
+/* 
+  Localizable.strings
+  Notebook
+
+  Created by Antoine DAUGUET on 03/03/2021.
+  
+*/
+
+// LoginView
+"login_view.email" = "Email";
+"login_view.password" = "Password";
+"login_view.log_in" = "Log in";
+"login_view.forgot_password" = "Forgot password?";
+"login_view.or" = "OR";
+"login_view.create_my_account" = "Create my account";
+
+// CreateAccountView
+"create_account_view.your_account_has_been_created_successfully" = "Your account has been created successfully!";
+"create_account_view.we_sent_you_a_confirmation_email" = "We sent you a confirmation email.";
+"create_account_view.please_check_your_inbox" = "Please check your inbox";
+"create_account_view.create_my_account" = "Create my account";
+"create_account_view.first_name" = "First name";
+"create_account_view.last_name" = "Last name";
+"create_account_view.email" = "Email";
+"create_account_view.password" = "Password";
+"create_account_view.confirm" = "Confirm";
+"create_account_view.this_password_protects_your_personnal_data" = "This password protects your personnal data. Use at least 8 characters, preferably 12.";
+
+// ForgotPasswordView
+"forgot_password_view.we_sent_you_an_email_to_reset_your_email" = "We sent you an email to reset your password. Please check your inbox.";
+"forgot_password_view.reset_your_password" = "Reset your password";
+"forgot_password_view.please_enter_your_email" = "To reset your password, please enter your email.";
+"forgot_password_view.email" = "Email";
+"forgot_password_view.invalid_email" = "Invalid email.";
+"forgot_password_view.reset_password" = "Reset password";
+
+// ContactsList
+"contacts_list.contacts" = "Contacts";
+"contacts_list.add" = "Add";
+"contacts_list.no_contacts" = "No contacts";
+"contacts_list.an_error_occured" = "An error occured";
+"contacts_list.try_again" = "Try again";
+
+// ContactDetailView
+"contact_detail_view.emails" = "Emails";
+"contact_detail_view.phone_numbers" = "Phone numbers";
+"contact_detail_view.addresses" = "Addresses";
+
+// SearchView
+"search_view.search" = "Search";
+"search_view.add_title" = "Add";
+"search_view.close" = "Close";
+"search_view.add" = "Add";
+"search_view.cancel" = "Cancel";
+"search_view.ignore" = "Ignore";
+"search_view.accept" = "Accept";
+
+// RequestsView
+"requests_view.requests" = "Requests";
+"requests_view.received" = "Received";
+"requests_view.sent" = "Sent";
+"requests_view.requests_title" = "Requests";
+
+// SentRequestsView
+"sent_requests_view.no_sent_requests" = "No sent requests";
+"sent_requests_view.an_error_occured" = "An error occured.";
+"sent_requests_view.try_again" = "Try again";
+"sent_requests_view.cancel" = "Cancel";
+
+// ReceivedRequestsView
+"received_requests_view.no_received_requests" = "No received request";
+"received_requests_view.an_error_occured" = "An error occured.";
+"received_requests_view.try_again" = "Try again";
+"received_requests_view.ignore" = "Ignore";
+"received_requests_view.accept" = "Accept";
+
+// AccountView
+"account_view.log_out" = "Log out";
+
+// ContentView
+"content_view.contacts" = "Contacts";
+"content_view.requests" = "Requests";
+"content_view.account" = "Account";
+
+// Account
+"account.first_name_is_empty" = "First name must not be empty.";
+"account.last_name_is_empty" = "Last name must not be empty.";
+"account.email_is_invalid" = "Email address is invalid.";
+"account.password_hashing_failed" = "An error occured while encrypting the password.";
+"account.password_is_less_than %lld" = "Password must have at least %lld characters.";
+"account.passwords_do_not_match" = "Passwords must match.";

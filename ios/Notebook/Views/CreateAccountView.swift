@@ -24,11 +24,11 @@ struct CreateAccountView: View {
                     .resizable()
                     .frame(width: 32, height: 32)
                     .foregroundColor(.green)
-                Text("Votre compte a bien été créé !")
-                Text("Un email vous a été envoyé pour confirmer votre adresse email.")
-                Text("Merci de vérifier votre boîte mail.")
+                Text("create_account_view.your_account_has_been_created_successfully")
+                Text("create_account_view.we_sent_you_a_confirmation_email")
+                Text("create_account_view.please_check_your_inbox")
             }
-            .fixedSize(horizontal: false, vertical: /*@START_MENU_TOKEN@*/true/*@END_MENU_TOKEN@*/)
+            .fixedSize(horizontal: false, vertical: true)
             .padding()
             .frame(maxWidth: 350)
 
@@ -37,35 +37,35 @@ struct CreateAccountView: View {
                 ScrollView {
                     VStack(spacing: 32) {
                         Logo(size: 24)
-                        Text("Créer mon compte").font(.title)
+                        Text("create_account_view.create_my_account").font(.title)
                         VStack(alignment: .leading, spacing: 16) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text("Prénom")
+                                    Text("create_account_view.first_name")
                                     TextField("", text: $firstName)
                                 }
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text("Nom")
+                                    Text("create_account_view.last_name")
                                     TextField("", text: $lastName)
                                 }
                             }
                             VStack(alignment: .leading, spacing: 5) {
-                                Text("Email")
+                                Text("create_account_view.email")
                                 TextField("", text: $email)
-                                    .autocapitalization(/*@START_MENU_TOKEN@*/ .none/*@END_MENU_TOKEN@*/)
+                                    .autocapitalization( .none)
                             }
                             VStack(alignment: .leading, spacing: 5) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 5) {
-                                        Text("Mot de passe")
+                                        Text("create_account_view.password")
                                         SecureField("", text: $password)
-                                    }.autocapitalization(/*@START_MENU_TOKEN@*/ .none/*@END_MENU_TOKEN@*/)
+                                    }.autocapitalization( .none)
                                     VStack(alignment: .leading, spacing: 5) {
-                                        Text("Confirmer")
+                                        Text("create_account_view.confirm")
                                         SecureField("", text: $confirmPassword)
                                     }
                                 }
-                                Text("Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence.")
+                                Text("create_account_view.this_password_protects_your_personnal_data")
                                     .font(Font.caption)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -86,7 +86,7 @@ struct CreateAccountView: View {
                         }) {
                             HStack {
                                 Spacer()
-                                Text("Créer mon compte")
+                                Text("create_account_view.create_my_account")
                                     .fontWeight(.semibold)
                                     .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                 Spacer()
@@ -117,6 +117,25 @@ struct CreateAccountView: View {
     }
 }
 
+extension AccountError {
+    var description: LocalizedStringKey {
+        switch self {
+        case .FirstNameIsEmpty:
+            return "account.first_name_is_empty"
+        case .LastNameIsEmpty:
+            return "account.last_name_is_empty"
+        case .EmailIsInvalid:
+            return "account.email_is_invalid"
+        case .PasswordHashingFailed:
+            return "account.password_hashing_failed"
+        case .PasswordIsLessThan(let length):
+            return "account.password_is_less_than \(length)"
+        case .PasswordsDoNotMatch:
+            return "account.passwords_do_not_match"
+        }
+    }
+}
+
 extension CreateAccountView {
     class ViewModel: ObservableObject {
         enum State {
@@ -140,7 +159,6 @@ extension CreateAccountView {
                     let account = try Account(firstName: firstName, lastName: lastName, email: email, password: password, confirmPassword: confirmPassword)
                     WebService().createAccount(account: account) { [weak self] result in
                         guard let self = self else { return }
-                        print(result)
                         switch result {
                         case .failure(let error):
                             self.state = .error(error)
@@ -149,12 +167,10 @@ extension CreateAccountView {
                         }
                     }
                 } catch let accountCreationError as AccountError {
-                    print(accountCreationError)
                     DispatchQueue.main.async {
                         self.state = .accountCreationError(accountCreationError)
                     }
                 } catch {
-                    print(error)
                     DispatchQueue.main.async {
                         self.state = .error(error)
                     }

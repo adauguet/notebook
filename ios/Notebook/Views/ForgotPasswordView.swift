@@ -19,7 +19,7 @@ struct ForgotPasswordView: View {
                     .resizable()
                     .frame(width: 32, height: 32)
                     .foregroundColor(.green)
-                Text("Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de consulter votre boîte mail.")
+                Text("forgot_password_view.we_sent_you_an_email_to_reset_your_email")
                     .fixedSize(horizontal: false, vertical: /*@START_MENU_TOKEN@*/true/*@END_MENU_TOKEN@*/)
             }
             .padding()
@@ -28,20 +28,20 @@ struct ForgotPasswordView: View {
             ZStack {
                 VStack(spacing: 32) {
                     Logo(size: 24)
-                    Text("Réinitialisation de votre mot de passe")
+                    Text("forgot_password_view.reset_your_password")
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.title)
-                    Text("Pour réinitialiser votre mot de passe, veuillez entrer l'adresse email associée à votre compte.")
+                    Text("forgot_password_view.please_enter_your_email")
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Email")
+                        Text("forgot_password_view.email")
                         TextField("", text: $email)
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                     }
                     switch viewModel.state {
                     case .invalidEmail:
-                        Text("Email invalide.")
+                        Text("forgot_password_view.invalid_email")
                             .foregroundColor(.red)
                             .fontWeight(.semibold)
                     default:
@@ -52,7 +52,7 @@ struct ForgotPasswordView: View {
                     }, label: {
                         HStack {
                             Spacer()
-                            Text("Réinitialiser")
+                            Text("forgot_password_view.reset_password")
                                 .fontWeight(.semibold)
                                 .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
 
@@ -115,7 +115,6 @@ extension ForgotPasswordView {
                 case .failure(let error):
                     self.state = .error(error)
                 }
-                print(result)
             }
         }
     }

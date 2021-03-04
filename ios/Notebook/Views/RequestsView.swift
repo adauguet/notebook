@@ -21,28 +21,30 @@ struct RequestsView: View {
     var body: some View {
         NavigationView {
             VStack {
-                Picker("Demandes", selection: $kind) {
-                    Text("Reçues").tag(Kind.received)
-                    Text("Envoyées").tag(Kind.sent)
+                Picker("requests_view.requests", selection: $kind) {
+                    Text("requests_view.received").tag(Kind.received)
+                    Text("requests_view.sent").tag(Kind.sent)
                 }
                 .pickerStyle(SegmentedPickerStyle())
                 .padding()
-                .navigationBarTitle("Demandes")
-                switch kind {
-                case .received:
-                    ReceivedRequestsView(viewModel: receivedRequestsViewModel)
-                        .frame(maxHeight: .infinity)
-                        .onAppear {
-                            receivedRequestsViewModel.loadReceivedRequests()
-                        }
-                case .sent:
-                    SentRequestsView(viewModel: sentRequestsViewModel)
-                        .frame(maxHeight: .infinity)
-                        .onAppear {
-                            sentRequestsViewModel.loadSentRequests()
-                        }
+                List {
+                    switch kind {
+                    case .received:
+                        ReceivedRequestsView(viewModel: receivedRequestsViewModel)
+                            .frame(maxHeight: .infinity)
+                    case .sent:
+                        SentRequestsView(viewModel: sentRequestsViewModel)
+                            .frame(maxHeight: .infinity)
+                    }
                 }
+                .navigationBarTitle("requests_view.requests_title")
+                .listStyle(PlainListStyle())
             }
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+        .onAppear {
+            receivedRequestsViewModel.loadReceivedRequests()
+            sentRequestsViewModel.loadSentRequests()
         }
     }
 }
@@ -72,6 +74,28 @@ extension RequestsView {
                 }
             }
         }
+        
+        func acceptRequest(id: Int) {
+            WebService().acceptRequest(id: id) { result in
+                switch result {
+                case .success:
+                    break
+                case .failure:
+                    break
+                }
+            }
+        }
+        
+        func ignoreRequest(id: Int) {
+            WebService().ignoreRequest(id: id) { result in
+                switch result {
+                case .success:
+                    break
+                case .failure:
+                    break
+                }
+            }
+        }
     }
     
     class SentRequestsViewModel: ObservableObject {
@@ -94,6 +118,17 @@ extension RequestsView {
                     self.state = .loaded(sentRequests: sentRequests)
                 case .failure:
                     self.state = .error
+                }
+            }
+        }
+        
+        func cancelRequest(id: Int) {
+            WebService().deleteRequest(id: id) { result in
+                switch result {
+                case .success:
+                    break
+                case .failure:
+                    break
                 }
             }
         }

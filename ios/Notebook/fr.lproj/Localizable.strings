@@ -1,0 +1,91 @@
+/* 
+  Localizable.strings
+  Notebook
+
+  Created by Antoine DAUGUET on 03/03/2021.
+  
+*/
+
+// LoginView
+"login_view.email" = "Email";
+"login_view.password" = "Mot de passe";
+"login_view.log_in" = "Se connecter";
+"login_view.forgot_password" = "Mot de passe oublié ?";
+"login_view.or" = "OU";
+"login_view.create_my_account" = "Créer mon compte";
+
+// CreateAccountView
+"create_account_view.your_account_has_been_created_successfully" = "Votre compte a bien été créé !";
+"create_account_view.we_sent_you_a_confirmation_email" = "Un email vous a été envoyé pour confirmer votre adresse email.";
+"create_account_view.please_check_your_inbox" = "Merci de vérifier votre boîte mail.";
+"create_account_view.create_my_account" = "Créer mon compte";
+"create_account_view.first_name" = "Prénom";
+"create_account_view.last_name" = "Nom";
+"create_account_view.email" = "Email";
+"create_account_view.password" = "Mot de passe";
+"create_account_view.confirm" = "Confirmer";
+"create_account_view.this_password_protects_your_personnal_data" = "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence.";
+
+// ForgotPasswordView
+"forgot_password_view.we_sent_you_an_email_to_reset_your_email" = "Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de consulter votre boîte mail.";
+"forgot_password_view.reset_password" = "Réinitialisation de votre mot de passe";
+"forgot_password_view.please_enter_your_email" = "Pour réinitialiser votre mot de passe, veuillez entrer l'adresse email associée à votre compte.";
+"forgot_password_view.email" = "Email";
+"forgot_password_view.invalid_email" = "Email invalide.";
+"forgot_password_view.reset_password" = "Réinitialiser";
+
+// ContactsList
+"contacts_list.contacts" = "Contacts";
+"contacts_list.add" = "Ajouter";
+"contacts_list.no_contacts" = "Aucun contact";
+"contacts_list.an_error_occured" = "Une erreur s'est produite.";
+"contacts_list.try_again" = "Réessayer";
+
+// ContactDetailView
+"contact_detail_view.emails" = "Emails";
+"contact_detail_view.phone_numbers" = "Numéros de téléphone";
+"contact_detail_view.addresses" = "Adresses";
+
+// SearchView
+"search_view.search" = "Rechercher";
+"search_view.add_title" = "Ajouter";
+"search_view.close" = "Fermer";
+"search_view.add" = "Ajouter";
+"search_view.cancel" = "Annuler";
+"search_view.ignore" = "Ignorer";
+"search_view.accept" = "Accepter";
+
+// RequestsView
+"requests_view.requests" = "Demandes";
+"requests_view.received" = "Reçues";
+"requests_view.sent" = "Envoyées";
+"requests_view.requests_title" = "Demandes";
+
+// SentRequestsView
+"sent_requests_view.no_sent_requests" = "Aucune demande envoyée";
+"sent_requests_view.an_error_occured" = "Une erreur est survenue.";
+"sent_requests_view.try_again" = "Réessayer";
+"sent_requests_view.cancel" = "Annuler";
+
+// ReceivedRequestsView
+"received_requests_view.no_received_requests" = "Aucune demande reçue";
+"received_requests_view.an_error_occured" = "Une erreur est survenue.";
+"received_requests_view.try_again" = "Réessayer";
+"received_requests_view.ignore" = "Ignorer";
+"received_requests_view.accept" = "Accepter";
+
+// AccountView
+"account_view.log_out" = "Se déconnecter";
+
+// ContentView
+"content_view.contacts" = "Contacts";
+"content_view.requests" = "Demandes";
+"content_view.account" = "Compte";
+
+// Account
+"account.first_name_is_empty" = "Le prénom de doit pas être vide.";
+"account.last_name_is_empty" = "Le nom ne doit pas être vide.";
+"account.email_is_invalid" = "L'adresse email doit être valide.";
+"account.password_hashing_failed" = "Une erreur est survenue dans le cryptage du mot de passe.";
+"account.password_is_less_than %lld" = "Le mot de passe doit contenir au moins %lld caractères.";
+"account.passwords_do_not_match" = "Les mots de passe doivent être identiques.";

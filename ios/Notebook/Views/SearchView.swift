@@ -15,7 +15,7 @@ struct SearchView: View {
     var body: some View {
         NavigationView {
             VStack {
-                SearchBar(text: $viewModel.searchText, placeholder: "Rechercher")
+                SearchBar(text: $viewModel.searchText, placeholder: NSLocalizedString("search_view.search", comment: ""))
                 List(viewModel.users) { user in
                     switch user.status {
                     case .user:
@@ -29,12 +29,12 @@ struct SearchView: View {
                     }
                 }
                 .listStyle(PlainListStyle())
-                .navigationBarTitle("Ajouter")
-                .navigationBarItems(trailing: Button("Fermer") {
+                .navigationBarTitle("search_view.add_title")
+                .navigationBarItems(trailing: Button("search_view.close") {
                     self.isPresented.toggle()
                 })
             }
-        }
+        }.navigationViewStyle(StackNavigationViewStyle())
     }
     
     @ViewBuilder
@@ -42,7 +42,7 @@ struct SearchView: View {
         Text(user.lastName)
         Text(user.firstName)
         Spacer()
-        Button("Ajouter") {
+        Button("search_view.add") {
             viewModel.createRequest(id: user.id)
         }
     }
@@ -52,7 +52,7 @@ struct SearchView: View {
         Text(user.lastName)
         Text(user.firstName)
         Spacer()
-        Button("Annuler") {
+        Button("search_view.cancel") {
             viewModel.cancelRequest(id: user.id)
         }
     }
@@ -62,10 +62,10 @@ struct SearchView: View {
         Text(user.lastName)
         Text(user.firstName)
         Spacer()
-        Button("Ignorer") {
+        Button("search_view.ignore") {
             viewModel.ignoreRequest(id: user.id)
         }
-        Button("Accepter") {
+        Button("search_view.accept") {
             viewModel.acceptRequest(id: user.id)
         }
     }

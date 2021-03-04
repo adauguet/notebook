@@ -22,14 +22,14 @@ struct LoginView: View {
                         Logo(size: 32)
                         VStack(alignment: .center, spacing: 15) {
                             VStack(alignment: .leading, spacing: 5) {
-                                Text("Email")
+                                Text("login_view.email")
                                 TextField("", text: $email)
                                     .autocapitalization(/*@START_MENU_TOKEN@*/ .none/*@END_MENU_TOKEN@*/)
                                     .disableAutocorrection(true)
                                     .textFieldStyle(RoundedBorderTextFieldStyle())
                             }
                             VStack(alignment: .leading, spacing: 5) {
-                                Text("Mot de passe")
+                                Text("login_view.password")
                                 SecureField("", text: $password)
                                     .textFieldStyle(RoundedBorderTextFieldStyle())
                             }
@@ -42,7 +42,7 @@ struct LoginView: View {
                             }) {
                                 HStack {
                                     Spacer()
-                                    Text("Se connecter")
+                                    Text("login_view.log_in")
                                         .fontWeight(.semibold)
                                         .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                     Spacer()
@@ -52,7 +52,7 @@ struct LoginView: View {
                             NavigationLink(destination: ForgotPasswordView()) {
                                 HStack {
                                     Spacer()
-                                    Text("Mot de passe oublié ?")
+                                    Text("login_view.forgot_password")
                                         .fontWeight(.semibold)
                                         .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                     Spacer()
@@ -60,20 +60,16 @@ struct LoginView: View {
                             }
                         }
                         HStack {
-                            VStack {
-                                Divider()
-                            }
-                            Text("OU")
+                            VStack { Divider() }
+                            Text("login_view.or")
                                 .foregroundColor(.gray)
                                 .font(.caption)
-                            VStack {
-                                Divider()
-                            }
+                            VStack { Divider() }
                         }
                         NavigationLink(destination: CreateAccountView()) {
                             HStack {
                                 Spacer()
-                                Text("Créer mon compte")
+                                Text("login_view.create_my_account")
                                     .fontWeight(.semibold)
                                     .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                 Spacer()
@@ -102,6 +98,7 @@ struct LoginView: View {
                 }
             }
             .navigationBarHidden(true)
+            .navigationViewStyle(StackNavigationViewStyle())
         }
     }
 }
@@ -128,7 +125,6 @@ extension LoginView {
                     let auth = try Auth(email: email, password: password)
                     WebService().login(auth: auth) { [weak self] result in
                         guard let self = self else { return }
-                        print(result)
                         switch result {
                         case .failure(let error):
                             self.state = .error(error)

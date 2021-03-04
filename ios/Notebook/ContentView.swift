@@ -25,10 +25,8 @@ struct ContentView: View {
                 WebService().connect { result in
                     switch result {
                     case .failure:
-                        print("logged out")
                         model.state = .loggedOut
                     case .success:
-                        print("logged in")
                         model.state = .loggedIn
                     }
                 }
@@ -38,17 +36,17 @@ struct ContentView: View {
                 ContactsList(viewModel: ContactsList.ViewModel())
                     .tabItem {
                         Image(systemName: "person.crop.circle.fill")
-                        Text("Contacts")
+                        Text("content_view.contacts")
                     }
                 RequestsView()
                     .tabItem {
                         Image(systemName: "bell.fill")
-                        Text("Demandes")
+                        Text("content_view.requests")
                     }
                 AccountView()
                     .tabItem {
                         Image(systemName: "person.fill")
-                        Text("Compte")
+                        Text("content_view.account")
                     }
             }
         case .loggedOut:

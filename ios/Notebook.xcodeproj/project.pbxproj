@@ -28,6 +28,7 @@
 		BBA6136325B6D7DF00B4A8C8 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBA6136225B6D7DF00B4A8C8 /* Preview Assets.xcassets */; };
 		BBA6136E25B6D7E000B4A8C8 /* NotebookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6136D25B6D7E000B4A8C8 /* NotebookTests.swift */; };
 		BBA6137925B6D7E000B4A8C8 /* NotebookUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA6137825B6D7E000B4A8C8 /* NotebookUITests.swift */; };
+		BBA86B0725EFEC9200414A6F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BBA86B0925EFEC9200414A6F /* Localizable.strings */; };
 		BBDDC62425DADDF40011A40F /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDDC62325DADDF40011A40F /* Environment.swift */; };
 		BBE9D20425E65E0900C1ED69 /* FilledButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE9D20325E65E0900C1ED69 /* FilledButton.swift */; };
 		BBE9D20925E6987000C1ED69 /* CreateAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE9D20825E6987000C1ED69 /* CreateAccountView.swift */; };
@@ -88,6 +89,8 @@
 		BBA6137425B6D7E000B4A8C8 /* NotebookUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NotebookUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBA6137825B6D7E000B4A8C8 /* NotebookUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookUITests.swift; sourceTree = "<group>"; };
 		BBA6137A25B6D7E000B4A8C8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BBA86B0825EFEC9200414A6F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BBA86B0D25EFECB600414A6F /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BBDDC61B25DADBA50011A40F /* Development.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Development.xcconfig; sourceTree = "<group>"; };
 		BBDDC61C25DADC690011A40F /* Production.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Production.xcconfig; sourceTree = "<group>"; };
 		BBDDC62325DADDF40011A40F /* Environment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Environment.swift; sourceTree = "<group>"; };
@@ -181,6 +184,7 @@
 				BB97C0D125BA29B30059BCE0 /* Views */,
 				BBA6135F25B6D7DF00B4A8C8 /* Assets.xcassets */,
 				BBA6136425B6D7DF00B4A8C8 /* Info.plist */,
+				BBA86B0925EFEC9200414A6F /* Localizable.strings */,
 				BBF9707125B8263E00637B50 /* WebService.swift */,
 				BBA33DAA25B8E0C000E02385 /* SearchBar.swift */,
 				BBA6136125B6D7DF00B4A8C8 /* Preview Content */,
@@ -324,6 +328,7 @@
 			knownRegions = (
 				en,
 				Base,
+				fr,
 			);
 			mainGroup = BBA6134F25B6D7DE00B4A8C8;
 			packageReferences = (
@@ -347,6 +352,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BB97C0CD25BA23DD0059BCE0 /* LaunchScreen.storyboard in Resources */,
+				BBA86B0725EFEC9200414A6F /* Localizable.strings in Resources */,
 				BBA6136325B6D7DF00B4A8C8 /* Preview Assets.xcassets in Resources */,
 				BBA6136025B6D7DF00B4A8C8 /* Assets.xcassets in Resources */,
 			);
@@ -435,12 +441,25 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		BBA86B0925EFEC9200414A6F /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				BBA86B0825EFEC9200414A6F /* en */,
+				BBA86B0D25EFECB600414A6F /* fr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		BBA6137B25B6D7E000B4A8C8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = BBDDC61B25DADBA50011A40F /* Development.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -503,6 +522,7 @@
 			baseConfigurationReference = BBDDC61C25DADC690011A40F /* Production.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";

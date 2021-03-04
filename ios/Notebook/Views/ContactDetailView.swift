@@ -22,7 +22,7 @@ struct ContactDetailView: View {
                 Spacer()
             }.padding()
             List {
-                Section(header: Text("Emails")) {
+                Section(header: Text("contact_detail_view.emails")) {
                     ForEach(contact.emails, id: \.self) { email in
                         Button(email) {
                             if let url = URL(string: "mailto:\(email)") {
@@ -31,7 +31,7 @@ struct ContactDetailView: View {
                         }
                     }
                 }
-                Section(header: Text("Numéros de téléphone")) {
+                Section(header: Text("contact_detail_view.phone_numbers")) {
                     ForEach(contact.phoneNumbers, id: \.self) { phoneNumber in
                         Button(phoneNumber) {
                             let str = phoneNumber.filter { !" ".contains($0)}
@@ -41,7 +41,7 @@ struct ContactDetailView: View {
                         }
                     }
                 }
-                Section(header: Text("Adresses")) {
+                Section(header: Text("contact_detail_view.addresses")) {
                     ForEach(contact.addresses, id: \.self) { address in
                         AddressView(address: address)
                     }
