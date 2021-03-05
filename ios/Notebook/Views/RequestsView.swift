@@ -38,6 +38,7 @@ struct RequestsView: View {
                     }
                 }
                 .navigationBarTitle("requests_view.requests_title")
+                .navigationBarItems(trailing: EditButton())
                 .listStyle(PlainListStyle())
             }
         }

@@ -35,17 +35,18 @@ struct ContentView: View {
             TabView {
                 ContactsList(viewModel: ContactsList.ViewModel())
                     .tabItem {
-                        Image(systemName: "person.crop.circle.fill")
+                        // .imageScale can be removed when iOS 13 support is dropped
+                        Image(systemName: "person.crop.circle.fill").imageScale(.large)
                         Text("content_view.contacts")
                     }
                 RequestsView()
                     .tabItem {
-                        Image(systemName: "bell.fill")
+                        Image(systemName: "bell.fill").imageScale(.large)
                         Text("content_view.requests")
                     }
                 AccountView()
                     .tabItem {
-                        Image(systemName: "person.fill")
+                        Image(systemName: "person.fill").imageScale(.large)
                         Text("content_view.account")
                     }
             }
