@@ -9,7 +9,7 @@ import SwiftUI
 import Logging
 import Combine
 
-struct ContactsList: View {
+struct ContactsView: View {
     
     @State private var isPresentingSearchViewModal = false
     @ObservedObject var viewModel: ViewModel = ViewModel()
@@ -68,7 +68,7 @@ struct ContactsList: View {
     }
 }
 
-extension ContactsList {
+extension ContactsView {
     class ViewModel: ObservableObject {
         enum State {
             case loading
@@ -83,8 +83,8 @@ extension ContactsList {
         }
         
         func loadContacts() {
-            WebService().getContacts { results in
-                switch results {
+            URLSession.shared.load(API.contacts) { result in
+                switch result {
                 case .success(let contacts):
                     self.state = .loaded(contacts: contacts)
                 case .failure:
@@ -100,7 +100,7 @@ struct ContactsList_Previews: PreviewProvider {
     static let alice = Contact(id: 2, firstName: "Alice", lastName: "DAUGUET", emails: [], phoneNumbers: [], addresses: [])
     
     static var previews: some View {
-        ContactsList(viewModel: ContactsList.ViewModel(state: .loaded(contacts: [antoine, alice])))
-        ContactsList(viewModel: ContactsList.ViewModel())
+        ContactsView(viewModel: ContactsView.ViewModel(state: .loaded(contacts: [antoine, alice])))
+        ContactsView(viewModel: ContactsView.ViewModel())
     }
 }

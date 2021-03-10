@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Logging
 
 public enum Environment {
     private static let infoDictionary: [String: Any] = {
@@ -13,6 +14,10 @@ public enum Environment {
             fatalError("plist file not found")
         }
         return dict
+    }()
+    
+    static let logger: Logger = {
+        return Logger(label: "com.adauguet.notebook")
     }()
 
     static let rootURL: String = {

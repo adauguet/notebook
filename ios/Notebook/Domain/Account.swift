@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Account: Encodable {
+struct Account {
     let firstName: String
     let lastName: String
     let email: Email
@@ -34,4 +34,13 @@ enum AccountError: Error {
     case PasswordIsLessThan(length: Int)
     case PasswordHashingFailed
     case PasswordsDoNotMatch
+}
+
+extension Account: Encodable {
+    enum CodingKeys: String, CodingKey {
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case email
+        case password
+    }
 }

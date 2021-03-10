@@ -59,7 +59,7 @@ struct ForgotPasswordView: View {
                             Spacer()
                         }
                     })
-                    .buttonStyle(FilledButton())
+                    .buttonStyle(FilledButtonStyle())
                     Spacer()
                 }
                 .padding()
@@ -107,7 +107,7 @@ extension ForgotPasswordView {
                 return
             }
             state = .loading
-            WebService().forgotPassword(email: email) { [weak self] result in
+            URLSession.shared.load(API.forgotPassword(email: email)) { [weak self] result in
                 guard let self = self else { return }
                 switch result {
                 case .success:

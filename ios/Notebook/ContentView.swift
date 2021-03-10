@@ -7,6 +7,7 @@
 
 import SwiftUI
 import CryptoSwift
+import Logging
 
 class Model: ObservableObject {
     enum State {
@@ -22,7 +23,7 @@ struct ContentView: View {
         switch model.state {
         case .loading:
             Logo(size: 32).onAppear {
-                WebService().connect { result in
+                URLSession.shared.load(API.connect) { result in
                     switch result {
                     case .failure:
                         model.state = .loggedOut
@@ -33,7 +34,7 @@ struct ContentView: View {
             }
         case .loggedIn:
             TabView {
-                ContactsList(viewModel: ContactsList.ViewModel())
+                ContactsView(viewModel: ContactsView.ViewModel())
                     .tabItem {
                         // .imageScale can be removed when iOS 13 support is dropped
                         Image(systemName: "person.crop.circle.fill").imageScale(.large)

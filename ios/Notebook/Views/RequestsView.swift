@@ -66,7 +66,7 @@ extension RequestsView {
         }
         
         func loadReceivedRequests() {
-            WebService().getReceivedRequests { result in
+            URLSession.shared.load(API.receivedRequests) { result in
                 switch result {
                 case .success(let receivedRequests):
                     self.state = .loaded(receivedRequests: receivedRequests)
@@ -77,7 +77,7 @@ extension RequestsView {
         }
         
         func acceptRequest(id: Int) {
-            WebService().acceptRequest(id: id) { result in
+            URLSession.shared.load(API.acceptRequest(id: id)) { result in
                 switch result {
                 case .success:
                     break
@@ -88,7 +88,7 @@ extension RequestsView {
         }
         
         func ignoreRequest(id: Int) {
-            WebService().ignoreRequest(id: id) { result in
+            URLSession.shared.load(API.ignoreRequest(id: id)) { result in
                 switch result {
                 case .success:
                     break
@@ -113,7 +113,7 @@ extension RequestsView {
         }
         
         func loadSentRequests() {
-            WebService().getSentRequests { result in
+            URLSession.shared.load(API.sentRequests) { result in
                 switch result {
                 case .success(let sentRequests):
                     self.state = .loaded(sentRequests: sentRequests)
@@ -124,7 +124,7 @@ extension RequestsView {
         }
         
         func cancelRequest(id: Int) {
-            WebService().deleteRequest(id: id) { result in
+            URLSession.shared.load(API.deleteRequest(id: id)) { result in
                 switch result {
                 case .success:
                     break

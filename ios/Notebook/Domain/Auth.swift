@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Auth: Encodable {
+struct Auth {
     let email: String
     let password: Password
     
@@ -16,3 +16,5 @@ struct Auth: Encodable {
         self.password = try Password(email: email, password: password)
     }
 }
+
+extension Auth: Encodable {}

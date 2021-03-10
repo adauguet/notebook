@@ -1,0 +1,93 @@
+//
+//  Endpoint.swift
+//  Notebook
+//
+//  Created by Antoine DAUGUET on 10/03/2021.
+//
+
+import Foundation
+
+enum Endpoint {
+    case login
+    case loginForgot
+    case account
+    case contacts
+    case requests
+    case requestsSent
+    case requestsReceived
+    case requestsAccept
+    case requestsIgnore
+    case users(query: String)
+    case user
+    
+    var path: String {
+        switch self {
+        case .login:
+            return "/login"
+        case .loginForgot:
+            return "/login/forgot"
+        case .account:
+            return "/account"
+        case .contacts:
+            return "/contacts"
+        case .requests:
+            return "/requests"
+        case .requestsSent:
+            return "/requests/sent"
+        case .requestsReceived:
+            return "/requests/received"
+        case .requestsAccept:
+            return "/requests/accept"
+        case .requestsIgnore:
+            return "/requests/ignore"
+        case .users(let query):
+            return "/users/search?query=\(query)"
+        case .user:
+            return "/user"
+        }
+    }
+    
+    var url: URL {
+        URL(string: Environment.rootURL + path)!
+    }
+}
+
+extension Resource where A == () {
+    init<Body: Encodable>(method: HTTPMethod, endpoint: Endpoint, body: Body) {
+        self.init(method: method, url: endpoint.url, body: body)
+    }
+    
+    init(method: HTTPMethod, endpoint: Endpoint, data: Data? = nil) {
+        self.init(method: method, url: endpoint.url, data: data)
+    }
+    
+    init(get endpoint: Endpoint) {
+        self.init(method: .get, url: endpoint.url)
+    }
+    
+    init<Body: Encodable>(post endpoint: Endpoint, body: Body) {
+        self.init(method: .post, url: endpoint.url, body: body)
+    }
+    
+    init(post endpoint: Endpoint, data: Data? = nil) {
+        self.init(method: .post, url: endpoint.url, data: data)
+    }
+
+    init<Body: Encodable>(delete endpoint: Endpoint, body: Body) {
+        self.init(method: .delete, url: endpoint.url, body: body)
+    }
+    
+    init<Body: Encodable>(put endpoint: Endpoint, body: Body) {
+        self.init(method: .put, url: endpoint.url, body: body)
+    }
+}
+
+extension Resource where A: Decodable {
+    init(method: HTTPMethod, endpoint: Endpoint, data: Data? = nil) {
+        self.init(method: method, url: endpoint.url)
+    }
+    
+    init(get endpoint: Endpoint) {
+        self.init(method: .get, url: endpoint.url)
+    }
+}

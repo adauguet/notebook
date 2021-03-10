@@ -19,6 +19,7 @@
 // The following is intented to support iOS 13.
 // If iOS 13 support is dropped, do not forget to remove Application Scene Manifest > Scene Configuration in Info.plist.
 import SwiftUI
+import Logging
 
 @main
 struct MainApp {

@@ -12,12 +12,25 @@ struct User: Equatable, Identifiable {
     let firstName: String
     let lastName: String
     let status: Status
+    
+    var fullName: String {
+        fullNameFormatter(firstName: firstName, lastName: lastName)
+    }
+}
+
+func fullNameFormatter(firstName: String, lastName: String) -> String {
+    return lastName.uppercased() + " " + firstName.capitalized
 }
 
 extension User: Decodable {
     
-    private enum Keys: CodingKey {
-        case id, firstName, lastName, sentRequest, receivedRequest, since
+    private enum Keys: String, CodingKey {
+        case id
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case sentRequest = "sent_request"
+        case receivedRequest = "received_request"
+        case since
     }
     
     init(from decoder: Decoder) throws {
@@ -54,5 +67,4 @@ struct ReceivedRequest: Decodable, Equatable {
     let id: Int
     let receivedAt: Date
     let ignoredAt: Date?
-    
 }

@@ -11,16 +11,7 @@ struct ContactDetailView: View {
     let contact: Contact
 
     var body: some View {
-        
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Spacer()
-                HStack {
-                    Text(contact.firstName)
-                    Text(contact.lastName)
-                }.font(.system(.title))
-                Spacer()
-            }.padding()
+        VStack {
             List {
                 Section(header: Text("contact_detail_view.emails")) {
                     ForEach(contact.emails, id: \.self) { email in
@@ -46,46 +37,9 @@ struct ContactDetailView: View {
                         AddressView(address: address)
                     }
                 }
-            }.modifier(GroupedListModifier())
-        }
-    }
-}
-
-struct GroupedListModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        Group {
-            if #available(iOS 14, *) {
-                content
-                    .listStyle(InsetGroupedListStyle())
-            } else {
-                content
-                    .listStyle(GroupedListStyle())
             }
-        }
-    }
-}
-
-struct AddressView: View {
-    let address: Address
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ifNotEmpty(string: address.street)
-            ifNotEmpty(string: address.streetLine2)
-            HStack(spacing: 5) {
-                ifNotEmpty(string: address.postalCode)
-                Text(address.city)
-            }
-            ifNotEmpty(string: address.country)
-        }
-    }
-    
-    @ViewBuilder
-    func ifNotEmpty(string: String) -> some View {
-        if string.isEmpty {
-            EmptyView()
-        } else {
-            Text(string)
+            .modifier(GroupedListModifier())
+            .navigationBarTitle(contact.fullName)
         }
     }
 }

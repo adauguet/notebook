@@ -10,26 +10,10 @@ import Logging
 
 struct WebService {
     
-    let host: String
-    let logger: Logger
-    let decoder: JSONDecoder
-    let encoder: JSONEncoder
-        
-    init(logger: Logger = Logger(label: "com.adauguet.notebook"), host: String = Environment.rootURL) {
-        self.host = host
-        
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .secondsSince1970
-        self.decoder = decoder
-        
-        let encoder = JSONEncoder()
-        encoder.keyEncodingStrategy = .convertToSnakeCase
-        encoder.dateEncodingStrategy = .secondsSince1970
-        self.encoder = encoder
-        
-        self.logger = logger
-    }
+    let host = Environment.rootURL
+    let logger = Environment.logger
+    let decoder = JSONDecoder.default
+    let encoder = JSONEncoder.default
     
     func createAccount(account: Account, completion: @escaping (Result<(), Error>) -> Void) {
         post(url: URL(string: host + "/account")!, value: account, completion: completion)
@@ -41,7 +25,7 @@ struct WebService {
     
     func logout(completion: @escaping (Result<(), Error>) -> Void) {
         var request = URLRequest(url: URL(string: host + "/login")!)
-        request.httpMethod = .delete
+        request.httpMethod = HTTPMethod.delete.rawValue
         URLSession.shared.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
                 if let error = error {
@@ -121,6 +105,14 @@ struct WebService {
         put(url: URL(string: host + "/requests/ignore")!, value: id, completion: completion)
     }
     
+    func getCurrentUserDetails(completion: @escaping (Result<Details, Error>) -> Void) {
+        get(url: URL(string: host + "/user")!, completion: completion)
+    }
+    
+    func putCurrentUserDetails(details: Details, completion: @escaping (Result<(), Error>) -> Void) {
+        put(url: URL(string: host + "/user")!, value: details, completion: completion)
+    }
+            
     func get<Value: Decodable>(url: URL, completion: @escaping ((Result<Value, Error>) -> Void)) {
         URLSession.shared.dataTask(with: url) { data, response, error in
             guard let data = data else {
@@ -142,7 +134,7 @@ struct WebService {
     func post<Value: Encodable>(url: URL, value: Value, completion: @escaping (Result<(), Error>) -> Void) {
         do {
             var request = URLRequest(url: url)
-            request.httpMethod = .post
+            request.httpMethod = HTTPMethod.post.rawValue
             request.httpBody = try encoder.encode(value)
             URLSession.shared.dataTask(with: request) { data, response, error in
                 DispatchQueue.main.async {
@@ -165,7 +157,7 @@ struct WebService {
     func put<Value: Encodable>(url: URL, value: Value, completion: @escaping (Result<(), Error>) -> Void) {
         do {
             var request = URLRequest(url: url)
-            request.httpMethod = .put
+            request.httpMethod = HTTPMethod.put.rawValue
             request.httpBody = try encoder.encode(value)
             URLSession.shared.dataTask(with: request) { data, response, error in
                 DispatchQueue.main.async {
@@ -181,10 +173,10 @@ struct WebService {
         }
     }
     
-    func delete<Value: Encodable>(url: URL, value: Value, completion: @escaping (Result<(), Error>) -> Void) {
+    func delete<Value: Encodable>(url: URL, value: Value?, completion: @escaping (Result<(), Error>) -> Void) {
         do {
             var request = URLRequest(url: url)
-            request.httpMethod = .delete
+            request.httpMethod = HTTPMethod.delete.rawValue
             request.httpBody = try encoder.encode(value)
             URLSession.shared.dataTask(with: request) { data, response, error in
                 DispatchQueue.main.async {
@@ -199,17 +191,4 @@ struct WebService {
             logger.error("Could not encode value: \(error)")
         }
     }
-}
-
-struct Request<Value: Encodable> {
-    let method: String
-    let path: String
-    let body: Value
-    let completion: (Result<(), Error>) -> Void
-}
-
-extension String {
-    static let post = "POST"
-    static let delete = "DELETE"
-    static let put = "PUT"
 }

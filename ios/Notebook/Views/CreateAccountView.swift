@@ -91,7 +91,7 @@ struct CreateAccountView: View {
                                     .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
                                 Spacer()
                             }
-                        }.buttonStyle(FilledButton())
+                        }.buttonStyle(FilledButtonStyle())
                     }
                     .padding()
                     .frame(maxWidth: 350)
@@ -157,7 +157,7 @@ extension CreateAccountView {
             DispatchQueue.global().async {
                 do {
                     let account = try Account(firstName: firstName, lastName: lastName, email: email, password: password, confirmPassword: confirmPassword)
-                    WebService().createAccount(account: account) { [weak self] result in
+                    URLSession.shared.load(API.createAccount(account: account)) { [weak self] result in
                         guard let self = self else { return }
                         switch result {
                         case .failure(let error):

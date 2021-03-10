@@ -48,7 +48,7 @@ struct LoginView: View {
                                     Spacer()
                                 }
                             }
-                            .buttonStyle(FilledButton())
+                            .buttonStyle(FilledButtonStyle())
                             NavigationLink(destination: ForgotPasswordView()) {
                                 HStack {
                                     Spacer()
@@ -123,7 +123,7 @@ extension LoginView {
             DispatchQueue.global().async {
                 do {
                     let auth = try Auth(email: email, password: password)
-                    WebService().login(auth: auth) { [weak self] result in
+                    URLSession.shared.load(API.login(auth: auth)) { [weak self] result in
                         guard let self = self else { return }
                         switch result {
                         case .failure(let error):

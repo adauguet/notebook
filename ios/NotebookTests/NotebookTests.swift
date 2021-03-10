@@ -67,7 +67,11 @@ class DecodingUserTests: XCTestCase {
             }
         """.data(using: .utf8)!
         let user = try decoder.decode(User.self, from: data)
-        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .requested(sentRequest: RequestedUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", sentAt: Date(timeIntervalSince1970: 1)))))
+        XCTAssertEqual(user, User(id: 1,
+                                  firstName: "Antoine",
+                                  lastName: "DAUGUET",
+                                  status: .requested(sentRequest: SentRequest(id: 1,
+                                                                              sentAt: Date(timeIntervalSince1970: 1)))))
     }
     
     func testStatusRequesting() throws {
@@ -86,8 +90,12 @@ class DecodingUserTests: XCTestCase {
             }
         """.data(using: .utf8)!
         let user = try decoder.decode(User.self, from: data)
-        let receivedRequest = RequestingUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", receivedAt: Date(timeIntervalSince1970: 1), ignoredAt: Date(timeIntervalSince1970: 2))
-        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .requesting(receivedRequest: receivedRequest)))
+        XCTAssertEqual(user, User(id: 1,
+                                  firstName: "Antoine",
+                                  lastName: "DAUGUET",
+                                  status: .requesting(receivedRequest: ReceivedRequest(id: 1,
+                                                                                       receivedAt: Date(timeIntervalSince1970: 1),
+                                                                                       ignoredAt: Date(timeIntervalSince1970: 2)))))
     }
     
     func testStatusContact() throws {

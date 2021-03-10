@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+// I think this can be removed if iOS 13 support is dropped
 struct ActivityIndicator: UIViewRepresentable {
 
     @Binding var isAnimating: Bool

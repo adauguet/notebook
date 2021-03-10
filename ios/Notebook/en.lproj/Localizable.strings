@@ -42,9 +42,9 @@
 "contacts_list.try_again" = "Try again";
 
 // ContactDetailView
-"contact_detail_view.emails" = "Emails";
-"contact_detail_view.phone_numbers" = "Phone numbers";
-"contact_detail_view.addresses" = "Addresses";
+"contact_detail_view.emails" = "EMAILS";
+"contact_detail_view.phone_numbers" = "PHONE NUMBERS";
+"contact_detail_view.addresses" = "ADDRESSES";
 
 // SearchView
 "search_view.search" = "Search";
@@ -54,6 +54,9 @@
 "search_view.cancel" = "Cancel";
 "search_view.ignore" = "Ignore";
 "search_view.accept" = "Accept";
+"search_view.contact_added" = "Contact added";
+"search_view.request_sent" = "Request sent";
+"search_view.request_received" = "Request received";
 
 // RequestsView
 "requests_view.requests" = "Requests";
@@ -76,6 +79,8 @@
 
 // AccountView
 "account_view.log_out" = "Log out";
+"account_view.account" = "Account";
+"account_view.my_details" = "My details";
 
 // ContentView
 "content_view.contacts" = "Contacts";
@@ -89,3 +94,25 @@
 "account.password_hashing_failed" = "An error occured while encrypting the password.";
 "account.password_is_less_than %lld" = "Password must have at least %lld characters.";
 "account.passwords_do_not_match" = "Passwords must match.";
+
+// DetailsView
+"details_view.my_details" = "My details";
+"details_view.loading" = "Loading";
+"details_view.first_name" = "First name";
+"details_view.last_name" = "Last name";
+"details_view.emails" = "EMAILS";
+"details_view.add_email" = "Add email";
+"details_view.email" = "Email";
+"details_view.phone_numbers" = "PHONE NUMBERS";
+"details_view.add_phone_number" = "Add phone number";
+"details_view.phone_number" = "Phone number";
+"details_view.addresses" = "ADDRESSES";
+"details_view.add_address" = "Add address";
+"details_view.an_error_occured" = "An error occured.";
+
+// EditAddressView
+"edit_address_view.street" = "Address";
+"edit_address_view.street_line_2" = "Address line 2";
+"edit_address_view.postal_code" = "Postcode";
+"edit_address_view.city" = "City";
+"edit_address_view.country" = "Country";

@@ -7,10 +7,24 @@
 
 import Foundation
 
-struct RequestingUser: Decodable, Identifiable, Equatable {
+struct RequestingUser: Identifiable, Equatable {
     let id: Int
     let firstName: String
     let lastName: String
     let receivedAt: Date
     let deniedAt: Date?
+    
+    var fullName: String {
+        fullNameFormatter(firstName: firstName, lastName: lastName)
+    }
+}
+
+extension RequestingUser: Decodable {
+    enum CodingKeys: String, CodingKey {
+        case id
+        case firstName = "first_name"
+        case lastName = "last_name"
+        case receivedAt = "received_at"
+        case deniedAt = "denied_at"
+    }
 }

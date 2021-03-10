@@ -7,20 +7,12 @@
 
 import SwiftUI
 
-struct FilledButton: ButtonStyle {
+struct FilledButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration
             .label
             .background(Color.accent.opacity(configuration.isPressed ? 0.5 : 1))
             .foregroundColor(.white)
             .cornerRadius(5)
-    }
-}
-
-struct TextButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration
-            .label
-            .foregroundColor(Color.accent.opacity(configuration.isPressed ? 0.5 : 1))
     }
 }
