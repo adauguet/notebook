@@ -19,6 +19,7 @@ enum Endpoint {
     case requestsIgnore
     case users(query: String)
     case user
+    case invites
     
     var path: String {
         switch self {
@@ -41,9 +42,11 @@ enum Endpoint {
         case .requestsIgnore:
             return "/requests/ignore"
         case .users(let query):
-            return "/users/search?query=\(query)"
+            return "/users/search?query=\(query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
         case .user:
             return "/user"
+        case .invites:
+            return "/invites"
         }
     }
     

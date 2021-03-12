@@ -51,7 +51,7 @@ struct ContactsView: View {
                 List(contacts) { contact in
                     NavigationLink(destination: ContactDetailView(contact: contact)) {
                         HStack(spacing: 5) {
-                            Text(contact.lastName)
+                            Text(contact.lastName).fontWeight(.semibold)
                             Text(contact.firstName)
                         }
                     }

@@ -48,7 +48,8 @@
 
 // SearchView
 "search_view.search" = "Search";
-"search_view.add_title" = "Add";
+"search_view.description" = "Search for people to add to your contacts.";
+"search_view.add_title" = "Add contact";
 "search_view.close" = "Close";
 "search_view.add" = "Add";
 "search_view.cancel" = "Cancel";
@@ -57,6 +58,8 @@
 "search_view.contact_added" = "Contact added";
 "search_view.request_sent" = "Request sent";
 "search_view.request_received" = "Request received";
+"search_view.invite_to_corepertoire" = "Invite to CoRépertoire";
+"search_view.no_results" = "No results?";
 
 // RequestsView
 "requests_view.requests" = "Requests";
@@ -85,6 +88,7 @@
 // ContentView
 "content_view.contacts" = "Contacts";
 "content_view.requests" = "Requests";
+"content_view.invites" = "Invites";
 "content_view.account" = "Account";
 
 // Account
@@ -116,3 +120,13 @@
 "edit_address_view.postal_code" = "Postcode";
 "edit_address_view.city" = "City";
 "edit_address_view.country" = "Country";
+
+// InviteView
+"invite_view.title" = "Invite";
+"invite_view.description" = "To invite someone to join CoRépertoire, send him/her an invite by email!";
+"invite_view.email" = "Email";
+"invite_view.send_invite" = "Send invite";
+"invite_view.invite_sent" = "Invite sent";
+"invite_view.sent_another_invite" = "Send another invite";
+"invite_view.email_invalid" = "Invalid email.";
+"invite_view.an_error_happened" = "An error happened.";

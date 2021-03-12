@@ -36,18 +36,25 @@ struct ContentView: View {
             TabView {
                 ContactsView(viewModel: ContactsView.ViewModel())
                     .tabItem {
-                        // .imageScale can be removed when iOS 13 support is dropped
-                        Image(systemName: "person.crop.circle.fill").imageScale(.large)
+                        // .font(.system(size: 24)) can be removed when iOS 13 support is dropped
+                        Image(systemName: "person.crop.circle").font(Font.system(size: 24).weight(.light))
                         Text("content_view.contacts")
                     }
                 RequestsView()
                     .tabItem {
-                        Image(systemName: "bell.fill").imageScale(.large)
+                        Image(systemName: "bell").font(Font.system(size: 24).weight(.light))
                         Text("content_view.requests")
+                    }
+                NavigationView {
+                    InviteView()
+                }
+                    .tabItem {
+                        Image(systemName: "envelope").font(Font.system(size: 24).weight(.light))
+                        Text("content_view.invites")
                     }
                 AccountView()
                     .tabItem {
-                        Image(systemName: "person.fill").imageScale(.large)
+                        Image(systemName: "person").font(Font.system(size: 24).weight(.light))
                         Text("content_view.account")
                     }
             }

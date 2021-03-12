@@ -48,7 +48,8 @@
 
 // SearchView
 "search_view.search" = "Rechercher";
-"search_view.add_title" = "Ajouter";
+"search_view.description" = "Rechercher des personnes à ajouter à vos contacts.";
+"search_view.add_title" = "Ajouter un contact";
 "search_view.close" = "Fermer";
 "search_view.add" = "Ajouter";
 "search_view.cancel" = "Annuler";
@@ -57,6 +58,8 @@
 "search_view.contact_added" = "Contact ajouté";
 "search_view.request_sent" = "Demande envoyée";
 "search_view.request_received" = "Demande reçue";
+"search_view.invite_to_corepertoire" = "Inviter sur CoRéperoire";
+"search_view.no_results" = "Pas de résultat ?";
 
 // RequestsView
 "requests_view.requests" = "Demandes";
@@ -80,11 +83,12 @@
 // AccountView
 "account_view.log_out" = "Se déconnecter";
 "account_view.account" = "Compte";
-"account_view.my_details" = "Mes informations";
+"account_view.my_details" = "Mes coordonnées";
 
 // ContentView
 "content_view.contacts" = "Contacts";
 "content_view.requests" = "Demandes";
+"content_view.invites" = "Invitations";
 "content_view.account" = "Compte";
 
 // Account
@@ -96,7 +100,7 @@
 "account.passwords_do_not_match" = "Les mots de passe doivent être identiques.";
 
 // DetailsView
-"details_view.my_details" = "Mes coodonnées";
+"details_view.my_details" = "Mes coordonnées";
 "details_view.loading" = "Chargement";
 "details_view.first_name" = "Prénom";
 "details_view.last_name" = "Nom";
@@ -116,3 +120,13 @@
 "edit_address_view.postal_code" = "Code postal";
 "edit_address_view.city" = "Ville";
 "edit_address_view.country" = "Pays";
+
+// InviteView
+"invite_view.title" = "Inviter";
+"invite_view.description" = "Pour inviter une personne à rejoindre CoRépertoire, envoyez-lui une invitation par email !";
+"invite_view.email" = "Email";
+"invite_view.send_invite" = "Envoyer une invitation";
+"invite_view.invite_sent" = "Invitation envoyée";
+"invite_view.sent_another_invite" = "Envoyer une nouvelle invitation";
+"invite_view.email_invalid" = "Email invalide.";
+"invite_view.an_error_happened" = "Une erreur est survenue.";

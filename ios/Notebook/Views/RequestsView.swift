@@ -27,20 +27,17 @@ struct RequestsView: View {
                 }
                 .pickerStyle(SegmentedPickerStyle())
                 .padding()
-                List {
-                    switch kind {
-                    case .received:
-                        ReceivedRequestsView(viewModel: receivedRequestsViewModel)
-                            .frame(maxHeight: .infinity)
-                    case .sent:
-                        SentRequestsView(viewModel: sentRequestsViewModel)
-                            .frame(maxHeight: .infinity)
-                    }
+                switch kind {
+                case .received:
+                    ReceivedRequestsView(viewModel: receivedRequestsViewModel)
+                        .frame(maxHeight: .infinity)
+                case .sent:
+                    SentRequestsView(viewModel: sentRequestsViewModel)
+                        .frame(maxHeight: .infinity)
                 }
-                .navigationBarTitle("requests_view.requests_title")
-                .navigationBarItems(trailing: EditButton())
-                .listStyle(PlainListStyle())
             }
+            .navigationBarTitle("requests_view.requests_title")
+            .navigationBarItems(trailing: EditButton())
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .onAppear {

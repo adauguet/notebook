@@ -58,13 +58,28 @@ enum Status: Equatable {
     case contact(since: Date)
 }
 
-struct SentRequest: Decodable, Equatable {
+struct SentRequest: Equatable {
     let id: Int
     let sentAt: Date
 }
 
-struct ReceivedRequest: Decodable, Equatable {
+extension SentRequest: Decodable {
+    enum CodingKeys: String, CodingKey {
+        case id
+        case sentAt = "sent_at"
+    }
+}
+
+struct ReceivedRequest: Equatable {
     let id: Int
     let receivedAt: Date
     let ignoredAt: Date?
+}
+
+extension ReceivedRequest: Decodable {
+    enum CodingKeys: String, CodingKey {
+        case id
+        case receivedAt = "received_at"
+        case ignoredAt = "ignored_at"
+    }
 }

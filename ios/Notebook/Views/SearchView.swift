@@ -14,35 +14,53 @@ struct SearchView: View {
     
     var body: some View {
         NavigationView {
-            VStack {
+            VStack(alignment: .leading) {
+                Text("search_view.description")
+                    .padding(x: 16, y: 0)
+                    .font(.callout)
                 SearchBar(text: $viewModel.searchText, placeholder: NSLocalizedString("search_view.search", comment: ""))
-                List {
-                    ForEach(viewModel.users) { user in
-                        switch user.status {
-                        case .user:
-                            userRow(user: user)
-                        case .requested(let sentRequest):
-                            sentRequestRow(user: user, sentRequest: sentRequest)
-                        case .requesting(let receivedRequest):
-                            receivedRequestRow(user: user, receivedRequest: receivedRequest)
-                        case .contact(let since):
-                            contactRow(user: user, since: since)
-                        }
+                    .navigationBarTitle("search_view.add_title")
+                    .navigationBarItems(trailing: Button("search_view.close") {
+                        self.isPresented.toggle()
+                    })
+                switch viewModel.state {
+                case .idle:
+                    Spacer()
+                case .noResults:
+                    VStack(spacing: 32) {
+                        Text("search_view.no_results")
+                        NavigationLink("search_view.invite_to_corepertoire", destination: InviteView())
                     }
-                    NavigationLink(
-                        destination: InviteView(),
-                        label: {
-                            HStack {
-                                Image(systemName: "envelope").foregroundColor(.gray)
-                                Text("Invite to CoRépertoire")
+                    .padding()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Spacer()
+                case .loaded([]):
+                    List {}
+                case .loaded(let users):
+                    List {
+                        ForEach(users) { user in
+                            switch user.status {
+                            case .user:
+                                userRow(user: user)
+                            case .requested(let sentRequest):
+                                sentRequestRow(user: user, sentRequest: sentRequest)
+                            case .requesting(let receivedRequest):
+                                receivedRequestRow(user: user, receivedRequest: receivedRequest)
+                            case .contact(let since):
+                                contactRow(user: user, since: since)
                             }
-                        })
+                        }
+                        NavigationLink(
+                            destination: InviteView(),
+                            label: {
+                                HStack {
+                                    Image(systemName: "envelope").foregroundColor(.gray)
+                                    Text("search_view.invite_to_corepertoire")
+                                }
+                            })
+                    }
+                    .listStyle(PlainListStyle())
                 }
-                .listStyle(PlainListStyle())
-                .navigationBarTitle("search_view.add_title")
-                .navigationBarItems(trailing: Button("search_view.close") {
-                    self.isPresented.toggle()
-                })
             }
         }.navigationViewStyle(StackNavigationViewStyle())
     }
@@ -124,11 +142,17 @@ struct SearchView: View {
 class SearchViewModel: ObservableObject {
     var subscription: Set<AnyCancellable> = []
     @Published var searchText: String = ""
-    @Published private(set) var users: [User] = []
+    @Published private(set) var state: State = .idle
     
-    init(searchText: String = "", users: [User] = []) {
+    enum State {
+        case idle
+        case loaded([User])
+        case noResults
+    }
+    
+    init(searchText: String = "", state: State = .idle) {
         self.searchText = searchText
-        self.users = users
+        self.state = state
     }
     
     func createRequest(id: Int) {
@@ -157,9 +181,14 @@ class SearchViewModel: ObservableObject {
     
     private func loadSearchResults() {
         URLSession.shared.load(API.users(query: searchText)) { [weak self] results in
+            guard let self = self else { return }
             switch results {
             case .success(let users):
-                self?.users = users
+                if users.isEmpty && !self.searchText.isEmpty {
+                    self.state = .noResults
+                } else {
+                    self.state = .loaded(users)
+                }
             case .failure:
                 break
             }
@@ -170,7 +199,7 @@ class SearchViewModel: ObservableObject {
         $searchText
             .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
             .removeDuplicates()
-            .sink { [weak self] _ in
+            .sink { [weak self] output in
                 self?.loadSearchResults()
             }
             .store(in: &subscription)
@@ -187,6 +216,7 @@ struct Search_Preview: PreviewProvider {
     ]
     
     static var previews: some View {
-        SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", users: users))
+        SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", state: .loaded(users)))
+        SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", state: .loaded([])))
     }
 }

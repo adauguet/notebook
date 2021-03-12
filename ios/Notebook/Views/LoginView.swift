@@ -24,7 +24,7 @@ struct LoginView: View {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text("login_view.email")
                                 TextField("", text: $email)
-                                    .autocapitalization(/*@START_MENU_TOKEN@*/ .none/*@END_MENU_TOKEN@*/)
+                                    .autocapitalization(.none)
                                     .disableAutocorrection(true)
                                     .textFieldStyle(RoundedBorderTextFieldStyle())
                             }
