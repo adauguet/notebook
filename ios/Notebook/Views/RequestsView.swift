@@ -63,7 +63,7 @@ extension RequestsView {
         }
         
         func loadReceivedRequests() {
-            URLSession.shared.load(API.receivedRequests) { result in
+            URLSession.shared.load(Resource<[RequestingUser]>(get: .requestsReceived)) { result in
                 switch result {
                 case .success(let receivedRequests):
                     self.state = .loaded(receivedRequests: receivedRequests)
@@ -74,7 +74,7 @@ extension RequestsView {
         }
         
         func acceptRequest(id: Int) {
-            URLSession.shared.load(API.acceptRequest(id: id)) { result in
+            URLSession.shared.load(Resource<()>(put: .requestsAccept, body: id)) { result in
                 switch result {
                 case .success:
                     break
@@ -85,7 +85,7 @@ extension RequestsView {
         }
         
         func ignoreRequest(id: Int) {
-            URLSession.shared.load(API.ignoreRequest(id: id)) { result in
+            URLSession.shared.load(Resource<()>(put: .requestsIgnore, body: id)) { result in
                 switch result {
                 case .success:
                     break
@@ -110,7 +110,7 @@ extension RequestsView {
         }
         
         func loadSentRequests() {
-            URLSession.shared.load(API.sentRequests) { result in
+            URLSession.shared.load(Resource<[RequestedUser]>(get: .requestsSent)) { result in
                 switch result {
                 case .success(let sentRequests):
                     self.state = .loaded(sentRequests: sentRequests)
@@ -121,7 +121,7 @@ extension RequestsView {
         }
         
         func cancelRequest(id: Int) {
-            URLSession.shared.load(API.deleteRequest(id: id)) { result in
+            URLSession.shared.load(Resource<()>(delete: .requests, body: id)) { result in
                 switch result {
                 case .success:
                     break

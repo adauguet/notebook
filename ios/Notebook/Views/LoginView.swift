@@ -44,7 +44,7 @@ struct LoginView: View {
                                     Spacer()
                                     Text("login_view.log_in")
                                         .fontWeight(.semibold)
-                                        .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                                        .padding(horizontal: 16, vertical: 10)
                                     Spacer()
                                 }
                             }
@@ -54,7 +54,7 @@ struct LoginView: View {
                                     Spacer()
                                     Text("login_view.forgot_password")
                                         .fontWeight(.semibold)
-                                        .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                                        .padding(horizontal: 16, vertical: 10)
                                     Spacer()
                                 }
                             }
@@ -71,7 +71,7 @@ struct LoginView: View {
                                 Spacer()
                                 Text("login_view.create_my_account")
                                     .fontWeight(.semibold)
-                                    .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                                    .padding(horizontal: 16, vertical: 10)
                                 Spacer()
                             }
                             .background(Color.accent.opacity(0.2))
@@ -123,7 +123,8 @@ extension LoginView {
             DispatchQueue.global().async {
                 do {
                     let auth = try Auth(email: email, password: password)
-                    URLSession.shared.load(API.login(auth: auth)) { [weak self] result in
+                    let resource = Resource<()>(post: .login, body: auth)
+                    URLSession.shared.load(resource) { [weak self] result in
                         guard let self = self else { return }
                         switch result {
                         case .failure(let error):

@@ -38,7 +38,7 @@ struct InviteView: View {
                         Spacer()
                         Text("invite_view.send_invite")
                             .fontWeight(.semibold)
-                            .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                            .padding(horizontal: 16, vertical: 10)
                         Spacer()
                     }
                 }

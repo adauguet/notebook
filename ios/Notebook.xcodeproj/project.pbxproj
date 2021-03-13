@@ -8,16 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		BB27933425F68F6C000303D1 /* EditAddressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB27933325F68F6C000303D1 /* EditAddressView.swift */; };
-		BB30439825F8CCFF00114403 /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB30439725F8CCFF00114403 /* Resource.swift */; };
 		BB30439D25F91CEB00114403 /* URLSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB30439C25F91CEB00114403 /* URLSession.swift */; };
 		BB3043A525F921C400114403 /* Endpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3043A425F921C400114403 /* Endpoint.swift */; };
-		BB3043AD25F92B2B00114403 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3043AC25F92B2B00114403 /* API.swift */; };
+		BB3D777D25FB85CB00B4C17D /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3D777C25FB85CB00B4C17D /* Resource.swift */; };
+		BB3D778525FBD4E100B4C17D /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3D778425FBD4E100B4C17D /* ImagePicker.swift */; };
 		BB579B1D25F8BBBF009B7542 /* InviteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB579B1C25F8BBBF009B7542 /* InviteView.swift */; };
 		BB644D0325EE2E890019804F /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0225EE2E890019804F /* LoadingView.swift */; };
 		BB644D0825EE3C310019804F /* ActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0725EE3C310019804F /* ActivityIndicator.swift */; };
 		BB8836E225F7A84800CA27E3 /* JSONEncoder+.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8836E125F7A84800CA27E3 /* JSONEncoder+.swift */; };
 		BB8836E725F7A85300CA27E3 /* JSONDecoder+.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8836E625F7A85300CA27E3 /* JSONDecoder+.swift */; };
-		BB8836F025F7ABB800CA27E3 /* HTTPMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8836EF25F7ABB800CA27E3 /* HTTPMethod.swift */; };
 		BB8C48A625BB155D00DD3C4A /* SentRequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8C48A525BB155D00DD3C4A /* SentRequestsView.swift */; };
 		BB8C48AE25BB185500DD3C4A /* ReceivedRequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8C48AD25BB185500DD3C4A /* ReceivedRequestsView.swift */; };
 		BB9333CC25B6E806002B5C08 /* Contact.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9333CB25B6E806002B5C08 /* Contact.swift */; };
@@ -79,16 +78,15 @@
 
 /* Begin PBXFileReference section */
 		BB27933325F68F6C000303D1 /* EditAddressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAddressView.swift; sourceTree = "<group>"; };
-		BB30439725F8CCFF00114403 /* Resource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resource.swift; sourceTree = "<group>"; };
 		BB30439C25F91CEB00114403 /* URLSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSession.swift; sourceTree = "<group>"; };
 		BB3043A425F921C400114403 /* Endpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoint.swift; sourceTree = "<group>"; };
-		BB3043AC25F92B2B00114403 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		BB3D777C25FB85CB00B4C17D /* Resource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Resource.swift; sourceTree = "<group>"; };
+		BB3D778425FBD4E100B4C17D /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		BB579B1C25F8BBBF009B7542 /* InviteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteView.swift; sourceTree = "<group>"; };
 		BB644D0225EE2E890019804F /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		BB644D0725EE3C310019804F /* ActivityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityIndicator.swift; sourceTree = "<group>"; };
 		BB8836E125F7A84800CA27E3 /* JSONEncoder+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JSONEncoder+.swift"; sourceTree = "<group>"; };
 		BB8836E625F7A85300CA27E3 /* JSONDecoder+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JSONDecoder+.swift"; sourceTree = "<group>"; };
-		BB8836EF25F7ABB800CA27E3 /* HTTPMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPMethod.swift; sourceTree = "<group>"; };
 		BB8C48A525BB155D00DD3C4A /* SentRequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SentRequestsView.swift; path = ../../../../Playgrounds/SentRequestsView.swift; sourceTree = "<group>"; };
 		BB8C48AD25BB185500DD3C4A /* ReceivedRequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReceivedRequestsView.swift; path = ../../../../Playgrounds/ReceivedRequestsView.swift; sourceTree = "<group>"; };
 		BB9333CB25B6E806002B5C08 /* Contact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Contact.swift; sourceTree = "<group>"; };
@@ -132,7 +130,6 @@
 		BBE9D21A25E6A82100C1ED69 /* Email.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Email.swift; sourceTree = "<group>"; };
 		BBE9D22E25E9002900C1ED69 /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
 		BBE9D23625E92AE400C1ED69 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
-		BBF9707125B8263E00637B50 /* WebService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebService.swift; sourceTree = "<group>"; };
 		BBF970A125B8561E00637B50 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestsView.swift; sourceTree = "<group>"; };
 		BBF970A925B8702600637B50 /* RequestedUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestedUser.swift; sourceTree = "<group>"; };
 		BBF970AE25B8705600637B50 /* RequestingUser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestingUser.swift; sourceTree = "<group>"; };
@@ -169,14 +166,11 @@
 		BB8836EB25F7A86800CA27E3 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
-				BBF9707125B8263E00637B50 /* WebService.swift */,
 				BB8836E125F7A84800CA27E3 /* JSONEncoder+.swift */,
 				BB8836E625F7A85300CA27E3 /* JSONDecoder+.swift */,
-				BB8836EF25F7ABB800CA27E3 /* HTTPMethod.swift */,
-				BB30439725F8CCFF00114403 /* Resource.swift */,
 				BB30439C25F91CEB00114403 /* URLSession.swift */,
+				BB3D777C25FB85CB00B4C17D /* Resource.swift */,
 				BB3043A425F921C400114403 /* Endpoint.swift */,
-				BB3043AC25F92B2B00114403 /* API.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -289,6 +283,7 @@
 				BBB030F825F278D400178CE3 /* GroupListModifier.swift */,
 				BB27933325F68F6C000303D1 /* EditAddressView.swift */,
 				BBA1684A25F7C0360097248E /* Padding.swift */,
+				BB3D778425FBD4E100B4C17D /* ImagePicker.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -453,6 +448,7 @@
 				BB8C48AE25BB185500DD3C4A /* ReceivedRequestsView.swift in Sources */,
 				BBE9D20E25E69F9100C1ED69 /* Account.swift in Sources */,
 				BB8836E725F7A85300CA27E3 /* JSONDecoder+.swift in Sources */,
+				BB3D778525FBD4E100B4C17D /* ImagePicker.swift in Sources */,
 				BBE9D20425E65E0900C1ED69 /* FilledButtonStyle.swift in Sources */,
 				BBA33DB025B985ED00E02385 /* User.swift in Sources */,
 				BBE9D20925E6987000C1ED69 /* CreateAccountView.swift in Sources */,
@@ -462,7 +458,6 @@
 				BB30439D25F91CEB00114403 /* URLSession.swift in Sources */,
 				BB9333CC25B6E806002B5C08 /* Contact.swift in Sources */,
 				BB8C48A625BB155D00DD3C4A /* SentRequestsView.swift in Sources */,
-				BB3043AD25F92B2B00114403 /* API.swift in Sources */,
 				BBF970AF25B8705600637B50 /* RequestingUser.swift in Sources */,
 				BBA6135E25B6D7DE00B4A8C8 /* ContentView.swift in Sources */,
 				BBE9D22F25E9002900C1ED69 /* ForgotPasswordView.swift in Sources */,
@@ -482,9 +477,8 @@
 				BBA6135C25B6D7DE00B4A8C8 /* NotebookApp.swift in Sources */,
 				BBDDC62425DADDF40011A40F /* Environment.swift in Sources */,
 				BBFAAD4D25EFDB2700F4DEDB /* Color+.swift in Sources */,
-				BB8836F025F7ABB800CA27E3 /* HTTPMethod.swift in Sources */,
 				BBE9D23725E92AE400C1ED69 /* AccountView.swift in Sources */,
-				BB30439825F8CCFF00114403 /* Resource.swift in Sources */,
+				BB3D777D25FB85CB00B4C17D /* Resource.swift in Sources */,
 				BB9333DF25B73A8D002B5C08 /* LoginView.swift in Sources */,
 				BBA1684B25F7C0360097248E /* Padding.swift in Sources */,
 				BB8836E225F7A84800CA27E3 /* JSONEncoder+.swift in Sources */,

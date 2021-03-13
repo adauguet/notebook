@@ -16,7 +16,7 @@ struct SearchView: View {
         NavigationView {
             VStack(alignment: .leading) {
                 Text("search_view.description")
-                    .padding(x: 16, y: 0)
+                    .padding(horizontal: 16, vertical: 0)
                     .font(.callout)
                 SearchBar(text: $viewModel.searchText, placeholder: NSLocalizedString("search_view.search", comment: ""))
                     .navigationBarTitle("search_view.add_title")
@@ -156,31 +156,31 @@ class SearchViewModel: ObservableObject {
     }
     
     func createRequest(id: Int) {
-        URLSession.shared.load(API.createRequests(id: id)) { [weak self] _ in
+        URLSession.shared.load(Resource<()>(post: .requests, body: id)) { [weak self] _ in
             self?.loadSearchResults()
         }
     }
     
     func cancelRequest(id: Int) {
-        URLSession.shared.load(API.deleteRequest(id: id)) { [weak self] _ in
+        URLSession.shared.load(Resource<()>(delete: .requests, body: id)) { [weak self] _ in
             self?.loadSearchResults()
         }
     }
     
     func acceptRequest(id: Int) {
-        URLSession.shared.load(API.acceptRequest(id: id)) { [weak self] _ in
+        URLSession.shared.load(Resource<()>(put: .requestsAccept, body: id)) { [weak self] _ in
             self?.loadSearchResults()
         }
     }
 
     func ignoreRequest(id: Int) {
-        URLSession.shared.load(API.ignoreRequest(id: id)) { [weak self] _ in
+        URLSession.shared.load(Resource<()>(put: .requestsIgnore, body: id)) { [weak self] _ in
             self?.loadSearchResults()
         }
     }
     
     private func loadSearchResults() {
-        URLSession.shared.load(API.users(query: searchText)) { [weak self] results in
+        URLSession.shared.load(Resource<[User]>(get: .users(query: searchText))) { [weak self] results in
             guard let self = self else { return }
             switch results {
             case .success(let users):

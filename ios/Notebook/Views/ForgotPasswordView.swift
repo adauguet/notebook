@@ -54,7 +54,7 @@ struct ForgotPasswordView: View {
                             Spacer()
                             Text("forgot_password_view.reset_password")
                                 .fontWeight(.semibold)
-                                .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                                .padding(horizontal: 16, vertical: 10)
 
                             Spacer()
                         }
@@ -107,7 +107,7 @@ extension ForgotPasswordView {
                 return
             }
             state = .loading
-            URLSession.shared.load(API.forgotPassword(email: email)) { [weak self] result in
+            URLSession.shared.load(Resource<()>(post: .loginForgot, body: email)) { [weak self] result in
                 guard let self = self else { return }
                 switch result {
                 case .success:

@@ -8,16 +8,16 @@
 import SwiftUI
 
 struct Padding: ViewModifier {
-    let x: CGFloat
-    let y: CGFloat
+    let horizontal: CGFloat
+    let vertical: CGFloat
     
     func body(content: Content) -> some View {
-        content.padding(EdgeInsets(top: y, leading: x, bottom: y, trailing: x))
+        content.padding(EdgeInsets(top: vertical, leading: horizontal, bottom: vertical, trailing: horizontal))
     }
 }
 
 extension View {
-    func padding(x: CGFloat, y: CGFloat) -> some View {
-        self.modifier(Padding(x: x, y: y))
+    func padding(horizontal: CGFloat, vertical: CGFloat) -> some View {
+        self.modifier(Padding(horizontal: horizontal, vertical: vertical))
     }
 }

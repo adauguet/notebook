@@ -83,7 +83,7 @@ extension ContactsView {
         }
         
         func loadContacts() {
-            URLSession.shared.load(API.contacts) { result in
+            URLSession.shared.load(Resource<[Contact]>(get: .contacts)) { result in
                 switch result {
                 case .success(let contacts):
                     self.state = .loaded(contacts: contacts)

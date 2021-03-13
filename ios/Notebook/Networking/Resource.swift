@@ -7,6 +7,13 @@
 
 import Foundation
 
+enum HTTPMethod: String {
+    case get = "GET"
+    case post = "POST"
+    case put = "PUT"
+    case delete = "DELETE"
+}
+
 struct Resource<A> {
     var request: URLRequest
     let parse: (Data) -> Result<A, Error>

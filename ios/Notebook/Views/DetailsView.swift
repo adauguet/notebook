@@ -22,7 +22,7 @@ struct DetailsView: View {
         case .loading:
             Text("details_view.loading")
                 .onAppear {
-                    URLSession.shared.load(API.currentUserDetails) { result in
+                    URLSession.shared.load(Resource<Details>(get: .user)) { result in
                         switch result {
                         case .success(let details):
                             self.status = .loaded(details)
@@ -44,7 +44,7 @@ struct DetailsView: View {
                         details.filterEmails()
                         details.filterPhoneNumbers()
                         details.filterAddresses()
-                        URLSession.shared.load(API.updateCurrentUserDetails(details: details)) { _ in }
+                        URLSession.shared.load(Resource<()>(put: .user, body: details)) { _ in }
                         self.status = .loaded(details)
                     }
                 }

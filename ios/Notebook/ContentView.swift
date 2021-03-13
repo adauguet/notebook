@@ -23,7 +23,7 @@ struct ContentView: View {
         switch model.state {
         case .loading:
             Logo(size: 32).onAppear {
-                URLSession.shared.load(API.connect) { result in
+                URLSession.shared.load(Resource<()>(get: .login)) { result in
                     switch result {
                     case .failure:
                         model.state = .loggedOut
