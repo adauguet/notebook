@@ -45,14 +45,14 @@ struct ContactsView: View {
                         .foregroundColor(.gray)
                         .multilineTextAlignment(.center)
                 }
-                .frame(maxWidth: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/, maxHeight: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding()
             default:
                 List(contacts) { contact in
                     NavigationLink(destination: ContactDetailView(contact: contact)) {
                         HStack(spacing: 5) {
-                            Text(contact.lastName).fontWeight(.semibold)
-                            Text(contact.firstName)
+                            Text(contact.lastName.uppercased()).fontWeight(.semibold)
+                            Text(contact.firstName.capitalized)
                         }
                     }
                 }
@@ -96,8 +96,8 @@ extension ContactsView {
 }
 
 struct ContactsList_Previews: PreviewProvider {
-    static let antoine = Contact(id: 1, firstName: "Antoine", lastName: "DAUGUET", emails: [], phoneNumbers: [], addresses: [])
-    static let alice = Contact(id: 2, firstName: "Alice", lastName: "DAUGUET", emails: [], phoneNumbers: [], addresses: [])
+    static let antoine = Contact(id: 1, firstName: "Antoine", lastName: "Dauguet", emails: [], phoneNumbers: [], addresses: [])
+    static let alice = Contact(id: 2, firstName: "alice", lastName: "DAUGUET", emails: [], phoneNumbers: [], addresses: [])
     
     static var previews: some View {
         ContactsView(viewModel: ContactsView.ViewModel(state: .loaded(contacts: [antoine, alice])))

@@ -84,6 +84,7 @@
 "account_view.log_out" = "Log out";
 "account_view.account" = "Account";
 "account_view.my_details" = "My details";
+"account_view.version" = "Version";
 
 // ContentView
 "content_view.contacts" = "Contacts";

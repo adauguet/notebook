@@ -52,6 +52,19 @@ struct AccountView: View {
                         NavigationLink("account_view.my_details", destination: DetailsView())
                     }
                     Section {
+                        if let version = Bundle.main.shortVersionString {
+                            HStack {
+                                Text("account_view.version")
+                                Spacer()
+                                if let build = Bundle.main.buildVersion {
+                                    Text("\(version) (\(build))")
+                                        .foregroundColor(.gray)
+                                } else {
+                                    Text(version)
+                                        .foregroundColor(.gray)
+                                }
+                            }
+                        }
                         HStack {
                             Button(action: {
                                 viewModel.logout(success: {
@@ -79,6 +92,15 @@ struct AccountView: View {
     func loadImage() {
         guard let inputImage = inputImage else { return }
         image = inputImage
+    }
+}
+
+extension Bundle {
+    var shortVersionString: String? {
+        return infoDictionary?["CFBundleShortVersionString"] as? String
+    }
+    var buildVersion: String? {
+        return infoDictionary?["CFBundleVersion"] as? String
     }
 }
 
