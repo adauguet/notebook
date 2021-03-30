@@ -1,0 +1,6 @@
+package com.example.notebook.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val Blue = Color(0xFF55BFD1)
+val Red = Color(0xFFEB4C63)

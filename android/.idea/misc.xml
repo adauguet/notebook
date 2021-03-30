@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="../../../../../layout/compose-model-1617108676619.xml" value="0.22972972972972974" />
+        <entry key="../../../../../layout/compose-model-1617113999852.xml" value="0.22972972972972974" />
+        <entry key="../../../../../layout/compose-model-1617115524253.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617115630979.xml" value="0.38055555555555554" />
+        <entry key="../../../../../layout/compose-model-1617120161772.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617120161774.xml" value="0.38055555555555554" />
+        <entry key="app/src/main/res/layout/logo.xml" value="0.26927083333333335" />
+      </map>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_11" project-jdk-name="1.8" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>
