@@ -1,6 +1,5 @@
 package com.example.notebook
 
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,23 +21,21 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.navigate
-import androidx.navigation.compose.rememberNavController
 import com.example.notebook.domain.*
 import com.example.notebook.networking.Service
 import com.example.notebook.ui.theme.Blue
 import com.example.notebook.ui.theme.Red
 import java.util.*
 
-class LoginViewModel(private val navController: NavHostController): ViewModel() {
+class LoginViewModel(val success: () -> Unit): ViewModel() {
     private val tag = "LoginViewModel"
 
-    fun login(context: Context, email: String, password: String) {
-        Service(context).login(Auth(email, password), { code ->
+    fun login(service: Service, email: String, password: String) {
+        service.login(Auth(email, password), { code ->
             Log.e(tag, "could not log in: $code")
         }, {
-            navController.navigate("contacts")
+            Log.v(tag, "did log in")
+            success()
         })
     }
 
@@ -52,7 +49,7 @@ class LoginViewModel(private val navController: NavHostController): ViewModel() 
 }
 
 @Composable
-fun Login(viewModel: LoginViewModel) {
+fun Login(service: Service, viewModel: LoginViewModel) {
     Column(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.Center,
@@ -64,7 +61,6 @@ fun Login(viewModel: LoginViewModel) {
         var password by rememberSaveable {
             mutableStateOf("abcdefghijklmnopqrstuvwxyz")
         }
-        val context = LocalContext.current
         Logo(size = 32.sp, modifier = Modifier.padding(32.dp))
         OutlinedTextField(
             value = email,
@@ -85,7 +81,7 @@ fun Login(viewModel: LoginViewModel) {
         Spacer(Modifier.size(20.dp))
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { viewModel.login(context, email, password) }
+            onClick = { viewModel.login(service, email, password) }
         ) {
             ButtonLabel("Log in")
         }
@@ -140,5 +136,5 @@ fun Logo(size: TextUnit, modifier: Modifier) {
 @Preview(showSystemUi = true)
 @Composable
 fun LoginPreview() {
-    Login(LoginViewModel(rememberNavController()))
+    Login(service = Service(LocalContext.current), viewModel = LoginViewModel {})
 }

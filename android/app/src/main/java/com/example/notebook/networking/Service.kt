@@ -72,4 +72,20 @@ class Service(context: Context) {
             }
         })
     }
+
+    fun logout(success: () -> Unit) {
+        api.logout().enqueue(object: Callback<Void> {
+            override fun onFailure(call: Call<Void>, t: Throwable) {
+                Log.e(tag, t.toString())
+            }
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                if (response.isSuccessful) {
+                    Log.v(tag, "did log out successfully")
+                    success()
+                } else {
+                    Log.v(tag, "could not log out")
+                }
+            }
+        })
+    }
 }
