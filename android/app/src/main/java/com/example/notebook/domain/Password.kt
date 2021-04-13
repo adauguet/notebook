@@ -7,6 +7,7 @@ import com.google.gson.JsonSerializer
 import java.lang.reflect.Type
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import com.example.notebook.toHexString
 
 class Password(email: String, string: String) {
     private val hash: ByteArray

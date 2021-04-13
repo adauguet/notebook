@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.runtime.Composable
@@ -26,20 +25,19 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.notebook.domain.Contact
-import com.example.notebook.networking.Service
+import com.example.notebook.networking.WebService
 import com.example.notebook.ui.theme.Blue
 import com.google.accompanist.glide.GlideImage
 
-class ContactsViewModel(service: Service): ViewModel() {
-    private val tag = "ContactsViewModel"
+class ContactsViewModel(webService: WebService): ViewModel() {
 
+    private val tag = "ContactsViewModel"
     private val _contacts = MutableLiveData<List<Contact>>()
     val contacts: LiveData<List<Contact>> = _contacts
 
     init {
         Log.v(tag, "init")
-        service.contacts { contacts ->
-            Log.v(tag, contacts.count().toString())
+        webService.contacts { contacts ->
             _contacts.value = contacts
         }
     }
@@ -48,11 +46,12 @@ class ContactsViewModel(service: Service): ViewModel() {
 @Composable
 fun Contacts(viewModel: ContactsViewModel) {
     val contacts by viewModel.contacts.observeAsState()
-
-    LazyColumn {
-        items(items = contacts ?: listOf(), itemContent = { contact ->
-            ContactRow(contact)
-        })
+    Scaffold(topBar = { SimpleTopBar("Contacts") }) {
+        LazyColumn {
+            items(items = contacts ?: listOf(), itemContent = { contact ->
+                ContactRow(contact)
+            })
+        }
     }
 }
 
@@ -65,14 +64,16 @@ fun ContactRow(contact: Contact) {
             .fillMaxWidth()
     ) {
         GlideImage(
-            data = contact.avatarURL!!,
+            data = contact.avatarURL ?: "",
             contentDescription = null,
             error = {
                 Icon(
                     imageVector = Icons.Filled.AccountCircle,
                     contentDescription = "avatar",
                     tint = Color.LightGray,
-                    modifier = Modifier.size(12.dp).background(Blue)
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(Blue)
                 )
             },
             modifier = Modifier
@@ -87,12 +88,13 @@ fun ContactRow(contact: Contact) {
         )
         Text(fontSize = 18.sp, text = contact.firstName)
     }
+    Divider(startIndent = 12.dp)
 }
 
 @Preview
 @Composable
 fun ContactsPreview() {
-    Contacts(viewModel = ContactsViewModel(service = Service(context = LocalContext.current)))
+    Contacts(viewModel = ContactsViewModel(webService = WebService(context = LocalContext.current)))
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)

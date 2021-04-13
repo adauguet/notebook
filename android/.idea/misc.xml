@@ -15,11 +15,17 @@
         <entry key="../../../../../layout/compose-model-1617292252509.xml" value="0.1" />
         <entry key="../../../../../layout/compose-model-1617357585957.xml" value="0.1" />
         <entry key="../../../../../layout/compose-model-1617358254289.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617781348241.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617801936582.xml" value="0.24814814814814815" />
+        <entry key="../../../../../layout/compose-model-1617802622723.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617812248930.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1618221627049.xml" value="0.34814814814814815" />
+        <entry key="../../../../../layout/compose-model-1618320567806.xml" value="0.21215106732348113" />
         <entry key="app/src/main/res/layout/logo.xml" value="0.26927083333333335" />
       </map>
     </option>
   </component>
-  <component name="ProjectRootManager" version="2" languageLevel="JDK_11" project-jdk-name="1.8" project-jdk-type="JavaSDK">
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_1_8" default="true" project-jdk-name="1.8" project-jdk-type="JavaSDK">
     <output url="file://$PROJECT_DIR$/build/classes" />
   </component>
   <component name="ProjectType">

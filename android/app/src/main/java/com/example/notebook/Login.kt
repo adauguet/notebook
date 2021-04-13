@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import com.example.notebook.domain.*
-import com.example.notebook.networking.Service
+import com.example.notebook.networking.WebService
 import com.example.notebook.ui.theme.Blue
 import com.example.notebook.ui.theme.Red
 import java.util.*
@@ -30,13 +30,17 @@ import java.util.*
 class LoginViewModel(val success: () -> Unit): ViewModel() {
     private val tag = "LoginViewModel"
 
-    fun login(service: Service, email: String, password: String) {
-        service.login(Auth(email, password), { code ->
-            Log.e(tag, "could not log in: $code")
-        }, {
-            Log.v(tag, "did log in")
-            success()
-        })
+    fun login(webService: WebService, email: String, password: String) {
+        try {
+            webService.login(Auth(email, password), { code ->
+                Log.e(tag, "could not log in: $code")
+            }, {
+                Log.v(tag, "did log in")
+                success()
+            })
+        } catch (e: Throwable) {
+            Log.e(tag, e.toString())
+        }
     }
 
     fun forgotPassword() {
@@ -49,7 +53,7 @@ class LoginViewModel(val success: () -> Unit): ViewModel() {
 }
 
 @Composable
-fun Login(service: Service, viewModel: LoginViewModel) {
+fun Login(webService: WebService, viewModel: LoginViewModel) {
     Column(
         modifier = Modifier.padding(16.dp),
         verticalArrangement = Arrangement.Center,
@@ -66,6 +70,7 @@ fun Login(service: Service, viewModel: LoginViewModel) {
             value = email,
             onValueChange = { email = it },
             label = { Text("Email") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -81,7 +86,7 @@ fun Login(service: Service, viewModel: LoginViewModel) {
         Spacer(Modifier.size(20.dp))
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { viewModel.login(service, email, password) }
+            onClick = { viewModel.login(webService, email, password) }
         ) {
             ButtonLabel("Log in")
         }
@@ -136,5 +141,5 @@ fun Logo(size: TextUnit, modifier: Modifier) {
 @Preview(showSystemUi = true)
 @Composable
 fun LoginPreview() {
-    Login(service = Service(LocalContext.current), viewModel = LoginViewModel {})
+    Login(webService = WebService(LocalContext.current), viewModel = LoginViewModel {})
 }

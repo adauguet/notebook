@@ -1,9 +1,46 @@
 package com.example.notebook
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.Scaffold
+import androidx.compose.material.Tab
+import androidx.compose.material.TabRow
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.notebook.networking.WebService
+
+enum class RequestTab(val title: String) {
+    ReceivedRequests(title = "Received"),
+    SentRequests(title = "Sent"),
+}
 
 @Composable
-fun Requests() {
-    Text("Requests")
+fun Requests(webService: WebService) {
+    Scaffold(topBar = { SimpleTopBar(title = "Requests") }) {
+        Column {
+            var currentIndex: Int by remember { mutableStateOf(0) }
+            TabRow(selectedTabIndex = currentIndex, modifier = Modifier.height(48.dp)) {
+                RequestTab.values().forEachIndexed { index, tab ->
+                    Tab(
+                        selected = currentIndex == index,
+                        onClick = { currentIndex = index }
+                    ) {
+                        Text(text = tab.title)
+                    }
+                }
+            }
+            when (currentIndex) {
+                0 ->
+                    ReceivedRequests(viewModel = ReceivedRequestsViewModel(webService = webService))
+                1 ->
+                    SentRequests(viewModel = SentRequestsViewModel(webService = webService))
+            }
+        }
+    }
 }

@@ -1,12 +1,8 @@
 package com.example.notebook.networking
 
-import com.example.notebook.domain.Auth
-import com.example.notebook.domain.Contact
+import com.example.notebook.domain.*
 import retrofit2.Call
-import retrofit2.http.Body
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.POST
+import retrofit2.http.*
 
 interface API {
     @GET("/login")
@@ -20,4 +16,22 @@ interface API {
 
     @GET("/contacts")
     fun contacts(): Call<List<Contact>>
+
+    @GET("/requests/received")
+    fun receivedRequests(): Call<List<ReceivedRequest>>
+
+    @GET("/requests/sent")
+    fun sentRequests(): Call<List<SentRequest>>
+
+    @PUT("/requests/accept")
+    fun acceptRequest(@Body id: Int): Call<Void>
+
+    @POST("/invites")
+    fun invite(@Body email: Email): Call<Void>
+
+    @GET("/user")
+    fun user(): Call<User>
+
+    @PUT("/user")
+    fun user(@Body user: User): Call<Void>
 }

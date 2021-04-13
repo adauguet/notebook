@@ -4,13 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.navigation.compose.*
-import com.example.notebook.networking.Service
+import com.example.notebook.networking.WebService
 import com.example.notebook.ui.theme.NotebookTheme
 
-
 class MainActivity : ComponentActivity() {
-    // private val tag = "MainActivity"
-    private val service = Service(this)
+    private val service = WebService(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,14 +29,14 @@ class MainActivity : ComponentActivity() {
                         })
                     }
                     composable("login") {
-                        Login(service = service, viewModel = LoginViewModel {
+                        Login(webService = service, viewModel = LoginViewModel {
                             navController.navigate("home") {
                                 popUpTo("login") { inclusive = true }
                             }
                         })
                     }
                     composable("home") {
-                        Home()
+                        Home(navController)
                     }
                 }
             }
