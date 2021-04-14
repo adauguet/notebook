@@ -2,7 +2,7 @@ package com.example.notebook.domain
 
 import com.google.gson.annotations.SerializedName
 
-class Address(
+data class Address(
     @SerializedName("street") var street: String,
     @SerializedName("street_line_2") var streetLine2: String,
     @SerializedName("postal_code") var postalCode: String,

@@ -1,28 +1,19 @@
 package com.example.notebook
 
-import android.telecom.Call
-import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Contacts
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import com.example.notebook.networking.WebService
@@ -73,18 +64,6 @@ fun Home(rootNavHostController: NavHostController) {
         }
     }
 }
-
-//@Composable
-//private fun TopBar(navHostController: NavHostController) {
-//    val navBackStackEntry by navHostController.currentBackStackEntryAsState()
-//    when (navBackStackEntry?.arguments?.getString(KEY_ROUTE)) {
-//        Tab.Contacts.route -> SimpleTopBar("Contacts")
-//        Tab.Requests.route -> SimpleTopBar("Requests")
-//        Tab.Invites.route -> SimpleTopBar("Invites")
-//        Tab.Account.route -> SimpleTopBar("Account")
-//        "details" -> DetailsTopBar()
-//    }
-//}
 
 @Composable
 fun SimpleTopBar(title: String) {

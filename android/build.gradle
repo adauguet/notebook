@@ -8,7 +8,10 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        jcenter()
+        // jcenter()
+        maven {
+            url "https://kotlin.bintray.com/kotlinx"
+        }
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.0.0-alpha14'
@@ -23,7 +26,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        jcenter()
+        // jcenter()
     }
 }
 

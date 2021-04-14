@@ -1,6 +1,5 @@
 package com.example.notebook
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,12 +30,10 @@ import com.google.accompanist.glide.GlideImage
 
 class ContactsViewModel(webService: WebService): ViewModel() {
 
-    private val tag = "ContactsViewModel"
     private val _contacts = MutableLiveData<List<Contact>>()
     val contacts: LiveData<List<Contact>> = _contacts
 
     init {
-        Log.v(tag, "init")
         webService.contacts { contacts ->
             _contacts.value = contacts
         }

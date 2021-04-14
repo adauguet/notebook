@@ -30,8 +30,9 @@ class InvitesViewModel(val webService: WebService) : ViewModel() {
     }
 
     private val _state: MutableLiveData<State> = MutableLiveData(State.Idle)
-    private val _email: MutableLiveData<String> = MutableLiveData("")
     val state: LiveData<State> = _state
+
+    private val _email: MutableLiveData<String> = MutableLiveData("")
     val email: LiveData<String> = _email
 
     fun onEmailChanged(email: String) {

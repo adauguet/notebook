@@ -1,8 +1,8 @@
 package com.example.notebook
 
 import android.util.Log
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
@@ -10,8 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +32,7 @@ class DetailsViewModel(val webService: WebService): ViewModel() {
         Idle, Edit
     }
 
-    private val _user = MutableLiveData<User>()
+    private val _user: MutableLiveData<User> = MutableLiveData<User>()
     val user: LiveData<User> = _user
 
     private val _state: MutableLiveData<EditState> = MutableLiveData(EditState.Idle)
@@ -59,63 +58,120 @@ class DetailsViewModel(val webService: WebService): ViewModel() {
     }
 
     fun onFirstNameInput(firstName: String) {
-        _user.value?.firstName = firstName
+        _user.value = _user.value?.copy(firstName = firstName)
     }
 
     fun onLastNameInput(lastName: String) {
-        _user.value?.lastName = lastName
+        _user.value = _user.value?.copy(lastName = lastName)
     }
 
     fun onPhoneNumberInput(index: Int, phoneNumber: String) {
-        _user.value?.phoneNumbers?.set(index, phoneNumber)
+        _user.value?.let { it ->
+            val phoneNumbers = it.phoneNumbers.toMutableList()
+            phoneNumbers[index] = phoneNumber
+            _user.value = _user.value?.copy(phoneNumbers = phoneNumbers)
+        }
     }
 
     fun deletePhoneNumber(index: Int) {
-        _user.value?.phoneNumbers?.removeAt(index)
+        _user.value?.let { it ->
+            val phoneNumbers = it.phoneNumbers.toMutableList()
+            phoneNumbers.removeAt(index)
+            _user.value = _user.value?.copy(phoneNumbers = phoneNumbers)
+        }
     }
 
     fun addPhoneNumber() {
-        _user.value?.phoneNumbers?.add("")
+        _user.value?.let { it ->
+            val phoneNumbers = it.phoneNumbers.toMutableList()
+            phoneNumbers.add("")
+            _user.value = _user.value?.copy(phoneNumbers = phoneNumbers)
+        }
     }
 
     fun onEmailInput(index: Int, email: String) {
-        _user.value?.emails?.set(index, email)
+        _user.value?.let { it ->
+            val emails = it.emails.toMutableList()
+            emails[index] = email
+            _user.value = _user.value?.copy(emails = emails)
+        }
     }
 
     fun deleteEmail(index: Int) {
-        _user.value?.emails?.removeAt(index)
+        _user.value?.let { it ->
+            val emails = it.emails.toMutableList()
+            emails.removeAt(index)
+            _user.value = _user.value?.copy(emails = emails)
+        }
     }
 
     fun addEmail() {
-        _user.value?.emails?.add("")
+        _user.value?.let { it ->
+            val emails = it.emails.toMutableList()
+            emails.add("")
+            _user.value = _user.value?.copy(emails = emails)
+        }
     }
 
     fun onStreetInput(index: Int, street: String) {
-        _user.value?.addresses?.get(index)?.street = street
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            val address = addresses[index].copy(street = street)
+            addresses[index] = address
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun onStreetLine2Input(index: Int, streetLine2: String) {
-        _user.value?.addresses?.get(index)?.streetLine2 = streetLine2
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            val address = addresses[index].copy(streetLine2 = streetLine2)
+            addresses[index] = address
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun onPostalCodeInput(index: Int, postalCode: String) {
-        _user.value?.addresses?.get(index)?.postalCode = postalCode
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            val address = addresses[index].copy(postalCode = postalCode)
+            addresses[index] = address
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun onCityInput(index: Int, city: String) {
-        _user.value?.addresses?.get(index)?.city = city
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            val address = addresses[index].copy(city = city)
+            addresses[index] = address
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun onCountryInput(index: Int, country: String) {
-        _user.value?.addresses?.get(index)?.country = country
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            val address = addresses[index].copy(country = country)
+            addresses[index] = address
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun deleteAddress(index: Int) {
-        _user.value?.addresses?.removeAt(index)
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            addresses.removeAt(index)
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 
     fun addAddress() {
-        _user.value?.addresses?.add(Address.empty)
+        _user.value?.let { it ->
+            val addresses = it.addresses.toMutableList()
+            addresses.add(Address.empty)
+            _user.value = _user.value?.copy(addresses = addresses)
+        }
     }
 }
 
@@ -166,9 +222,10 @@ fun Details(viewModel: DetailsViewModel) {
 
 @Composable
 fun UserDetails(user: User) {
+    val scrollState = rememberScrollState()
     Column(modifier = Modifier
         .padding(16.dp)
-        .verticalScroll(ScrollState(0))) {
+        .verticalScroll(scrollState)) {
         Text(
             text = "${user.firstName} ${user.lastName}",
             style = MaterialTheme.typography.h5,
@@ -251,9 +308,10 @@ fun EditView(
     onClickDeleteAddress: (Int) -> Unit,
     onClickAddAddress: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
     Column(modifier = Modifier
         .fillMaxWidth()
-        .verticalScroll(ScrollState(0))
+        .verticalScroll(scrollState)
         .padding(12.dp)) {
         Column(modifier = Modifier
             .fillMaxWidth()
