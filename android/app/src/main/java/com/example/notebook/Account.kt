@@ -26,7 +26,7 @@ class AccountViewModel(val onClickDetails: () -> Unit, val onClickLogOut: () -> 
 }
 
 @Composable
-fun Account(viewModel: AccountViewModel) {
+fun AccountView(viewModel: AccountViewModel) {
     val context = LocalContext.current
     Scaffold(topBar = { SimpleTopBar(title = "Account") }) {
         Column(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(12.dp)) {

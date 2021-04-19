@@ -21,7 +21,7 @@ enum class RequestTab(val title: String) {
 }
 
 @Composable
-fun Requests(webService: WebService) {
+fun RequestsView(webService: WebService) {
     Scaffold(topBar = { SimpleTopBar(title = "Requests") }) {
         Column {
             var currentIndex: Int by remember { mutableStateOf(0) }
@@ -37,9 +37,9 @@ fun Requests(webService: WebService) {
             }
             when (currentIndex) {
                 0 ->
-                    ReceivedRequests(viewModel = ReceivedRequestsViewModel(webService = webService))
+                    ReceivedRequestsView(viewModel = ReceivedRequestsViewModel(webService = webService))
                 1 ->
-                    SentRequests(viewModel = SentRequestsViewModel(webService = webService))
+                    SentRequestsView(viewModel = SentRequestsViewModel(webService = webService))
             }
         }
     }

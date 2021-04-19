@@ -27,7 +27,11 @@ import com.example.notebook.ui.theme.Blue
 import com.example.notebook.ui.theme.Red
 import java.util.*
 
-class LoginViewModel(val success: () -> Unit): ViewModel() {
+class LoginViewModel(
+    val didLoginSuccessfully: () -> Unit,
+    val onClickForgotPassword: () -> Unit,
+    val onClickCreateAccount: () -> Unit,
+): ViewModel() {
     private val tag = "LoginViewModel"
 
     fun login(webService: WebService, email: String, password: String) {
@@ -36,7 +40,7 @@ class LoginViewModel(val success: () -> Unit): ViewModel() {
                 Log.e(tag, "could not log in: $code")
             }, {
                 Log.v(tag, "did log in")
-                success()
+                didLoginSuccessfully()
             })
         } catch (e: Throwable) {
             Log.e(tag, e.toString())
@@ -45,17 +49,19 @@ class LoginViewModel(val success: () -> Unit): ViewModel() {
 
     fun forgotPassword() {
         Log.v(tag, "forgotPassword")
+        onClickForgotPassword()
     }
 
     fun createAccount() {
         Log.v(tag, "createAccount")
+        onClickCreateAccount()
     }
 }
 
 @Composable
-fun Login(webService: WebService, viewModel: LoginViewModel) {
+fun LoginView(webService: WebService, viewModel: LoginViewModel) {
     Column(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(16.dp).fillMaxHeight(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -123,7 +129,7 @@ fun ButtonLabel(text: String) {
 }
 
 @Composable
-fun Logo(size: TextUnit, modifier: Modifier) {
+fun Logo(size: TextUnit, modifier: Modifier = Modifier) {
     Row(modifier = modifier) {
         Text("Co",
             color = Red,
@@ -141,5 +147,5 @@ fun Logo(size: TextUnit, modifier: Modifier) {
 @Preview(showSystemUi = true)
 @Composable
 fun LoginPreview() {
-    Login(webService = WebService(LocalContext.current), viewModel = LoginViewModel {})
+    LoginView(webService = WebService(LocalContext.current), viewModel = LoginViewModel({}, {}, {}))
 }

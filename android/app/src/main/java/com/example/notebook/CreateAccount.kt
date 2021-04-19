@@ -1,0 +1,275 @@
+package com.example.notebook
+
+import android.util.Log
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import com.example.notebook.domain.Account
+import com.example.notebook.domain.Email
+import com.example.notebook.domain.Password
+import com.example.notebook.networking.WebService
+import com.example.notebook.networking.load
+import com.example.notebook.ui.theme.Green
+import com.example.notebook.ui.theme.NotebookTheme
+
+class CreateAccountViewModel(val webService: WebService, initialState: State = State.Idle): ViewModel() {
+    private val tag = "CreateAccountViewModel"
+
+    private val _state: MutableLiveData<State> = MutableLiveData(initialState)
+    val state: LiveData<State> = _state
+
+    enum class State {
+        Idle,
+        FirstNameIsEmpty,
+        LastNameIsEmpty,
+        PasswordIsTooShort,
+        PasswordsDoNotMatch,
+        PasswordHashingError,
+        EmailIsInvalid,
+        Loading,
+        Failure,
+        Success,
+    }
+
+    fun createAccount(firstName: String, lastName: String, emailStr: String, passwordStr: String, passwordConfirmStr: String) {
+        if (firstName.isEmpty()) {
+            _state.value = State.FirstNameIsEmpty
+            return
+        }
+        if (lastName.isEmpty()) {
+            _state.value = State.LastNameIsEmpty
+            return
+        }
+        val email = try {
+            Email(emailStr)
+        } catch (e: Throwable) {
+            _state.value = State.EmailIsInvalid
+            Log.e(tag, e.toString())
+            return
+        }
+        if (passwordStr.length < 8) {
+            _state.value = State.PasswordIsTooShort
+            return
+        }
+        if (passwordStr != passwordConfirmStr) {
+            _state.value = State.PasswordsDoNotMatch
+            return
+        }
+        val password = try {
+            Password(emailStr, passwordStr)
+        } catch (e: java.security.spec.InvalidKeySpecException) {
+            _state.value = State.PasswordHashingError
+            return
+        }
+        _state.value = State.Loading
+        load(webService.api.createAccount(Account(firstName, lastName, email, password)), failure = {
+            _state.value = State.Failure
+        }, success = {
+            _state.value = State.Success
+        })
+    }
+}
+
+@Composable
+fun CreateAccountView(viewModel: CreateAccountViewModel) {
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordConfirm by remember { mutableStateOf("") }
+    val state by viewModel.state.observeAsState()
+
+    when (state) {
+        CreateAccountViewModel.State.Loading ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Loading...", style = MaterialTheme.typography.h5)
+            }
+        CreateAccountViewModel.State.Success ->
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(300.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = "check circle",
+                        tint = Green,
+                        modifier = Modifier.size(64.dp)
+                    )
+                    VerticalSpacer(height = 16.dp)
+                    Text(
+                        text = "Your account has been created successfully!",
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.h5
+                    )
+                    VerticalSpacer(height = 16.dp)
+                    Text("We sent you a confirmation email.")
+                    VerticalSpacer(height = 16.dp)
+                    Text("Please check your inbox.")
+                }
+            }
+        else ->
+            Column(
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxSize()
+                    .verticalScroll(ScrollState(0))
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Logo(size = 32.sp)
+                }
+                VerticalSpacer(height = 24.dp)
+                Text(text = "Create my account", style = MaterialTheme.typography.h5)
+                VerticalSpacer(height = 24.dp)
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = firstName,
+                        label = { Text("First name") },
+                        onValueChange =  { firstName = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                    HorizontalSpacer(width = 6.dp)
+                    OutlinedTextField(
+                        value = lastName,
+                        label = { Text("Last name") },
+                        onValueChange =  { lastName = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                VerticalSpacer(height = 12.dp)
+                OutlinedTextField(
+                    value = email,
+                    label = { Text("Email") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    onValueChange =  { email = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                VerticalSpacer(height = 12.dp)
+                Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+                    OutlinedTextField(
+                        value = password,
+                        label = { Text("Password") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        onValueChange =  { password = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                    HorizontalSpacer(width = 6.dp)
+                    OutlinedTextField(
+                        value = passwordConfirm,
+                        label = { Text("Confirm") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        onValueChange =  { passwordConfirm = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                VerticalSpacer(height = 6.dp)
+                Text(
+                    text = "This password protects your personal data. Use at least 8 characters, preferably 12.",
+                    style = MaterialTheme.typography.caption
+                )
+                when (state) {
+                    CreateAccountViewModel.State.PasswordIsTooShort ->
+                        ErrorMessage(text = "The password is too short. It should be at least 8 characters.")
+                    CreateAccountViewModel.State.PasswordsDoNotMatch ->
+                        ErrorMessage(text = "Passwords do not match.")
+                    CreateAccountViewModel.State.FirstNameIsEmpty ->
+                        ErrorMessage(text = "First name is empty.")
+                    CreateAccountViewModel.State.LastNameIsEmpty ->
+                        ErrorMessage(text = "Last name is empty.")
+                    CreateAccountViewModel.State.EmailIsInvalid ->
+                        ErrorMessage(text = "Email is invalid.")
+                    CreateAccountViewModel.State.Failure ->
+                        ErrorMessage(text = "An error has occurred.")
+                    else ->
+                        {}
+                }
+                VerticalSpacer(height = 24.dp)
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = { viewModel.createAccount(firstName, lastName, email, password, passwordConfirm) }) {
+                        ButtonLabel(text = "Create my account")
+                    }
+                }
+            }
+    }
+}
+
+@Composable
+fun ErrorMessage(text: String) {
+    Column {
+        VerticalSpacer(height = 6.dp)
+        Text(text = text, color = Color.Red)
+    }
+}
+
+@Composable
+fun VerticalSpacer(height: Dp) {
+    Spacer(modifier = Modifier.height(height))
+}
+
+@Composable
+fun HorizontalSpacer(width: Dp) {
+    Spacer(modifier = Modifier.width(width))
+}
+
+@Preview(backgroundColor = 0xFFFFFFFF, showBackground = true)
+@Composable
+fun CreateAccountPreview() {
+    NotebookTheme {
+        CreateAccountView(viewModel = CreateAccountViewModel(webService = WebService(LocalContext.current)))
+    }
+}
+
+@Preview(backgroundColor = 0xFFFFFFFF, showBackground = true)
+@Composable
+fun CreateAccountLoadingPreview() {
+    NotebookTheme {
+        CreateAccountView(
+            viewModel = CreateAccountViewModel(
+                initialState = CreateAccountViewModel.State.Loading,
+                webService = WebService(LocalContext.current)
+            )
+        )
+    }
+}
+
+@Preview(backgroundColor = 0xFFFFFFFF, showBackground = true)
+@Composable
+fun CreateAccountLoadingSuccess() {
+    NotebookTheme {
+        CreateAccountView(
+            viewModel = CreateAccountViewModel(
+                initialState = CreateAccountViewModel.State.Success,
+                webService = WebService(LocalContext.current)
+            )
+        )
+    }
+}

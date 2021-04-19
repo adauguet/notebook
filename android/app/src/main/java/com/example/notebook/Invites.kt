@@ -59,7 +59,7 @@ class InvitesViewModel(val webService: WebService) : ViewModel() {
 }
 
 @Composable
-fun Invites(viewModel: InvitesViewModel = InvitesViewModel(webService = WebService(context = LocalContext.current))) {
+fun InvitesView(viewModel: InvitesViewModel = InvitesViewModel(webService = WebService(context = LocalContext.current))) {
     val email: String by viewModel.email.observeAsState("")
     val state: InvitesViewModel.State by viewModel.state.observeAsState(initial = InvitesViewModel.State.Idle)
 
@@ -98,5 +98,5 @@ fun Invites(viewModel: InvitesViewModel = InvitesViewModel(webService = WebServi
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
 @Composable
 fun InvitesPreview() {
-    Invites()
+    InvitesView()
 }

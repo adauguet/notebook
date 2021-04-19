@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -41,19 +42,32 @@ class ContactsViewModel(webService: WebService): ViewModel() {
 }
 
 @Composable
-fun Contacts(viewModel: ContactsViewModel) {
+fun ContactsView(viewModel: ContactsViewModel, onClickAdd: () -> Unit) {
     val contacts by viewModel.contacts.observeAsState()
-    Scaffold(topBar = { SimpleTopBar("Contacts") }) {
-        LazyColumn {
-            items(items = contacts ?: listOf(), itemContent = { contact ->
-                ContactRow(contact)
-            })
+    Scaffold(
+        topBar = { SimpleTopBar("Contacts") },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onClickAdd) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = "Add",
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        },
+        content = {
+            LazyColumn {
+                items(items = contacts ?: listOf(), itemContent = { contact ->
+                    ContactRow(contact)
+                })
+            }
         }
-    }
+    )
 }
 
 @Composable
-fun ContactRow(contact: Contact) {
+private fun ContactRow(contact: Contact) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -90,8 +104,15 @@ fun ContactRow(contact: Contact) {
 
 @Preview
 @Composable
-fun ContactsPreview() {
-    Contacts(viewModel = ContactsViewModel(webService = WebService(context = LocalContext.current)))
+fun ContactsViewPreview() {
+    ContactsView(
+        viewModel = ContactsViewModel(
+            webService = WebService(
+                context = LocalContext.current
+            )
+        ),
+        onClickAdd = {}
+    )
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)

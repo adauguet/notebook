@@ -32,7 +32,7 @@ sealed class Tab(val route: String, val title: String, val icon: ImageVector) {
 }
 
 @Composable
-fun Home(rootNavHostController: NavHostController) {
+fun HomeView(rootNavHostController: NavHostController) {
     val navHostController = rememberNavController()
     val webService = WebService(context = LocalContext.current)
     val onClickLogOut = { rootNavHostController.navigate("main") {
@@ -41,24 +41,26 @@ fun Home(rootNavHostController: NavHostController) {
     val onClickDetails = { navHostController.navigate("details") }
 
     Scaffold(
-//        topBar = { TopBar(navHostController) },
         bottomBar = { BottomBar(navHostController) }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             NavHost(navController = navHostController, startDestination = Tab.Contacts.route) {
                 composable(Tab.Contacts.route) {
-                    Contacts(viewModel = ContactsViewModel(webService))
+                    ContactsView(viewModel = ContactsViewModel(webService), onClickAdd = { navHostController.navigate("add-contact") })
                 }
-                composable(Tab.Requests.route) { Requests(webService) }
-                composable(Tab.Invites.route) { Invites(InvitesViewModel(webService)) }
+                composable(Tab.Requests.route) { RequestsView(webService) }
+                composable(Tab.Invites.route) { InvitesView(InvitesViewModel(webService)) }
                 composable(Tab.Account.route) {
-                    Account(viewModel = AccountViewModel(
+                    AccountView(viewModel = AccountViewModel(
                         onClickLogOut = onClickLogOut,
                         onClickDetails = onClickDetails,
                     ))
                 }
                 composable("details") {
-                    Details(viewModel = DetailsViewModel(webService))
+                    DetailsView(viewModel = DetailsViewModel(webService = webService))
+                }
+                composable("add-contact") {
+                    SearchView(viewModel = SearchViewModel(webService = webService))
                 }
             }
         }

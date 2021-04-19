@@ -40,7 +40,7 @@ class SentRequestsViewModel(webService: WebService): ViewModel() {
 }
 
 @Composable
-fun SentRequests(viewModel: SentRequestsViewModel) {
+fun SentRequestsView(viewModel: SentRequestsViewModel) {
     val sentRequests by viewModel.sentRequests.observeAsState()
 
     LazyColumn {

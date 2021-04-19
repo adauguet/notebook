@@ -19,13 +19,14 @@ class WebService(context: Context) {
             .registerTypeAdapter(Email::class.java, EmailSerializer())
             .registerTypeAdapter(Password::class.java, PasswordSerializer())
             .registerTypeAdapter(Date::class.java, PosixTypeAdapter())
+            .registerTypeAdapter(SearchResult::class.java, SearchResultDeserializer())
             .create()
     private val client: OkHttpClient = OkHttpClient()
             .newBuilder()
             .addInterceptor(AddCookiesInterceptor(context))
             .addInterceptor(ReceivedCookiesInterceptor(context))
             .build()
-    private val api: API = Retrofit.Builder()
+    val api: API = Retrofit.Builder()
             .baseUrl("http://10.0.2.2:3000")
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client)
@@ -131,10 +132,30 @@ class WebService(context: Context) {
         })
     }
 
+    fun <T>load(call: Call<T>, success: (T) -> Unit, failure: () -> Unit) {
+        call.enqueue(object: Callback<T> {
+            override fun onResponse(call: Call<T>, response: Response<T>) {
+                if (response.isSuccessful) {
+                    response.body()?.let(success)
+                } else {
+                    failure()
+                }
+            }
+
+            override fun onFailure(call: Call<T>, t: Throwable) {
+                Log.e(tag, "could not execute request: $t")
+            }
+        })
+    }
+
     fun invite(email: Email, success: () -> Unit, failure: () -> Unit) {
         api.invite(email = email).enqueue(object: Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                success()
+                if (response.isSuccessful) {
+                    success()
+                } else {
+                    Log.v(tag, "could not invite")
+                }
             }
             override fun onFailure(call: Call<Void>, t: Throwable) {
                 Log.e(tag, t.toString())
@@ -146,7 +167,11 @@ class WebService(context: Context) {
     fun getUser(success: (User) -> Unit) {
         api.user().enqueue(object: Callback<User> {
             override fun onResponse(call: Call<User>, response: Response<User>) {
-                response.body()?.let(success)
+                if (response.isSuccessful) {
+                    response.body()?.let(success)
+                } else {
+                    Log.e(tag, "could not get user")
+                }
             }
             override fun onFailure(call: Call<User>, t: Throwable) {
                 Log.e(tag, t.toString())
@@ -157,7 +182,11 @@ class WebService(context: Context) {
     fun putUser(user: User, success: () -> Unit) {
         api.user(user).enqueue(object: Callback<Void> {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                success()
+                if (response.isSuccessful) {
+                    success()
+                } else {
+                    Log.e(tag, "could not put user")
+                }
             }
 
             override fun onFailure(call: Call<Void>, t: Throwable) {
@@ -165,4 +194,52 @@ class WebService(context: Context) {
             }
         })
     }
+
+    fun createAccount(account: Account, failure: () -> Unit, success: () -> Unit) {
+        api.createAccount(account).enqueue(object: Callback<Void> {
+            override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                if (response.isSuccessful) {
+                    success()
+                } else {
+                    failure()
+                }
+            }
+
+            override fun onFailure(call: Call<Void>, t: Throwable) {
+                Log.e(tag, t.toString())
+            }
+        })
+    }
+}
+
+fun <T>load(call: Call<T>, failure: () -> Unit, success: (T) -> Unit) {
+    call.enqueue(object: Callback<T> {
+        override fun onResponse(call: Call<T>, response: Response<T>) {
+            if (response.isSuccessful) {
+                response.body()?.let(success)
+            } else {
+                failure()
+            }
+        }
+
+        override fun onFailure(call: Call<T>, t: Throwable) {
+            Log.e("load", "could not execute request: $t")
+        }
+    })
+}
+
+fun load(call: Call<Void>, failure: () -> Unit, success: () -> Unit) {
+    call.enqueue(object: Callback<Void> {
+        override fun onResponse(call: Call<Void>, response: Response<Void>) {
+            if (response.isSuccessful) {
+                success()
+            } else {
+                failure()
+            }
+        }
+
+        override fun onFailure(call: Call<Void>, t: Throwable) {
+            Log.e("load", "could not execute request: $t")
+        }
+    })
 }

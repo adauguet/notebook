@@ -8,7 +8,7 @@ import com.example.notebook.networking.WebService
 import com.example.notebook.ui.theme.NotebookTheme
 
 class MainActivity : ComponentActivity() {
-    private val service = WebService(this)
+    private val webService = WebService(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
             NotebookTheme {
                 NavHost(navController = navController, startDestination = "main") {
                     composable("main") {
-                        service.connect(failure= {
+                        webService.connect(failure= {
                             navController.navigate("login") {
                                 popUpTo("main") { inclusive = true }
                             }
@@ -29,14 +29,31 @@ class MainActivity : ComponentActivity() {
                         })
                     }
                     composable("login") {
-                        Login(webService = service, viewModel = LoginViewModel {
-                            navController.navigate("home") {
-                                popUpTo("login") { inclusive = true }
-                            }
-                        })
+                        LoginView(
+                            webService = webService,
+                            viewModel = LoginViewModel(
+                                didLoginSuccessfully = {
+                                    navController.navigate("home") {
+                                        popUpTo("login") { inclusive = true }
+                                    }
+                                },
+                                onClickForgotPassword = {
+                                    navController.navigate("forgot-password")
+                                },
+                                onClickCreateAccount = {
+                                    navController.navigate("create-account")
+                                }
+                            )
+                        )
                     }
                     composable("home") {
-                        Home(navController)
+                        HomeView(navController)
+                    }
+                    composable("forgot-password") {
+                        ForgotPasswordView()
+                    }
+                    composable("create-account") {
+                        CreateAccountView(CreateAccountViewModel(webService))
                     }
                 }
             }

@@ -34,4 +34,20 @@ interface API {
 
     @PUT("/user")
     fun user(@Body user: User): Call<Void>
+
+    @POST("/account")
+    fun createAccount(@Body account: Account): Call<Void>
+
+    // "/users/search?query=\(query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
+    @GET("/users/search")
+    fun search(@Query("query") query: String): Call<List<SearchResult>>
+
+    @POST("/requests")
+    fun createRequest(@Body id: Int): Call<Void>
+
+    @HTTP(method = "DELETE", path = "/requests", hasBody = true)
+    fun cancelRequest(@Body id: Int): Call<Void>
+
+    @PUT("/requests/ignore")
+    fun ignoreRequest(@Body id: Int): Call<Void>
 }

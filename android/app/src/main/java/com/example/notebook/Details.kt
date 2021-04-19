@@ -176,7 +176,7 @@ class DetailsViewModel(val webService: WebService): ViewModel() {
 }
 
 @Composable
-fun Details(viewModel: DetailsViewModel) {
+fun DetailsView(viewModel: DetailsViewModel) {
     val user by viewModel.user.observeAsState()
     val state by viewModel.state.observeAsState(initial = DetailsViewModel.EditState.Idle)
     Scaffold(
@@ -190,7 +190,7 @@ fun Details(viewModel: DetailsViewModel) {
             user?.let {
                 when (state) {
                     DetailsViewModel.EditState.Idle ->
-                        UserDetails(user = it)
+                        UserDetailsView(user = it)
                     DetailsViewModel.EditState.Edit ->
                         EditView(
                             user = it,
@@ -221,7 +221,7 @@ fun Details(viewModel: DetailsViewModel) {
 }
 
 @Composable
-fun UserDetails(user: User) {
+fun UserDetailsView(user: User) {
     val scrollState = rememberScrollState()
     Column(modifier = Modifier
         .padding(16.dp)
@@ -446,7 +446,7 @@ fun EditView(
 @Preview(showBackground = true)
 @Composable
 fun DetailsViewPreview() {
-    UserDetails(
+    UserDetailsView(
         user = User(
             id = 1,
             firstName = "Antoine",

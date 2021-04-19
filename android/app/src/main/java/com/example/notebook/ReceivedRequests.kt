@@ -50,7 +50,7 @@ class ReceivedRequestsViewModel(val webService: WebService): ViewModel() {
 }
 
 @Composable
-fun ReceivedRequests(viewModel: ReceivedRequestsViewModel) {
+fun ReceivedRequestsView(viewModel: ReceivedRequestsViewModel) {
     val receivedRequests by viewModel.receivedRequests.observeAsState()
     LazyColumn {
         itemsIndexed(items = receivedRequests ?: listOf(), itemContent = { index, receivedRequest ->
