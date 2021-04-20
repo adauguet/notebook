@@ -3,6 +3,8 @@ package com.example.notebook.networking
 import android.content.Context
 import android.util.Log
 import com.example.notebook.domain.*
+import com.example.notebook.networking.cookies.AddCookiesInterceptor
+import com.example.notebook.networking.cookies.ReceivedCookiesInterceptor
 import com.google.gson.GsonBuilder
 import okhttp3.OkHttpClient
 import retrofit2.Call

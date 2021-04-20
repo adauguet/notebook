@@ -75,15 +75,19 @@ class SearchViewModel(val webService: WebService): ViewModel() {
         }
     }
 
+    private fun refresh() {
+        query.value?.let {
+            viewModelScope.launch {
+                queryChannel.send(it)
+            }
+        }
+    }
+
     fun addContact(id: Int) {
         load(webService.api.createRequest(id = id), failure = {
             Log.v(tag, "could not create request")
         }, success = {
-            query.value?.let {
-                viewModelScope.launch {
-                    queryChannel.send(it)
-                }
-            }
+            refresh()
         })
     }
 
@@ -91,12 +95,7 @@ class SearchViewModel(val webService: WebService): ViewModel() {
         load(webService.api.cancelRequest(id = id), failure = {
             Log.v(tag, "could not cancel request")
         }, success = {
-            Log.v(tag, "did cancel request")
-            query.value?.let {
-                viewModelScope.launch {
-                    queryChannel.send(it)
-                }
-            }
+            refresh()
         })
     }
 
@@ -104,12 +103,7 @@ class SearchViewModel(val webService: WebService): ViewModel() {
         load(webService.api.acceptRequest(id = id), failure = {
             Log.v(tag, "could not accept request")
         }, success = {
-            Log.v(tag, "did accept request")
-            query.value?.let {
-                viewModelScope.launch {
-                    queryChannel.send(it)
-                }
-            }
+            refresh()
         })
     }
 }
