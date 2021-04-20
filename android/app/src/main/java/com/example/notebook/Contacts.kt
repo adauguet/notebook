@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,12 +46,12 @@ class ContactsViewModel(webService: WebService): ViewModel() {
 fun ContactsView(viewModel: ContactsViewModel, onClickAdd: () -> Unit) {
     val contacts by viewModel.contacts.observeAsState()
     Scaffold(
-        topBar = { SimpleTopBar("Contacts") },
+        topBar = { SimpleTopBar(stringResource(R.string.Contacts_Contacts)) },
         floatingActionButton = {
             FloatingActionButton(onClick = onClickAdd) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
-                    contentDescription = "Add",
+                    contentDescription = stringResource(R.string.Contacts_Add),
                     tint = Color.White,
                     modifier = Modifier.size(32.dp)
                 )
@@ -80,7 +81,7 @@ private fun ContactRow(contact: Contact) {
             error = {
                 Icon(
                     imageVector = Icons.Filled.AccountCircle,
-                    contentDescription = "avatar",
+                    contentDescription = stringResource(R.string.Contacts_Avatar),
                     tint = Color.LightGray,
                     modifier = Modifier
                         .size(12.dp)

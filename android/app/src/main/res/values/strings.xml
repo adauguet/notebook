@@ -1,8 +1,36 @@
 <resources>
     <string name="app_name">Notebook</string>
-    <string name="email">Email</string>
-    <string name="hint">hint</string>
-    <string name="password">Password</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <string name="Login_Email">Email</string>
+    <string name="Login_Password">Password</string>
+    <string name="Login_LogIn">Log in</string>
+    <string name="Login_ForgotPassword">Forgot password?</string>
+    <string name="Login_OR">OR</string>
+    <string name="Login_CreateAccount">Create account</string>
+
+    <string name="Account_Account">Account</string>
+    <string name="Account_MyDetails">My details</string>
+    <string name="Account_Version">Version</string>
+    <string name="Account_LogOut">Log out</string>
+
+    <string name="Contacts_Contacts">Contacts</string>
+
+    <string name="CreateAccount_Loading">Loading...</string>
+    <string name="CreateAccount_Success">Your account has been created successfully!</string>
+    <string name="CreateAccount_ConfirmationEmail">We sent you a confirmation email.</string>
+    <string name="CreateAccount_CheckInbox">Please check your inbox.</string>
+    <string name="CreateAccount_CreateAccount">Create my account</string>
+    <string name="CreateAccount_FirstName">First name</string>
+    <string name="CreateAccount_LastName">Last name</string>
+    <string name="CreateAccount_Email">Email</string>
+    <string name="CreateAccount_Password">Password</string>
+    <string name="CreateAccount_Confirm">Confirm</string>
+    <string name="CreateAccount_ThisPasswordProtects">This password protects your personal data. Use at least 8 characters, preferably 12.</string>
+    <string name="CreateAccount_PasswordTooShort">The password is too short. It should be at least 8 characters.</string>
+    <string name="CreateAccount_PasswordsDoNotMatch">Passwords do not match.</string>
+    <string name="CreateAccount_FirstNameEmpty">First name is empty.</string>
+    <string name="CreateAccount_LastNameEmpty">Last name is empty.</string>
+    <string name="CreateAccount_EmailInvalid">Email is invalid.</string>
+    <string name="CreateAccount_AnErrorHasOccurred">An error has occurred.</string>
+    <string name="CreateAccount_CreateMyAccount">Create my account</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -104,7 +105,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Loading...", style = MaterialTheme.typography.h5)
+                Text(stringResource(R.string.CreateAccount_Loading), style = MaterialTheme.typography.h5)
             }
         CreateAccountViewModel.State.Success ->
             Box(
@@ -123,14 +124,14 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                     )
                     VerticalSpacer(height = 16.dp)
                     Text(
-                        text = "Your account has been created successfully!",
+                        text = stringResource(R.string.CreateAccount_Success),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.h5
                     )
                     VerticalSpacer(height = 16.dp)
-                    Text("We sent you a confirmation email.")
+                    Text(stringResource(R.string.CreateAccount_ConfirmationEmail))
                     VerticalSpacer(height = 16.dp)
-                    Text("Please check your inbox.")
+                    Text(stringResource(R.string.CreateAccount_CheckInbox))
                 }
             }
         else ->
@@ -148,19 +149,19 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                     Logo(size = 32.sp)
                 }
                 VerticalSpacer(height = 24.dp)
-                Text(text = "Create my account", style = MaterialTheme.typography.h5)
+                Text(text = stringResource(R.string.CreateAccount_CreateAccount), style = MaterialTheme.typography.h5)
                 VerticalSpacer(height = 24.dp)
                 Row(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = firstName,
-                        label = { Text("First name") },
+                        label = { Text(stringResource(R.string.CreateAccount_FirstName)) },
                         onValueChange =  { firstName = it },
                         modifier = Modifier.weight(1f),
                     )
                     HorizontalSpacer(width = 6.dp)
                     OutlinedTextField(
                         value = lastName,
-                        label = { Text("Last name") },
+                        label = { Text(stringResource(R.string.CreateAccount_LastName)) },
                         onValueChange =  { lastName = it },
                         modifier = Modifier.weight(1f),
                     )
@@ -168,7 +169,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 VerticalSpacer(height = 12.dp)
                 OutlinedTextField(
                     value = email,
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.CreateAccount_Email)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     onValueChange =  { email = it },
                     modifier = Modifier.fillMaxWidth(),
@@ -177,7 +178,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 Row(horizontalArrangement = Arrangement.SpaceEvenly) {
                     OutlinedTextField(
                         value = password,
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.CreateAccount_Password)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         onValueChange =  { password = it },
                         modifier = Modifier.weight(1f),
@@ -185,7 +186,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                     HorizontalSpacer(width = 6.dp)
                     OutlinedTextField(
                         value = passwordConfirm,
-                        label = { Text("Confirm") },
+                        label = { Text(stringResource(R.string.CreateAccount_Confirm)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         onValueChange =  { passwordConfirm = it },
                         modifier = Modifier.weight(1f),
@@ -193,29 +194,29 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 }
                 VerticalSpacer(height = 6.dp)
                 Text(
-                    text = "This password protects your personal data. Use at least 8 characters, preferably 12.",
+                    text = stringResource(R.string.CreateAccount_ThisPasswordProtects),
                     style = MaterialTheme.typography.caption
                 )
                 when (state) {
                     CreateAccountViewModel.State.PasswordIsTooShort ->
-                        ErrorMessage(text = "The password is too short. It should be at least 8 characters.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_PasswordTooShort))
                     CreateAccountViewModel.State.PasswordsDoNotMatch ->
-                        ErrorMessage(text = "Passwords do not match.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_PasswordsDoNotMatch))
                     CreateAccountViewModel.State.FirstNameIsEmpty ->
-                        ErrorMessage(text = "First name is empty.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_FirstNameEmpty))
                     CreateAccountViewModel.State.LastNameIsEmpty ->
-                        ErrorMessage(text = "Last name is empty.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_LastNameEmpty))
                     CreateAccountViewModel.State.EmailIsInvalid ->
-                        ErrorMessage(text = "Email is invalid.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_EmailInvalid))
                     CreateAccountViewModel.State.Failure ->
-                        ErrorMessage(text = "An error has occurred.")
+                        ErrorMessage(text = stringResource(R.string.CreateAccount_AnErrorHasOccurred))
                     else ->
                         {}
                 }
                 VerticalSpacer(height = 24.dp)
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = { viewModel.createAccount(firstName, lastName, email, password, passwordConfirm) }) {
-                        ButtonLabel(text = "Create my account")
+                        ButtonLabel(text = stringResource(R.string.CreateAccount_CreateMyAccount))
                     }
                 }
             }

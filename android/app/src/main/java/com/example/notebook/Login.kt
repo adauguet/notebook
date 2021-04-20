@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -39,7 +40,6 @@ class LoginViewModel(
             webService.login(Auth(email, password), { code ->
                 Log.e(tag, "could not log in: $code")
             }, {
-                Log.v(tag, "did log in")
                 didLoginSuccessfully()
             })
         } catch (e: Throwable) {
@@ -48,12 +48,10 @@ class LoginViewModel(
     }
 
     fun forgotPassword() {
-        Log.v(tag, "forgotPassword")
         onClickForgotPassword()
     }
 
     fun createAccount() {
-        Log.v(tag, "createAccount")
         onClickCreateAccount()
     }
 }
@@ -61,7 +59,9 @@ class LoginViewModel(
 @Composable
 fun LoginView(webService: WebService, viewModel: LoginViewModel) {
     Column(
-        modifier = Modifier.padding(16.dp).fillMaxHeight(),
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxHeight(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -75,7 +75,7 @@ fun LoginView(webService: WebService, viewModel: LoginViewModel) {
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.Login_Email)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -83,7 +83,7 @@ fun LoginView(webService: WebService, viewModel: LoginViewModel) {
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Password") },
+            label = { Text(stringResource(R.string.Login_Password)) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth(),
@@ -94,21 +94,21 @@ fun LoginView(webService: WebService, viewModel: LoginViewModel) {
             modifier = Modifier.fillMaxWidth(),
             onClick = { viewModel.login(webService, email, password) }
         ) {
-            ButtonLabel("Log in")
+            ButtonLabel(stringResource(R.string.Login_LogIn))
         }
         Spacer(Modifier.size(16.dp))
         TextButton(
             modifier = Modifier.fillMaxWidth(),
             onClick = { viewModel.forgotPassword() }
         ) {
-            ButtonLabel("Forgot password?")
+            ButtonLabel(stringResource(R.string.Login_ForgotPassword))
         }
         Spacer(Modifier.size(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Divider(modifier = Modifier.weight(1f))
             Text(
                 modifier = Modifier.padding(10.dp),
-                text = "OR",
+                text = stringResource(R.string.Login_OR),
                 color = Color.Gray
             )
             Divider(modifier = Modifier.weight(1f))
@@ -118,7 +118,7 @@ fun LoginView(webService: WebService, viewModel: LoginViewModel) {
             modifier = Modifier.fillMaxWidth(),
             onClick = { viewModel.createAccount() }
         ) {
-            ButtonLabel("Create account")
+            ButtonLabel(stringResource(R.string.Login_CreateAccount))
         }
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 
 class AccountViewModel(val onClickDetails: () -> Unit, val onClickLogOut: () -> Unit): ViewModel() {
     fun logout(context: Context) {
@@ -28,7 +29,7 @@ class AccountViewModel(val onClickDetails: () -> Unit, val onClickLogOut: () -> 
 @Composable
 fun AccountView(viewModel: AccountViewModel) {
     val context = LocalContext.current
-    Scaffold(topBar = { SimpleTopBar(title = "Account") }) {
+    Scaffold(topBar = { SimpleTopBar(stringResource(R.string.Account_Account)) }) {
         Column(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(12.dp)) {
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -39,22 +40,23 @@ fun AccountView(viewModel: AccountViewModel) {
                         viewModel.onClickDetails()
                     }
             ) {
-                Text("My details")
+                Text(stringResource(R.string.Account_MyDetails))
                 Icon(Icons.Filled.ChevronRight, contentDescription = "chevron right")
             }
             Divider(startIndent = 12.dp)
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp)) {
-                Text("Version")
+                Text(stringResource(R.string.Account_Version))
                 Text(context.packageManager.getPackageInfo(context.packageName, 0).versionName)
             }
             Divider(startIndent = 12.dp)
-            Text("Log out", color = Color.Red, modifier = Modifier
-                .padding(12.dp)
-                .clickable {
-                    viewModel.logout(context)
-                })
+            Text(
+                stringResource(R.string.Account_LogOut), color = Color.Red, modifier = Modifier
+                    .padding(12.dp)
+                    .clickable {
+                        viewModel.logout(context)
+                    })
         }
     }
 }
