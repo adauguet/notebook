@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -213,7 +214,7 @@ fun DetailsView(viewModel: DetailsViewModel) {
                 }
             } ?: run {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Loading...")
+                    Text(stringResource(R.string.Details_Loading))
                 }
             }
         }
@@ -271,18 +272,18 @@ fun DetailsTopBar(state: DetailsViewModel.EditState, onClickEdit: () -> Unit, on
     TopAppBar(
         title = {
             Text(
-                text = "My details",
+                text = stringResource(R.string.Details_MyDetails),
                 fontSize = 32.sp,
             )},
         actions = {
             when (state) {
                 DetailsViewModel.EditState.Idle ->
                     IconButton(onClick = onClickEdit) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.Details_Edit))
                     }
                 DetailsViewModel.EditState.Edit ->
                     IconButton(onClick = onClickDone) {
-                        Icon(Icons.Filled.Done, contentDescription = "Done")
+                        Icon(Icons.Filled.Done, contentDescription = stringResource(R.string.Details_Done))
                     }
             }
         },
@@ -345,14 +346,14 @@ fun EditView(
                         keyboardType = KeyboardType.Email,
                     ),
                     trailingIcon = { IconButton(onClick = { onClickDeleteEmail(index) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = null)
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.Details_Delete))
                     }},
                     onValueChange = { string -> onEmailInput(index, string) }
                 )
                 Spacer(modifier = Modifier.height(5.dp))
             }
             TextButton(onClick = onClickAddEmail) {
-                Text("Add email")
+                Text(stringResource(R.string.Details_AddEmail))
             }
         }
         Column(modifier = Modifier
@@ -368,13 +369,13 @@ fun EditView(
                         keyboardType = KeyboardType.Phone
                     ),
                     trailingIcon = { IconButton(onClick = { onClickDeletePhoneNumber(index) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = null)
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.Details_Delete))
                     }},
                     onValueChange = { string -> onPhoneNumberInput(index, string) })
                 Spacer(modifier = Modifier.height(5.dp))
             }
             TextButton(onClick = onClickAddPhoneNumber) {
-                Text("Add phone number")
+                Text(stringResource(R.string.Details_AddPhoneNumber))
             }
         }
         Column(modifier = Modifier
@@ -389,7 +390,7 @@ fun EditView(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         IconButton(onClick = { onClickDeleteAddress(index) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = null)
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.Details_Delete))
                         }
                     }
                     TextField(
@@ -437,7 +438,7 @@ fun EditView(
                 Spacer(modifier = Modifier.height(5.dp))
             }
             TextButton(onClick = onClickAddAddress) {
-                Text("Add address")
+                Text(stringResource(R.string.Details_AddAddress))
             }
         }
     }

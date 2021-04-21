@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -115,16 +116,16 @@ fun SearchView(viewModel: SearchViewModel) {
     val search by viewModel.query.observeAsState(initial = "")
     val results by viewModel.searchResult.observeAsState()
 
-    Scaffold(topBar = { SimpleTopBar(title = "Add contact") }) {
+    Scaffold(topBar = { SimpleTopBar(title = stringResource(R.string.Search_AddContact)) }) {
         Column {
             Column(modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)) {
-                Text("Search for people to add to your contacts.")
+                Text(stringResource(R.string.Search_SearchForPeople))
                 VerticalSpacer(height = 8.dp)
                 OutlinedTextField(
                     value = search,
-                    label = { Text(text = "Search") },
+                    label = { Text(stringResource(R.string.Search_Search)) },
                     onValueChange = { viewModel.onQueryInput(it) },
                     modifier = Modifier.fillMaxWidth(),
                     trailingIcon = {
@@ -132,7 +133,7 @@ fun SearchView(viewModel: SearchViewModel) {
                             IconButton(onClick = {
                                 viewModel.onQueryInput("")
                             }) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Close")
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.Search_Clear))
                             }
                         }
                     }
@@ -191,11 +192,11 @@ private fun UserRow(firstName: String, lastName: String, avatarURL: URL?, onClic
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlideImage(
                 data = avatarURL ?: "",
-                contentDescription = null,
+                contentDescription = stringResource(R.string.Search_Avatar),
                 error = {
                     Icon(
                         imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = "avatar",
+                        contentDescription = stringResource(R.string.Search_Avatar),
                         tint = Color.LightGray,
                         modifier = Modifier
                             .size(12.dp)
@@ -213,7 +214,7 @@ private fun UserRow(firstName: String, lastName: String, avatarURL: URL?, onClic
             )
         }
         TextButton(onClick = onClickAdd) {
-            Text("Add")
+            Text(stringResource(R.string.Search_Add))
         }
     }
     Divider(startIndent = 16.dp)
@@ -231,11 +232,11 @@ private fun SentRequestRow(firstName: String, lastName: String, avatarURL: URL?,
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlideImage(
                 data = avatarURL ?: "",
-                contentDescription = null,
+                contentDescription = stringResource(R.string.Search_Avatar),
                 error = {
                     Icon(
                         imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = "avatar",
+                        contentDescription = stringResource(R.string.Search_Avatar),
                         tint = Color.LightGray,
                         modifier = Modifier
                             .size(12.dp)
@@ -249,13 +250,13 @@ private fun SentRequestRow(firstName: String, lastName: String, avatarURL: URL?,
             Column(modifier = Modifier.padding(start = 16.dp)) {
                 Text(fontSize = 18.sp, text = "$lastName $firstName")
                 Text(
-                    text = "Request sent",
+                    text = stringResource(R.string.Search_RequestSent),
                     style = MaterialTheme.typography.caption
                 )
             }
         }
         TextButton(onClick = onClickCancel) {
-            Text("Cancel")
+            Text(stringResource(R.string.Search_Cancel))
         }
     }
     Divider(startIndent = 16.dp)
@@ -273,11 +274,11 @@ private fun ReceivedRequestRow(firstName: String, lastName: String, avatarURL: U
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlideImage(
                 data = avatarURL ?: "",
-                contentDescription = null,
+                contentDescription = stringResource(R.string.Search_Avatar),
                 error = {
                     Icon(
                         imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = "avatar",
+                        contentDescription = stringResource(R.string.Search_Avatar),
                         tint = Color.LightGray,
                         modifier = Modifier
                             .size(12.dp)
@@ -291,13 +292,13 @@ private fun ReceivedRequestRow(firstName: String, lastName: String, avatarURL: U
             Column(modifier = Modifier.padding(start = 16.dp)) {
                 Text(fontSize = 18.sp, text = "$firstName $lastName")
                 Text(
-                    text = "Request received",
+                    text = stringResource(R.string.Search_RequestReceived),
                     style = MaterialTheme.typography.caption
                 )
             }
         }
         TextButton(onClick = onClickAccept) {
-            Text("Accept")
+            Text(stringResource(R.string.Search_Accept))
         }
     }
     Divider(startIndent = 16.dp)
@@ -313,11 +314,11 @@ private fun ContactRow(firstName: String, lastName: String, avatarURL: URL?) {
     ) {
         GlideImage(
             data = avatarURL ?: "",
-            contentDescription = null,
+            contentDescription = stringResource(R.string.Search_Avatar),
             error = {
                 Icon(
                     imageVector = Icons.Filled.AccountCircle,
-                    contentDescription = "avatar",
+                    contentDescription = stringResource(R.string.Search_Avatar),
                     tint = Color.LightGray,
                     modifier = Modifier
                         .size(12.dp)
@@ -330,7 +331,7 @@ private fun ContactRow(firstName: String, lastName: String, avatarURL: URL?) {
         )
         Column(modifier = Modifier.padding(start = 16.dp)) {
             Text(fontSize = 18.sp, text = "$lastName $firstName")
-            Text("Contact added", style = MaterialTheme.typography.caption)
+            Text(stringResource(R.string.Search_ContactAdded), style = MaterialTheme.typography.caption)
         }
     }
     Divider(startIndent = 16.dp)

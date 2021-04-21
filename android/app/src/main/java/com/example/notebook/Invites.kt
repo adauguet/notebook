@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LiveData
@@ -63,33 +64,33 @@ fun InvitesView(viewModel: InvitesViewModel = InvitesViewModel(webService = WebS
     val email: String by viewModel.email.observeAsState("")
     val state: InvitesViewModel.State by viewModel.state.observeAsState(initial = InvitesViewModel.State.Idle)
 
-    Scaffold(topBar = { SimpleTopBar(title = "Invites") }) {
+    Scaffold(topBar = { SimpleTopBar(title = stringResource(R.string.Invites_Invites)) }) {
         Column(
             modifier = Modifier.padding(all = 24.dp),
         ) {
-            Text("To invite someone to join CoRépertoire, send him/her an invite by email!")
+            Text(stringResource(R.string.Invites_ToInviteSomeone))
             Spacer(modifier = Modifier.height(24.dp))
             OutlinedTextField(
                 value = email,
                 onValueChange = { viewModel.onEmailChanged(it) },
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.Invites_Email)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = state == InvitesViewModel.State.EmailError
             )
             Spacer(modifier = Modifier.height(24.dp))
             if (state == InvitesViewModel.State.NetworkError) {
-                Text(text = "A network error occurred.", color = Color.Red)
+                Text(text = stringResource(R.string.Invites_ANetworkErrorOccurred), color = Color.Red)
                 Spacer(modifier = Modifier.height(24.dp))
             } else if (state == InvitesViewModel.State.Success) {
-                Text(text = "Invite sent successfully!", color = Green)
+                Text(text = stringResource(R.string.Invites_InviteSentSuccessfully), color = Green)
                 Spacer(modifier = Modifier.height(24.dp))
             }
             Button(
                 onClick = { viewModel.onClickInvite() },
                 modifier = Modifier.align(alignment = Alignment.End)
             ) {
-                Text("Invite")
+                Text(stringResource(R.string.Invites_Invite))
             }
         }
     }

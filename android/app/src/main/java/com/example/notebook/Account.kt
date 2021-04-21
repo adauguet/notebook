@@ -41,7 +41,7 @@ fun AccountView(viewModel: AccountViewModel) {
                     }
             ) {
                 Text(stringResource(R.string.Account_MyDetails))
-                Icon(Icons.Filled.ChevronRight, contentDescription = "chevron right")
+                Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.Account_ChevronRight))
             }
             Divider(startIndent = 12.dp)
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier

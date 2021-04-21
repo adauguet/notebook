@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.notebook.ui.theme.NotebookTheme
@@ -34,13 +35,13 @@ fun ForgotPasswordView() {
             Logo(size = 32.sp)
         }
         VerticalSpacer(height = 24.dp)
-        Text("Reset your password", style = MaterialTheme.typography.h5)
+        Text(stringResource(R.string.ForgotPassword_ResetYourPassword), style = MaterialTheme.typography.h5)
         VerticalSpacer(height = 24.dp)
-        Text("To reset your password, please enter your email.", style = MaterialTheme.typography.body1)
+        Text(stringResource(R.string.ForgotPassword_EnterYourEmail), style = MaterialTheme.typography.body1)
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text("Email") },
+            label = { Text(stringResource(R.string.ForgotPassword_Email)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -51,7 +52,7 @@ fun ForgotPasswordView() {
             modifier = Modifier.fillMaxWidth()
         ) {
             Button(onClick = { /*TODO*/ }) {
-                ButtonLabel(text = "Reset password")
+                ButtonLabel(text = stringResource(R.string.ForgotPassword_ResetPassword))
             }
         }
     }

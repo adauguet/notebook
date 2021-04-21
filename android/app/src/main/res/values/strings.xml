@@ -1,5 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Notebook</string>
+    <string name="app_name">CoRépertoire</string>
 
     <string name="Login_Email">Email</string>
     <string name="Login_Password">Password</string>
@@ -12,10 +13,13 @@
     <string name="Account_MyDetails">My details</string>
     <string name="Account_Version">Version</string>
     <string name="Account_LogOut">Log out</string>
+    <string name="Account_ChevronRight" translatable="false">Chevron right</string>
 
     <string name="Contacts_Contacts">Contacts</string>
+    <string name="Contacts_Add">Add</string>
+    <string name="Contacts_Avatar" translatable="false">Avatar</string>
 
-    <string name="CreateAccount_Loading">Loading...</string>
+    <string name="CreateAccount_Loading">Loading…</string>
     <string name="CreateAccount_Success">Your account has been created successfully!</string>
     <string name="CreateAccount_ConfirmationEmail">We sent you a confirmation email.</string>
     <string name="CreateAccount_CheckInbox">Please check your inbox.</string>
@@ -33,4 +37,52 @@
     <string name="CreateAccount_EmailInvalid">Email is invalid.</string>
     <string name="CreateAccount_AnErrorHasOccurred">An error has occurred.</string>
     <string name="CreateAccount_CreateMyAccount">Create my account</string>
+    <string name="CreateAccount_CheckCircle" translatable="false">Check circle</string>
+
+    <string name="Details_Loading">Loading…</string>
+    <string name="Details_MyDetails">My details</string>
+    <string name="Details_Edit">Edit</string>
+    <string name="Details_Done">Done</string>
+    <string name="Details_AddEmail">Add email</string>
+    <string name="Details_AddPhoneNumber">Add phone number</string>
+    <string name="Details_AddAddress">Add address</string>
+    <string name="Details_Delete" translatable="false">Delete</string>
+
+    <string name="ForgotPassword_ResetYourPassword">Reset your password</string>
+    <string name="ForgotPassword_EnterYourEmail">To reset your password, please enter your email.</string>
+    <string name="ForgotPassword_Email">Email</string>
+    <string name="ForgotPassword_ResetPassword">Reset password</string>
+
+    <string name="Home_Contacts">Contacts</string>
+    <string name="Home_Requests">Requests</string>
+    <string name="Home_Invites">Invites</string>
+    <string name="Home_Account">Account</string>
+
+    <string name="Invites_Invites">Invites</string>
+    <string name="Invites_ToInviteSomeone">To invite someone to join CoRépertoire, send him/her an invite by email!</string>
+    <string name="Invites_Email">Email</string>
+    <string name="Invites_ANetworkErrorOccurred">A network error occurred.</string>
+    <string name="Invites_InviteSentSuccessfully">Invite sent successfully!</string>
+    <string name="Invites_Invite">Invite</string>
+
+    <string name="ReceivedRequests_Avatar" translatable="false">Avatar</string>
+    <string name="ReceivedRequests_Accept">Accept</string>
+
+    <string name="Requests_Received">Received</string>
+    <string name="Requests_Sent">Sent</string>
+    <string name="Requests_Requests">Requests</string>
+
+    <string name="Search_AddContact">Add contact</string>
+    <string name="Search_SearchForPeople">Search for people to add to your contacts.</string>
+    <string name="Search_Search">Search</string>
+    <string name="Search_Clear" translatable="false">Clear</string>
+    <string name="Search_Avatar" translatable="false">Avatar</string>
+    <string name="Search_Add">Add</string>
+    <string name="Search_RequestSent">Request sent</string>
+    <string name="Search_Cancel">Cancel</string>
+    <string name="Search_RequestReceived">Request received</string>
+    <string name="Search_Accept">Accept</string>
+    <string name="Search_ContactAdded">Contact added</string>
+
+    <string name="SentRequests_Avatar" translatable="false">Avatar</string>
 </resources>

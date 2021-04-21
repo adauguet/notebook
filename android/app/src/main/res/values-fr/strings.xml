@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoRépertoire</string>
+
+    <string name="Login_Email">Email</string>
+    <string name="Login_Password">Mot de passe</string>
+    <string name="Login_LogIn">Se connecter</string>
+    <string name="Login_ForgotPassword">Mot de passe oublié ?</string>
+    <string name="Login_OR">OU</string>
+    <string name="Login_CreateAccount">Créer un compte</string>
+
+    <string name="Account_Account">Compte</string>
+    <string name="Account_MyDetails">Mes coordonnées</string>
+    <string name="Account_Version">Version</string>
+    <string name="Account_LogOut">Se déconnecter</string>
+
+    <string name="Contacts_Contacts">Contacts</string>
+    <string name="Contacts_Add">Ajouter</string>
+
+    <string name="CreateAccount_Loading">Chargement …</string>
+    <string name="CreateAccount_Success">Votre compte a été créé avec succès !</string>
+    <string name="CreateAccount_ConfirmationEmail">Nous vous avons encoyé un email de confirmation.</string>
+    <string name="CreateAccount_CheckInbox">Merci de vérifier votre boîte de réception.</string>
+    <string name="CreateAccount_CreateAccount">Créer mon compte</string>
+    <string name="CreateAccount_FirstName">Prénom</string>
+    <string name="CreateAccount_LastName">Nom</string>
+    <string name="CreateAccount_Email">Email</string>
+    <string name="CreateAccount_Password">Mot de passe</string>
+    <string name="CreateAccount_Confirm">Confirmer</string>
+    <string name="CreateAccount_ThisPasswordProtects">Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence.</string>
+    <string name="CreateAccount_PasswordTooShort">Le mot de passe est trop court. Il doit contenir au moins 8 caractères.</string>
+    <string name="CreateAccount_PasswordsDoNotMatch">les mots de passe ne correspondent pas.</string>
+    <string name="CreateAccount_FirstNameEmpty">Le prénom est vide.</string>
+    <string name="CreateAccount_LastNameEmpty">Le nom est vide.</string>
+    <string name="CreateAccount_EmailInvalid">L\'email est invalide.</string>
+    <string name="CreateAccount_AnErrorHasOccurred">Une erreur s\'est produite.</string>
+    <string name="CreateAccount_CreateMyAccount">Créer mon compte</string>
+
+    <string name="Details_Loading">Chargement …</string>
+    <string name="Details_MyDetails">Mes coordonnées</string>
+    <string name="Details_Edit">Éditer</string>
+    <string name="Details_Done">OK</string>
+    <string name="Details_AddEmail">Ajouter un email</string>
+    <string name="Details_AddPhoneNumber">Ajouter un numéro de téléphone</string>
+    <string name="Details_AddAddress">Ajouter une addresse</string>
+
+    <string name="ForgotPassword_ResetYourPassword">Réinitialisation du mot de passe</string>
+    <string name="ForgotPassword_EnterYourEmail">Pour réinitialiser votre mot de passe, merci de renseigner votre email.</string>
+    <string name="ForgotPassword_Email">Email</string>
+    <string name="ForgotPassword_ResetPassword">Réinitialiser le mot de passe</string>
+
+    <string name="Home_Contacts">Contacts</string>
+    <string name="Home_Requests">Demandes</string>
+    <string name="Home_Invites">Inviter</string>
+    <string name="Home_Account">Compte</string>
+
+    <string name="Invites_Invites">Inviter</string>
+    <string name="Invites_ToInviteSomeone">Pour inviter une personne à rejoindre CoRépertoire, envoyez-lui une invitation par email !</string>
+    <string name="Invites_Email">Email</string>
+    <string name="Invites_ANetworkErrorOccurred">Une erreur réseau est survenue.</string>
+    <string name="Invites_InviteSentSuccessfully">Invitation envoyée avec succès !</string>
+    <string name="Invites_Invite">Inviter</string>
+
+    <string name="ReceivedRequests_Accept">Accepter</string>
+
+    <string name="Requests_Received">Reçues</string>
+    <string name="Requests_Sent">Envoyées</string>
+    <string name="Requests_Requests">Demandes</string>
+
+    <string name="Search_AddContact">Ajouter un contact</string>
+    <string name="Search_SearchForPeople">Rechercher des personnes à ajouter à vos contacts.</string>
+    <string name="Search_Search">Rechercher</string>
+    <string name="Search_Add">Ajouter</string>
+    <string name="Search_RequestSent">Demande envoyée</string>
+    <string name="Search_Cancel">Annuler</string>
+    <string name="Search_RequestReceived">Demande reçue</string>
+    <string name="Search_Accept">Accepter</string>
+    <string name="Search_ContactAdded">Contact ajouté</string>
+</resources>

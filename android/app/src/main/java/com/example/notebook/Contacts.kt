@@ -77,7 +77,7 @@ private fun ContactRow(contact: Contact) {
     ) {
         GlideImage(
             data = contact.avatarURL ?: "",
-            contentDescription = null,
+            contentDescription = stringResource(R.string.Contacts_Avatar),
             error = {
                 Icon(
                     imageVector = Icons.Filled.AccountCircle,

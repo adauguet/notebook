@@ -118,7 +118,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 ) {
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
-                        contentDescription = "check circle",
+                        contentDescription = stringResource(R.string.CreateAccount_CheckCircle),
                         tint = Green,
                         modifier = Modifier.size(64.dp)
                     )

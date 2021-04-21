@@ -12,17 +12,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import com.example.notebook.networking.WebService
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 
-sealed class Tab(val route: String, val title: String, val icon: ImageVector) {
-    object Contacts : Tab("contacts", title = "Contacts", icon = Icons.Filled.Contacts)
-    object Requests: Tab("requests", title = "Requests", icon = Icons.Outlined.Notifications)
-    object Invites : Tab("invites", title = "Invites", icon = Icons.Outlined.Mail)
-    object Account : Tab("account", title = "Account", icon = Icons.Outlined.Person)
+sealed class Tab(val route: String, val title: Int, val icon: ImageVector) {
+    object Contacts : Tab("contacts", title = R.string.Home_Contacts, icon = Icons.Filled.Contacts)
+    object Requests: Tab("requests", title = R.string.Home_Requests, icon = Icons.Outlined.Notifications)
+    object Invites : Tab("invites", title = R.string.Home_Invites, icon = Icons.Outlined.Mail)
+    object Account : Tab("account", title = R.string.Home_Account, icon = Icons.Outlined.Person)
 
     companion object {
         fun all(): List<Tab> {
@@ -31,6 +34,8 @@ sealed class Tab(val route: String, val title: String, val icon: ImageVector) {
     }
 }
 
+@FlowPreview
+@ExperimentalCoroutinesApi
 @Composable
 fun HomeView(rootNavHostController: NavHostController) {
     val navHostController = rememberNavController()
@@ -69,7 +74,7 @@ fun HomeView(rootNavHostController: NavHostController) {
 
 @Composable
 fun SimpleTopBar(title: String) {
-    TopAppBar(title = { Text(text = title, fontSize = 28.sp, fontWeight = FontWeight.Light) })
+    TopAppBar(title = { Text(text = title, fontSize = 24.sp) })
 }
 
 @Composable
@@ -80,7 +85,7 @@ private fun BottomBar(navHostController: NavHostController) {
         Tab.all().forEach { tab ->
             BottomNavigationItem(
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(tab.title) },
+                label = { Text(stringResource(tab.title)) },
                 selected = currentRoute == tab.route,
                 onClick = {
                     navHostController.navigate(tab.route) {
