@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import com.example.notebook.networking.WebService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,7 +51,11 @@ fun HomeView(rootNavHostController: NavHostController) {
         Box(modifier = Modifier.padding(innerPadding)) {
             NavHost(navController = navHostController, startDestination = Tab.Contacts.route) {
                 composable(Tab.Contacts.route) {
-                    ContactsView(viewModel = ContactsViewModel(webService), onClickAdd = { navHostController.navigate("add-contact") })
+                    ContactsView(
+                        viewModel = ContactsViewModel(webService),
+                        onSelectContact = { contact -> navHostController.navigate("contact/${contact.id}") },
+                        onClickAdd = { navHostController.navigate("add-contact") }
+                    )
                 }
                 composable(Tab.Requests.route) { RequestsView(webService) }
                 composable(Tab.Invites.route) { InvitesView(InvitesViewModel(webService)) }
@@ -66,6 +70,11 @@ fun HomeView(rootNavHostController: NavHostController) {
                 }
                 composable("add-contact") {
                     SearchView(viewModel = SearchViewModel(webService = webService))
+                }
+                composable("contact/{contactId}", arguments = listOf(navArgument("contactId") { type = NavType.IntType })) { backStackEntry ->
+                    backStackEntry.arguments?.getInt("contactId")?.let { contactId ->
+                        ContactDetailsView(viewModel = ContactDetailsViewModel(webService = webService, contactId = contactId))
+                    }
                 }
             }
         }

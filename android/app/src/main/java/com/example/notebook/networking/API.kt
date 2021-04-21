@@ -50,4 +50,7 @@ interface API {
 
     @PUT("/requests/ignore")
     fun ignoreRequest(@Body id: Int): Call<Void>
+
+    @GET("/contacts/{contactId}")
+    fun contact(@Path("contactId") contactId: Int): Call<Contact>
 }

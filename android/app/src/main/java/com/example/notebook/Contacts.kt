@@ -1,6 +1,7 @@
 package com.example.notebook
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,6 +29,7 @@ import androidx.lifecycle.ViewModel
 import com.example.notebook.domain.Contact
 import com.example.notebook.networking.WebService
 import com.example.notebook.ui.theme.Blue
+import com.example.notebook.ui.theme.NotebookTheme
 import com.google.accompanist.glide.GlideImage
 
 class ContactsViewModel(webService: WebService): ViewModel() {
@@ -43,7 +45,7 @@ class ContactsViewModel(webService: WebService): ViewModel() {
 }
 
 @Composable
-fun ContactsView(viewModel: ContactsViewModel, onClickAdd: () -> Unit) {
+fun ContactsView(viewModel: ContactsViewModel, onSelectContact: (Contact) -> Unit, onClickAdd: () -> Unit) {
     val contacts by viewModel.contacts.observeAsState()
     Scaffold(
         topBar = { SimpleTopBar(stringResource(R.string.Contacts_Contacts)) },
@@ -60,7 +62,7 @@ fun ContactsView(viewModel: ContactsViewModel, onClickAdd: () -> Unit) {
         content = {
             LazyColumn {
                 items(items = contacts ?: listOf(), itemContent = { contact ->
-                    ContactRow(contact)
+                    ContactRow(contact, onSelectContact)
                 })
             }
         }
@@ -68,10 +70,11 @@ fun ContactsView(viewModel: ContactsViewModel, onClickAdd: () -> Unit) {
 }
 
 @Composable
-private fun ContactRow(contact: Contact) {
+private fun ContactRow(contact: Contact, onClick: (Contact) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .clickable { onClick(contact) }
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .fillMaxWidth()
     ) {
@@ -106,25 +109,15 @@ private fun ContactRow(contact: Contact) {
 @Preview
 @Composable
 fun ContactsViewPreview() {
-    ContactsView(
-        viewModel = ContactsViewModel(
-            webService = WebService(
-                context = LocalContext.current
-            )
-        ),
-        onClickAdd = {}
-    )
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
-@Composable
-fun ContactRowPreview() {
-    ContactRow(contact = Contact(
-        id = 1,
-        firstName = "Antoine",
-        lastName = "DAUGUET",
-        avatarURL = null,
-        emails = listOf(),
-        phoneNumbers = listOf()
-    ))
+    NotebookTheme {
+        ContactsView(
+            viewModel = ContactsViewModel(
+                webService = WebService(
+                    context = LocalContext.current
+                )
+            ),
+            onSelectContact = {},
+            onClickAdd = {}
+        )
+    }
 }

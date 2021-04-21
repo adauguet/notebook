@@ -9,7 +9,8 @@ class Contact(
     @SerializedName("last_name") val lastName: String,
     @SerializedName("avatar_url") val avatarURL: URL?,
     @SerializedName("emails") val emails: List<String>,
-    @SerializedName("phone_numbers") val phoneNumbers: List<String>)
+    @SerializedName("phone_numbers") val phoneNumbers: List<String>,
+    @SerializedName("addresses") val addresses: List<Address>)
 {
-    override fun toString(): String = "$id $firstName $lastName $avatarURL $emails $phoneNumbers"
+    override fun toString(): String = "$id $firstName $lastName $avatarURL $emails $phoneNumbers $addresses"
 }
