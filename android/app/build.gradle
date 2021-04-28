@@ -8,7 +8,7 @@ android {
     buildToolsVersion "30.0.3"
 
     defaultConfig {
-        applicationId "com.example.notebook"
+        applicationId "com.adauguet.notebook"
         minSdk 21
         targetSdk 30
         versionCode 1
@@ -21,6 +21,17 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField("String", "HOST", "\"http://corepertoire.com/api\"")
+            buildConfigField("String", "LOGIN_EMAIL", "\"\"")
+            buildConfigField("String", "LOGIN_PASSWORD", "\"\"")
+            manifestPlaceholders = [usesCleartextTraffic:"false"]
+        }
+
+        debug {
+            buildConfigField("String", "HOST", "\"http://10.0.2.2:3000\"")
+            buildConfigField("String", "LOGIN_EMAIL", "\"person2@example.com\"")
+            buildConfigField("String", "LOGIN_PASSWORD", "\"abcdefghijklmnopqrstuvwxyz\"")
+            manifestPlaceholders = [usesCleartextTraffic:"true"]
         }
     }
 
@@ -72,7 +83,7 @@ dependencies {
     implementation "androidx.compose.material:material-icons-core:$compose_version"
     implementation "androidx.compose.material:material-icons-extended:$compose_version"
     // Integration with activities
-    implementation 'androidx.activity:activity-compose:1.3.0-alpha06'
+    implementation 'androidx.activity:activity-compose:1.3.0-alpha07'
     // Integration with ViewModels
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:1.0.0-alpha04'
     // Extensions
