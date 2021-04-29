@@ -1,6 +1,7 @@
 package com.adauguet.notebook.networking
 
 import com.adauguet.notebook.domain.*
+import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.http.*
 
@@ -53,4 +54,10 @@ interface API {
 
     @GET("/contacts/{contactId}")
     fun contact(@Path("contactId") contactId: Int): Call<Contact>
+}
+
+interface GO {
+    @Multipart
+    @POST("/avatar")
+    fun uploadAvatar(@Part filePart: MultipartBody.Part): Call<Void>
 }
