@@ -8,6 +8,7 @@ import (
 
 	carddav "github.com/adauguet/notebook-carddav/carddav/domain"
 	"github.com/adauguet/notebook-carddav/domain"
+	"github.com/emersion/go-vcard"
 )
 
 type backend struct {
@@ -86,6 +87,33 @@ func NewAddressObject(root string, user domain.User) carddav.AddressObject {
 		Path:    root + fmt.Sprint(user.ID),
 		ModTime: user.LastUpdate,
 		ETag:    time.Now().Format("2006-01-02T15:04:05.000000-09:00"),
-		Card:    user.ToVCard(),
+		Card:    ToVCard(user),
 	}
+}
+
+// ToVCard converts a user to a vCard
+func ToVCard(user domain.User) vcard.Card {
+	card := vcard.Card{}
+	card.AddValue(vcard.FieldVersion, "3.0")
+	card.AddValue(vcard.FieldUID, strconv.FormatInt(user.ID, 10))
+	card.AddName(&vcard.Name{
+		FamilyName: user.LastName,
+		GivenName:  user.FirstName,
+	})
+	for _, e := range user.Emails {
+		card.AddValue(vcard.FieldEmail, e)
+	}
+	for _, pn := range user.PhoneNumbers {
+		card.AddValue(vcard.FieldTelephone, pn)
+	}
+	for _, a := range user.Addresses {
+		card.AddAddress(&vcard.Address{
+			StreetAddress:   a.Street,
+			ExtendedAddress: a.StreetLine2,
+			PostalCode:      a.PostalCode,
+			Locality:        a.City,
+			Country:         a.Country,
+		})
+	}
+	return card
 }

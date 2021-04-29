@@ -39,5 +39,8 @@ type Config struct {
 
 // DatabaseSourceName returns a string interpolation of database connection parameters
 func (c Config) DatabaseSourceName() string {
+	if c.Password == "" {
+		return fmt.Sprintf("host=%s port=%d user=%s dbname=%s sslmode=disable", c.Host, c.Port, c.User, c.Dbname)
+	}
 	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", c.Host, c.Port, c.User, c.Password, c.Dbname)
 }

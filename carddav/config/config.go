@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/ioutil"
 
+	gcs "github.com/adauguet/notebook-carddav/implementation/avatars.gcs"
 	backend "github.com/adauguet/notebook-carddav/implementation/carddav.backend"
 	postgres "github.com/adauguet/notebook-carddav/implementation/database.postgres"
 	"gopkg.in/yaml.v2"
@@ -14,6 +15,7 @@ type Config struct {
 	Port        int             `yaml:"port"`
 	Postgres    postgres.Config `yaml:"postgres"`
 	AddressBook backend.Config  `yaml:"address_book"`
+	GCS         gcs.Config      `yaml:"gcs"`
 }
 
 // ReadConfigYAML parses the configuration file

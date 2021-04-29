@@ -2,13 +2,14 @@ package postgres
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/adauguet/notebook-carddav/domain"
 )
 
 func (p postgres) GetUser(currentUserId int64, userId int64) (*domain.User, error) {
 	row := p.db.QueryRow(`
-		SELECT id, first_name, last_name
+		SELECT id, first_name, last_name, avatar_url
 		FROM (
 			SELECT contact_id
 			FROM contacts_view
@@ -27,7 +28,7 @@ func (p postgres) GetUser(currentUserId int64, userId int64) (*domain.User, erro
 
 func (p postgres) GetUsers(currentUserId int64) ([]domain.User, error) {
 	rows, err := p.db.Query(`
-		SELECT id, first_name, last_name
+		SELECT id, first_name, last_name, avatar_url
 		FROM (
 			SELECT contact_id
 			FROM contacts_view
@@ -138,4 +139,10 @@ func (p postgres) getUserAddresses(userId int64) ([]domain.Address, error) {
 		return []domain.Address{}, fmt.Errorf("could not scan rows: %v", err)
 	}
 	return addresses, nil
+}
+
+func (p postgres) UpdateAvatarURL(currentUserId int64, avatarURL string) error {
+	log.Printf("%d %s", currentUserId, avatarURL)
+	_, err := p.db.Exec(`UPDATE users SET avatar_url = $1 WHERE id = $2`, avatarURL, currentUserId)
+	return err
 }

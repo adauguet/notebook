@@ -13,7 +13,8 @@ type scanner interface {
 func scanUser(s scanner) (domain.User, error) {
 	var id int64
 	var firstName, lastName string
-	err := s.Scan(&id, &firstName, &lastName)
+	var avatarUrl *string
+	err := s.Scan(&id, &firstName, &lastName, &avatarUrl)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("could not scan user: %v", err)
 	}
@@ -21,6 +22,7 @@ func scanUser(s scanner) (domain.User, error) {
 		ID:        id,
 		FirstName: firstName,
 		LastName:  lastName,
+		AvatarURL: avatarUrl,
 	}, nil
 }
 
@@ -28,7 +30,8 @@ func scanCurrentUser(s scanner) (domain.CurrentUser, error) {
 	var id int64
 	var firstName, lastName, email string
 	var salt, password []byte
-	err := s.Scan(&id, &firstName, &lastName, &email, &salt, &password)
+	var avatarUrl *string
+	err := s.Scan(&id, &firstName, &lastName, &avatarUrl, &email, &salt, &password)
 	if err != nil {
 		return domain.CurrentUser{}, fmt.Errorf("could not scan user: %v", err)
 	}
@@ -36,6 +39,7 @@ func scanCurrentUser(s scanner) (domain.CurrentUser, error) {
 		ID:        id,
 		FirstName: firstName,
 		LastName:  lastName,
+		AvatarURL: avatarUrl,
 		Email:     email,
 		Salt:      salt,
 		Password:  password,
