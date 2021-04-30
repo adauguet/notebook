@@ -26,6 +26,7 @@ type alias UserDetails =
     , emails : List Email
     , phoneNumbers : List PhoneNumber
     , addresses : List Address
+    , avatarURL : Maybe String
     }
 
 
@@ -42,6 +43,7 @@ make firstName lastName emailStrings phoneNumberStrings addresses =
         |> withError (\_ -> Email) (emails_ emailStrings)
         |> withError (\_ -> PhoneNumber) (phoneNumbers_ phoneNumberStrings)
         |> with (Ok addresses)
+        |> with (Ok Nothing)
 
 
 emails_ : List String -> Result Email.Error (List Email)
@@ -75,6 +77,7 @@ decoder =
         |> DP.required "emails" (D.list Email.decoder)
         |> DP.required "phone_numbers" (D.list PhoneNumber.decoder)
         |> DP.required "addresses" (D.list Address.decoder)
+        |> DP.required "avatar_url" (D.nullable D.string)
 
 
 toValue : UserDetails -> Value

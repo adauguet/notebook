@@ -11,6 +11,7 @@ module Page.Home exposing
 
 import Api
 import Browser.Navigation exposing (Key)
+import CardDAVHost exposing (CardDAVHost)
 import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
 import Element
@@ -67,6 +68,7 @@ import UI.Color.Tailwind as Color
 type alias Model =
     { key : Key
     , host : Host
+    , cardDAVHost : CardDAVHost
     , page : Page
     , email : String
     , password : String
@@ -134,8 +136,8 @@ tabForPage page =
             TabInvites
 
 
-init : Key -> Host -> CurrentUser -> Route -> ( Model, Cmd Msg )
-init key host user route =
+init : Key -> Host -> CardDAVHost -> CurrentUser -> Route -> ( Model, Cmd Msg )
+init key host cardDAVHost user route =
     let
         ( page, cmd ) =
             case route of
@@ -149,7 +151,7 @@ init key host user route =
                     ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
-                    Profile.init key host user |> lift Profile GotProfileMsg
+                    Profile.init key host cardDAVHost user |> lift Profile GotProfileMsg
 
                 Route.Person id ->
                     PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg
@@ -168,6 +170,7 @@ init key host user route =
     in
     ( { key = key
       , host = host
+      , cardDAVHost = cardDAVHost
       , page = page
       , email = ""
       , password = ""
@@ -346,7 +349,7 @@ updateRoute model session route =
                     ReceivedRequests.init host |> lift ReceivedRequests GotReceivedRequestsMsg
 
                 Route.Profile ->
-                    Profile.init key host user |> lift Profile GotProfileMsg
+                    Profile.init key host model.cardDAVHost user |> lift Profile GotProfileMsg
 
                 Route.Person id ->
                     PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg

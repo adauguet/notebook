@@ -2,6 +2,7 @@ module Endpoint exposing
     ( Endpoint(..)
     , acceptRequest
     , account
+    , avatar
     , contacts
     , counters
     , delete
@@ -23,6 +24,7 @@ module Endpoint exposing
     , verify
     )
 
+import CardDAVHost exposing (CardDAVHost)
 import Host exposing (Host)
 import Http exposing (Body, Expect, emptyBody)
 import Url.Builder exposing (QueryParameter, crossOrigin, string)
@@ -118,6 +120,11 @@ invites host =
     url host [ "invites" ] []
 
 
+avatar : CardDAVHost -> Endpoint
+avatar host =
+    url_ host [ "avatar" ] []
+
+
 
 -- helpers
 
@@ -125,6 +132,12 @@ invites host =
 url : Host -> List String -> List QueryParameter -> Endpoint
 url host pathComponents queryParams =
     crossOrigin (Host.raw host) pathComponents queryParams
+        |> Endpoint
+
+
+url_ : CardDAVHost -> List String -> List QueryParameter -> Endpoint
+url_ host pathComponents queryParams =
+    crossOrigin (CardDAVHost.raw host) pathComponents queryParams
         |> Endpoint
 
 

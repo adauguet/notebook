@@ -8,15 +8,19 @@ import Element
         ( Element
         , alignTop
         , centerX
+        , centerY
+        , clip
         , column
         , el
         , fill
         , height
+        , image
         , mouseOver
         , none
         , padding
         , paddingXY
         , paragraph
+        , px
         , row
         , spacing
         , text
@@ -242,7 +246,17 @@ contactView noContactInfo details =
         , spacing 40
         , width fill
         ]
-        [ row [ spacing 10 ]
+        [ case details.avatarURL of
+            Just url ->
+                image [ width <| px 200, height <| px 200, Border.rounded 1000, clip ]
+                    { description = ""
+                    , src = url
+                    }
+
+            Nothing ->
+                el [ width <| px 200, height <| px 200, clip, Border.rounded 1000, clip, Background.color Color.gray200 ] <|
+                    UI.faIcon [ Font.size 110, Font.color Color.white, centerX, centerY ] "fas fa-user"
+        , row [ spacing 10 ]
             [ text <| String.toUpper details.lastName
             , text <| String.toTitleCase details.firstName
             ]
@@ -251,17 +265,7 @@ contactView noContactInfo details =
 
           else
             column [ spacing 40, height fill, width fill ]
-                [ case details.emails of
-                    [] ->
-                        none
-
-                    emails ->
-                        row [ spacing 20, width fill ]
-                            [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
-                            , column [ spacing 20, width fill ]
-                                (List.map emailView emails)
-                            ]
-                , case details.phoneNumbers of
+                [ case details.phoneNumbers of
                     [] ->
                         none
 
@@ -270,6 +274,16 @@ contactView noContactInfo details =
                             [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
                             , column [ spacing 20, width fill ]
                                 (List.map phoneNumberView phoneNumbers)
+                            ]
+                , case details.emails of
+                    [] ->
+                        none
+
+                    emails ->
+                        row [ spacing 20, width fill ]
+                            [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
+                            , column [ spacing 20, width fill ]
+                                (List.map emailView emails)
                             ]
                 , case details.addresses of
                     [] ->

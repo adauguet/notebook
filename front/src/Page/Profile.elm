@@ -3,6 +3,7 @@ module Page.Profile exposing (Model, Msg, init, update, view)
 import Address exposing (Address)
 import Api
 import Browser.Navigation exposing (Key)
+import CardDAVHost exposing (CardDAVHost)
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
@@ -10,13 +11,22 @@ import Element
         , DeviceClass(..)
         , Element
         , Orientation(..)
+        , alignRight
         , alignTop
+        , centerX
+        , centerY
+        , clip
         , column
+        , el
         , fill
         , height
+        , image
+        , inFront
+        , mouseOver
         , none
         , padding
         , paragraph
+        , px
         , row
         , shrink
         , spacing
@@ -28,6 +38,8 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Email exposing (Email)
+import File exposing (File)
+import File.Select as Select
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
@@ -45,16 +57,18 @@ import UserDetails exposing (UserDetails)
 type alias Model =
     { key : Key
     , host : Host
+    , cardDAVHost : CardDAVHost
     , mDetails : Maybe UserDetails
     , firstName : String
     , lastName : String
     }
 
 
-init : Key -> Host -> CurrentUser -> ( Model, Cmd Msg )
-init key host user =
+init : Key -> Host -> CardDAVHost -> CurrentUser -> ( Model, Cmd Msg )
+init key host cardDAVHost user =
     ( { key = key
       , host = host
+      , cardDAVHost = cardDAVHost
       , mDetails = Nothing
       , firstName = user.firstName
       , lastName = user.lastName
@@ -66,6 +80,9 @@ init key host user =
 type Msg
     = GotUserDetails (Result Error UserDetails)
     | ClickedEdit
+    | ClickedEditProfilePicture
+    | DidSelectProfilePicture File
+    | DidSendProfilePicture (Result Error ())
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -86,6 +103,19 @@ update msg model =
         ClickedEdit ->
             ( model, Route.pushHome model.key Route.EditProfile )
 
+        ClickedEditProfilePicture ->
+            ( model, Select.file [ "image/png" ] DidSelectProfilePicture )
+
+        DidSelectProfilePicture file ->
+            ( model, Api.uploadProfilePicture model.cardDAVHost file DidSendProfilePicture )
+
+        DidSendProfilePicture result ->
+            let
+                _ =
+                    Debug.log "result" result
+            in
+            ( model, Cmd.none )
+
 
 view : Device -> ProfileTokens -> Model -> Element Msg
 view device tokens model =
@@ -99,122 +129,125 @@ view device tokens model =
 
 detailsView : Device -> ProfileTokens -> UserDetails -> Element Msg
 detailsView device tokens details =
-    case ( device.class, device.orientation ) of
-        ( Phone, Portrait ) ->
-            column [ spacing 20, width fill ]
-                [ column
-                    [ Border.rounded 10
-                    , padding 20
-                    , Background.color Color.white
-                    , Border.width 1
-                    , Border.color Color.gray300
-                    , width fill
-                    , spacing 40
-                    ]
-                    [ row [ spacing 10 ]
-                        [ text <| String.toUpper details.lastName
-                        , text <| String.toTitleCase details.firstName
-                        ]
-                    , if UserDetails.isEmpty details then
-                        text tokens.youDoNotHaveAnyInformation
+    let
+        w =
+            case ( device.class, device.orientation ) of
+                ( Phone, Portrait ) ->
+                    fill
 
-                      else
-                        column [ spacing 40 ]
-                            [ case details.emails of
-                                [] ->
-                                    none
-
-                                emails ->
-                                    row [ spacing 20 ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
-                                        , column [ spacing 20 ]
-                                            (List.map emailView emails)
-                                        ]
-                            , case details.phoneNumbers of
-                                [] ->
-                                    none
-
-                                phoneNumbers ->
-                                    row [ spacing 20 ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
-                                        , column [ spacing 20 ]
-                                            (List.map phoneNumberView phoneNumbers)
-                                        ]
-                            , case details.addresses of
-                                [] ->
-                                    none
-
-                                addresses ->
-                                    row [ spacing 20, width fill ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
-                                        , column [ spacing 20, width fill ]
-                                            (List.map addressView addresses)
-                                        ]
-                            ]
-                    , Input.button UI.buttonAttributes
-                        { onPress = Just ClickedEdit
-                        , label = text tokens.editMyAccount
-                        }
-                    ]
+                _ ->
+                    shrink
+    in
+    column [ spacing 20, width w ]
+        [ column
+            [ Border.rounded 10
+            , padding 20
+            , Background.color Color.white
+            , Border.width 1
+            , Border.color Color.gray300
+            , width fill
+            , spacing 40
+            ]
+            [ profilePictureView details.avatarURL
+            , row [ spacing 10 ]
+                [ text <| String.toUpper details.lastName
+                , text <| String.toTitleCase details.firstName
                 ]
+            , if UserDetails.isEmpty details then
+                text tokens.youDoNotHaveAnyInformation
 
-        _ ->
-            column [ spacing 20, width shrink ]
-                [ column
-                    [ Border.rounded 10
-                    , padding 20
-                    , Background.color Color.white
-                    , Border.width 1
-                    , Border.color Color.gray300
-                    , width fill
-                    , spacing 40
+              else
+                column [ spacing 40 ]
+                    [ case details.emails of
+                        [] ->
+                            none
+
+                        emails ->
+                            row [ spacing 20 ]
+                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
+                                , column [ spacing 20 ]
+                                    (List.map emailView emails)
+                                ]
+                    , case details.phoneNumbers of
+                        [] ->
+                            none
+
+                        phoneNumbers ->
+                            row [ spacing 20 ]
+                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
+                                , column [ spacing 20 ]
+                                    (List.map phoneNumberView phoneNumbers)
+                                ]
+                    , case details.addresses of
+                        [] ->
+                            none
+
+                        addresses ->
+                            row [ spacing 20, width fill ]
+                                [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
+                                , column [ spacing 20, width fill ]
+                                    (List.map addressView addresses)
+                                ]
                     ]
-                    [ row [ spacing 10 ]
-                        [ text <| String.toUpper details.lastName
-                        , text <| String.toTitleCase details.firstName
-                        ]
-                    , if UserDetails.isEmpty details then
-                        text tokens.youDoNotHaveAnyInformation
+            , Input.button UI.buttonAttributes
+                { onPress = Just ClickedEdit
+                , label = text tokens.editMyAccount
+                }
+            ]
+        ]
 
-                      else
-                        column [ spacing 40 ]
-                            [ case details.emails of
-                                [] ->
-                                    none
 
-                                emails ->
-                                    row [ spacing 20 ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-at"
-                                        , column [ spacing 20 ]
-                                            (List.map emailView emails)
-                                        ]
-                            , case details.phoneNumbers of
-                                [] ->
-                                    none
-
-                                phoneNumbers ->
-                                    row [ spacing 20 ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "fas fa-phone"
-                                        , column [ spacing 20 ]
-                                            (List.map phoneNumberView phoneNumbers)
-                                        ]
-                            , case details.addresses of
-                                [] ->
-                                    none
-
-                                addresses ->
-                                    row [ spacing 20, width fill ]
-                                        [ UI.faIcon [ alignTop, Font.color Color.gray400 ] "far fa-envelope"
-                                        , column [ spacing 20, width fill ]
-                                            (List.map addressView addresses)
-                                        ]
-                            ]
-                    , Input.button UI.buttonAttributes
-                        { onPress = Just ClickedEdit
-                        , label = text tokens.editMyAccount
+profilePictureView : Maybe String -> Element Msg
+profilePictureView mAvatarURL =
+    case mAvatarURL of
+        Just url ->
+            el
+                [ padding 4
+                , inFront <|
+                    Input.button [ alignRight ]
+                        { label =
+                            el
+                                [ Border.rounded 1000
+                                , clip
+                                , Background.color Color.cr_blue500
+                                , UI.shadowLg
+                                , mouseOver
+                                    [ Background.color Color.cr_blue550
+                                    ]
+                                ]
+                            <|
+                                UI.faIcon [ padding 8, Font.size 12, Font.color Color.white ] "fas fa-pen"
+                        , onPress = Just ClickedEditProfilePicture
                         }
-                    ]
                 ]
+            <|
+                image
+                    [ width <| px 100
+                    , height <| px 100
+                    , Border.rounded 1000
+                    , clip
+                    ]
+                    { description = ""
+                    , src = url
+                    }
+
+        Nothing ->
+            el
+                [ width <| px 100
+                , height <| px 100
+                , clip
+                , Border.rounded 1000
+                , clip
+                , Background.color Color.gray200
+                ]
+            <|
+                UI.faIcon
+                    [ Font.size 55
+                    , Font.color Color.white
+                    , centerX
+                    , centerY
+                    ]
+                    "fas fa-user"
 
 
 emailView : Email -> Element msg

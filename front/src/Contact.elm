@@ -15,6 +15,7 @@ type alias Contact =
     , emails : List Email
     , phoneNumbers : List PhoneNumber
     , addresses : List Address
+    , avatarURL : Maybe String
     }
 
 
@@ -27,3 +28,4 @@ decoder =
         |> DP.required "emails" (D.list Email.decoder)
         |> DP.required "phone_numbers" (D.list PhoneNumber.decoder)
         |> DP.required "addresses" (D.list Address.decoder)
+        |> DP.required "avatar_url" (D.nullable D.string)

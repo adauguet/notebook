@@ -4,6 +4,7 @@ import Api
 import Browser exposing (Document, UrlRequest)
 import Browser.Events exposing (onResize)
 import Browser.Navigation exposing (Key)
+import CardDAVHost exposing (CardDAVHost)
 import CurrentUser exposing (CurrentUser)
 import Element
     exposing
@@ -52,6 +53,7 @@ type alias Model =
     { key : Key
     , page : Page
     , host : Host
+    , cardDAVHost : CardDAVHost
     , defaultAuth :
         { email : String
         , password : String
@@ -76,13 +78,17 @@ type Page
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
-init { hostString, defaultAuth, window } url key =
+init { hostString, cardDAVHostString, defaultAuth, window } url key =
     let
         host =
             Host.make hostString
+
+        cardDAVHost =
+            CardDAVHost.make cardDAVHostString
     in
     ( { key = key
       , host = host
+      , cardDAVHost = cardDAVHost
       , defaultAuth = defaultAuth
       , page = Redirect
       , session = Out
@@ -194,7 +200,7 @@ changeRoute mRoute model =
                                 |> updateWithSession model Home GotHomeMsg
 
                         _ ->
-                            Home.init key host user subRoute
+                            Home.init key host model.cardDAVHost user subRoute
                                 |> updateWith model Home GotHomeMsg
 
                 Just Route.Legal ->
@@ -369,6 +375,7 @@ document tokens model =
 
 type alias Flags =
     { hostString : String
+    , cardDAVHostString : String
     , defaultAuth :
         { email : String
         , password : String

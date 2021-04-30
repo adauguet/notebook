@@ -20,19 +20,22 @@ module Api exposing
     , putCurrentUserDetails
     , resetPassword
     , searchDirectory
+    , uploadProfilePicture
     , verifyEmail
     )
 
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
+import CardDAVHost exposing (CardDAVHost)
 import Contact exposing (Contact)
 import Counters exposing (Counters)
 import CurrentUser exposing (CurrentUser)
 import DirectoryUser exposing (DirectoryUser)
 import Email exposing (Email)
 import Endpoint exposing (delete, get, post, put)
+import File exposing (File)
 import Host exposing (Host)
-import Http exposing (Error, emptyBody, expectJson, expectWhatever, jsonBody)
+import Http exposing (Error, emptyBody, expectJson, expectWhatever, filePart, jsonBody, multipartBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
@@ -261,5 +264,18 @@ postInvite host email msg =
     post
         { endpoint = Endpoint.invites host
         , body = jsonBody <| Email.toValue email
+        , expect = expectWhatever msg
+        }
+
+
+
+-- profile picture
+
+
+uploadProfilePicture : CardDAVHost -> File -> (Result Error () -> msg) -> Cmd msg
+uploadProfilePicture host file msg =
+    post
+        { endpoint = Endpoint.avatar host
+        , body = multipartBody [ filePart "avatar" file ]
         , expect = expectWhatever msg
         }
