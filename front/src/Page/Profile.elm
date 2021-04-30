@@ -109,11 +109,7 @@ update msg model =
         DidSelectProfilePicture file ->
             ( model, Api.uploadProfilePicture model.cardDAVHost file DidSendProfilePicture )
 
-        DidSendProfilePicture result ->
-            let
-                _ =
-                    Debug.log "result" result
-            in
+        DidSendProfilePicture _ ->
             ( model, Cmd.none )
 
 
