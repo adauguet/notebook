@@ -53,9 +53,30 @@ packages:
       sha256: 8236b9d3e3c01b29c3d7bf7791af8c87e87ea9b2052e9d7bc32038f524242679
   original:
     hackage: scotty-cookie-0.1.0.3
+- completed:
+    hackage: servant-xml-1.0.1.4@sha256:6c9f2986ac42e72fe24b794c660763a1966a18d696b34cd4f4ed15165edd4aa0,851
+    pantry-tree:
+      size: 267
+      sha256: 47e05cc18571655471dfd75ce63154fd843a2e639890b5768c6454b12a6201c7
+  original:
+    hackage: servant-xml-1.0.1.4
+- completed:
+    hackage: xmlbf-0.6.1@sha256:57867fcb39e0514d17b3328ff5de8d241a18482fc89bb742d9ed820a6a2a5187,1540
+    pantry-tree:
+      size: 313
+      sha256: 4bd60a363c4aaa6aee8d52efedc5be07065f01fd1e989da022c7cecc41d98651
+  original:
+    hackage: xmlbf-0.6.1
+- completed:
+    hackage: xmlbf-xeno-0.2@sha256:39f70fced6052524c290cf595f114661c721452e65fc3e0953a44e7682a6a6b0,950
+    pantry-tree:
+      size: 365
+      sha256: b324ea5ef458ae55abf4a80f9800e068e8c1916107bd7195d3931f4865ad8819
+  original:
+    hackage: xmlbf-xeno-0.2
 snapshots:
 - completed:
-    size: 532386
-    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/16/17.yaml
-    sha256: d3ee1ae797cf63189c95cf27f00700304946c5cb3c1e6a82001cd6584a221e1b
-  original: lts-16.17
+    size: 565712
+    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/17/6.yaml
+    sha256: 4e5e581a709c88e3fe26a9ce8bf331435729bead762fb5c190064c6c5bb1b835
+  original: lts-17.6

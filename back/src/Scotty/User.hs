@@ -1,9 +1,11 @@
 module Scotty.User where
 
 import ClassyPrelude
+import Codec.Picture
 import qualified Domain.Types as D
 import Katip
 import Network.HTTP.Types.Status
+import Scotty.Config
 import Scotty.Helpers
 import Web.Scotty.Trans
 
@@ -41,6 +43,17 @@ search = do
     Right users ->
       json users
 
+search2 :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+search2 = do
+  currentUserId <- requestValidSession
+  query <- param "query"
+  res <- lift $ D.searchDirectory2 currentUserId query
+  case res of
+    Left t ->
+      lift $ logLocM WarningS $ ls $ "could not search for users: " <> t
+    Right users ->
+      json users
+
 fetch :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 fetch = do
   currentUserId <- requestValidSession
@@ -69,7 +82,7 @@ getCounters = do
 count :: (D.AuthService m, KatipContext m) => ActionT LText m ()
 count = do
   _ <- requestValidSession
-  res <- lift $ D.getUsersCount
+  res <- lift D.getUsersCount
   case res of
     Left err -> do
       lift $ logLocM WarningS $ ls err
@@ -77,3 +90,44 @@ count = do
     Right c -> do
       json c
       status status200
+
+cap :: Int -> IO ByteString -> IO (Either D.UploadAvatarErrors ByteString)
+cap max_ reader =
+  let step acc = do
+        chunk <- reader
+        if not (null chunk)
+          then
+            let new = acc <> chunk
+             in if length new <= max_
+                  then step new
+                  else return $ Left D.FileTooBig
+          else return $ Right acc
+   in step mempty
+
+postAvatar :: (D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
+postAvatar (Config _ _ _ maxSize) = do
+  uId <- requestValidSession
+  reader <- bodyReader
+  res <- liftIO $ cap maxSize reader
+  case res of
+    Left err -> do
+      json $ show err
+      status status500
+    Right bs -> do
+      case decodeImage bs of
+        Left err -> do
+          json err
+          status status500
+        Right image -> do
+          case encodeDynamicPng image of
+            Left err -> do
+              json err
+              status status500
+            Right encoded -> do
+              res2 <- lift $ D.setAvatar uId encoded
+              case res2 of
+                Left err -> do
+                  json err
+                  status status500
+                Right _ ->
+                  status status200

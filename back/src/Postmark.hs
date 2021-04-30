@@ -8,7 +8,7 @@ import qualified Domain.Types as D
 import Katip
 import Network.HTTP.Client.Conduit hiding (httpNoBody)
 import Network.HTTP.Simple
-import Network.HTTP.Types.Header
+import Network.HTTP.Types.Header (HeaderName, hAccept)
 import Network.URL
 
 data Config = Config
@@ -56,7 +56,6 @@ send value =
               setRequestHeaders (headers token) $
                 parseRequest_ $ "POST " <> templatesURL
       response <- httpBS request
-      logLocM WarningS $ ls $ exportURL baseURL
       case getResponseStatusCode response of
         200 ->
           return ()
@@ -65,7 +64,7 @@ send value =
           return ()
 
 sendInvite :: (PM r m, KatipContext m) => D.User -> D.Email -> m ()
-sendInvite (D.User _ firstName lastName _) (D.Email email) =
+sendInvite (D.User _ firstName lastName _ _) (D.Email email) =
   send $
     \baseURL from ->
       [aesonQQ| {
@@ -79,7 +78,7 @@ sendInvite (D.User _ firstName lastName _) (D.Email email) =
       } |]
 
 sendEmailVerification :: (PM r m, KatipContext m) => D.User -> D.VerificationCode -> m ()
-sendEmailVerification (D.User _ firstName _ (D.Email email)) vCode =
+sendEmailVerification (D.User _ firstName _ _ (D.Email email)) vCode =
   send $
     \baseURL from ->
       let confirmEmailURL =
@@ -99,7 +98,7 @@ sendEmailVerification (D.User _ firstName _ (D.Email email)) vCode =
           } |]
 
 sendResetPasswordEmail :: (PM r m, KatipContext m) => D.User -> D.ResetToken -> m ()
-sendResetPasswordEmail (D.User _ firstName _ (D.Email email)) resetToken =
+sendResetPasswordEmail (D.User _ firstName _ _ (D.Email email)) resetToken =
   send $
     \baseURL from ->
       let resetPasswordURL =
@@ -119,7 +118,7 @@ sendResetPasswordEmail (D.User _ firstName _ (D.Email email)) resetToken =
           } |]
 
 sendRequestNotificationEmail :: (PM r m, KatipContext m) => D.User -> D.User -> m ()
-sendRequestNotificationEmail (D.User _ senderFirstName senderLastName _) (D.User _ recipientFirstName _ recipientEmail) =
+sendRequestNotificationEmail (D.User _ senderFirstName senderLastName _ _) (D.User _ recipientFirstName _ _ recipientEmail) =
   send $
     \baseURL from ->
       [aesonQQ| {
@@ -134,7 +133,7 @@ sendRequestNotificationEmail (D.User _ senderFirstName senderLastName _) (D.User
       } |]
 
 sendAcceptRequestNotificationEmail :: (PM r m, KatipContext m) => D.User -> D.User -> m ()
-sendAcceptRequestNotificationEmail (D.User _ senderFirstName _ senderEmail) (D.User _ recipientFirstName recipientLastName _) =
+sendAcceptRequestNotificationEmail (D.User _ senderFirstName _ _ senderEmail) (D.User _ recipientFirstName recipientLastName _ _) =
   send $ \baseURL from ->
     [aesonQQ| {
       From: #{from},

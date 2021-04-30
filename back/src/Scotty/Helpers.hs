@@ -33,7 +33,8 @@ requestValidSession = do
   sessionId <- D.SessionId <$> getCookie' "session_id"
   res <- lift $ authenticate sessionId
   case res of
-    Left _ -> do
+    Left err -> do
+      lift $ logLocM InfoS $ ls $ "Could not validate session " <> tshow sessionId <> ": " <> err
       status status401
       finish
     Right uId ->

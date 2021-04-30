@@ -100,9 +100,34 @@ Group=notebook
 WantedBy=multi-user.target
 ```
 
+## Create `notebook.carddav.service`
+
+`/etc/systemd/system/notebook.carddav.service`
+```
+[Unit]
+Description=Notebook CardDAV Server
+After=network.target
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=60
+WorkingDirectory=/var/www/notebook/carddav
+ExecStart=/var/www/notebook/carddav/notebook-carddav
+
+; User and group the process will run as
+User=notebook
+Group=notebook
+
+[Install]
+WantedBy=multi-user.target
+```
+
 ## Watch logs live
 
 `sudo journalctl -f -u notebook -b`
+`sudo journalctl -f -u notebook.carddav -b`
 
 ## Caddy
 
@@ -111,8 +136,38 @@ The Caddyfile is located at `/etc/caddy/Caddyfile`.
 ```
 corepertoire.com
 
-root * /var/www/notebook/front
-encode gzip zstd
-try_files {path} {path}/ /index.html
-file_server
+handle /api/* {
+	uri strip_prefix /api
+	reverse_proxy localhost:3000
+}
+
+handle /carddav/* {
+    reverse_proxy localhost:3001
+}
+
+redir /.well-known/carddav /carddav permanent
+
+handle {
+	root * /var/www/notebook/front
+	encode gzip zstd
+	try_files {path} {path}/ /index.html
+	file_server
+}
+```
+
+### Check `caddy.service` status
+
+```bash
+systemctl status caddy
+```
+
+### Restart `caddy.service` status
+
+First use `root` user. Password is in the keychain.
+```bash
+su - root
+```
+
+```
+systemctl restart caddy.service
 ```

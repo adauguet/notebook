@@ -15,9 +15,9 @@ newSession (D.UserId uId) = do
   withConnection $ do
     res <- setex (encodeUtf8 sId) (3600 * 24 * 7) (encodeUtf8 $ tshow uId)
     case res of
-      Right Ok ->
+      Right Ok -> do
         return $ Just $ D.SessionId sId
-      _ ->
+      _ -> do
         return Nothing
 
 isSessionValid :: RE r m => D.SessionId -> m (Maybe D.UserId)
@@ -27,7 +27,9 @@ isSessionValid (D.SessionId sId) =
     case res of
       Right (Just uId) ->
         return $ decodeUserId uId
-      _ ->
+      Right Nothing -> do
+        return Nothing
+      Left _ -> do
         return Nothing
 
 decodeUserId :: ByteString -> Maybe D.UserId

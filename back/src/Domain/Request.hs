@@ -50,6 +50,7 @@ data RequestedUser = RequestedUser
   { requestedUserId :: UserId,
     requestedUserFirstName :: Text,
     requestedUserLastName :: Text,
+    requestedUserAvatarURL :: Maybe Text,
     requestedUserSentAt :: UTCTime
   }
   deriving (Show, Eq, Generic)
@@ -58,16 +59,17 @@ instance FromJSON RequestedUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance ToJSON RequestedUser where
-  toJSON (RequestedUser uId firstName lastName sentAt) =
+  toJSON (RequestedUser uId firstName lastName avatarURl sentAt) =
     object
       [ "id" .= uId,
         "first_name" .= firstName,
         "last_name" .= lastName,
+        "avatar_url" .= avatarURl,
         "sent_at" .= utcTimeToPOSIXSeconds sentAt
       ]
 
 instance FromRow RequestedUser where
-  fromRow = RequestedUser <$> field <*> field <*> field <*> field
+  fromRow = RequestedUser <$> field <*> field <*> field <*> field <*> field
 
 optionalFields :: RowParser a -> RowParser (Maybe a)
 optionalFields p = Just <$> p
@@ -76,6 +78,7 @@ data RequestingUser = RequestingUser
   { requestingUserId :: UserId,
     requestingUserFirstName :: Text,
     requestingUserLastName :: Text,
+    requestingUserAvatarURL :: Maybe Text,
     requestingUserReceivedAt :: UTCTime,
     requestingUserIgnoredAt :: Maybe UTCTime
   }
@@ -85,14 +88,15 @@ instance FromJSON RequestingUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance ToJSON RequestingUser where
-  toJSON (RequestingUser uId firstName lastName receivedAt ignoredAt) =
+  toJSON (RequestingUser uId firstName lastName avatarURL receivedAt ignoredAt) =
     object
       [ "id" .= uId,
         "first_name" .= firstName,
         "last_name" .= lastName,
+        "avatar_url" .= avatarURL,
         "received_at" .= utcTimeToPOSIXSeconds receivedAt,
         "denied_at" .= fmap utcTimeToPOSIXSeconds ignoredAt
       ]
 
 instance FromRow RequestingUser where
-  fromRow = RequestingUser <$> field <*> field <*> field <*> field <*> field
+  fromRow = RequestingUser <$> field <*> field <*> field <*> field <*> field <*> field

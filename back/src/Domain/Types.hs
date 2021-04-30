@@ -46,8 +46,10 @@ class (Monad m) => AuthService m where
   getUserDetails :: UserId -> m (Either Text UserDetails)
   setUserDetails :: UserId -> UserDetails -> m (Either Text ())
   searchDirectory :: UserId -> Text -> m (Either Text [DirectoryUser])
+  searchDirectory2 :: UserId -> Text -> m (Either Text [DirectoryUser2])
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
   getUsersCount :: m (Either Text Int)
+  setAvatar :: UserId -> LByteString -> m (Either Text ())
 
   -- requests
   createRequest :: UserId -> UserId -> m (Either CreateRequestError ())
@@ -102,8 +104,10 @@ class (Monad m) => UserRepo m where
   selectUserDetails :: UserId -> m (Either Text UserDetails)
   updateUserDetails :: UserId -> UserDetails -> m (Either Text ())
   selectDirectoryUsers :: UserId -> Text -> m (Either Text [DirectoryUser])
+  selectDirectoryUsers2 :: UserId -> Text -> m (Either Text [DirectoryUser2])
   selectUsersCount :: m (Either Text Int)
   selectUserByEmail :: Email -> m (Either SelectUserByEmailError User)
+  updateUserAvatarURL :: UserId -> Text -> m (Either Text ())
 
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())
@@ -129,6 +133,10 @@ class (Monad m) => InviteRepo m where
   insertInvite :: UserId -> Email -> m (Either CreateInviteError ())
   selectInvitesSendersIds :: Email -> m (Either Text [UserId])
   deleteInvites :: Email -> m (Either Text ())
+
+class (Monad m) => AvatarRepo m where
+  storeAvatar :: Text -> LByteString -> m (Either Text ())
+  deleteAvatar :: Text -> m (Either Text ())
 
 -- Errors
 
@@ -199,3 +207,7 @@ data SelectUserByEmailError
   = SelectUserByEmailErrorNotFound
   | SelectUserByEmailMultipleResults Int
   | SelectUserByEmailErrorUnexpected Text
+
+data UploadAvatarErrors
+  = FileTooBig
+  deriving (Show, Eq)

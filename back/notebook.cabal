@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: ce9daac74c03a47fe1c572202ae99a6988c8d33b7f87cb7b41cab4207c87e7d7
+-- hash: 07b46c73d4c37e961a3de0b3294253aa92355c09a1a4b427c906569a2b50624f
 
 name:           notebook
 version:        0.1.0.0
@@ -42,6 +42,7 @@ library
       Domain.SessionId
       Domain.Types
       Domain.User
+      GoogleCloudStorage
       Lib
       Log
       PostgreSQL.Auth
@@ -66,6 +67,8 @@ library
       Scotty.Login
       Scotty.Request
       Scotty.User
+      Servant.API
+      Servant.CarddavMethod
       SMTP
   other-modules:
       Paths_notebook
@@ -74,7 +77,8 @@ library
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
-      aeson
+      JuicyPixels
+    , aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -87,6 +91,7 @@ library
     , data-has
     , exceptions
     , hedis
+    , http-client
     , http-conduit
     , http-types
     , katip
@@ -98,15 +103,19 @@ library
     , safe-exceptions
     , scotty
     , scotty-cookie
+    , servant-server
+    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
+    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
+    , xmlbf
     , yaml
   default-language: Haskell2010
 
@@ -119,7 +128,8 @@ executable notebook-exe
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      aeson
+      JuicyPixels
+    , aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -132,6 +142,7 @@ executable notebook-exe
     , data-has
     , exceptions
     , hedis
+    , http-client
     , http-conduit
     , http-types
     , katip
@@ -144,15 +155,19 @@ executable notebook-exe
     , safe-exceptions
     , scotty
     , scotty-cookie
+    , servant-server
+    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
+    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
+    , xmlbf
     , yaml
   default-language: Haskell2010
 
@@ -171,7 +186,8 @@ test-suite notebook-test
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      aeson
+      JuicyPixels
+    , aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -187,6 +203,7 @@ test-suite notebook-test
     , hspec
     , hspec-wai
     , hspec-wai-json
+    , http-client
     , http-conduit
     , http-types
     , katip
@@ -199,14 +216,18 @@ test-suite notebook-test
     , safe-exceptions
     , scotty
     , scotty-cookie
+    , servant-server
+    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
+    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
+    , xmlbf
     , yaml
   default-language: Haskell2010

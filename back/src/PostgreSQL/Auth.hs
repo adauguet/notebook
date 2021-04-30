@@ -89,6 +89,7 @@ getCurrentUser email = do
             id,
             first_name,
             last_name,
+            avatar_url,
             email,
             password,
             salt,

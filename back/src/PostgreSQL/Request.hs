@@ -33,6 +33,7 @@ getPendingSentRequests uId = do
                 users.id,
                 users.first_name,
                 users.last_name,
+                users.avatar_url,
                 requests.created_at
               FROM requests, users
               WHERE sender_id = ?
@@ -51,6 +52,7 @@ getPendingReceivedRequests uId = do
                 users.id,
                 users.first_name,
                 users.last_name,
+                users.avatar_url,
                 requests.created_at,
                 requests.denied_at
               FROM requests, users
@@ -119,6 +121,7 @@ selectSentRequest uId recipientId = do
               users.id,
               users.first_name,
               users.last_name,
+              users.avatar_url,
               requests.created_at
             FROM requests
             INNER JOIN users ON users.id = requests.recipient_id
@@ -142,6 +145,7 @@ selectReceivedRequest uId senderId = do
             users.id,
             users.first_name,
             users.last_name,
+            users.avatar_url,
             requests.created_at,
             requests.denied_at
           FROM requests

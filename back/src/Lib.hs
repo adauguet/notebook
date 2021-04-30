@@ -6,6 +6,7 @@ import Control.Exception.Safe
 import qualified Crypto as C
 import qualified Domain.Service as D
 import Domain.Types
+import qualified GoogleCloudStorage as GCS
 import Katip
 import Log
 import qualified PostgreSQL.Main as PG
@@ -16,8 +17,9 @@ import qualified Redis.SessionRepo as RE
 import qualified SMTP
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
+import qualified Servant.API as SAPI
 
-type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config)
+type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config, GCS.Config)
 
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
@@ -48,8 +50,10 @@ instance AuthService App where
   getUserDetails = D.getUserDetails
   setUserDetails = D.setUserDetails
   searchDirectory = D.searchDirectory
+  searchDirectory2 = D.searchDirectory2
   fetchPerson = D.fetchPerson
   getUsersCount = D.getUsersCount
+  setAvatar = D.setAvatar
 
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
@@ -100,6 +104,7 @@ instance UserRepo App where
   selectUserDetails = PG.selectUserDetails
   updateUserDetails = PG.updateUserDetails
   selectDirectoryUsers = PG.selectDirectoryUsers
+  selectDirectoryUsers2 = PG.selectDirectoryUsers2
   selectUser = PG.selectUser
   selectUsersCount = PG.selectUsersCount
   selectUserByEmail = PG.selectUserByEmail
@@ -129,12 +134,16 @@ instance InviteRepo App where
   selectInvitesSendersIds = PG.selectInvitesSendersIds
   deleteInvites = PG.deleteInvites
 
+instance AvatarRepo App where
+  storeAvatar = GCS.storeAvatar
+
 main :: IO ()
 main = do
-  (Config scotty postgres smtp postmark environment) <- Config.read "conf.yaml"
+  (Config scotty postgres smtp postmark environment gcs) <- Config.read "conf.yaml"
   withKatip environment $ \logEnvironment ->
     PG.withState postgres $ \pgState -> do
       RE.withState $ \redisState -> do
-        let state = (pgState, smtp, postmark, redisState, scotty)
+        let state = (pgState, smtp, postmark, redisState, scotty, gcs)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main scotty runner
+        SAPI.main

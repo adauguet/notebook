@@ -38,7 +38,7 @@ instance FromField Email where
         Just t ->
           case mkEmail t of
             Left _ ->
-              returnError ConversionFailed f ""
+              returnError ConversionFailed f $ "could not make email from: " <> unpack t
             Right email ->
               return email
 

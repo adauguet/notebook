@@ -3,6 +3,7 @@ module Config where
 import ClassyPrelude
 import Data.Aeson
 import qualified Data.Yaml as Y
+import qualified GoogleCloudStorage as GCS
 import Katip
 import qualified PostgreSQL.Config as PG
 import qualified Postmark as PM
@@ -14,7 +15,8 @@ data Config = Config
     configPostgres :: PG.Config,
     configSMTP :: SMTP.Config,
     configPostmark :: PM.Config,
-    configEnvironment :: Environment
+    configEnvironment :: Environment,
+    configGoogleCloudStorage :: GCS.Config
   }
   deriving (Generic)
 
@@ -26,6 +28,7 @@ instance FromJSON Config where
       <*> o .: "smtp"
       <*> o .: "postmark"
       <*> o .: "environment"
+      <*> o .: "google_cloud_storage"
 
 read :: String -> IO Config
 read file = do

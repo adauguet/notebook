@@ -1,3 +1,4 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module Scotty.API (app, main) where
@@ -6,7 +7,7 @@ import ClassyPrelude hiding (delete)
 import Domain.Types
 import Katip
 import Network.HTTP.Types.Status
-import Network.Wai (Application, Response)
+import Network.Wai (Response)
 import Network.Wai.Handler.Warp
 import Network.Wai.Middleware.RequestLogger
 import qualified Scotty.Account as Account
@@ -17,6 +18,7 @@ import qualified Scotty.Invite as Invite
 import qualified Scotty.Login as Login
 import qualified Scotty.Request as Request
 import qualified Scotty.User as User
+import Servant
 import Web.Scotty.Trans
 
 type API r m = (MonadIO m, AuthService m, KatipContext m)
@@ -49,8 +51,10 @@ routes conf = do
   get "/user" User.getUserDetails
   put "/user" User.putUserDetails
   get "/user/counters" User.getCounters
+  post "/user/avatar" $ User.postAvatar conf
 
   get "/users/search" User.search
+  get "/users/search2" User.search2
   get "/users/:id" User.fetch
   get "/users/count" User.count
 

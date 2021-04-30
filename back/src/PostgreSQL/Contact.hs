@@ -8,17 +8,17 @@ import PostgreSQL.Common
 
 getContacts :: PG r m => D.UserId -> m [D.Contact]
 getContacts uId = do
-  do
-    withConn $ \connection ->
-      query
-        connection
-        [sql| SELECT
+  withConn $ \connection ->
+    query
+      connection
+      [sql| SELECT
                 users.id,
                 users.first_name,
                 users.last_name,
-                coalesce(emails_.contact_emails, '{}'),
-                coalesce(phone_numbers_.contact_phone_numbers, '{}'),
-                coalesce(addresses_.contact_addresses, '{}')
+                users.avatar_url,
+                COALESCE(phone_numbers_.contact_phone_numbers, '{}'),
+                COALESCE(emails_.contact_emails, '{}'),
+                COALESCE(addresses_.contact_addresses, '{}')
               FROM (SELECT contact_id FROM contacts_view contacts WHERE contacts.user_id = ?) AS contacts
               LEFT JOIN users ON contacts.contact_id = users.id
               LEFT JOIN (
@@ -52,7 +52,7 @@ getContacts uId = do
               ) AS addresses_ ON contacts.contact_id = addresses_.user_id
               ORDER BY UPPER(users.last_name), UPPER(users.first_name)
         |]
-        (Only uId)
+      (Only uId)
 
 getContactDetails :: PG r m => D.UserId -> D.UserId -> m (Either Text D.UserDetails)
 getContactDetails userId contactId = do
@@ -61,7 +61,8 @@ getContactDetails userId contactId = do
       connection
       [sql| SELECT
               users.first_name,
-              users.last_name
+              users.last_name,
+              users.avatar_url
             FROM contacts_view contacts
             INNER JOIN users ON contacts.contact_id = users.id
             WHERE contacts.user_id = ?
@@ -69,24 +70,24 @@ getContactDetails userId contactId = do
         |]
       (userId, contactId)
   case res of
-    [(firstName, lastName)] -> do
+    [(firstName, lastName, avatarURL)] -> do
       emails <- getContactEmails contactId
       phoneNumbers <- getContactPhoneNumbers contactId
       addresses <- getContactAddresses contactId
-      return $ Right $ D.UserDetails firstName lastName emails phoneNumbers addresses
+      return $ Right $ D.UserDetails firstName lastName avatarURL emails phoneNumbers addresses
     more ->
       return $ Left $ "Expected one contact, got more" ++ tshow (length more)
 
 getContactEmails :: PG r m => D.UserId -> m [D.Email]
-getContactEmails contactId = do
+getContactEmails contactId =
   do withConn $ \connection -> query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only contactId)
 
 getContactPhoneNumbers :: PG r m => D.UserId -> m [D.PhoneNumber]
-getContactPhoneNumbers contactId = do
+getContactPhoneNumbers contactId =
   do withConn $ \connection -> query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only contactId)
 
 getContactAddresses :: PG r m => D.UserId -> m [D.Address]
-getContactAddresses contactId = do
+getContactAddresses contactId =
   do withConn $ \connection -> query connection [sql|SELECT street, street_line_2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only contactId)
 
 getContactsCount :: PG r m => D.UserId -> m (Either Text Int)
