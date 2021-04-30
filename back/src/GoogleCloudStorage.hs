@@ -37,7 +37,6 @@ storeAvatar name bytes = do
     if statusIsSuccessful $ getResponseStatus res
       then return $ Right ()
       else do
-        traceShowM $ getResponseBody res
         return $ Left "could not send request"
 
 deleteAvatar :: (GCS r m) => Text -> m (Either Text ())
