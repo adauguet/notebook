@@ -6,7 +6,6 @@ import Control.Exception.Safe
 import qualified Crypto as C
 import qualified Domain.Service as D
 import Domain.Types
-import qualified GoogleCloudStorage as GCS
 import Katip
 import Log
 import qualified PostgreSQL.Main as PG
@@ -19,7 +18,7 @@ import qualified Scotty.API as API
 import qualified Scotty.Config as API
 import qualified Servant.API as SAPI
 
-type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config, GCS.Config)
+type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config)
 
 newtype App a = App
   { unApp :: ReaderT State (KatipContextT IO) a
@@ -53,7 +52,6 @@ instance AuthService App where
   searchDirectory2 = D.searchDirectory2
   fetchPerson = D.fetchPerson
   getUsersCount = D.getUsersCount
-  setAvatar = D.setAvatar
 
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
@@ -134,16 +132,13 @@ instance InviteRepo App where
   selectInvitesSendersIds = PG.selectInvitesSendersIds
   deleteInvites = PG.deleteInvites
 
-instance AvatarRepo App where
-  storeAvatar = GCS.storeAvatar
-
 main :: IO ()
 main = do
-  (Config scotty postgres smtp postmark environment gcs) <- Config.read "conf.yaml"
+  (Config scotty postgres smtp postmark environment) <- Config.read "conf.yaml"
   withKatip environment $ \logEnvironment ->
     PG.withState postgres $ \pgState -> do
       RE.withState $ \redisState -> do
-        let state = (pgState, smtp, postmark, redisState, scotty, gcs)
+        let state = (pgState, smtp, postmark, redisState, scotty)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main scotty runner
         SAPI.main

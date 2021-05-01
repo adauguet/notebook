@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 07b46c73d4c37e961a3de0b3294253aa92355c09a1a4b427c906569a2b50624f
+-- hash: b077f8edc4db063454aff15285eaee5c1d155a2ceb68ec5d3b150511925d01ee
 
 name:           notebook
 version:        0.1.0.0
@@ -42,7 +42,6 @@ library
       Domain.SessionId
       Domain.Types
       Domain.User
-      GoogleCloudStorage
       Lib
       Log
       PostgreSQL.Auth

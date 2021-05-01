@@ -49,7 +49,6 @@ class (Monad m) => AuthService m where
   searchDirectory2 :: UserId -> Text -> m (Either Text [DirectoryUser2])
   fetchPerson :: UserId -> UserId -> m (Either Text Person)
   getUsersCount :: m (Either Text Int)
-  setAvatar :: UserId -> LByteString -> m (Either Text ())
 
   -- requests
   createRequest :: UserId -> UserId -> m (Either CreateRequestError ())
@@ -107,7 +106,6 @@ class (Monad m) => UserRepo m where
   selectDirectoryUsers2 :: UserId -> Text -> m (Either Text [DirectoryUser2])
   selectUsersCount :: m (Either Text Int)
   selectUserByEmail :: Email -> m (Either SelectUserByEmailError User)
-  updateUserAvatarURL :: UserId -> Text -> m (Either Text ())
 
 class (Monad m) => EmailRepo m where
   insertEmail :: UserId -> Email -> m (Either Text ())

@@ -51,7 +51,6 @@ routes conf = do
   get "/user" User.getUserDetails
   put "/user" User.putUserDetails
   get "/user/counters" User.getCounters
-  post "/user/avatar" $ User.postAvatar conf
 
   get "/users/search" User.search
   get "/users/search2" User.search2

@@ -4,8 +4,6 @@ module Domain.Service where
 
 import ClassyPrelude hiding (mapM_)
 import Control.Monad.Except
-import Data.UUID
-import Data.UUID.V4
 import Domain.Types as D
 
 register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m, InviteRepo m, RequestRepo m, UserRepo m) => AccountData -> m (Either RegistrationError ())
@@ -217,23 +215,3 @@ createInvite uId email = do
       return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail $ "multiple results" <> tshow count
     Right _ ->
       return $ Left D.CreateInviteErrorUserAlreadyExists
-
-setAvatar :: (AvatarRepo m, MonadIO m, UserRepo m) => UserId -> LByteString -> m (Either Text ())
-setAvatar uId bytes = do
-  uuid <- toText <$> liftIO nextRandom
-  res <- storeAvatar uuid bytes
-  case res of
-    Left err ->
-      return $ Left err
-    Right _ -> do
-      _ <- updateUserAvatarURL uId uuid
-      res2 <- selectUser uId
-      case res2 of
-        Left err ->
-          return $ Left err
-        Right user ->
-          case userAvatarURL user of
-            Just url ->
-              deleteAvatar url
-            Nothing ->
-              return $ Right ()

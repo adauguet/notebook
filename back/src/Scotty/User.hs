@@ -1,11 +1,9 @@
 module Scotty.User where
 
 import ClassyPrelude
-import Codec.Picture
 import qualified Domain.Types as D
 import Katip
 import Network.HTTP.Types.Status
-import Scotty.Config
 import Scotty.Helpers
 import Web.Scotty.Trans
 
@@ -103,31 +101,3 @@ cap max_ reader =
                   else return $ Left D.FileTooBig
           else return $ Right acc
    in step mempty
-
-postAvatar :: (D.AuthService m, KatipContext m) => Config -> ActionT LText m ()
-postAvatar (Config _ _ _ maxSize) = do
-  uId <- requestValidSession
-  reader <- bodyReader
-  res <- liftIO $ cap maxSize reader
-  case res of
-    Left err -> do
-      json $ show err
-      status status500
-    Right bs -> do
-      case decodeImage bs of
-        Left err -> do
-          json err
-          status status500
-        Right image -> do
-          case encodeDynamicPng image of
-            Left err -> do
-              json err
-              status status500
-            Right encoded -> do
-              res2 <- lift $ D.setAvatar uId encoded
-              case res2 of
-                Left err -> do
-                  json err
-                  status status500
-                Right _ ->
-                  status status200
