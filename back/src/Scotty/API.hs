@@ -7,7 +7,7 @@ import ClassyPrelude hiding (delete)
 import Domain.Types
 import Katip
 import Network.HTTP.Types.Status
-import Network.Wai (Response)
+import Network.Wai
 import Network.Wai.Handler.Warp
 import Network.Wai.Middleware.RequestLogger
 import qualified Scotty.Account as Account
@@ -18,7 +18,6 @@ import qualified Scotty.Invite as Invite
 import qualified Scotty.Login as Login
 import qualified Scotty.Request as Request
 import qualified Scotty.User as User
-import Servant
 import Web.Scotty.Trans
 
 type API r m = (MonadIO m, AuthService m, KatipContext m)

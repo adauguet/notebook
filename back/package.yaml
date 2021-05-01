@@ -72,12 +72,6 @@ dependencies:
 - text
 - cryptonite
 - http-conduit
-- servant-server
-- servant-xml
-- xmlbf
-- JuicyPixels
-- http-client
-- uuid
 
 library:
   source-dirs: src

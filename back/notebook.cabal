@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: 221a48edb6eb51d28a7d086ee721ff48da2d4f6ea504e2afcd8602f478083f26
+-- hash: ce9daac74c03a47fe1c572202ae99a6988c8d33b7f87cb7b41cab4207c87e7d7
 
 name:           notebook
 version:        0.1.0.0
@@ -74,8 +74,7 @@ library
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints
   build-depends:
-      JuicyPixels
-    , aeson
+      aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -88,7 +87,6 @@ library
     , data-has
     , exceptions
     , hedis
-    , http-client
     , http-conduit
     , http-types
     , katip
@@ -100,19 +98,15 @@ library
     , safe-exceptions
     , scotty
     , scotty-cookie
-    , servant-server
-    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
-    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
-    , xmlbf
     , yaml
   default-language: Haskell2010
 
@@ -125,8 +119,7 @@ executable notebook-exe
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      JuicyPixels
-    , aeson
+      aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -139,7 +132,6 @@ executable notebook-exe
     , data-has
     , exceptions
     , hedis
-    , http-client
     , http-conduit
     , http-types
     , katip
@@ -152,19 +144,15 @@ executable notebook-exe
     , safe-exceptions
     , scotty
     , scotty-cookie
-    , servant-server
-    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
-    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
-    , xmlbf
     , yaml
   default-language: Haskell2010
 
@@ -183,8 +171,7 @@ test-suite notebook-test
   default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
   ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
-      JuicyPixels
-    , aeson
+      aeson
     , aeson-casing
     , aeson-qq
     , base >=4.7 && <5
@@ -200,7 +187,6 @@ test-suite notebook-test
     , hspec
     , hspec-wai
     , hspec-wai-json
-    , http-client
     , http-conduit
     , http-types
     , katip
@@ -213,18 +199,14 @@ test-suite notebook-test
     , safe-exceptions
     , scotty
     , scotty-cookie
-    , servant-server
-    , servant-xml
     , smtp-mail
     , string-random
     , text
     , time
     , url
-    , uuid
     , wai
     , wai-cors
     , wai-extra
     , warp
-    , xmlbf
     , yaml
   default-language: Haskell2010
