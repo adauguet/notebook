@@ -7,8 +7,7 @@ import Data.Aeson.Casing
 data Config = Config
   { configPort :: Int,
     configSecure :: Bool,
-    configOrigins :: [Text],
-    configAvatarMaxSize :: Int
+    configOrigins :: [Text]
   }
   deriving (Generic)
 

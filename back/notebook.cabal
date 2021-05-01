@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: b077f8edc4db063454aff15285eaee5c1d155a2ceb68ec5d3b150511925d01ee
+-- hash: 221a48edb6eb51d28a7d086ee721ff48da2d4f6ea504e2afcd8602f478083f26
 
 name:           notebook
 version:        0.1.0.0
@@ -66,8 +66,6 @@ library
       Scotty.Login
       Scotty.Request
       Scotty.User
-      Servant.API
-      Servant.CarddavMethod
       SMTP
   other-modules:
       Paths_notebook

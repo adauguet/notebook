@@ -16,7 +16,6 @@ import qualified Redis.SessionRepo as RE
 import qualified SMTP
 import qualified Scotty.API as API
 import qualified Scotty.Config as API
-import qualified Servant.API as SAPI
 
 type State = (PG.State, SMTP.Config, PM.Config, RE.State, API.Config)
 
@@ -141,4 +140,3 @@ main = do
         let state = (pgState, smtp, postmark, redisState, scotty)
         let runner = runKatipContextT logEnvironment () mempty . flip runReaderT state . unApp
         API.main scotty runner
-        SAPI.main
