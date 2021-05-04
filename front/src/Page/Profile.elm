@@ -20,7 +20,6 @@ import Element
         , el
         , fill
         , height
-        , image
         , inFront
         , mouseOver
         , none
@@ -217,15 +216,14 @@ profilePictureView mAvatarURL =
                         }
                 ]
             <|
-                image
+                el
                     [ width <| px 100
                     , height <| px 100
                     , Border.rounded 1000
                     , clip
+                    , Background.image url
                     ]
-                    { description = ""
-                    , src = url
-                    }
+                    none
 
         Nothing ->
             el

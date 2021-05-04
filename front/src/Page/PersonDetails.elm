@@ -14,7 +14,6 @@ import Element
         , el
         , fill
         , height
-        , image
         , mouseOver
         , none
         , padding
@@ -248,10 +247,14 @@ contactView noContactInfo details =
         ]
         [ case details.avatarURL of
             Just url ->
-                image [ width <| px 200, height <| px 200, Border.rounded 1000, clip ]
-                    { description = ""
-                    , src = url
-                    }
+                el
+                    [ width <| px 200
+                    , height <| px 200
+                    , Border.rounded 1000
+                    , clip
+                    , Background.image url
+                    ]
+                    none
 
             Nothing ->
                 el [ width <| px 200, height <| px 200, clip, Border.rounded 1000, clip, Background.color Color.gray200 ] <|

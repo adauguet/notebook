@@ -18,7 +18,6 @@ import Element
         , el
         , fill
         , height
-        , image
         , indexedTable
         , minimum
         , none
@@ -120,10 +119,14 @@ view device tokens model =
                                     cell contact model.currentIndex index <|
                                         case contact.avatarURL of
                                             Just url ->
-                                                image [ width <| px 38, height <| px 38, Border.rounded 1000, clip ]
-                                                    { description = ""
-                                                    , src = url
-                                                    }
+                                                el
+                                                    [ width <| px 38
+                                                    , height <| px 38
+                                                    , Border.rounded 1000
+                                                    , clip
+                                                    , Background.image url
+                                                    ]
+                                                    none
 
                                             Nothing ->
                                                 el [ width <| px 38, height <| px 38, clip, Border.rounded 1000, clip, Background.color Color.gray200 ] <|
