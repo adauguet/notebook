@@ -112,14 +112,7 @@ update msg model =
             ( model, Cmd.none )
 
         DidSendProfilePicture (Ok url) ->
-            let
-                _ =
-                    Debug.log "url" url
-
-                foo =
-                    Maybe.map (\details -> { details | avatarURL = Just url }) model.mDetails
-            in
-            ( { model | mDetails = foo }, Cmd.none )
+            ( { model | mDetails = Maybe.map (\details -> { details | avatarURL = Just url }) model.mDetails }, Cmd.none )
 
 
 view : Device -> ProfileTokens -> Model -> Element Msg
