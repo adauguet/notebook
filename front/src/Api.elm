@@ -35,7 +35,7 @@ import Email exposing (Email)
 import Endpoint exposing (delete, get, post, put)
 import File exposing (File)
 import Host exposing (Host)
-import Http exposing (Error, emptyBody, expectJson, expectWhatever, filePart, jsonBody, multipartBody)
+import Http exposing (Error, emptyBody, expectJson, expectString, expectWhatever, filePart, jsonBody, multipartBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
@@ -272,10 +272,10 @@ postInvite host email msg =
 -- profile picture
 
 
-uploadProfilePicture : CardDAVHost -> File -> (Result Error () -> msg) -> Cmd msg
+uploadProfilePicture : CardDAVHost -> File -> (Result Error String -> msg) -> Cmd msg
 uploadProfilePicture host file msg =
     post
         { endpoint = Endpoint.avatar host
         , body = multipartBody [ filePart "avatar" file ]
-        , expect = expectWhatever msg
+        , expect = expectString msg
         }

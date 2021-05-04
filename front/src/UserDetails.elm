@@ -88,4 +88,12 @@ toValue details =
         , ( "emails", E.list Email.toValue details.emails )
         , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
         , ( "addresses", E.list Address.toValue details.addresses )
+        , ( "avatar_url"
+          , case details.avatarURL of
+                Just url ->
+                    E.string url
+
+                Nothing ->
+                    E.null
+          )
         ]

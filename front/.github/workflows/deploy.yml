@@ -32,5 +32,5 @@ jobs:
           port: ${{ secrets.PORT }}
           key: ${{ secrets.KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
-          source: "index.html,elm.min.js"
+          source: "index.html,elm.min.js,img"
           target: "/var/www/notebook/front/"

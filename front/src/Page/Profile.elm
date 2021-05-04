@@ -81,7 +81,7 @@ type Msg
     | ClickedEdit
     | ClickedEditProfilePicture
     | DidSelectProfilePicture File
-    | DidSendProfilePicture (Result Error ())
+    | DidSendProfilePicture (Result Error String)
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -108,8 +108,18 @@ update msg model =
         DidSelectProfilePicture file ->
             ( model, Api.uploadProfilePicture model.cardDAVHost file DidSendProfilePicture )
 
-        DidSendProfilePicture _ ->
+        DidSendProfilePicture (Err _) ->
             ( model, Cmd.none )
+
+        DidSendProfilePicture (Ok url) ->
+            let
+                _ =
+                    Debug.log "url" url
+
+                foo =
+                    Maybe.map (\details -> { details | avatarURL = Just url }) model.mDetails
+            in
+            ( { model | mDetails = foo }, Cmd.none )
 
 
 view : Device -> ProfileTokens -> Model -> Element Msg

@@ -30,11 +30,12 @@ import Element.Background as Background
 import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
-import Route exposing (link)
+import Route
 import Tokens exposing (LandingTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
+import UI.Footer as Footer
 
 
 type Msg
@@ -54,14 +55,13 @@ update msg key =
 
 view : Device -> LandingTokens -> Element Msg
 view device tokens =
-    el
+    column
         [ width fill
         , Background.color Color.white
         , height fill
         , scrollbarY
         ]
-    <|
-        column
+        [ column
             [ width (fill |> maximum 1200)
             , Background.color Color.white
             , height fill
@@ -168,18 +168,10 @@ view device tokens =
                         , paragraph [] [ text "Seuls vos contacts peuvent consulter vos coordonnées." ]
                         ]
                     ]
-                , row [ centerX, spacing 30 ]
-                    [ link [ centerX, Font.color Color.gray400 ]
-                        { route = Route.Legal
-                        , label = text "Mentions légales"
-                        }
-                    , link [ centerX, Font.color Color.gray400 ]
-                        { route = Route.CGU
-                        , label = text "CGU"
-                        }
-                    ]
                 ]
             ]
+        , Footer.view
+        ]
 
 
 noPadding : { top : Int, left : Int, right : Int, bottom : Int }

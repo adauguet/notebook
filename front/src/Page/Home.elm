@@ -63,6 +63,7 @@ import Tokens exposing (HomeTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
+import UI.Footer as Footer
 
 
 type alias Model =
@@ -517,7 +518,7 @@ view device tokens model =
                     , column
                         [ alignTop
                         , width fill
-                        , paddingEach { top = 0, left = 10, right = 10, bottom = 100 }
+                        , paddingEach { top = 0, left = 10, right = 10, bottom = 10 }
                         , height fill
                         ]
                         (case model.page of
@@ -566,16 +567,7 @@ view device tokens model =
                                 ]
                         )
                     ]
-                , row [ centerX, paddingXY 0 20 ]
-                    [ link [ centerX, Font.color Color.gray400 ]
-                        { route = Route.Legal
-                        , label = text "Mentions légales"
-                        }
-                    , link [ centerX, Font.color Color.gray400 ]
-                        { route = Route.CGU
-                        , label = text "CGU"
-                        }
-                    ]
+                , Footer.view
                 ]
 
 
