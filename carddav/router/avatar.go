@@ -30,14 +30,14 @@ func (r *Router) updateAvatar(c *gin.Context) {
 		return
 	}
 
-	err = r.Service.SetAvatar(file, userId)
+	urlStr, err := r.Service.SetAvatar(file, userId)
 	if err != nil {
 		log.Printf("could not set avatar: %v", err)
 		c.AbortWithStatus(http.StatusInternalServerError)
 		return
 	}
 
-	c.Status(http.StatusOK)
+	c.String(http.StatusOK, urlStr)
 }
 
 func (r *Router) deleteAvatar(c *gin.Context) {

@@ -14,11 +14,11 @@ type AvatarService struct {
 	Namer      domain.Namer
 }
 
-func (s AvatarService) SetAvatar(file io.Reader, userId int64) error {
+func (s AvatarService) SetAvatar(file io.Reader, userId int64) (string, error) {
 
 	cu, err := s.Database.GetCurrentUserById(userId)
 	if err != nil {
-		return fmt.Errorf("could not get current user by id: %v", err)
+		return "", fmt.Errorf("could not get current user by id: %v", err)
 	}
 
 	filename := s.Namer.Create()
@@ -26,7 +26,7 @@ func (s AvatarService) SetAvatar(file io.Reader, userId int64) error {
 
 	urlStr, err := s.AvatarRepo.Store(file, filename)
 	if err != nil {
-		return fmt.Errorf("could not store avatar: %v", err)
+		return "", fmt.Errorf("could not store avatar: %v", err)
 	}
 
 	if cu.AvatarURL != nil {
@@ -38,10 +38,10 @@ func (s AvatarService) SetAvatar(file io.Reader, userId int64) error {
 
 	err = s.Database.UpdateAvatarURL(userId, urlStr)
 	if err != nil {
-		return fmt.Errorf("could not update avatar: %v", err)
+		return "", fmt.Errorf("could not update avatar: %v", err)
 	}
 
-	return nil
+	return urlStr, nil
 }
 
 func (s AvatarService) DeleteAvatar(userId int64) error {

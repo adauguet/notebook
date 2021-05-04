@@ -22,7 +22,7 @@ const (
 	REPORT   = "REPORT"
 )
 
-func (r *Router) Run(port int) {
+func (r *Router) Run(port int, allowOrigins []string) {
 	e := gin.Default()
 
 	e.Handle(PROPFIND, "/.well-known/carddav", r.basicAuth(), func(c *gin.Context) {
@@ -52,6 +52,9 @@ func (r *Router) Run(port int) {
 
 	avatar := e.Group("/avatar")
 	{
+		// access control origin middleware
+		avatar.Use(CORSMiddleware(allowOrigins))
+
 		avatar.Use(r.sessionAuth())
 		avatar.POST("", r.updateAvatar)
 		avatar.DELETE("", r.deleteAvatar)

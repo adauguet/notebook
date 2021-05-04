@@ -12,10 +12,11 @@ import (
 
 // Config holds the app configuation
 type Config struct {
-	Port        int             `yaml:"port"`
-	Postgres    postgres.Config `yaml:"postgres"`
-	AddressBook backend.Config  `yaml:"address_book"`
-	GCS         gcs.Config      `yaml:"gcs"`
+	Port         int             `yaml:"port"`
+	AllowOrigins []string        `yaml:"allow_origins"`
+	Postgres     postgres.Config `yaml:"postgres"`
+	AddressBook  backend.Config  `yaml:"address_book"`
+	GCS          gcs.Config      `yaml:"gcs"`
 }
 
 // ReadConfigYAML parses the configuration file

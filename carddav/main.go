@@ -44,5 +44,5 @@ func main() {
 		},
 	}
 
-	r.Run(c.Port)
+	r.Run(c.Port, c.AllowOrigins)
 }
