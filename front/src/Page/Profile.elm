@@ -197,28 +197,27 @@ detailsView device tokens details =
 
 profilePictureView : Maybe String -> Element Msg
 profilePictureView mAvatarURL =
+    let
+        editButton =
+            Input.button [ alignRight ]
+                { label =
+                    el
+                        [ Border.rounded 1000
+                        , clip
+                        , Background.color Color.cr_blue500
+                        , UI.shadowLg
+                        , mouseOver
+                            [ Background.color Color.cr_blue550
+                            ]
+                        ]
+                    <|
+                        UI.faIcon [ padding 8, Font.size 12, Font.color Color.white ] "fas fa-pen"
+                , onPress = Just ClickedEditProfilePicture
+                }
+    in
     case mAvatarURL of
         Just url ->
-            el
-                [ padding 4
-                , inFront <|
-                    Input.button [ alignRight ]
-                        { label =
-                            el
-                                [ Border.rounded 1000
-                                , clip
-                                , Background.color Color.cr_blue500
-                                , UI.shadowLg
-                                , mouseOver
-                                    [ Background.color Color.cr_blue550
-                                    ]
-                                ]
-                            <|
-                                UI.faIcon [ padding 8, Font.size 12, Font.color Color.white ] "fas fa-pen"
-                        , onPress = Just ClickedEditProfilePicture
-                        }
-                ]
-            <|
+            el [ padding 4, inFront editButton ] <|
                 el
                     [ width <| px 100
                     , height <| px 100
@@ -229,22 +228,23 @@ profilePictureView mAvatarURL =
                     none
 
         Nothing ->
-            el
-                [ width <| px 100
-                , height <| px 100
-                , clip
-                , Border.rounded 1000
-                , clip
-                , Background.color Color.gray200
-                ]
-            <|
-                UI.faIcon
-                    [ Font.size 55
-                    , Font.color Color.white
-                    , centerX
-                    , centerY
+            el [ padding 4, inFront editButton ] <|
+                el
+                    [ width <| px 100
+                    , height <| px 100
+                    , clip
+                    , Border.rounded 1000
+                    , clip
+                    , Background.color Color.gray200
                     ]
-                    "fas fa-user"
+                <|
+                    UI.faIcon
+                        [ Font.size 55
+                        , Font.color Color.white
+                        , centerX
+                        , centerY
+                        ]
+                        "fas fa-user"
 
 
 emailView : Email -> Element msg
