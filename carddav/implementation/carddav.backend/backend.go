@@ -98,7 +98,7 @@ func ToVCard(user domain.User) vcard.Card {
 	card.AddValue(vcard.FieldUID, strconv.FormatInt(user.ID, 10))
 	card.AddName(&vcard.Name{
 		FamilyName: strings.ToUpper(user.LastName),
-		GivenName:  strings.ToTitle(user.FirstName),
+		GivenName:  strings.Title(user.FirstName),
 	})
 	for _, e := range user.Emails {
 		card.AddValue(vcard.FieldEmail, e)
