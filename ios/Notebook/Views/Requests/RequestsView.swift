@@ -9,12 +9,12 @@ import SwiftUI
 
 struct RequestsView: View {
     
-    enum Kind {
+    enum Tab {
         case received
         case sent
     }
         
-    @State private(set) var kind: Kind = .received
+    @State private(set) var kind: Tab = .received
     @ObservedObject var sentRequestsViewModel: SentRequestsViewModel = SentRequestsViewModel()
     @ObservedObject var receivedRequestsViewModel: ReceivedRequestsViewModel = ReceivedRequestsViewModel()
 
@@ -22,8 +22,8 @@ struct RequestsView: View {
         NavigationView {
             VStack {
                 Picker("requests_view.requests", selection: $kind) {
-                    Text("requests_view.received").tag(Kind.received)
-                    Text("requests_view.sent").tag(Kind.sent)
+                    Text("requests_view.received").tag(Tab.received)
+                    Text("requests_view.sent").tag(Tab.sent)
                 }
                 .pickerStyle(SegmentedPickerStyle())
                 .padding()
@@ -134,8 +134,8 @@ extension RequestsView {
 }
 
 struct RequestsView_Previews: PreviewProvider {
-    static let antoine = RequestingUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", receivedAt: Date(timeIntervalSince1970: 0), deniedAt: Date(timeIntervalSince1970: 1))
-    static let alice = RequestedUser(id: 1, firstName: "Alice", lastName: "DAUGUET", sentAt: Date(timeIntervalSince1970: 2))
+    static let antoine = RequestingUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", avatarURL: nil, receivedAt: Date(timeIntervalSince1970: 0), deniedAt: Date(timeIntervalSince1970: 1))
+    static let alice = RequestedUser(id: 1, firstName: "Alice", lastName: "DAUGUET", avatarURL: nil, sentAt: Date(timeIntervalSince1970: 2))
 
     static var previews: some View {
         RequestsView()

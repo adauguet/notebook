@@ -41,13 +41,19 @@ struct SearchView: View {
                         ForEach(users) { user in
                             switch user.status {
                             case .user:
-                                userRow(user: user)
-                            case .requested(let sentRequest):
-                                sentRequestRow(user: user, sentRequest: sentRequest)
-                            case .requesting(let receivedRequest):
-                                receivedRequestRow(user: user, receivedRequest: receivedRequest)
-                            case .contact(let since):
-                                contactRow(user: user, since: since)
+                                UserRow(user: user) { userId in
+                                    viewModel.createRequest(id: userId)
+                                }
+                            case .requested:
+                                RequestRow(user: user) { userId in
+                                    viewModel.cancelRequest(id: userId)
+                                }
+                            case .requesting:
+                                ReceivedRequestRow(user: user) { userId in
+                                    viewModel.acceptRequest(id: userId)
+                                }
+                            case .contact:
+                                ContactRow(user: user)
                             }
                         }
                         NavigationLink(
@@ -64,77 +70,94 @@ struct SearchView: View {
             }
         }.navigationViewStyle(StackNavigationViewStyle())
     }
-    
-    @ViewBuilder
-    func userRow(user: User) -> some View {
-        HStack {
-            Text(user.fullName)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer()
-            Button("search_view.add") {
-                viewModel.createRequest(id: user.id)
+        
+    struct UserRow: View {
+        let user: User
+        let onAdd: (Int) -> Void
+        
+        var body: some View {
+            HStack {
+                HStack(spacing: 12) {
+                    ProfilePicture(avatarURL: user.avatarURL)
+                    Text(user.fullName)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                Spacer()
+                Button("search_view.add") {
+                    onAdd(user.id)
+                }
+                .buttonStyle(TextButtonStyle())
             }
-            .buttonStyle(TextButtonStyle())
+        }
+    }
+        
+    struct RequestRow: View {
+        let user: User
+        let onCancel: (Int) -> Void
+        
+        var body: some View {
+            HStack {
+                HStack(spacing: 12) {
+                    ProfilePicture(avatarURL: user.avatarURL)
+                    VStack(alignment: .leading) {
+                        Text(user.fullName)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Text("search_view.request_sent")
+                            .foregroundColor(.gray)
+                            .font(.caption)
+                    }
+                }
+                Spacer()
+                Button("search_view.cancel") {
+                    onCancel(user.id)
+                }
+                    .buttonStyle(TextButtonStyle())
+            }
         }
     }
     
-    @ViewBuilder
-    func sentRequestRow(user: User, sentRequest: SentRequest) -> some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(user.fullName)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Text("search_view.request_sent")
-                    .foregroundColor(.gray)
-                    .font(.caption)
+    struct ReceivedRequestRow: View {
+        let user: User
+        let onClick: (Int) -> Void
+        
+        var body: some View {
+            HStack {
+                HStack(spacing: 12) {
+                    ProfilePicture(avatarURL: user.avatarURL)
+                    VStack(alignment: .leading) {
+                        Text(user.fullName)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Text("search_view.request_received")
+                            .lineLimit(1)
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    }
+                }
+                Spacer()
+                Button("search_view.accept", action: { onClick(user.id) })
+                    .buttonStyle(TextButtonStyle())
             }
-            Spacer()
-            Button("search_view.cancel") {
-                viewModel.cancelRequest(id: user.id)
-            }
-            .buttonStyle(TextButtonStyle())
-        }
-    }
-
-    @ViewBuilder
-    func receivedRequestRow(user: User, receivedRequest: ReceivedRequest) -> some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(user.fullName)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Text("search_view.request_received")
-                    .lineLimit(1)
-                    .font(.caption)
-                    .foregroundColor(.gray)
-            }
-            Spacer()
-            Button("search_view.ignore") {
-                viewModel.ignoreRequest(id: user.id)
-            }
-            .foregroundColor(.gray)
-            .font(.caption)
-            Button("search_view.accept") {
-                viewModel.acceptRequest(id: user.id)
-            }
-            .buttonStyle(TextButtonStyle())
         }
     }
     
-    @ViewBuilder
-    func contactRow(user: User, since: Date) -> some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(user.fullName)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Text("search_view.contact_added")
-                    .font(.caption)
-                    .foregroundColor(.gray)
+    struct ContactRow: View {
+        let user: User
+        
+        var body: some View {
+            HStack(spacing: 12) {
+                ProfilePicture(avatarURL: user.avatarURL)
+                VStack(alignment: .leading) {
+                    Text(user.fullName)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Text("search_view.contact_added")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
-            Spacer()
         }
     }
 }
@@ -172,12 +195,6 @@ class SearchViewModel: ObservableObject {
             self?.loadSearchResults()
         }
     }
-
-    func ignoreRequest(id: Int) {
-        URLSession.shared.load(Resource<()>(put: .requestsIgnore, body: id)) { [weak self] _ in
-            self?.loadSearchResults()
-        }
-    }
     
     private func loadSearchResults() {
         URLSession.shared.load(Resource<[User]>(get: .users(query: searchText))) { [weak self] results in
@@ -208,15 +225,25 @@ class SearchViewModel: ObservableObject {
 
 struct Search_Preview: PreviewProvider {
     static let users = [
-        User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .user),
-        User(id: 2, firstName: "Alice", lastName: "DAUGUET", status: .requested(sentRequest: SentRequest(id: 1, sentAt: Date(timeIntervalSince1970: 1)))),
-        User(id: 3, firstName: "Paul-Victor", lastName: "DAUGUET", status: .requesting(receivedRequest: ReceivedRequest(id: 1, receivedAt: Date(timeIntervalSince1970: 1), ignoredAt: nil))),
-        User(id: 4, firstName: "Rose", lastName: "DAUGUET", status: .requesting(receivedRequest: ReceivedRequest(id: 2, receivedAt: Date(timeIntervalSince1970: 2), ignoredAt: Date(timeIntervalSince1970: 3)))),
-        User(id: 5, firstName: "Emma", lastName: "DAUGUET", status: .contact(since: Date(timeIntervalSince1970: 4)))
+        User(givenName: "Antoine", familyName: "DAUGUET", status: .user),
+        User(givenName: "Alice", familyName: "DAUGUET",
+            status: .requested(sentRequest: SentRequest(id: 1, sentAt: Date(timeIntervalSince1970: 1)))
+        ),
+        User(givenName: "Paul-Victor", familyName: "DAUGUET",
+            status: .requesting(receivedRequest: ReceivedRequest(id: 1, receivedAt: Date(timeIntervalSince1970: 1), ignoredAt: nil))
+        ),
+        User(givenName: "Rose", familyName: "DAUGUET", status: .requesting(
+                receivedRequest: ReceivedRequest(
+                    id: 2,
+                    receivedAt: Date(timeIntervalSince1970: 2),
+                    ignoredAt: Date(timeIntervalSince1970: 3)
+                )
+            )
+        ),
+        User(givenName: "Emma", familyName: "DAUGUET", status: .contact(since: Date(timeIntervalSince1970: 4)))
     ]
     
     static var previews: some View {
         SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", state: .loaded(users)))
-        SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", state: .loaded([])))
     }
 }

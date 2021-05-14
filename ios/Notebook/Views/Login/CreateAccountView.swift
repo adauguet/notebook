@@ -36,7 +36,7 @@ struct CreateAccountView: View {
             ZStack {
                 ScrollView {
                     VStack(spacing: 32) {
-                        Logo(size: 24)
+                        Logo()
                         Text("create_account_view.create_my_account").font(.title)
                         VStack(alignment: .leading, spacing: 16) {
                             HStack {
@@ -59,7 +59,7 @@ struct CreateAccountView: View {
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text("create_account_view.password")
                                         SecureField("", text: $password)
-                                    }.autocapitalization( .none)
+                                    }
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text("create_account_view.confirm")
                                         SecureField("", text: $confirmPassword)
@@ -68,7 +68,7 @@ struct CreateAccountView: View {
                                 Text("create_account_view.this_password_protects_your_personnal_data")
                                     .font(Font.caption)
                                     .fixedSize(horizontal: false, vertical: true)
-                            }
+                            }.autocapitalization( .none)
                             switch viewModel.state {
                             case .accountCreationError(let error):
                                 Text(error.description)
@@ -82,7 +82,7 @@ struct CreateAccountView: View {
                         .disableAutocorrection(true)
                         .textFieldStyle(RoundedBorderTextFieldStyle())
                         Button(action: {
-                            viewModel.createAccount(firstName: firstName, lastName: lastName, email: email, password: password, confirmPassword: confirmPassword)
+                            viewModel.createAccount(givenName: firstName, familyName: lastName, email: email, password: password, confirmPassword: confirmPassword)
                         }) {
                             HStack {
                                 Spacer()
@@ -107,7 +107,7 @@ struct CreateAccountView: View {
                             Color(.sRGB, white: 1, opacity: 0.5)
                                 .edgesIgnoringSafeArea(.all)
                         }
-                        LoadingView()
+                        Spinner()
                     }
                 default:
                     EmptyView()
@@ -120,9 +120,9 @@ struct CreateAccountView: View {
 extension AccountError {
     var description: LocalizedStringKey {
         switch self {
-        case .FirstNameIsEmpty:
+        case .GivenNameIsEmpty:
             return "account.first_name_is_empty"
-        case .LastNameIsEmpty:
+        case .FamilyNameIsEmpty:
             return "account.last_name_is_empty"
         case .EmailIsInvalid:
             return "account.email_is_invalid"
@@ -152,11 +152,11 @@ extension CreateAccountView {
             self.state = state
         }
 
-        func createAccount(firstName: String, lastName: String, email: String, password: String, confirmPassword: String) {
+        func createAccount(givenName: String, familyName: String, email: String, password: String, confirmPassword: String) {
             state = .loading
             DispatchQueue.global().async {
                 do {
-                    let account = try Account(firstName: firstName, lastName: lastName, email: email, password: password, confirmPassword: confirmPassword)
+                    let account = try Account(givenName: givenName, familyName: familyName, emailStr: email, password: password, confirmPassword: confirmPassword)
                     URLSession.shared.load(Resource<()>(post: .account, body: account)) { [weak self] result in
                         guard let self = self else { return }
                         switch result {

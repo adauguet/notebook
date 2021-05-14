@@ -48,7 +48,7 @@ struct InviteView: View {
             .padding()
             .navigationBarTitle("invite_view.title")
         case .loading:
-            ActivityIndicator(isAnimating: .constant(true), style: UIActivityIndicatorView.Style.medium)
+            ActivityIndicator(isAnimating: .constant(true), style: .medium)
                 .navigationBarTitle("invite_view.title")
 
         case .success:

@@ -1,0 +1,35 @@
+//
+//  ProfilePicture.swift
+//  Notebook
+//
+//  Created by Antoine DAUGUET on 05/05/2021.
+//
+
+import SwiftUI
+import SDWebImageSwiftUI
+
+struct ProfilePicture: View {
+    let avatarURL: URL?
+    let size: CGFloat
+    
+    init(avatarURL: URL?, size: CGFloat = 48) {
+        self.avatarURL = avatarURL
+        self.size = size
+    }
+    
+    var body: some View {
+        WebImage(url: avatarURL)
+            .resizable()
+            .placeholder {
+                Image(systemName: "person.crop.circle.fill")
+                    .resizable()
+                    .foregroundColor(Color(UIColor.systemGray4))
+            }
+            .indicator(.activity)
+            .transition(.fade(duration: 0.5))
+            .aspectRatio(contentMode: .fill)
+            .frame(width: size, height: size, alignment: .center)
+            .clipShape(Circle())
+            .clipped()
+    }
+}

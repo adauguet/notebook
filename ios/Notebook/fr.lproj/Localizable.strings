@@ -45,6 +45,7 @@
 "contact_detail_view.emails" = "EMAILS";
 "contact_detail_view.phone_numbers" = "NUMÉROS DE TÉLÉPHONE";
 "contact_detail_view.addresses" = "ADRESSES";
+"contact_detail_view.navigation" = "Navigation";
 
 // SearchView
 "search_view.search" = "Rechercher";
@@ -84,6 +85,8 @@
 "account_view.log_out" = "Se déconnecter";
 "account_view.account" = "Compte";
 "account_view.my_details" = "Mes coordonnées";
+"account_view.version" = "Version";
+"account_view.sync_ios" = "Syncroniser avec iOS";
 
 // ContentView
 "content_view.contacts" = "Contacts";
@@ -130,3 +133,24 @@
 "invite_view.sent_another_invite" = "Envoyer une nouvelle invitation";
 "invite_view.email_invalid" = "Email invalide.";
 "invite_view.an_error_happened" = "Une erreur est survenue.";
+
+// TutorielView
+"tutorial_view.1.go_to" = "Allez dans";
+"tutorial_view.1.settings" = "Réglages";
+"tutorial_view.2.select" = "Sélectionnez";
+"tutorial_view.2.contacts" = "Contacts";
+"tutorial_view.3.select" = "Sélectionnez";
+"tutorial_view.3.accounts" = "Comptes";
+"tutorial_view.4.then_tap" = "Puis,";
+"tutorial_view.4.add_account" = "Ajouter un compte";
+"tutorial_view.5.tap" = "Sélectionnez";
+"tutorial_view.5.other" = "Autre";
+"tutorial_view.6.tap" = "Sélectionnez";
+"tutorial_view.6.add_carddav_account" = "Ajouter un compte CardDAV";
+"tutorial_view.7.fill_the_details" = "Remplissez les champs :";
+"tutorial_view.7.use_username_password" = "Utilisez votre identifiant et mot de passe CoRépertoire.";
+"tutorial_view.7.then_tap" = "Ensuite, sélectionnez";
+"tutorial_view.7.next" = "Suivant";
+"tutorial_view.8.congratulations" = "Bravo !";
+"tutorial_view.8.contacts_now_synced" = "Vos contacts sont désormais syncronisés avec iOS !";
+"tutorial_view.8.hide_show" = "Vous pouvez afficher/masquer vos contacts CoRépertoire dans les applications Téléphone et Contacts.";

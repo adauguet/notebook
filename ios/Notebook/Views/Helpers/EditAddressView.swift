@@ -11,7 +11,7 @@ struct EditAddressView: View {
     @Binding var address: Address
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 5) {
             TextField("Street", text: $address.street)
             TextField("Street line 2", text: $address.streetLine2)
             HStack(spacing: 5) {

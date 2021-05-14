@@ -24,7 +24,7 @@
 "create_account_view.email" = "Email";
 "create_account_view.password" = "Password";
 "create_account_view.confirm" = "Confirm";
-"create_account_view.this_password_protects_your_personnal_data" = "This password protects your personnal data. Use at least 8 characters, preferably 12.";
+"create_account_view.this_password_protects_your_personnal_data" = "This password protects your personal data. Use at least 8 characters, preferably 12.";
 
 // ForgotPasswordView
 "forgot_password_view.we_sent_you_an_email_to_reset_your_email" = "We sent you an email to reset your password. Please check your inbox.";
@@ -45,6 +45,7 @@
 "contact_detail_view.emails" = "EMAILS";
 "contact_detail_view.phone_numbers" = "PHONE NUMBERS";
 "contact_detail_view.addresses" = "ADDRESSES";
+"contact_detail_view.navigation" = "Navigation";
 
 // SearchView
 "search_view.search" = "Search";
@@ -85,6 +86,7 @@
 "account_view.account" = "Account";
 "account_view.my_details" = "My details";
 "account_view.version" = "Version";
+"account_view.sync_ios" = "Sync with iOS";
 
 // ContentView
 "content_view.contacts" = "Contacts";
@@ -131,3 +133,24 @@
 "invite_view.sent_another_invite" = "Send another invite";
 "invite_view.email_invalid" = "Invalid email.";
 "invite_view.an_error_happened" = "An error happened.";
+
+// TutorielView
+"tutorial_view.1.go_to" = "Go to";
+"tutorial_view.1.settings" = "Settings";
+"tutorial_view.2.select" = "Select";
+"tutorial_view.2.contacts" = "Contacts";
+"tutorial_view.3.select" = "Select";
+"tutorial_view.3.accounts" = "Accounts";
+"tutorial_view.4.then_tap" = "Then, tap";
+"tutorial_view.4.add_account" = "Add Account";
+"tutorial_view.5.tap" = "Tap";
+"tutorial_view.5.other" = "Other";
+"tutorial_view.6.tap" = "Tap";
+"tutorial_view.6.add_carddav_account" = "Add CardDAV Account";
+"tutorial_view.7.fill_the_details" = "Fill the details:";
+"tutorial_view.7.use_username_password" = "Use your CoRépertoire username and password.";
+"tutorial_view.7.then_tap" = "Then, tap";
+"tutorial_view.7.next" = "Next";
+"tutorial_view.8.congratulations" = "Good job!";
+"tutorial_view.8.contacts_now_synced" = "Your contacts are now synced in iOS!";
+"tutorial_view.8.hide_show" = "You can hide/show CoRépertoire contacts in Phone and Contacts apps.";

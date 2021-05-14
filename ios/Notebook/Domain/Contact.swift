@@ -11,6 +11,7 @@ struct Contact: Identifiable {
     let id: Int
     let firstName: String
     let lastName: String
+    let avatarURL: URL?
     let emails: [String]
     let phoneNumbers: [String]
     let addresses: [Address]
@@ -25,6 +26,7 @@ extension Contact: Decodable {
         case id
         case firstName = "first_name"
         case lastName = "last_name"
+        case avatarURL = "avatar_url"
         case emails
         case phoneNumbers = "phone_numbers"
         case addresses

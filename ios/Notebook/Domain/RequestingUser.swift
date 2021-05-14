@@ -11,6 +11,7 @@ struct RequestingUser: Identifiable, Equatable {
     let id: Int
     let firstName: String
     let lastName: String
+    let avatarURL: URL?
     let receivedAt: Date
     let deniedAt: Date?
     
@@ -24,6 +25,7 @@ extension RequestingUser: Decodable {
         case id
         case firstName = "first_name"
         case lastName = "last_name"
+        case avatarURL = "avatar_url"
         case receivedAt = "received_at"
         case deniedAt = "denied_at"
     }

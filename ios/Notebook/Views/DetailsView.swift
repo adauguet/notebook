@@ -10,7 +10,8 @@ import SwiftUI
 struct DetailsView: View {
     @State var status: Status = .loading
     @SwiftUI.Environment(\.editMode) var editMode
-
+    @Binding var isNavigationBarHidden: Bool
+    
     enum Status {
         case loading
         case loaded(Details)
@@ -36,7 +37,7 @@ struct DetailsView: View {
                 if editMode?.wrappedValue == .inactive {
                     DefaultView(details: details)
                 } else {
-                    EditView(details: .init(get: { () -> Details in
+                    EditView(details: .init(get: {
                         details
                     }, set: { details in
                         self.status = .loaded(details)
@@ -51,6 +52,9 @@ struct DetailsView: View {
             }
             .navigationBarTitle("details_view.my_details")
             .navigationBarItems(trailing: EditButton())
+            .onAppear {
+                isNavigationBarHidden = false
+            }
         case .error:
             Text("details_view.an_error_occured")
         }
@@ -141,15 +145,15 @@ struct EditView: View {
 }
 
 struct DetailsView_Previews: PreviewProvider {
+    static let address = Address(street: "1 rue de la Paix", streetLine2: "", postalCode: "75002", city: "PARIS", country: "FRANCE")
+    static let details = Details(firstName: "Antoine",
+                                 lastName: "DAUGUET",
+                                 avatarURL: URL(string: "https://storage.googleapis.com/notebook-avatars/931cc3b9-c204-4bce-b0b0-32d8f283268c"),
+                                 emails: ["person19@example.com"],
+                                 phoneNumbers: ["06 00 00 00 03", "+33 6 00 00 00 01"],
+                                 addresses: [address])
     static var previews: some View {
-        DetailsView(status: .loaded(Details(firstName: "Antoine",
-                                            lastName: "DAUGUET",
-                                            emails: ["person19@example.com"],
-                                            phoneNumbers: ["06 00 00 00 03", "+33 6 00 00 00 01"],
-                                            addresses: [Address(street: "1 rue de la Paix",
-                                                                streetLine2: "",
-                                                                postalCode: "75002",
-                                                                city: "FRANCE",
-                                                                country: "FRANCE")])))
+        DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false))
+        DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false)).environment(\.editMode, .constant(EditMode.active))
     }
 }

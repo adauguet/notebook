@@ -1,0 +1,165 @@
+//
+//  ContactDetailView.swift
+//  Notebook
+//
+//  Created by Antoine DAUGUET on 19/01/2021.
+//
+
+import CoreLocation
+import SwiftUI
+
+struct ContactDetailView: View {
+    @State private var coordinate: Coordinate?
+    
+    let contact: Contact
+
+    var body: some View {
+        GeometryReader { g in
+            ScrollView {
+                VStack {
+                    ProfilePicture(avatarURL: contact.avatarURL, size: 200)
+                        .padding(EdgeInsets(top: 80, leading: 0, bottom: 0, trailing: 0))
+                        .shadow(radius: 5)
+                    Text(contact.fullName)
+                        .font(.title)
+                }
+                List {
+                    Section(header: Text("contact_detail_view.emails")) {
+                        ForEach(contact.emails, id: \.self) { email in
+                            Button(email) {
+                                if let url = URL(string: "mailto:\(email)") {
+                                    UIApplication.shared.open(url)
+                                }
+                            }
+                        }
+                    }
+                    Section(header: Text("contact_detail_view.phone_numbers")) {
+                        ForEach(contact.phoneNumbers, id: \.self) { phoneNumber in
+                            Button(phoneNumber) {
+                                let str = phoneNumber.filter { !" ".contains($0) }
+                                if let url = URL(string: "tel:\(str)") {
+                                    UIApplication.shared.open(url)
+                                }
+                            }
+                        }
+                    }
+                    Section(header: Text("contact_detail_view.addresses")) {
+                        ForEach(contact.addresses, id: \.self) { address in
+                            Button { openAddress(address: address) { coordinate in
+                                self.coordinate = coordinate
+                            }} label: {
+                                AddressView(address: address)
+                            }
+                        }
+                    }
+                }
+                .modifier(GroupedListModifier())
+                .navigationBarTitle("", displayMode: .automatic)
+                .frame(height: g.size.height)
+            }
+            .background(Color(UIColor.systemGray6))
+            .edgesIgnoringSafeArea(.vertical)
+            .actionSheet(item: $coordinate) { coordinate in
+                NavigateActionSheet(coordinate: coordinate.data)
+            }
+        }
+    }
+}
+
+func openAddress(address: Address, success: @escaping (Coordinate) -> Void) {
+    CLGeocoder().geocodeAddressString(address.string) { placemarks, error in
+        if let error = error {
+            return print("could not geocode address \(address.string): \(error)")
+        }
+        if let coordinate = placemarks?.first?.location?.coordinate {
+            success(Coordinate(coordinate: coordinate))
+        }
+    }
+}
+
+func NavigateActionSheet(coordinate: CLLocationCoordinate2D) -> ActionSheet {
+
+    var installedNavigationApps = [("Apple Maps", URL(appleMapsCoordinate: coordinate))]
+
+    let googleURL = URL(googleMapsCoordinate: coordinate)
+    if UIApplication.shared.canOpenURL(googleURL) {
+        installedNavigationApps.append(("Google Maps", googleURL))
+    }
+
+    let wazeURL = URL(wazeCoordinate: coordinate)
+    if UIApplication.shared.canOpenURL(wazeURL) {
+        installedNavigationApps.append(("Waze", wazeURL))
+    }
+
+    var buttons: [ActionSheet.Button] = []
+    for app in installedNavigationApps {
+        let button: ActionSheet.Button = .default(Text(app.0)) {
+            UIApplication.shared.open(app.1, options: [:], completionHandler: nil)
+        }
+        buttons.append(button)
+    }
+    buttons.append(.cancel())
+
+    return ActionSheet(title: Text("contact_detail_view.navigation"), buttons: buttons)
+}
+
+struct ContactDetailView_Previews: PreviewProvider {
+    static var previews: some View {
+        let contact = Contact(id: 1,
+                              firstName: "Antoine",
+                              lastName: "DAUGUET",
+                              avatarURL: nil,
+                              emails: [
+                                  "person19@example.com",
+                                  "person8@example.com",
+                              ],
+                              phoneNumbers: ["06 00 00 00 03", "02 00 00 00 07"],
+                              addresses: [
+                                  Address(street: "1 rue de la Paix",
+                                          streetLine2: "",
+                                          postalCode: "75002",
+                                          city: "PARIS",
+                                          country: "FRANCE"),
+                                  Address(street: "10 rue des Lilas",
+                                          streetLine2: "",
+                                          postalCode: "69001",
+                                          city: "LYON",
+                                          country: ""),
+                              ])
+        ContactDetailView(contact: contact)
+    }
+}
+
+struct Coordinate: Hashable {
+    let latitude: Double
+    let longitude: Double
+    
+    init(coordinate: CLLocationCoordinate2D) {
+        self.latitude = coordinate.latitude
+        self.longitude = coordinate.longitude
+    }
+    
+    var data: CLLocationCoordinate2D {
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+}
+
+extension Coordinate: Identifiable {
+    var id: Int {
+        return self.hashValue
+    }
+}
+
+extension URL {
+    init(appleMapsCoordinate coordinate: CLLocationCoordinate2D) {
+        self.init(string: "http://maps.apple.com/?daddr=\(coordinate.latitude),\(coordinate.longitude)")!
+    }
+    
+    init(googleMapsCoordinate coordinate: CLLocationCoordinate2D) {
+        self.init(string: "comgooglemaps://?daddr=\(coordinate.latitude),\(coordinate.longitude)&directionsmode=driving")!
+    }
+    
+    init(wazeCoordinate coordinate: CLLocationCoordinate2D) {
+        self.init(string: "waze://?ll=\(coordinate.latitude),\(coordinate.longitude)&navigate=yes")!
+    }
+}

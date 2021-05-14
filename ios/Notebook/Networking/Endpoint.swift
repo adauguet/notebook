@@ -19,6 +19,9 @@ enum Endpoint {
     case requestsIgnore
     case users(query: String)
     case user
+    case userName
+    case userEmails
+    case userPhoneNumbers
     case invites
     
     var path: String {
@@ -45,6 +48,12 @@ enum Endpoint {
             return "/users/search?query=\(query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
         case .user:
             return "/user"
+        case .userName:
+            return "/user/name"
+        case .userEmails:
+            return "/user/emails"
+        case .userPhoneNumbers:
+            return "/user/phones"
         case .invites:
             return "/invites"
         }
@@ -92,5 +101,9 @@ extension Resource where A: Decodable {
     
     init(get endpoint: Endpoint) {
         self.init(method: .get, url: endpoint.url)
+    }
+    
+    init<Body: Encodable>(post endpoint: Endpoint, body: Body) {
+        self.init(method: .post, url: endpoint.url, body: body)
     }
 }

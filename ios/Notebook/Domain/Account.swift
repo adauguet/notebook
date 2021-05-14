@@ -8,28 +8,28 @@
 import Foundation
 
 struct Account {
-    let firstName: String
-    let lastName: String
+    let givenName: String
+    let familyName: String
     let email: Email
     let password: Password
     
-    init(firstName: String, lastName: String, email: String, password: String, confirmPassword: String) throws {
-        guard !firstName.isEmpty else { throw AccountError.FirstNameIsEmpty }
-        guard !lastName.isEmpty else { throw AccountError.LastNameIsEmpty }
-        guard let emailAddress = Email(rawValue: email) else { throw AccountError.EmailIsInvalid }
+    init(givenName: String, familyName: String, emailStr: String, password: String, confirmPassword: String) throws {
+        guard !givenName.isEmpty else { throw AccountError.GivenNameIsEmpty }
+        guard !familyName.isEmpty else { throw AccountError.FamilyNameIsEmpty }
+        guard let email = Email(rawValue: emailStr) else { throw AccountError.EmailIsInvalid }
         guard password.count >= 8 else { throw AccountError.PasswordIsLessThan(length: 8)}
         guard password == confirmPassword else { throw AccountError.PasswordsDoNotMatch }
         guard let password = try? Password(email: email, password: password) else { throw AccountError.PasswordHashingFailed }
-        self.firstName = firstName
-        self.lastName = lastName
-        self.email = emailAddress
+        self.givenName = givenName
+        self.familyName = familyName
+        self.email = email
         self.password = password
     }
 }
 
 enum AccountError: Error {
-    case FirstNameIsEmpty
-    case LastNameIsEmpty
+    case GivenNameIsEmpty
+    case FamilyNameIsEmpty
     case EmailIsInvalid
     case PasswordIsLessThan(length: Int)
     case PasswordHashingFailed
@@ -38,8 +38,8 @@ enum AccountError: Error {
 
 extension Account: Encodable {
     enum CodingKeys: String, CodingKey {
-        case firstName = "first_name"
-        case lastName = "last_name"
+        case givenName = "first_name"
+        case familyName = "last_name"
         case email
         case password
     }

@@ -27,7 +27,7 @@ struct ForgotPasswordView: View {
         default:
             ZStack {
                 VStack(spacing: 32) {
-                    Logo(size: 24)
+                    Logo()
                     Text("forgot_password_view.reset_your_password")
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.title)
@@ -75,7 +75,7 @@ struct ForgotPasswordView: View {
                             Color(.sRGB, white: 1, opacity: 0.5)
                                 .edgesIgnoringSafeArea(.all)
                         }
-                        LoadingView()
+                        Spinner()
                     }
                 default:
                     EmptyView()

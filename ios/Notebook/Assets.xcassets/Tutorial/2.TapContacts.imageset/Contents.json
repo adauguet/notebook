@@ -1,0 +1,20 @@
+{
+  "images" : [
+    {
+      "filename" : "TapContacts.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "2.TapContacts.pdf",
+      "idiom" : "universal",
+      "locale" : "fr"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
+  }
+}

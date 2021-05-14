@@ -8,7 +8,8 @@
 // Configuration settings file format documentation can be found at:
 // https://help.apple.com/xcode/#/dev745c5c974
 
-ROOT_URL = http:/$()/corepertoire.com/api
+ROOT_URL = https:/$()/corepertoire.com/api
+AVATARS_URL = https:/$()/corepertoire.com/avatar
 
 // Default configuration
 DEFAULT_USERNAME =

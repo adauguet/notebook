@@ -11,6 +11,7 @@ import SwiftUI
 struct Details {
     var firstName: String
     var lastName: String
+    let avatarURL: URL?
     var emails: [String]
     var phoneNumbers: [String]
     var addresses: [Address]
@@ -32,6 +33,7 @@ extension Details: Codable {
     enum CodingKeys: String, CodingKey {
         case firstName = "first_name"
         case lastName = "last_name"
+        case avatarURL = "avatar_url"
         case emails
         case phoneNumbers = "phone_numbers"
         case addresses

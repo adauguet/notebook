@@ -21,6 +21,10 @@ struct Address: Hashable {
     var isEmpty: Bool {
         self == .empty
     }
+    
+    var string: String {
+        [street, streetLine2, postalCode, city, country].filter({ !$0.isEmpty }).joined(separator: " ")
+    }
 }
 
 extension Address: Codable {

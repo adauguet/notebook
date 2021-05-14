@@ -1,0 +1,20 @@
+{
+  "images" : [
+    {
+      "filename" : "Groups.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "8.Groups.pdf",
+      "idiom" : "universal",
+      "locale" : "fr"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
+  }
+}

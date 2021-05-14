@@ -34,8 +34,12 @@ struct LoginView: View {
                                     .textFieldStyle(RoundedBorderTextFieldStyle())
                             }
                             Button(action: {
-                                viewModel.login(email: email, password: password, success: {
-                                    self.model.state = .loggedIn
+                                viewModel.login(emailStr: email, password: password, success: { currentUser in
+                                    if currentUser.hasCompletedOnboarding {
+                                        self.model.state = .loggedIn
+                                    } else {
+                                        self.model.state = .onboarding(currentUser)
+                                    }
                                 }, failure: {
                                     self.model.state = .loggedOut
                                 })
@@ -91,7 +95,7 @@ struct LoginView: View {
                             Color(.sRGB, white: 1, opacity: 0.5)
                                 .edgesIgnoringSafeArea(.all)
                         }
-                        LoadingView()
+                        Spinner()
                     }
                 default:
                     EmptyView()
@@ -118,21 +122,22 @@ extension LoginView {
             self.state = state
         }
 
-        func login(email: String, password: String, success: @escaping () -> Void, failure: @escaping () -> Void) {
+        func login(emailStr: String, password: String, success: @escaping (CurrentUser) -> Void, failure: @escaping () -> Void) {
             state = .loading
             DispatchQueue.global().async {
                 do {
+                    guard let email = Email(rawValue: emailStr) else { return }
                     let auth = try Auth(email: email, password: password)
-                    let resource = Resource<()>(post: .login, body: auth)
-                    URLSession.shared.load(resource) { [weak self] result in
+                    URLSession.shared.load(Resource<CurrentUser>(post: .login, body: auth)) { [weak self] result in
                         guard let self = self else { return }
                         switch result {
                         case .failure(let error):
                             self.state = .error(error)
+                            print(error)
                             failure()
-                        case .success:
+                        case .success(let currentUser):
                             self.state = .idle
-                            success()
+                            success(currentUser)
                         }
                     }
                 } catch {

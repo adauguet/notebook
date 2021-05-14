@@ -41,7 +41,6 @@ struct Resource<A> {
 
 extension Resource where A: Decodable {
     
-    // If A is Decodable
     init(method: HTTPMethod, url: URL, data: Data? = nil) {
         self.init(method: method, url: url, data: data, parse: { data in
             do {
@@ -51,6 +50,21 @@ extension Resource where A: Decodable {
                 return .failure(error)
             }
         })
+    }
+    
+    init<Body: Encodable>(method: HTTPMethod, url: URL, body: Body) {
+        let data = try? JSONEncoder(dateEncodingStrategy: .secondsSince1970).encode(body)
+        self.init(method: method, url: url, data: data) { data in
+            do {
+                let result = try JSONDecoder(dateDecodingStrategy: .secondsSince1970).decode(A.self, from: data)
+                return .success(result)
+            } catch {
+                if let string = String(bytes: data, encoding: .utf8) {
+                    print(string)
+                }
+                return .failure(error)
+            }
+        }
     }
 }
 

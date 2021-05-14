@@ -1,5 +1,5 @@
 //
-//  LoadingView.swift
+//  Spinner.swift
 //  Notebook
 //
 //  Created by Antoine DAUGUET on 02/03/2021.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct LoadingView: View {
+struct Spinner: View {
     var body: some View {
         if #available(iOS 14, *) {
             return AnyView(ProgressView()

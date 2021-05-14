@@ -26,6 +26,13 @@ public enum Environment {
         }
         return rootURLstring
     }()
+    
+    static let avatarURL: String = {
+        guard let rootURLstring = Environment.infoDictionary["Avatars URL"] as? String else {
+            fatalError("Avatars URL not set in plist for this environment")
+        }
+        return rootURLstring
+    }()
 
     static let defaultUsername: String = {
         guard let defaultUsername = Environment.infoDictionary["Default username"] as? String else {

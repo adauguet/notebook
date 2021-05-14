@@ -9,12 +9,31 @@ import Foundation
 
 struct User: Equatable, Identifiable {
     let id: Int
-    let firstName: String
-    let lastName: String
+    let prefix: String?
+    let givenName: String
+    let middleName: String?
+    let familyName: String
+    let previousFamilyName: String?
+    let suffix: String?
+    let avatarURL: URL?
     let status: Status
     
     var fullName: String {
-        fullNameFormatter(firstName: firstName, lastName: lastName)
+        fullNameFormatter(firstName: givenName, lastName: familyName)
+    }
+}
+
+extension User {
+    init(givenName: String, familyName: String, status: Status) {
+        self.id = 0
+        self.prefix = ""
+        self.givenName = givenName
+        self.middleName = ""
+        self.familyName = familyName
+        self.previousFamilyName = ""
+        self.suffix = ""
+        self.avatarURL = nil
+        self.status = status
     }
 }
 
@@ -26,8 +45,13 @@ extension User: Decodable {
     
     private enum Keys: String, CodingKey {
         case id
-        case firstName = "first_name"
-        case lastName = "last_name"
+        case prefix = "prefix"
+        case givenName = "first_name"
+        case middleName = "middle_name"
+        case familyName = "last_name"
+        case previousFamilyName = "previous_family_name"
+        case suffix = "suffix"
+        case avatarURL = "avatar_url"
         case sentRequest = "sent_request"
         case receivedRequest = "received_request"
         case since
@@ -37,8 +61,16 @@ extension User: Decodable {
         let container = try decoder.container(keyedBy: Keys.self)
         
         self.id = try container.decode(Int.self, forKey: .id)
-        self.firstName = try container.decode(String.self, forKey: .firstName)
-        self.lastName = try container.decode(String.self, forKey: .lastName)
+        
+        self.prefix = try container.decode(String.self, forKey: .prefix)
+        self.givenName = try container.decode(String.self, forKey: .givenName)
+        self.middleName = try container.decode(String.self, forKey: .middleName)
+        self.familyName = try container.decode(String.self, forKey: .familyName)
+        self.previousFamilyName = try container.decode(String.self, forKey: .previousFamilyName)
+        self.suffix = try container.decode(String.self, forKey: .suffix)
+        
+        self.avatarURL = try container.decode(URL?.self, forKey: .avatarURL)
+        
         if let since = try container.decodeIfPresent(Date.self, forKey: .since) {
             self.status = .contact(since: since)
         } else if let sentRequest = try container.decodeIfPresent(SentRequest.self, forKey: .sentRequest) {

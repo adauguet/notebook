@@ -9,6 +9,10 @@ import SwiftUI
 
 struct Logo: View {
     let size: CGFloat
+    
+    init(size: CGFloat = 24) {
+        self.size = size
+    }
 
     var body: some View {
         HStack(spacing: 0) {
