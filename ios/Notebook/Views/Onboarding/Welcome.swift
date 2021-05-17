@@ -18,8 +18,8 @@ struct Welcome: View {
             Spacer()
             VStack(spacing: 32) {
                 Logo()
-                Text("Welcome!").font(.largeTitle)
-                Text("Tap to start")
+                Text("welcome.welcome").font(.largeTitle)
+                Text("welcome.tap_to_start")
                     .font(.callout)
                     .foregroundColor(.gray)
             }

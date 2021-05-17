@@ -154,3 +154,46 @@
 "tutorial_view.8.congratulations" = "Bravo !";
 "tutorial_view.8.contacts_now_synced" = "Vos contacts sont désormais syncronisés avec iOS !";
 "tutorial_view.8.hide_show" = "Vous pouvez afficher/masquer vos contacts CoRépertoire dans les applications Téléphone et Contacts.";
+
+// Welcome
+"welcome.welcome" = "Bienvenue !";
+"welcome.tap_to_start" = "Touchez pour démarrer";
+
+// ConfirmName
+"confirm_name.my_name" = "Mon nom";
+"confirm_name.prefix" = "Préfixe";
+"confirm_name.given_name" = "Prénom";
+"confirm_name.middle_name" = "Deuxième prénom";
+"confirm_name.family_name" = "Nom de famille";
+"confirm_name.maiden_name" = "Nom de jeune fille";
+"confirm_name.suffix" = "Suffixe";
+"confirm_name.skip" = "Passer";
+"confirm_name.next" = "Suivant";
+"confirm_name.given_name_must_not_be_empty" = "Le prénom ne doit pas être vide.";
+"confirm_name.family_name_must_not_be_empty" = "Le nom ne doit pas être vide.";
+"confirm_name.a_network_error_occurred" = "Une erreur est survenue.";
+
+// ConfirmEmails
+"confirm_email_address.add_email_address" = "Ajouter un email";
+"confirm_email_address.only_your_contacts" = "Seuls vos contacts peuvent consulter votre adresse email.";
+"confirm_email_address.skip" = "Passer";
+"confirm_email_address.next" = "Suivant";
+"confirm_email_address.email" = "Email";
+
+// ConfirmPhoneNumbers
+"confirm_phone_numbers.add_phone_number" = "Ajouter un numéro de téléphone";
+"confirm_phone_numbers.only_your_contacts" = "Seuls vos contacts peuvent consulter votre numéro de téléphone.";
+"confirm_phone_numbers.skip" = "Passer";
+"confirm_phone_numbers.next" = "Suivant";
+"confirm_phone_numbers.phone_number" = "Numéro de téléphone";
+
+// ConfirmAddress
+"confirm_addresses.add_address" = "Ajouter une adresse";
+"confirm_addresses.only_your_contacts" = "Seuls vos contacts peuvent consulter votre adresse.";
+"confirm_addresses.skip" = "Passer";
+"confirm_addresses.next" = "Suivant";
+"confirm_addresses.street" = "Adresse";
+"confirm_addresses.street_line_2" = "Adresse ligne 2";
+"confirm_addresses.postal_code" = "Code postal";
+"confirm_addresses.city" = "Ville";
+"confirm_addresses.country" = "Pays";

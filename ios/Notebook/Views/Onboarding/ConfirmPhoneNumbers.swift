@@ -41,7 +41,7 @@ struct ConfirmPhoneNumbers: View {
                 Spacer()
                 Logo()
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("Phone numbers").font(.title)
+                    Text(String(format: NSLocalizedString("My phone number(s)", comment: ""), viewModel.strings.count)).font(.title)
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(viewModel.strings.indices, id: \.self) { index in
                             PhoneNumberFieldView(value: Binding<String>(get: {
@@ -57,12 +57,12 @@ struct ConfirmPhoneNumbers: View {
                             }
                         }
                         if viewModel.strings.count < 3 {
-                            Button("Add phone number") {
+                            Button("confirm_phone_numbers.add_phone_number") {
                                 viewModel.strings.append("")
                             }
                         }
                     }
-                    Text("Only your contacts can access your phone numbers.")
+                    Text("confirm_phone_numbers.only_your_contacts")
                         .font(.callout)
                 }
                 Spacer()
@@ -73,12 +73,12 @@ struct ConfirmPhoneNumbers: View {
                         EmptyView()
                     })
                 HStack {
-                    Button("Skip", action: {
+                    Button("confirm_phone_numbers.skip", action: {
                         viewModel.showNextStep = true
                     })
                     .foregroundColor(.gray)
                     Spacer()
-                    Button("Next", action: viewModel.onClickNext)
+                    Button("confirm_phone_numbers.next", action: viewModel.onClickNext)
                         .buttonStyle(FilledButtonStyle2())
                 }
             }
@@ -95,7 +95,7 @@ struct PhoneNumberFieldView: View {
     
     var body: some View {
         HStack {
-            TextField("phone number", text: $value)
+            TextField("confirm_phone_numbers.phone_number", text: $value)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
             Button(action: {
                 onDelete()
@@ -122,8 +122,11 @@ extension ConfirmPhoneNumbers {
         
         init(user: CurrentUser, status: Status = .idle) {
             self.status = status
-            self.strings = user.phoneNumbers
-            
+            if user.phoneNumbers.isEmpty {
+                self.strings = [""]
+            } else {
+                self.strings = user.phoneNumbers
+            }
             self.user = user
         }
         
@@ -145,6 +148,8 @@ extension ConfirmPhoneNumbers {
 
 struct ConfirmPhoneNumbers_Previews: PreviewProvider {
     static var previews: some View {
-        ConfirmPhoneNumbers(viewModel: ConfirmPhoneNumbers.ViewModel(user: CurrentUser.antoine))
+        let model = Model()
+        ConfirmPhoneNumbers(viewModel: ConfirmPhoneNumbers.ViewModel(user: CurrentUser.antoine)).environmentObject(model)
+        ConfirmPhoneNumbers(viewModel: ConfirmPhoneNumbers.ViewModel(user: .withoutPhones)).environmentObject(model)
     }
 }

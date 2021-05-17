@@ -16,6 +16,8 @@
 		BB579B1D25F8BBBF009B7542 /* InviteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB579B1C25F8BBBF009B7542 /* InviteView.swift */; };
 		BB5937342603B4DE00B026E5 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = BB5937332603B4DE00B026E5 /* Alamofire */; };
 		BB59373D2604D46600B026E5 /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB59373C2604D46600B026E5 /* RemoteImage.swift */; };
+		BB5F301F2653052000AB128F /* Name.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5F301E2653052000AB128F /* Name.swift */; };
+		BB5F30222653070C00AB128F /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = BB5F30242653070C00AB128F /* Localizable.stringsdict */; };
 		BB5FD077260B46E5004B3CEE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = BB5FD076260B46E5004B3CEE /* SDWebImageSwiftUI */; };
 		BB644D0325EE2E890019804F /* Spinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0225EE2E890019804F /* Spinner.swift */; };
 		BB644D0825EE3C310019804F /* ActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB644D0725EE3C310019804F /* ActivityIndicator.swift */; };
@@ -100,6 +102,9 @@
 		BB579B1C25F8BBBF009B7542 /* InviteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteView.swift; sourceTree = "<group>"; };
 		BB59373826048F0900B026E5 /* MyPlayground.playground */ = {isa = PBXFileReference; lastKnownFileType = file.playground; path = MyPlayground.playground; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.swift; };
 		BB59373C2604D46600B026E5 /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
+		BB5F301E2653052000AB128F /* Name.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Name.swift; sourceTree = "<group>"; };
+		BB5F30232653070C00AB128F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = en; path = en.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		BB5F30252653071000AB128F /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = fr; path = fr.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		BB644D0225EE2E890019804F /* Spinner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spinner.swift; sourceTree = "<group>"; };
 		BB644D0725EE3C310019804F /* ActivityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityIndicator.swift; sourceTree = "<group>"; };
 		BB819CD9264E72FC00D9FE9C /* LoadingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingOverlay.swift; sourceTree = "<group>"; };
@@ -298,6 +303,7 @@
 				BB97C0CC25BA23DD0059BCE0 /* LaunchScreen.storyboard */,
 				BBDDC61B25DADBA50011A40F /* Development.xcconfig */,
 				BBDDC61C25DADC690011A40F /* Production.xcconfig */,
+				BB5F30242653070C00AB128F /* Localizable.stringsdict */,
 			);
 			path = Notebook;
 			sourceTree = "<group>";
@@ -382,6 +388,7 @@
 				BBF970AE25B8705600637B50 /* RequestingUser.swift */,
 				BBA33DAF25B985ED00E02385 /* User.swift */,
 				BB8FF651264C08F8002BCC74 /* CurrentUser.swift */,
+				BB5F301E2653052000AB128F /* Name.swift */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -505,6 +512,7 @@
 				BB97C0CD25BA23DD0059BCE0 /* LaunchScreen.storyboard in Resources */,
 				BBA86B0725EFEC9200414A6F /* Localizable.strings in Resources */,
 				BBA6136325B6D7DF00B4A8C8 /* Preview Assets.xcassets in Resources */,
+				BB5F30222653070C00AB128F /* Localizable.stringsdict in Resources */,
 				BBA6136025B6D7DF00B4A8C8 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -554,6 +562,7 @@
 				BBB030E425F26ADB00178CE3 /* Details.swift in Sources */,
 				BB644D0325EE2E890019804F /* Spinner.swift in Sources */,
 				BBB030F925F278D400178CE3 /* GroupListModifier.swift in Sources */,
+				BB5F301F2653052000AB128F /* Name.swift in Sources */,
 				BBB030E925F26B2600178CE3 /* Address.swift in Sources */,
 				BB9333E925B73B3A002B5C08 /* ContactDetailView.swift in Sources */,
 				BB27933425F68F6C000303D1 /* EditAddressView.swift in Sources */,
@@ -618,6 +627,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		BB5F30242653070C00AB128F /* Localizable.stringsdict */ = {
+			isa = PBXVariantGroup;
+			children = (
+				BB5F30232653070C00AB128F /* en */,
+				BB5F30252653071000AB128F /* fr */,
+			);
+			name = Localizable.stringsdict;
+			sourceTree = "<group>";
+		};
 		BBA86B0925EFEC9200414A6F /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (

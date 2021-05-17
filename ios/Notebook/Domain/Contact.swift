@@ -12,6 +12,7 @@ struct Contact: Identifiable {
     let prefix: String?
     let givenName: String
     let familyName: String
+    let previousFamilyName: String?
     let suffix: String?
     let avatarURL: URL?
     let emails: [String]
@@ -19,7 +20,14 @@ struct Contact: Identifiable {
     let addresses: [Address]
     
     var fullName: String {
-        return givenName.capitalized + " " + familyName.uppercased()
+        return [
+            prefix,
+            givenName.capitalized,
+            familyName.uppercased(),
+            suffix
+        ]
+            .compactMap{ $0 }
+            .joined(separator: " ")
     }
 }
 
@@ -29,6 +37,7 @@ extension Contact: Decodable {
         case prefix
         case givenName = "first_name"
         case familyName = "last_name"
+        case previousFamilyName = "previous_family_name"
         case suffix
         case avatarURL = "avatar_url"
         case emails
@@ -42,6 +51,7 @@ extension Contact {
                 prefix: nil,
                 givenName: "Antoine",
                 familyName: "DAUGUET",
+                previousFamilyName: nil,
                 suffix: nil,
                 avatarURL: nil,
                 emails: [
@@ -50,6 +60,6 @@ extension Contact {
                 ],
                 phoneNumbers: ["06 00 00 00 03", "02 00 00 00 07"],
                 addresses: [Address.rueDeLEglise, Address.impasseDuClosDuVieuxChene])
-    static let alice = Contact(id: 2, prefix: nil, givenName: "alice", familyName: "DAUGUET", suffix: nil, avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"), emails: [], phoneNumbers: [], addresses: [])
-    static let donHenri = Contact(id: 3, prefix: "don", givenName: "Albert", familyName: "Martin", suffix: "Jr", avatarURL: nil, emails: [], phoneNumbers: [], addresses: [])
+    static let alice = Contact(id: 2, prefix: nil, givenName: "alice", familyName: "DAUGUET", previousFamilyName: "BERNARD", suffix: nil, avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"), emails: [], phoneNumbers: [], addresses: [])
+    static let donHenri = Contact(id: 3, prefix: "don", givenName: "Albert", familyName: "Martin", previousFamilyName: nil, suffix: "Jr", avatarURL: nil, emails: [], phoneNumbers: [], addresses: [])
 }

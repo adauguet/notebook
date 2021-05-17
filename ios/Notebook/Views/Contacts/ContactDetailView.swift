@@ -42,8 +42,10 @@ struct ContactDetailView: View {
                             .frame(width: 200, height: 200, alignment: .center)
                             .padding(EdgeInsets(top: 80, leading: 0, bottom: 20, trailing: 0))
                     }
-                    Text(contact.fullName)
-                        .font(.title)
+                    Text(contact.fullName).font(.title)
+                    if let previousFamilyName = contact.previousFamilyName {
+                        Text(previousFamilyName).foregroundColor(.gray)
+                    }
                 }
                 List {
                     Section(header: Text("contact_detail_view.phone_numbers")) {
@@ -129,6 +131,7 @@ struct ContactDetailView_Previews: PreviewProvider {
     static var previews: some View {
         ContactDetailView(contact: Contact.antoine)
         ContactDetailView(contact: Contact.alice)
+        ContactDetailView(contact: Contact.donHenri)
     }
 }
 

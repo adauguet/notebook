@@ -58,4 +58,20 @@ extension CurrentUser {
             addresses: [Address.rueDeLEglise]
         )
     }
+    static var withoutPhones: CurrentUser {
+        CurrentUser(
+            id: 0,
+            hasCompletedOnboarding: false,
+            prefix: nil,
+            givenName: "Antoine",
+            middleName: nil,
+            familyName: "DAUGUET",
+            previousFamilyName: nil,
+            suffix: nil,
+            avatarURL: nil,
+            emails: [Email(rawValue: "person19@example.com")!],
+            phoneNumbers: [],
+            addresses: [Address.rueDeLEglise]
+        )
+    }
 }

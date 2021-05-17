@@ -154,3 +154,46 @@
 "tutorial_view.8.congratulations" = "Good job!";
 "tutorial_view.8.contacts_now_synced" = "Your contacts are now synced in iOS!";
 "tutorial_view.8.hide_show" = "You can hide/show CoRépertoire contacts in Phone and Contacts apps.";
+
+// Welcome
+"welcome.welcome" = "Welcome!";
+"welcome.tap_to_start" = "Tap to start";
+
+// ConfirmName
+"confirm_name.my_name" = "My name";
+"confirm_name.prefix" = "Prefix";
+"confirm_name.given_name" = "First name";
+"confirm_name.middle_name" = "Middle name";
+"confirm_name.family_name" = "Last name";
+"confirm_name.maiden_name" = "Maiden name";
+"confirm_name.suffix" = "Suffix";
+"confirm_name.skip" = "Skip";
+"confirm_name.next" = "Next";
+"confirm_name.given_name_must_not_be_empty" = "First name must not be empty.";
+"confirm_name.family_name_must_not_be_empty" = "Last name must not be empty.";
+"confirm_name.a_network_error_occurred" = "A network error occured.";
+
+// ConfirmEmails
+"confirm_email_address.add_email_address" = "Add email address";
+"confirm_email_address.only_your_contacts" = "Only your contacts can access your email addresses.";
+"confirm_email_address.skip" = "Skip";
+"confirm_email_address.next" = "Next";
+"confirm_email_address.email" = "Email";
+
+// ConfirmPhoneNumbers
+"confirm_phone_numbers.add_phone_number" = "Add phone number";
+"confirm_phone_numbers.only_your_contacts" = "Only your contacts can access your phone numbers.";
+"confirm_phone_numbers.skip" = "Skip";
+"confirm_phone_numbers.next" = "Next";
+"confirm_phone_numbers.phone_number" = "Phone number";
+
+// ConfirmAddress
+"confirm_addresses.add_address" = "Add address";
+"confirm_addresses.only_your_contacts" = "Only your contacts can access your addresses.";
+"confirm_addresses.skip" = "Skip";
+"confirm_addresses.next" = "Next";
+"confirm_addresses.street" = "Street";
+"confirm_addresses.street_line_2" = "Street line 2";
+"confirm_addresses.postal_code" = "Postal code";
+"confirm_addresses.city" = "City";
+"confirm_addresses.country" = "Country";

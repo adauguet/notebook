@@ -38,28 +38,34 @@ struct ConfirmAddresses: View {
 
         var body: some View {
             VStack(spacing: 32) {
+                Spacer()
                 Logo()
-                Text("Addresses").font(.title)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        ForEach(viewModel.addresses.indices, id: \.self) { index in
-                            AddressFieldView(address: Binding<Address>(get: {
-                                if viewModel.addresses.indices.contains(index) {
-                                    return viewModel.addresses[index]
-                                } else {
-                                    return .empty
+                VStack(alignment: .leading) {
+                    Text("My addresses").font(.title)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            ForEach(viewModel.addresses.indices, id: \.self) { index in
+                                AddressFieldView(address: Binding<Address>(get: {
+                                    if viewModel.addresses.indices.contains(index) {
+                                        return viewModel.addresses[index]
+                                    } else {
+                                        return .empty
+                                    }
+                                }, set: { newValue in
+                                    viewModel.addresses[index] = newValue
+                                })) {
+                                    viewModel.addresses.remove(at: index)
                                 }
-                            }, set: { newValue in
-                                viewModel.addresses[index] = newValue
-                            })) {
-                                viewModel.addresses.remove(at: index)
+                                if index < viewModel.addresses.indices.endIndex - 1 {
+                                    Divider()
+                                }
                             }
+                            Button("Add address") {
+                                viewModel.addresses.append(Address.empty)
+                            }
+                            Text("Only your contacts can access your addresses.")
+                                .font(.callout)
                         }
-                        Button("Add address") {
-                            viewModel.addresses.append(Address.empty)
-                        }
-                        Text("Only your contacts can access your addresses.")
-                            .font(.callout)
                     }
                 }
                 HStack {
@@ -125,7 +131,11 @@ extension ConfirmAddresses {
         
         init(addresses: [Address], status: Status = .idle) {
             self.status = status
-            self.addresses = addresses
+            if addresses.isEmpty {
+                self.addresses = [.empty]
+            } else {
+                self.addresses = addresses
+            }
         }
         
         func onClickNext(completion: @escaping () -> Void) {
@@ -161,6 +171,7 @@ extension ConfirmAddresses {
 
 struct ConfirmAddresses_Previews: PreviewProvider {
     static var previews: some View {
-        ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(addresses: CurrentUser.antoine.addresses))
+        let model = Model()
+        ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(addresses: CurrentUser.antoine.addresses)).environmentObject(model)
     }
 }

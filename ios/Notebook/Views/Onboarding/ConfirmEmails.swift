@@ -41,7 +41,7 @@ struct ConfirmEmails: View {
                 Spacer()
                 Logo()
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("Email addresses").font(.title)
+                    Text(String(format: NSLocalizedString("My email address(es)", comment: ""), viewModel.strings.count)).font(.title)
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(viewModel.strings.indices, id: \.self) { index in
                             EmailFieldView(value: Binding<String>(get: {
@@ -57,12 +57,12 @@ struct ConfirmEmails: View {
                             }
                         }
                         if viewModel.strings.count < 3 {
-                            Button("Add email address") {
+                            Button("confirm_email_address.add_email_address") {
                                 viewModel.strings.append("")
                             }
                         }
                     }
-                    Text("Only your contacts can access your email addresses.")
+                    Text("confirm_email_address.only_your_contacts")
                         .font(.callout)
                 }
                 Spacer()
@@ -73,12 +73,12 @@ struct ConfirmEmails: View {
                         EmptyView()
                     })
                 HStack {
-                    Button("Skip", action: {
+                    Button("confirm_email_address.skip", action: {
                         viewModel.showNextStep = true
                     })
                     .foregroundColor(.gray)
                     Spacer()
-                    Button("Next", action: viewModel.onClickNext)
+                    Button("confirm_email_address.next", action: viewModel.onClickNext)
                         .buttonStyle(FilledButtonStyle2())
                 }
             }
@@ -94,7 +94,7 @@ struct EmailFieldView: View {
     
     var body: some View {
         HStack {
-            TextField("email", text: $value)
+            TextField("confirm_email_address.email", text: $value)
                 .textFieldStyle(RoundedBorderTextFieldStyle())
             Button(action: {
                 onDelete()
@@ -121,7 +121,11 @@ extension ConfirmEmails {
         
         init(user: CurrentUser, state: Status = .idle) {
             self.status = state
-            self.strings = user.emails.map { $0.rawValue }
+            if user.emails.isEmpty {
+                self.strings = [""]
+            } else {
+                self.strings = user.emails.map { $0.rawValue }
+            }
             
             self.user = user
         }
@@ -153,6 +157,6 @@ extension String {
 
 struct ConfirmEmails_Previews: PreviewProvider {
     static var previews: some View {
-        ConfirmEmails(viewModel: ConfirmEmails.ViewModel(user: CurrentUser.antoine))
+        ConfirmEmails(viewModel: ConfirmEmails.ViewModel(user: CurrentUser.antoine)).environmentObject(Model())
     }
 }
