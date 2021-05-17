@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ConfirmName: View {
     @ObservedObject var viewModel: ViewModel
-    
+    @EnvironmentObject var model: Model
+
     var isLoading: Bool {
         switch viewModel.state {
         case .loading:
@@ -20,47 +21,64 @@ struct ConfirmName: View {
     }
     
     var body: some View {
+        let contentView = ContentView(viewModel: viewModel).environmentObject(model)
         switch viewModel.state {
         case .loading:
             LoadingOverlay() {
-                ContentView(viewModel: viewModel)
+                contentView
             }
         default:
-            ContentView(viewModel: viewModel)
+            contentView
         }
     }
     
     struct ContentView: View {
         @ObservedObject var viewModel: ViewModel
-        
+        @EnvironmentObject var model: Model
+
         var body: some View {
-            VStack(spacing: 16) {
+            VStack(spacing: 32) {
+                NavigationLink(
+                    destination: ConfirmEmails(viewModel: ConfirmEmails.ViewModel(user: viewModel.user)).environmentObject(model),
+                    isActive: $viewModel.showNextStep,
+                    label: {
+                        EmptyView()
+                    })
+                Spacer()
                 Logo()
-                Text("Please confirm your name")
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Prefix", text: $viewModel.prefix)
-                    TextField("First name", text: $viewModel.givenName)
-                    TextField("Middle name", text: $viewModel.middleName)
-                    TextField("Last name", text: $viewModel.familyName)
-                    TextField("Maiden name", text: $viewModel.previousFamilyName)
-                    TextField("Suffix", text: $viewModel.suffix)
-                    if let errorMessage = viewModel.formErrorMessage {
-                        Text(errorMessage).foregroundColor(.red)
+                VStack(alignment: .leading, spacing: 24) {
+                    Text("Name").font(.title)
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextField("Prefix", text: $viewModel.prefix)
+                        TextField("First name", text: $viewModel.givenName)
+                        TextField("Middle name", text: $viewModel.middleName)
+                        TextField("Last name", text: $viewModel.familyName)
+                        TextField("Maiden name", text: $viewModel.previousFamilyName)
+                        TextField("Suffix", text: $viewModel.suffix)
+                        if let errorMessage = viewModel.formErrorMessage {
+                            Text(errorMessage).foregroundColor(.red)
+                        }
                     }
+                    .disableAutocorrection(true)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
                 }
-                .disableAutocorrection(true)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-                HStack {
-                    Button("Skip", action: viewModel.onComplete)
-                    Spacer()
-                    Button("Next", action: viewModel.onClickNext)
-                    .buttonStyle(FilledButtonStyle2())
-                }
+                Spacer()
                 if let errorMessage = viewModel.errorMessage {
                     Text(errorMessage).foregroundColor(.red)
                 }
+                HStack {
+                    Button("Skip", action: {
+                        viewModel.showNextStep = true
+                    })
+                    .foregroundColor(.gray)
+                    Spacer()
+                    Button("Next", action: viewModel.onClickNext)
+                        .buttonStyle(FilledButtonStyle2())
+                }
             }
             .padding()
+            .navigationBarTitle("")
+            .navigationBarHidden(true)
         }
     }
 }
@@ -129,8 +147,11 @@ extension ConfirmName {
         @Published var suffix: String
 
         @Published var state: State
+        @Published var showNextStep = false
         
-        let onComplete: () -> Void
+        let user: CurrentUser
+        
+//        let onComplete: () -> Void
         
         init(user: CurrentUser, state: State = .idle, onComplete: @escaping () -> Void) {
             self.prefix = user.prefix ?? ""
@@ -141,7 +162,9 @@ extension ConfirmName {
             self.suffix = user.suffix ?? ""
             
             self.state = state
-            self.onComplete = onComplete
+//            self.onComplete = onComplete
+            
+            self.user = user
         }
         
         var formErrorMessage: String? {
@@ -174,7 +197,8 @@ extension ConfirmName {
                         print(error)
                         self?.state = .error(error)
                     case .success:
-                        self?.onComplete()
+                        self?.state = .idle
+                        self?.showNextStep = true
                     }
                 }
             } catch let error as Name.Error {
@@ -188,8 +212,8 @@ extension ConfirmName {
 
 struct ConfirmName_Previews: PreviewProvider {
     static var previews: some View {
-        let user = CurrentUser(id: 0, hasCompletedOnboarding: false, prefix: "Père", givenName: "Marcel", middleName: "", familyName: "PETIT", previousFamilyName: "", suffix: "", avatarURL: nil)
-        ConfirmName(viewModel: ConfirmName.ViewModel(user: user, onComplete: {}))
-        ConfirmName(viewModel: ConfirmName.ViewModel(user: user, state: .loading, onComplete: {}))
+        ConfirmName(viewModel: ConfirmName.ViewModel(user: CurrentUser.antoine, onComplete: {}))
+        ConfirmName(viewModel: ConfirmName.ViewModel(user: CurrentUser.antoine, state: .loading, onComplete: {}))
+        ConfirmName(viewModel: ConfirmName.ViewModel(user: CurrentUser.antoine, state: .nameError(.familyNameIsEmpty), onComplete: {}))
     }
 }

@@ -26,6 +26,6 @@ struct EditAddressView: View {
 
 struct EditAddressView_Previews: PreviewProvider {
     static var previews: some View {
-        EditAddressView(address: .constant(Address(street: "", streetLine2: "", postalCode: "", city: "MONTIGNY LE BRETONNEUX", country: "")))
+        EditAddressView(address: .constant(Address.impasseDuClosDuVieuxChene))
     }
 }

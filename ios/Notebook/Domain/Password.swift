@@ -20,7 +20,6 @@ struct Password {
 extension Password: Encodable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        print(self.data.toHexString())
         try container.encode(self.data.toHexString())
     }
 }

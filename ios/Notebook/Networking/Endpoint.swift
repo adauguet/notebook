@@ -22,6 +22,8 @@ enum Endpoint {
     case userName
     case userEmails
     case userPhoneNumbers
+    case userAddresses
+    case userOnboarding
     case invites
     
     var path: String {
@@ -54,6 +56,10 @@ enum Endpoint {
             return "/user/emails"
         case .userPhoneNumbers:
             return "/user/phones"
+        case .userAddresses:
+            return "/user/addresses"
+        case .userOnboarding:
+            return "/user/onboarding"
         case .invites:
             return "/invites"
         }
@@ -91,6 +97,10 @@ extension Resource where A == () {
     
     init<Body: Encodable>(put endpoint: Endpoint, body: Body) {
         self.init(method: .put, url: endpoint.url, body: body)
+    }
+    
+    init(put endpoint: Endpoint) {
+        self.init(method: .put, url: endpoint.url)
     }
 }
 

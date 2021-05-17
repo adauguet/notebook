@@ -28,7 +28,6 @@ struct ContactsView: View {
                     SearchView(isPresented: self.$isPresentingSearchViewModal)
                 }
         }
-//        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     @ViewBuilder
@@ -53,13 +52,7 @@ struct ContactsView: View {
                     NavigationLink(destination: ContactDetailView(contact: contact)) {
                         HStack(spacing: 12) {
                             ProfilePicture(avatarURL: contact.avatarURL)
-                            HStack(spacing: 5) {
-                                Text(contact.lastName.uppercased())
-                                    .fontWeight(.semibold)
-                                    .lineLimit(1)
-                                Text(contact.firstName.capitalized)
-                                    .lineLimit(1)
-                            }
+                            NameView(prefix: contact.prefix, givenName: contact.givenName, familyName: contact.familyName, suffix: contact.suffix)
                         }
                     }
                 }
@@ -74,6 +67,29 @@ struct ContactsView: View {
             }
         }
         
+    }
+}
+
+struct NameView: View {
+    let prefix: String?
+    let givenName: String
+    let familyName: String
+    let suffix: String?
+    
+    var body: some View {
+        HStack(spacing: 5) {
+            if let prefix = prefix {
+                Text(prefix)
+            }
+            Text(familyName.uppercased())
+                .fontWeight(.semibold)
+                .lineLimit(1)
+            Text(givenName.capitalized)
+                .lineLimit(1)
+            if let suffix = suffix {
+                Text(suffix)
+            }
+        }
     }
 }
 
@@ -104,12 +120,9 @@ extension ContactsView {
     }
 }
 
-struct ContactsList_Previews: PreviewProvider {
-    static let antoine = Contact(id: 1, firstName: "Antoine", lastName: "Dauguet", avatarURL: URL(string: "https://randomuser.me/api/portraits/men/36.jpg"), emails: [], phoneNumbers: [], addresses: [])
-    static let alice = Contact(id: 2, firstName: "alice", lastName: "DAUGUET", avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"), emails: [], phoneNumbers: [], addresses: [])
-    
+struct ContactsList_Previews: PreviewProvider {    
     static var previews: some View {
-        ContactsView(viewModel: ContactsView.ViewModel(state: .loaded(contacts: [antoine, alice])))
+        ContactsView(viewModel: ContactsView.ViewModel(state: .loaded(contacts: [Contact.antoine, Contact.alice, Contact.donHenri])))
         ContactsView(viewModel: ContactsView.ViewModel())
     }
 }

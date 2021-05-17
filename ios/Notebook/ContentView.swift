@@ -66,7 +66,9 @@ struct ContentView: View {
         case .loggedOut:
             LoginView().environmentObject(model)
         case .onboarding(let currentUser):
-            Onboarding(user: currentUser).environmentObject(model)
+            NavigationView(content: {
+                Welcome(user: currentUser).environmentObject(model)
+            })
         }
     }
 }

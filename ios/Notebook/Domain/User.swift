@@ -83,11 +83,13 @@ extension User: Decodable {
     }
 }
 
-enum Status: Equatable {
-    case user
-    case requested(sentRequest: SentRequest)
-    case requesting(receivedRequest: ReceivedRequest)
-    case contact(since: Date)
+extension User {
+    enum Status: Equatable {
+        case user
+        case requested(sentRequest: SentRequest)
+        case requesting(receivedRequest: ReceivedRequest)
+        case contact(since: Date)
+    }
 }
 
 struct SentRequest: Equatable {

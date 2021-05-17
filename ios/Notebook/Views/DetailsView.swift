@@ -145,13 +145,12 @@ struct EditView: View {
 }
 
 struct DetailsView_Previews: PreviewProvider {
-    static let address = Address(street: "1 rue de la Paix", streetLine2: "", postalCode: "75002", city: "PARIS", country: "FRANCE")
     static let details = Details(firstName: "Antoine",
                                  lastName: "DAUGUET",
                                  avatarURL: URL(string: "https://storage.googleapis.com/notebook-avatars/931cc3b9-c204-4bce-b0b0-32d8f283268c"),
                                  emails: ["person19@example.com"],
                                  phoneNumbers: ["06 00 00 00 03", "+33 6 00 00 00 01"],
-                                 addresses: [address])
+                                 addresses: [Address.rueDeLEglise])
     static var previews: some View {
         DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false))
         DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false)).environment(\.editMode, .constant(EditMode.active))

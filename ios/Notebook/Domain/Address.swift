@@ -22,6 +22,10 @@ struct Address: Hashable {
         self == .empty
     }
     
+    var isNotEmpty: Bool {
+        !isEmpty
+    }
+    
     var string: String {
         [street, streetLine2, postalCode, city, country].filter({ !$0.isEmpty }).joined(separator: " ")
     }
@@ -35,4 +39,9 @@ extension Address: Codable {
         case city
         case country
     }
+}
+
+extension Address {
+    static let rueDeLEglise = Address(street: "1 rue de la Paix", streetLine2: "", postalCode: "75002", city: "PARIS", country: "")
+    static let impasseDuClosDuVieuxChene = Address(street: "10 rue des Lilas", streetLine2: "", postalCode: "69001", city: "LYON", country: "FRANCE")
 }

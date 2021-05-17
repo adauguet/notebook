@@ -8,22 +8,40 @@
 import SwiftUI
 
 struct Welcome: View {
-    let onClickStart: () -> Void
+    let onClickStart: () -> Void = {}
+    let user: CurrentUser
+    @State private var isShowingDetailView = false
+    @EnvironmentObject var model: Model
     
     var body: some View {
-        VStack(spacing: 32) {
-            Logo()
-            Text("Welcome!").font(.largeTitle)
-        }.onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                onClickStart()
+        VStack {
+            Spacer()
+            VStack(spacing: 32) {
+                Logo()
+                Text("Welcome!").font(.largeTitle)
+                Text("Tap to start")
+                    .font(.callout)
+                    .foregroundColor(.gray)
             }
+            NavigationLink(
+                destination: ConfirmName(viewModel: ConfirmName.ViewModel(user: user, onComplete: {})),
+                isActive: $isShowingDetailView,
+                label: {
+                    EmptyView()
+                })
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .navigationBarTitle("")
+        .navigationBarHidden(true)
+        .onTapGesture {
+            isShowingDetailView = true
         }
     }
 }
 
 struct Welcome_Previews: PreviewProvider {
     static var previews: some View {
-        Welcome(onClickStart: {})
+        Welcome(user: CurrentUser.antoine)
     }
 }

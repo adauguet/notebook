@@ -26,10 +26,17 @@ struct ProfilePicture: View {
                     .foregroundColor(Color(UIColor.systemGray4))
             }
             .indicator(.activity)
+            .background(Color.white)
             .transition(.fade(duration: 0.5))
             .aspectRatio(contentMode: .fill)
             .frame(width: size, height: size, alignment: .center)
             .clipShape(Circle())
             .clipped()
+    }
+}
+
+struct ProfilePicture_Preview: PreviewProvider {
+    static var previews: some View {
+        ProfilePicture(avatarURL: nil)
     }
 }

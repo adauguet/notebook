@@ -18,6 +18,10 @@ struct CurrentUser {
     let previousFamilyName: String?
     let suffix: String?
     let avatarURL: URL?
+    
+    let emails: [Email]
+    let phoneNumbers: [String]
+    let addresses: [Address]
 }
 
 extension CurrentUser: Decodable {
@@ -31,5 +35,27 @@ extension CurrentUser: Decodable {
         case previousFamilyName = "previous_family_name"
         case suffix
         case avatarURL = "avatar_url"
+        case emails = "emails"
+        case phoneNumbers = "phone_numbers"
+        case addresses = "addresses"
+    }
+}
+
+extension CurrentUser {
+    static var antoine: CurrentUser {
+        CurrentUser(
+            id: 0,
+            hasCompletedOnboarding: false,
+            prefix: nil,
+            givenName: "Antoine",
+            middleName: nil,
+            familyName: "DAUGUET",
+            previousFamilyName: nil,
+            suffix: nil,
+            avatarURL: nil,
+            emails: [Email(rawValue: "person19@example.com")!],
+            phoneNumbers: ["06 00 00 00 03"],
+            addresses: [Address.rueDeLEglise]
+        )
     }
 }

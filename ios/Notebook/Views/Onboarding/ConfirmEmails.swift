@@ -9,9 +9,10 @@ import SwiftUI
 
 struct ConfirmEmails: View {
     @ObservedObject var viewModel: ViewModel
-        
+    @EnvironmentObject var model: Model
+
     var isLoading: Bool {
-        switch viewModel.state {
+        switch viewModel.status {
         case .loading:
             return true
         default:
@@ -20,70 +21,84 @@ struct ConfirmEmails: View {
     }
     
     var body: some View {
-        switch viewModel.state {
+        let contentView = ContentView(viewModel: viewModel).environmentObject(model)
+        switch viewModel.status {
         case .loading:
             LoadingOverlay() {
-                ContentView(viewModel: viewModel)
+                contentView
             }
         default:
-            ContentView(viewModel: viewModel)
+            contentView
         }
     }
     
     struct ContentView: View {
         @ObservedObject var viewModel: ViewModel
-        
+        @EnvironmentObject var model: Model
+
         var body: some View {
             VStack(spacing: 32) {
-                HStack {
-                    Button(action: viewModel.onClickBack, label: {
-                        Image(systemName: "arrow.backward")
-                    })
-                    Spacer()
-                }
                 Spacer()
                 Logo()
-                Text("Please confirm your email").font(.headline)
                 VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        ForEach(viewModel.items, id: \.id) { item in
-                            CustomTextField(item: item, onDelete: {
-                                if let index = viewModel.items.firstIndex(where: { $0 == item }) {
-                                    viewModel.items.remove(at: index)
+                    Text("Email addresses").font(.title)
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(viewModel.strings.indices, id: \.self) { index in
+                            EmailFieldView(value: Binding<String>(get: {
+                                if viewModel.strings.indices.contains(index) {
+                                    return viewModel.strings[index]
+                                } else {
+                                    return ""
                                 }
-                            })
+                            }, set: { newValue in
+                                viewModel.strings[index] = newValue
+                            })) {
+                                viewModel.strings.remove(at: index)
+                            }
+                        }
+                        if viewModel.strings.count < 3 {
+                            Button("Add email address") {
+                                viewModel.strings.append("")
+                            }
                         }
                     }
-                    Button(action: {
-                        viewModel.items.append(Item(text: ""))
-                    }, label: {
-                        Text("Add email").font(.caption)
-                    })
+                    Text("Only your contacts can access your email addresses.")
+                        .font(.callout)
                 }
                 Spacer()
+                NavigationLink(
+                    destination: ConfirmPhoneNumbers(viewModel: ConfirmPhoneNumbers.ViewModel(user: viewModel.user)).environmentObject(model),
+                    isActive: $viewModel.showNextStep,
+                    label: {
+                        EmptyView()
+                    })
                 HStack {
-                    Button("Skip", action: viewModel.onComplete)
-                        .foregroundColor(.gray)
+                    Button("Skip", action: {
+                        viewModel.showNextStep = true
+                    })
+                    .foregroundColor(.gray)
                     Spacer()
                     Button("Next", action: viewModel.onClickNext)
                         .buttonStyle(FilledButtonStyle2())
                 }
             }
             .padding()
+            .navigationBarTitle("")
         }
     }
 }
 
-struct CustomTextField : View {
-    @State var item : Item
+struct EmailFieldView: View {
+    @Binding var value: String
     let onDelete: () -> Void
     
-    var body : some View {
+    var body: some View {
         HStack {
-            TextField("email", text: $item.text)
-                .autocapitalization(.none)
-                .disableAutocorrection(true)
-            Button(action: onDelete, label: {
+            TextField("email", text: $value)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+            Button(action: {
+                onDelete()
+            }, label: {
                 Image(systemName: "multiply")
             })
         }
@@ -92,82 +107,52 @@ struct CustomTextField : View {
 
 extension ConfirmEmails {
     class ViewModel: ObservableObject {
-        enum State {
+        enum Status {
             case idle
             case loading
             case error(Error)
         }
-
-        let onClickBack: () -> Void
-        let onComplete: () -> Void
+                
+        @Published var status: Status
+        @Published var strings: [String]
+        @Published var showNextStep = false
         
-        @Published var state: State
-        @Published var items : [Item] = [Item(text: "person19@example.com")]
-
-        init(state: State = .idle, onClickBack: @escaping () -> Void, onComplete: @escaping () -> Void) {
-            self.onClickBack = onClickBack
-            self.onComplete = onComplete
-            self.state = state
+        let user: CurrentUser
+        
+        init(user: CurrentUser, state: Status = .idle) {
+            self.status = state
+            self.strings = user.emails.map { $0.rawValue }
+            
+            self.user = user
         }
         
         func onClickNext() {
-            let emails = items.map { item in
-                Email(rawValue: item.text)
-            }
-            onComplete()
-        }
-    }
-}
-
-struct EmailView: View {
-    private enum Status {
-        case idle
-        case valid(Email)
-        case invalid
-    }
-    
-    @State private var status = Status.idle
-    @State var email: String {
-        didSet {
-            status = .idle
-            _ = validate()
-        }
-    }
-
-    var body: some View {
-        VStack {
-            TextField("email", text: $email)
-                .autocapitalization(.none)
-                .disableAutocorrection(true)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
-            switch status {
-            case .invalid:
-                Text("Email is invalid.").foregroundColor(.red)
-            default:
-                Text("")
+            let emails = strings.filter { $0.isNotEmpty }.map(Email.init)
+            let res = emails.compactMap { $0 }
+            if emails.count == res.count {
+                status = .loading
+                URLSession.shared.load(Resource(put: .userEmails, body: res)) { [weak self] result in
+                    switch result {
+                    case .failure(let error):
+                        self?.status = .error(error)
+                    case .success:
+                        self?.status = .idle
+                        self?.showNextStep = true
+                    }
+                }
             }
         }
     }
-    
-    func validate() -> Email? {
-        if let email = Email(rawValue: email) {
-            status = .valid(email)
-            return email
-        } else {
-            status = .invalid
-            return nil
-        }
+}
+
+extension String {
+    var isNotEmpty: Bool {
+        return !isEmpty
     }
 }
 
-struct Item : Identifiable, Equatable {
-    let id = UUID()
-    var text: String
-}
-
-struct Emails_Previews: PreviewProvider {
+struct ConfirmEmails_Previews: PreviewProvider {
     static var previews: some View {
-        ConfirmEmails(viewModel: ConfirmEmails.ViewModel(onClickBack: {}, onComplete: {}))
-        EmailView(email: "person19@example.com")
+        ConfirmEmails(viewModel: ConfirmEmails.ViewModel(user: CurrentUser.antoine))
     }
 }

@@ -59,9 +59,9 @@ extension Resource where A: Decodable {
                 let result = try JSONDecoder(dateDecodingStrategy: .secondsSince1970).decode(A.self, from: data)
                 return .success(result)
             } catch {
-                if let string = String(bytes: data, encoding: .utf8) {
-                    print(string)
-                }
+//                if let string = String(bytes: data, encoding: .utf8) {
+//                    print(string)
+//                }
                 return .failure(error)
             }
         }
