@@ -67,10 +67,6 @@ struct ConfirmName: View {
                     Text(errorMessage).foregroundColor(.red)
                 }
                 HStack {
-                    Button("confirm_name.skip", action: {
-                        viewModel.showNextStep = true
-                    })
-                    .foregroundColor(.gray)
                     Spacer()
                     Button("confirm_name.next", action: viewModel.onClickNext)
                         .buttonStyle(FilledButtonStyle2())

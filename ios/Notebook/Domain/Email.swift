@@ -42,3 +42,7 @@ struct Email: RawRepresentable, Codable {
         self.rawValue = rawValue
     }
 }
+
+extension Email: Equatable {}
+
+extension Email: Hashable {}

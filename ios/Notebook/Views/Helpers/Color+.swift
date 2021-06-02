@@ -16,4 +16,8 @@ extension Color {
             return Color(red: 85/255, green: 191/255, blue: 209/255)
         }
     }
+    
+    struct Notebook {
+        static var blue = Color("blue")
+    }
 }

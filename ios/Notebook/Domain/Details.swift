@@ -9,8 +9,8 @@ import Foundation
 import SwiftUI
 
 struct Details {
-    var firstName: String
-    var lastName: String
+    var givenName: String
+    var familyName: String
     let avatarURL: URL?
     var emails: [String]
     var phoneNumbers: [String]
@@ -31,8 +31,8 @@ struct Details {
 
 extension Details: Codable {
     enum CodingKeys: String, CodingKey {
-        case firstName = "first_name"
-        case lastName = "last_name"
+        case givenName = "first_name"
+        case familyName = "last_name"
         case avatarURL = "avatar_url"
         case emails
         case phoneNumbers = "phone_numbers"

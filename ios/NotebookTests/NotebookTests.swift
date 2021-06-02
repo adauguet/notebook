@@ -31,83 +31,46 @@ class NotebookTests: XCTestCase {
     }
 }
 
-class DecodingUserTests: XCTestCase {
+class DecodingContactTests: XCTestCase {
     
     lazy var decoder: JSONDecoder = {
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .secondsSince1970
         return decoder
     }()
     
-    func testStatusUser() throws {
-        let data = """
+    func testContactCard() throws {
+        let json = """
             {
-                "id":1,
-                "first_name":"Antoine",
-                "last_name":"DAUGUET"
-            }
-        """.data(using: .utf8)!
-        let user = try decoder.decode(User.self, from: data)
-        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .user))
-    }
-    
-    func testStatusRequested() throws {
-        let data = """
-            {
-                "id":1,
-                "first_name":"Antoine",
-                "last_name":"DAUGUET",
-                "sent_request":{
+                "card": {
                     "id": 1,
-                    "first_name": "Antoine",
-                    "last_name": "DAUGUET",
-                    "sent_at": 1
+                    "prefix": null,
+                    "given_name": "Antoine",
+                    "middle_name": null,
+                    "family_name": "DAUGUET",
+                    "suffix": null
                 }
             }
-        """.data(using: .utf8)!
-        let user = try decoder.decode(User.self, from: data)
-        XCTAssertEqual(user, User(id: 1,
-                                  firstName: "Antoine",
-                                  lastName: "DAUGUET",
-                                  status: .requested(sentRequest: SentRequest(id: 1,
-                                                                              sentAt: Date(timeIntervalSince1970: 1)))))
+        """
+        let contact = try decoder.decode(Contact.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(contact, Contact.card(Contact.Card(id: 1, prefix: nil, givenName: "Antoine", middleName: nil, familyName: "DAUGUET", suffix: nil)))
     }
     
-    func testStatusRequesting() throws {
-        let data = """
+    func testContactUser() throws {
+        let json = """
             {
-                "id":1,
-                "first_name":"Antoine",
-                "last_name":"DAUGUET",
-                "received_request":{
+                "user": {
                     "id": 1,
-                    "first_name": "Antoine",
-                    "last_name": "DAUGUET",
-                    "received_at": 1,
-                    "ignored_at": 2
+                    "prefix": null,
+                    "given_name": "Antoine",
+                    "middle_name": null,
+                    "family_name": "DAUGUET",
+                    "suffix": null,
+                    "avatar_url": null
                 }
             }
-        """.data(using: .utf8)!
-        let user = try decoder.decode(User.self, from: data)
-        XCTAssertEqual(user, User(id: 1,
-                                  firstName: "Antoine",
-                                  lastName: "DAUGUET",
-                                  status: .requesting(receivedRequest: ReceivedRequest(id: 1,
-                                                                                       receivedAt: Date(timeIntervalSince1970: 1),
-                                                                                       ignoredAt: Date(timeIntervalSince1970: 2)))))
+        """
+        let contact = try decoder.decode(Contact.self, from: json.data(using: .utf8)!)
+        XCTAssertEqual(contact, Contact.user(Contact.User(id: 1, prefix: nil, givenName: "Antoine", middleName: nil, familyName: "DAUGUET", suffix: nil, avatarURL: nil)))
     }
-    
-    func testStatusContact() throws {
-        let data = """
-            {
-                "id":1,
-                "first_name":"Antoine",
-                "last_name":"DAUGUET",
-                "since":1
-            }
-        """.data(using: .utf8)!
-        let user = try decoder.decode(User.self, from: data)
-        XCTAssertEqual(user, User(id: 1, firstName: "Antoine", lastName: "DAUGUET", status: .contact(since: Date(timeIntervalSince1970: 1))))
-    }
+
 }

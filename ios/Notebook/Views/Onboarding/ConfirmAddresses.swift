@@ -21,7 +21,9 @@ struct ConfirmAddresses: View {
     }
     
     var body: some View {
-        let contentView = ContentView(viewModel: viewModel).environmentObject(model)
+        let contentView = ContentView(viewModel: viewModel)
+            .navigationBarTitle("")
+            .environmentObject(model)
         switch viewModel.status {
         case .loading:
             LoadingOverlay() {
@@ -38,10 +40,9 @@ struct ConfirmAddresses: View {
 
         var body: some View {
             VStack(spacing: 32) {
-                Spacer()
                 Logo()
                 VStack(alignment: .leading) {
-                    Text("My addresses").font(.title)
+                    Text(String(format: NSLocalizedString("My address(es)", comment: ""), viewModel.addresses.count)).font(.title)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
                             ForEach(viewModel.addresses.indices, id: \.self) { index in
@@ -60,37 +61,36 @@ struct ConfirmAddresses: View {
                                     Divider()
                                 }
                             }
-                            Button("Add address") {
-                                viewModel.addresses.append(Address.empty)
+                            if viewModel.addresses.count < 3 {
+                                Button("Add address") {
+                                    viewModel.addresses.append(Address.empty)
+                                }
                             }
-                            Text("Only your contacts can access your addresses.")
+                            Text("confirm_addresses.only_your_contacts")
                                 .font(.callout)
                         }
                     }
                 }
+                NavigationLink(
+                    destination: ConfirmAvatar(viewModel: ConfirmAvatar.ViewModel(avatarURL: viewModel.user.avatarURL)).environmentObject(model),
+                    isActive: $viewModel.showNextStep,
+                    label: {
+                        EmptyView()
+                    })
                 HStack {
-                    Button("Skip", action: {
-                        viewModel.completeOnboarding {
-                            self.model.state = .loggedIn
-                        }
+                    Button("confirm_addresses.skip", action: {
+                        viewModel.showNextStep = true
                     })
                     .foregroundColor(.gray)
                     Spacer()
-                    Button("Finish") {
-                        viewModel.onClickNext {
-                            viewModel.completeOnboarding {
-                                self.model.state = .loggedIn
-                            }
-                        }
-                    }
-                    .buttonStyle(FilledButtonStyle2())
+                    Button("confirm_addresses.next", action: viewModel.onClickNext)
+                        .buttonStyle(FilledButtonStyle2())
                 }
             }
             .padding()
             .navigationBarTitle("")
         }
-    }
-    
+    }    
 }
 
 struct AddressFieldView: View {
@@ -128,17 +128,21 @@ extension ConfirmAddresses {
                 
         @Published var status: Status
         @Published var addresses: [Address]
+        @Published var showNextStep = false
         
-        init(addresses: [Address], status: Status = .idle) {
+        let user: CurrentUser
+        
+        init(user: CurrentUser, status: Status = .idle) {
             self.status = status
-            if addresses.isEmpty {
+            if user.addresses.isEmpty {
                 self.addresses = [.empty]
             } else {
-                self.addresses = addresses
+                self.addresses = user.addresses
             }
+            self.user = user
         }
         
-        func onClickNext(completion: @escaping () -> Void) {
+        func onClickNext() {
             status = .loading
             let addresses = addresses.filter { $0.isNotEmpty }
             URLSession.shared.load(Resource(put: .userAddresses, body: addresses)) { [weak self] result in
@@ -147,22 +151,7 @@ extension ConfirmAddresses {
                     self?.status = .error(error)
                 case .success:
                     self?.status = .idle
-                    completion()
-                }
-            }
-        }
-        
-        func completeOnboarding(completion: @escaping () -> Void) {
-            status = .loading
-            URLSession.shared.load(Resource(put: .userOnboarding)) { [weak self] result in
-                switch result {
-                case .failure(let error):
-                    print(error)
-                    self?.status = .idle
-                    completion()
-                case .success:
-                    self?.status = .idle
-                    completion()
+                    self?.showNextStep = true
                 }
             }
         }
@@ -172,6 +161,7 @@ extension ConfirmAddresses {
 struct ConfirmAddresses_Previews: PreviewProvider {
     static var previews: some View {
         let model = Model()
-        ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(addresses: CurrentUser.antoine.addresses)).environmentObject(model)
+        ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(user: CurrentUser.antoine)).environmentObject(model)
+        ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(user: CurrentUser.antoine2addresses)).environmentObject(model)
     }
 }

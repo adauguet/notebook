@@ -2,64 +2,119 @@
 //  Contact.swift
 //  Notebook
 //
-//  Created by Antoine DAUGUET on 19/01/2021.
+//  Created by Antoine DAUGUET on 26/05/2021.
 //
 
 import Foundation
 
-struct Contact: Identifiable {
-    let id: Int
-    let prefix: String?
-    let givenName: String
-    let familyName: String
-    let previousFamilyName: String?
-    let suffix: String?
-    let avatarURL: URL?
-    let emails: [String]
-    let phoneNumbers: [String]
-    let addresses: [Address]
+enum Contact: Identifiable {
+    var id: UUID {
+        switch self {
+        case .card(let card):
+            return card.id_
+        case .user(let user):
+            return user.id_
+        }
+    }
     
     var fullName: String {
-        return [
-            prefix,
-            givenName.capitalized,
-            familyName.uppercased(),
-            suffix
-        ]
+        switch self {
+        case .card(let card):
+            return card.fullName
+        case .user(let user):
+            return user.fullName
+        }
+    }
+    
+    case user(User)
+    case card(Card)
+    
+    struct User: Equatable, Decodable {
+        let id_ = UUID()
+        
+        let id: Int
+        let prefix: String?
+        let givenName: String
+        let middleName: String?
+        let familyName: String
+        let previousFamilyName: String?
+        let suffix: String?
+        let avatarURL: URL?
+        let phoneNumbers: [String]
+        let emails: [String]
+        let addresses: [Address]
+                
+        enum CodingKeys: String, CodingKey {
+            case id
+            case prefix
+            case givenName = "given_name"
+            case middleName = "middle_name"
+            case familyName = "family_name"
+            case previousFamilyName = "previous_family_name"
+            case suffix
+            case avatarURL = "avatar_url"
+            case phoneNumbers = "phone_numbers"
+            case emails = "emails"
+            case addresses = "addresses"
+        }
+        
+        var fullName: String {
+            return [
+                prefix,
+                givenName.capitalized,
+                middleName?.uppercased(),
+                familyName.uppercased(),
+                suffix
+            ]
             .compactMap{ $0 }
             .joined(separator: " ")
-    }
+        }
+                
+        static let alice = User(id: 0,
+                                 prefix: "Mme",
+                                 givenName: "Alice",
+                                 middleName: "BERNARD",
+                                 familyName: "DAUGUET",
+                                 previousFamilyName: nil,
+                                 suffix: "Junior",
+                                 avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"),
+                                 phoneNumbers: [],
+                                 emails: [],
+                                 addresses: [])
+        static let donHenri = User(id: 0,
+                                   prefix: "don",
+                                   givenName: "Albert",
+                                   middleName: nil,
+                                   familyName: "MARTIN",
+                                   previousFamilyName: nil,
+                                   suffix: nil,
+                                   avatarURL: nil,
+                                   phoneNumbers: [],
+                                   emails: [],
+                                   addresses: [])
+    }    
 }
 
 extension Contact: Decodable {
-    enum CodingKeys: String, CodingKey {
-        case id
-        case prefix
-        case givenName = "first_name"
-        case familyName = "last_name"
-        case previousFamilyName = "previous_family_name"
-        case suffix
-        case avatarURL = "avatar_url"
-        case emails
-        case phoneNumbers = "phone_numbers"
-        case addresses
+    
+    enum CodingKeys: CodingKey {
+        case user, card
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let key = container.allKeys.first
+        switch key {
+        case .card:
+            let card = try container.decode(Card.self, forKey: .card)
+            self = .card(card)
+        case .user:
+            let user = try container.decode(User.self, forKey: .user)
+            self = .user(user)
+        default:
+            throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: container.codingPath, debugDescription: "Unable to decode Contact enum."))
+        }
     }
 }
 
-extension Contact {
-    static let antoine = Contact(id: 1,
-                prefix: nil,
-                givenName: "Antoine",
-                familyName: "DAUGUET",
-                previousFamilyName: nil,
-                suffix: nil,
-                avatarURL: nil,
-                emails: [
-                    "person19@example.com",
-                    "person8@example.com",
-                ],
-                phoneNumbers: ["06 00 00 00 03", "02 00 00 00 07"],
-                addresses: [Address.rueDeLEglise, Address.impasseDuClosDuVieuxChene])
-    static let alice = Contact(id: 2, prefix: nil, givenName: "alice", familyName: "DAUGUET", previousFamilyName: "BERNARD", suffix: nil, avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"), emails: [], phoneNumbers: [], addresses: [])
-    static let donHenri = Contact(id: 3, prefix: "don", givenName: "Albert", familyName: "Martin", previousFamilyName: nil, suffix: "Jr", avatarURL: nil, emails: [], phoneNumbers: [], addresses: [])
-}
+extension Contact: Equatable {}

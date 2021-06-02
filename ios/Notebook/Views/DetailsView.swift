@@ -67,19 +67,19 @@ struct DefaultView: View {
     var body: some View {
         List {
             Section {
-                Text(details.firstName)
-                Text(details.lastName)
-            }
-            Section(header: Text("details_view.emails")) {
-                ForEach(details.emails, id: \.self) { email in
-                    Text(email)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
+                Text(details.givenName)
+                Text(details.familyName)
             }
             Section(header: Text("details_view.phone_numbers")) {
                 ForEach(details.phoneNumbers, id: \.self) { phoneNumber in
                     Text(phoneNumber)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            }
+            Section(header: Text("details_view.emails")) {
+                ForEach(details.emails, id: \.self) { email in
+                    Text(email)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
@@ -100,16 +100,8 @@ struct EditView: View {
     var body: some View {
         List {
             Section {
-                TextField("details_view.first_name", text: $details.firstName)
-                TextField("details_view.last_name", text: $details.lastName)
-            }
-            Section(header: Text("details_view.emails")) {
-                ForEach(details.emails.indices, id: \.self) { i in
-                    TextField("details_view.email", text: $details.emails[i])
-                }.onDelete(perform: deleteEmails)
-                Button("details_view.add_email") {}.onTapGesture {
-                    details.emails.append("")
-                }
+                TextField("details_view.first_name", text: $details.givenName)
+                TextField("details_view.last_name", text: $details.familyName)
             }
             Section(header: Text("details_view.phone_numbers")) {
                 ForEach(details.phoneNumbers.indices, id: \.self) { i in
@@ -117,6 +109,14 @@ struct EditView: View {
                 }.onDelete(perform: deletePhoneNumbers)
                 Button("details_view.add_phone_number") {}.onTapGesture {
                     details.phoneNumbers.append("")
+                }
+            }
+            Section(header: Text("details_view.emails")) {
+                ForEach(details.emails.indices, id: \.self) { i in
+                    TextField("details_view.email", text: $details.emails[i])
+                }.onDelete(perform: deleteEmails)
+                Button("details_view.add_email") {}.onTapGesture {
+                    details.emails.append("")
                 }
             }
             Section(header: Text("details_view.addresses")) {
@@ -145,8 +145,8 @@ struct EditView: View {
 }
 
 struct DetailsView_Previews: PreviewProvider {
-    static let details = Details(firstName: "Antoine",
-                                 lastName: "DAUGUET",
+    static let details = Details(givenName: "Antoine",
+                                 familyName: "DAUGUET",
                                  avatarURL: URL(string: "https://storage.googleapis.com/notebook-avatars/931cc3b9-c204-4bce-b0b0-32d8f283268c"),
                                  emails: ["person19@example.com"],
                                  phoneNumbers: ["06 00 00 00 03", "+33 6 00 00 00 01"],

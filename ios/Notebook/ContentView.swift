@@ -41,21 +41,28 @@ struct ContentView: View {
             TabView {
                 ContactsView(viewModel: ContactsView.ViewModel())
                     .tabItem {
+//                        Label("content_view.contacts", systemImage: "person.crop.circle")
                         // .font(.system(size: 24)) can be removed when iOS 13 support is dropped
+                        // Use Label() instead when iOS 13 is dropped
                         Image(systemName: "person.crop.circle").font(Font.system(size: 24).weight(.light))
                         Text("content_view.contacts")
                     }
+//                SearchView(isPresented: .constant(true), viewModel: SearchViewModel())
+//                    .tabItem {
+//                        Image(systemName: "magnifyingglass").font(Font.system(size: 24).weight(.light))
+//                        Text("content_view.search")
+//                    }
+//                NavigationView {
+//                    InviteView()
+//                }
+//                .tabItem {
+//                    Image(systemName: "envelope").font(Font.system(size: 24).weight(.light))
+//                    Text("content_view.invites")
+//                }
                 RequestsView()
                     .tabItem {
                         Image(systemName: "bell").font(Font.system(size: 24).weight(.light))
                         Text("content_view.requests")
-                    }
-                NavigationView {
-                    InviteView()
-                }
-                    .tabItem {
-                        Image(systemName: "envelope").font(Font.system(size: 24).weight(.light))
-                        Text("content_view.invites")
                     }
                 AccountView()
                     .tabItem {
@@ -68,7 +75,7 @@ struct ContentView: View {
         case .onboarding(let currentUser):
             NavigationView(content: {
                 Welcome(user: currentUser).environmentObject(model)
-            })
+            }).navigationViewStyle(StackNavigationViewStyle())
         }
     }
 }

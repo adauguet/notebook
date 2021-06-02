@@ -9,22 +9,42 @@ import CoreLocation
 import SwiftUI
 import SDWebImageSwiftUI
 
-struct ContactDetailView: View {
+struct ContactUserView: View {
+    let user: Contact.User
+
     @State private var coordinate: Coordinate?
-    
-    let contact: Contact
 
     var body: some View {
         GeometryReader { g in
             ScrollView {
                 VStack {
-                    if let avatarURL = contact.avatarURL {
+                    if let avatarURL = user.avatarURL {
                         WebImage(url: avatarURL)
                             .resizable()
                             .placeholder {
-                                Image(systemName: "person.crop.circle.fill")
-                                    .resizable()
-                                    .foregroundColor(Color.white)
+//                                Image(systemName: "person.crop.circle.fill")
+//                                    .resizable()
+//                                    .foregroundColor(Color.white)
+                                ZStack {
+                                    LinearGradient(
+                                        gradient: Gradient(
+                                            colors: [
+                                                Color(UIColor.systemGray2),
+                                                Color(UIColor.systemGray)
+                                            ]
+                                        ),
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                    .mask(
+                                        Image(systemName: "person.crop.circle.fill")
+                                            .resizable()
+                                            .frame(width: 200, height: 200, alignment: .center)
+                                            .padding()
+                                            .aspectRatio(contentMode: .fit)
+                                    )
+                                }
+                                .frame(width: 200, height: 200, alignment: .center)
                             }
                             .indicator(.activity)
                             .background(Color(UIColor.systemGray4))
@@ -42,37 +62,43 @@ struct ContactDetailView: View {
                             .frame(width: 200, height: 200, alignment: .center)
                             .padding(EdgeInsets(top: 80, leading: 0, bottom: 20, trailing: 0))
                     }
-                    Text(contact.fullName).font(.title)
-                    if let previousFamilyName = contact.previousFamilyName {
+                    Text(user.fullName).font(.title)
+                    if let previousFamilyName = user.previousFamilyName {
                         Text(previousFamilyName).foregroundColor(.gray)
                     }
                 }
                 List {
-                    Section(header: Text("contact_detail_view.phone_numbers")) {
-                        ForEach(contact.phoneNumbers, id: \.self) { phoneNumber in
-                            Button(phoneNumber) {
-                                let str = phoneNumber.filter { !" ".contains($0) }
-                                if let url = URL(string: "tel:\(str)") {
-                                    UIApplication.shared.open(url)
+                    if user.phoneNumbers.isNotEmpty {
+                        Section(header: Text("contact_detail_view.phone_numbers")) {
+                            ForEach(user.phoneNumbers, id: \.self) { phoneNumber in
+                                Button(phoneNumber) {
+                                    let str = phoneNumber.filter { !" ".contains($0) }
+                                    if let url = URL(string: "tel:\(str)") {
+                                        UIApplication.shared.open(url)
+                                    }
                                 }
                             }
                         }
                     }
-                    Section(header: Text("contact_detail_view.emails")) {
-                        ForEach(contact.emails, id: \.self) { email in
-                            Button(email) {
-                                if let url = URL(string: "mailto:\(email)") {
-                                    UIApplication.shared.open(url)
+                    if user.emails.isNotEmpty {
+                        Section(header: Text("contact_detail_view.emails")) {
+                            ForEach(user.emails, id: \.self) { email in
+                                Button(email) {
+                                    if let url = URL(string: "mailto:\(email)") {
+                                        UIApplication.shared.open(url)
+                                    }
                                 }
                             }
                         }
                     }
-                    Section(header: Text("contact_detail_view.addresses")) {
-                        ForEach(contact.addresses, id: \.self) { address in
-                            Button { openAddress(address: address) { coordinate in
-                                self.coordinate = coordinate
-                            }} label: {
-                                AddressView(address: address)
+                    if user.addresses.isNotEmpty {
+                        Section(header: Text("contact_detail_view.addresses")) {
+                            ForEach(user.addresses, id: \.self) { address in
+                                Button { openAddress(address: address) { coordinate in
+                                    self.coordinate = coordinate
+                                }} label: {
+                                    AddressView(address: address)
+                                }
                             }
                         }
                     }
@@ -127,11 +153,10 @@ func NavigateActionSheet(coordinate: CLLocationCoordinate2D) -> ActionSheet {
     return ActionSheet(title: Text("contact_detail_view.navigation"), buttons: buttons)
 }
 
-struct ContactDetailView_Previews: PreviewProvider {
+struct ContactUserView_Previews: PreviewProvider {
     static var previews: some View {
-        ContactDetailView(contact: Contact.antoine)
-        ContactDetailView(contact: Contact.alice)
-        ContactDetailView(contact: Contact.donHenri)
+        ContactUserView(user: .alice)
+        ContactUserView(user: .donHenri)
     }
 }
 

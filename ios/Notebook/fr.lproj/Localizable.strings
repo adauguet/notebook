@@ -28,7 +28,7 @@
 
 // ForgotPasswordView
 "forgot_password_view.we_sent_you_an_email_to_reset_your_email" = "Un email vous a été envoyé pour réinitialiser votre mot de passe. Merci de consulter votre boîte mail.";
-"forgot_password_view.reset_password" = "Réinitialisation de votre mot de passe";
+"forgot_password_view.reset_your_password" = "Réinitialisation de votre mot de passe";
 "forgot_password_view.please_enter_your_email" = "Pour réinitialiser votre mot de passe, veuillez entrer l'adresse email associée à votre compte.";
 "forgot_password_view.email" = "Email";
 "forgot_password_view.invalid_email" = "Email invalide.";
@@ -37,15 +37,21 @@
 // ContactsList
 "contacts_list.contacts" = "Contacts";
 "contacts_list.add" = "Ajouter";
+"contacts_list.search" = "Rechercher";
 "contacts_list.no_contacts" = "Aucun contact";
 "contacts_list.an_error_occured" = "Une erreur s'est produite.";
 "contacts_list.try_again" = "Réessayer";
+"contacts_list.new_contact" = "Nouveau contact";
+"contacts_list.search_user" = "Rechercher un utilisateur";
+"contacts_list.create_card" = "Créer un contact";
 
 // ContactDetailView
 "contact_detail_view.emails" = "EMAILS";
 "contact_detail_view.phone_numbers" = "NUMÉROS DE TÉLÉPHONE";
 "contact_detail_view.addresses" = "ADRESSES";
 "contact_detail_view.navigation" = "Navigation";
+"contact_detail_view.edit" = "Modifier";
+"contact_detail_view.done" = "OK";
 
 // SearchView
 "search_view.search" = "Rechercher";
@@ -59,7 +65,7 @@
 "search_view.contact_added" = "Contact ajouté";
 "search_view.request_sent" = "Demande envoyée";
 "search_view.request_received" = "Demande reçue";
-"search_view.invite_to_corepertoire" = "Inviter sur CoRéperoire";
+"search_view.invite_to_corepertoire" = "Inviter sur CoRépertoire";
 "search_view.no_results" = "Pas de résultat ?";
 
 // RequestsView
@@ -93,6 +99,7 @@
 "content_view.requests" = "Demandes";
 "content_view.invites" = "Invitations";
 "content_view.account" = "Compte";
+"content_view.search" = "Rechercher";
 
 // Account
 "account.first_name_is_empty" = "Le prénom de doit pas être vide.";
@@ -107,13 +114,13 @@
 "details_view.loading" = "Chargement";
 "details_view.first_name" = "Prénom";
 "details_view.last_name" = "Nom";
-"details_view.emails" = "EMAILS";
+"details_view.emails" = "Emails";
 "details_view.add_email" = "Ajouter un email";
 "details_view.email" = "Email";
-"details_view.phone_numbers" = "NUMÉROS DE TÉLÉPHONE";
+"details_view.phone_numbers" = "Numéros de téléphone";
 "details_view.add_phone_number" = "Ajouter un numéro de téléphone";
 "details_view.phone_number" = "Numéro de téléphone";
-"details_view.addresses" = "ADRESSES";
+"details_view.addresses" = "Adresses";
 "details_view.add_address" = "Ajouter une adresse";
 "details_view.an_error_occured" = "Une erreur s'est produite.";
 
@@ -197,3 +204,31 @@
 "confirm_addresses.postal_code" = "Code postal";
 "confirm_addresses.city" = "Ville";
 "confirm_addresses.country" = "Pays";
+
+// ContactCardEditView
+"contact_card_edit_view.prefix" = "Préfixe";
+"contact_card_edit_view.given_name" = "Prénom";
+"contact_card_edit_view.middle_name" = "Second prénom";
+"contact_card_edit_view.family_name" = "Nom";
+"contact_card_edit_view.previous_family_name" = "Nom de jeune fille";
+"contact_card_edit_view.suffix" = "Suffixe";
+"contact_card_edit_view.nickname" = "Surnom";
+"contact_card_edit_view.phone_numbers" = "Numéros de téléphone";
+"contact_card_edit_view.phone_number" = "Numéro de téléphone";
+"contact_card_edit_view.add_phone_number" = "Ajouter un numéro de téléphone";
+"contact_card_edit_view.emails" = "Emails";
+"contact_card_edit_view.email" = "Email";
+"contact_card_edit_view.add_email" = "Ajouter un email";
+"contact_card_edit_view.addresses" = "Adresses";
+"contact_card_edit_view.add_address" = "Ajouter une adresse";
+"contact_card_edit_view.note" = "Notes";
+"contact_card_edit_view.delete_contact" = "Supprimer le contact";
+"contact_card_edit_view.are_you_sure" = "Êtes-vous sûr de vouloir supprimer le contact ?";
+"contact_card_edit_view.delete" = "Supprimer";
+
+// ContactCardCreateView
+"contact_card_create_view.new_contact" = "Nouveau contact";
+"contact_card_create_view.cancel" = "Annuler";
+"contact_card_create_view.done" = "Enregistrer";
+"contact_card_edit_view.add_picture" = "Ajouter une photo";
+"contact_card_edit_view.edit_picture" = "Modifier la photo";

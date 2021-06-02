@@ -1,9 +1,12 @@
 import Foundation
 import UIKit
 
-let url = URL(string: "https://storage.googleapis.com/notebook-avatars/931cc3b9-c204-4bce-b0b0-32d8f283268c")!
-URLSession.shared.dataTask(with: url) { data, _, _ in
-    guard let data = data else { return }
-    data
-    UIImage(data: data)
-}.resume()
+let string = "https://storage.googleapis.com/notebook-avatars/d236def4-9716-4f94-8592-3a020285ad91"
+
+if let data = string.data(using: .utf8) {
+    do {
+        try JSONDecoder().decode(URL.self, from: data)
+    } catch {
+        print(error)
+    }
+}

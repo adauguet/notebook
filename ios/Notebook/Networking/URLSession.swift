@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import UIKit
+import Alamofire
 
 extension URLSession {
     func load<A>(_ resource: Resource<A>, completion: @escaping (Result<A, Error>) -> Void) {
@@ -50,4 +52,46 @@ struct WrongStatusCodeError: Error {
 
 struct EmptyDataError: Error {
     init() {}
+}
+
+func uploadImage(image: UIImage, failure: @escaping (Error) -> Void, success: @escaping () -> Void) {
+    AF.upload(multipartFormData: { multipartFormData in
+        if let data = image.pngData() {
+            multipartFormData.append(data, withName: "avatar", fileName: "avatar.png", mimeType: "image/png")
+        }
+    }, to: Environment.avatarURL).response { response in
+        switch response.result {
+        case .failure(let error):
+            failure(error)
+        case .success:
+            success()
+        }
+    }
+}
+
+func uploadCardImage(cardId id: Int, image: UIImage, failure: @escaping (Error) -> Void, success: @escaping (URL) -> Void) {
+    enum UploadCardImageError: Error {
+        case parseError(String)
+    }
+    
+    AF.upload(multipartFormData: { multipartFormData in
+        if let data = image.pngData() {
+            multipartFormData.append(data, withName: "image", fileName: "image.png", mimeType: "image/png")
+        } else {
+            print(#function)
+        }
+    }, to: URL(string: Environment.avatarURL + "/cards/\(id)")!).response { response in
+        switch response.result {
+        case .failure(let error):
+            failure(error)
+        case .success:
+            if let data = response.data,
+               let string = String(bytes: data, encoding: .utf8),
+               let url = URL(string: string) {
+                success(url)
+            } else {
+                failure(UploadCardImageError.parseError("could not parse url"))
+            }
+        }
+    }
 }

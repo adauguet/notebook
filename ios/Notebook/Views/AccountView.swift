@@ -20,13 +20,17 @@ struct AccountView: View {
         NavigationView {
             VStack {
                 ZStack(alignment: Alignment(horizontal: .trailing, vertical: .top)) {
-                    ProfileView(image: viewModel.image)
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 150, height: 150, alignment: .center)
-                        .foregroundColor(Color(UIColor.systemGray4))
-                        .clipShape(Circle())
-                        .clipped()
-                    EditButton(isShowingImagePicker: $isShowingImagePicker)
+                    EditableProfilePicture(status: $viewModel.imageStatus, size: 150)
+                    Button(action: { isShowingImagePicker = true }, label: {
+                        ZStack {
+                            Color.white
+                                .frame(width: 22, height: 22, alignment: .center)
+                                .clipShape(Circle())
+                            Image(systemName: "pencil.circle.fill")
+                                .resizable()
+                                .frame(width: 22, height: 22, alignment: .center)
+                        }
+                    })
                 }
                 .padding()
                 List {
@@ -48,8 +52,8 @@ struct AccountView: View {
                 .navigationBarTitle("account_view.account")
                 .navigationBarHidden(isNavigationBarHidden)
                 .sheet(isPresented: $isShowingImagePicker, onDismiss: {
-                    guard let image = inputImage?.resizeToFit(200) else { return }
-                    viewModel.loadImage(image: image)
+                    guard let image = inputImage?.reduce() else { return }
+                    viewModel.uploadImage(image: image)
                 }) {
                     ImagePicker(image: self.$inputImage)
                 }
@@ -58,25 +62,6 @@ struct AccountView: View {
                 }
             }
         }.onAppear(perform: viewModel.loadUserDetails)
-    }
-    
-    struct EditButton: View {
-        @Binding var isShowingImagePicker: Bool
-        
-        var body: some View {
-            Button(action: {
-                isShowingImagePicker = true
-            }, label: {
-                ZStack {
-                    Color.white
-                        .frame(width: 22, height: 22, alignment: .center)
-                        .clipShape(Circle())
-                    Image(systemName: "pencil.circle.fill")
-                        .resizable()
-                        .frame(width: 22, height: 22, alignment: .center)
-                }
-            })
-        }
     }
         
     struct VersionView: View {
@@ -116,7 +101,7 @@ struct AccountView: View {
     }
     
     struct ProfileView: View {
-        var image: UIImage?
+        @Binding var image: UIImage?
         
         var body: some View {
             if let image = image {
@@ -126,16 +111,6 @@ struct AccountView: View {
                 return Image(systemName: "person.crop.circle.fill")
                     .resizable()
             }
-        }
-    }
-}
-
-extension UIImage {
-    func resizeToFit(_ value: CGFloat) -> UIImage {
-        let ratio = value / min(size.height, size.width)
-        let target = size.applying(CGAffineTransform(scaleX: ratio, y: ratio))
-        return UIGraphicsImageRenderer(size: target).image { _ in
-            self.draw(in: CGRect(origin: .zero, size: target))
         }
     }
 }
@@ -152,8 +127,8 @@ extension Bundle {
 
 extension AccountView {
     class ViewModel: ObservableObject {
-        @Published var image: UIImage?
-
+        @Published var imageStatus: EditableProfilePicture.Status = .url(nil)
+        
         func logout(success: @escaping () -> Void, failure: @escaping () -> Void) {
             DispatchQueue.global().async {
                 URLSession.shared.load(Resource<Void>(method: .delete, endpoint: .login)) { result in
@@ -177,9 +152,10 @@ extension AccountView {
                             return print(error)
                         }
                         guard let data = data else { return }
-                        let image = UIImage(data: data)
-                        DispatchQueue.main.async {
-                            self.image = image
+                        if let image = UIImage(data: data) {
+                            DispatchQueue.main.async {
+                                self.imageStatus = .image(image)
+                            }
                         }
                     }.resume()
                 case .failure:
@@ -187,21 +163,13 @@ extension AccountView {
                 }
             }
         }
-
-        func loadImage(image: UIImage) {
-            self.image = image
-            AF.upload(multipartFormData: { multipartFormData in
-                if let data = image.pngData() {
-                    multipartFormData.append(data, withName: "avatar", fileName: "avatar.png", mimeType: "image/png")
-                }
-            }, to: Environment.avatarURL)
-            .response { response in
-                switch response.result {
-                case .failure(let error):
-                    print(#function, error)
-                case .success:
-                    print(#function)
-                }
+        
+        func uploadImage(image: UIImage) {
+            self.imageStatus = .image(image)
+            Notebook.uploadImage(image: image) { error in
+                print(#function, error)
+            } success: {
+                print(#function)
             }
         }
     }
@@ -209,6 +177,6 @@ extension AccountView {
 
 struct AccountView_Previews: PreviewProvider {
     static var previews: some View {
-        AccountView()
+        AccountView().environmentObject(Model())
     }
 }

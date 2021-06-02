@@ -11,27 +11,37 @@ struct AddressView: View {
     let address: Address
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ifNotEmpty(string: address.street)
-            ifNotEmpty(string: address.streetLine2)
-            HStack(spacing: 5) {
-                ifNotEmpty(string: address.postalCode)
-                Text(address.city)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                IfNotEmpty(string: address.street)
+                IfNotEmpty(string: address.streetLine2)
+                HStack(spacing: 5) {
+                    IfNotEmpty(string: address.postalCode)
+                    Text(address.city)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                IfNotEmpty(string: address.country)
             }
-            ifNotEmpty(string: address.country)
+            Spacer()
         }
     }
+}
+
+struct IfNotEmpty: View {
+    let string: String
     
-    @ViewBuilder
-    func ifNotEmpty(string: String) -> some View {
-        if string.isEmpty {
-            EmptyView()
-        } else {
+    var body: some View {
+        if string.isNotEmpty {
             Text(string)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
+    }
+}
+
+struct AddressViewPreview: PreviewProvider {
+    static var previews: some View {
+        AddressView(address: .impasseDuClosDuVieuxChene).padding()
     }
 }

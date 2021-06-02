@@ -67,7 +67,7 @@ struct ConfirmPhoneNumbers: View {
                 }
                 Spacer()
                 NavigationLink(
-                    destination: ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(addresses: viewModel.user.addresses)).environmentObject(model),
+                    destination: ConfirmAddresses(viewModel: ConfirmAddresses.ViewModel(user: viewModel.user)).environmentObject(model),
                     isActive: $viewModel.showNextStep,
                     label: {
                         EmptyView()

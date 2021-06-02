@@ -206,7 +206,8 @@ class SearchViewModel: ObservableObject {
                 } else {
                     self.state = .loaded(users)
                 }
-            case .failure:
+            case .failure(let error):
+                print(#function, error)
                 break
             }
         }

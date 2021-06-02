@@ -37,15 +37,21 @@
 // ContactsList
 "contacts_list.contacts" = "Contacts";
 "contacts_list.add" = "Add";
+"contacts_list.search" = "Search";
 "contacts_list.no_contacts" = "No contacts";
 "contacts_list.an_error_occured" = "An error occured";
 "contacts_list.try_again" = "Try again";
+"contacts_list.new_contact" = "New contact";
+"contacts_list.search_user" = "Search user";
+"contacts_list.create_card" = "Create contact";
 
 // ContactDetailView
 "contact_detail_view.emails" = "EMAILS";
 "contact_detail_view.phone_numbers" = "PHONE NUMBERS";
 "contact_detail_view.addresses" = "ADDRESSES";
 "contact_detail_view.navigation" = "Navigation";
+"contact_detail_view.edit" = "Edit";
+"contact_detail_view.done" = "Done";
 
 // SearchView
 "search_view.search" = "Search";
@@ -93,6 +99,7 @@
 "content_view.requests" = "Requests";
 "content_view.invites" = "Invites";
 "content_view.account" = "Account";
+"content_view.search" = "Search";
 
 // Account
 "account.first_name_is_empty" = "First name must not be empty.";
@@ -197,3 +204,31 @@
 "confirm_addresses.postal_code" = "Postal code";
 "confirm_addresses.city" = "City";
 "confirm_addresses.country" = "Country";
+
+// ContactCardEditView
+"contact_card_edit_view.prefix" = "Prefix";
+"contact_card_edit_view.given_name" = "First name";
+"contact_card_edit_view.middle_name" = "Middle name";
+"contact_card_edit_view.family_name" = "Last name";
+"contact_card_edit_view.previous_family_name" = "Maiden name";
+"contact_card_edit_view.suffix" = "Suffix";
+"contact_card_edit_view.nickname" = "Nickname";
+"contact_card_edit_view.phone_numbers" = "Phone numbers";
+"contact_card_edit_view.phone_number" = "Phone number";
+"contact_card_edit_view.add_phone_number" = "Add phone number";
+"contact_card_edit_view.emails" = "Emails";
+"contact_card_edit_view.email" = "Email";
+"contact_card_edit_view.add_email" = "Add email";
+"contact_card_edit_view.addresses" = "Addresses";
+"contact_card_edit_view.add_address" = "Add address";
+"contact_card_edit_view.note" = "Notes";
+"contact_card_edit_view.delete_contact" = "Delete contact";
+"contact_card_edit_view.are_you_sure" = "Are you sure you want to delete this contact?";
+"contact_card_edit_view.delete" = "Delete";
+
+// ContactCardCreateView
+"contact_card_create_view.new_contact" = "New contact";
+"contact_card_create_view.cancel" = "Cancel";
+"contact_card_create_view.done" = "Done";
+"contact_card_edit_view.add_picture" = "Add picture";
+"contact_card_edit_view.edit_picture" = "Edit picture";

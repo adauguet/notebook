@@ -62,12 +62,12 @@ extension User: Decodable {
         
         self.id = try container.decode(Int.self, forKey: .id)
         
-        self.prefix = try container.decode(String.self, forKey: .prefix)
+        self.prefix = try container.decode(String?.self, forKey: .prefix)
         self.givenName = try container.decode(String.self, forKey: .givenName)
-        self.middleName = try container.decode(String.self, forKey: .middleName)
+        self.middleName = try container.decode(String?.self, forKey: .middleName)
         self.familyName = try container.decode(String.self, forKey: .familyName)
-        self.previousFamilyName = try container.decode(String.self, forKey: .previousFamilyName)
-        self.suffix = try container.decode(String.self, forKey: .suffix)
+        self.previousFamilyName = try container.decode(String?.self, forKey: .previousFamilyName)
+        self.suffix = try container.decode(String?.self, forKey: .suffix)
         
         self.avatarURL = try container.decode(URL?.self, forKey: .avatarURL)
         

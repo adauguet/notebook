@@ -25,6 +25,10 @@ enum Endpoint {
     case userAddresses
     case userOnboarding
     case invites
+    case cards
+    case contactsV2
+    case cardId(id: Int)
+    case card
     
     var path: String {
         switch self {
@@ -62,6 +66,14 @@ enum Endpoint {
             return "/user/onboarding"
         case .invites:
             return "/invites"
+        case .cards:
+            return "/cards"
+        case .contactsV2:
+            return "/v2/contacts"
+        case .cardId(let id):
+            return "/cards/\(id)"
+        case .card:
+            return "/card"
         }
     }
     
@@ -102,6 +114,10 @@ extension Resource where A == () {
     init(put endpoint: Endpoint) {
         self.init(method: .put, url: endpoint.url)
     }
+    
+    init(delete endpoint: Endpoint) {
+        self.init(method: .delete, url: endpoint.url)
+    }
 }
 
 extension Resource where A: Decodable {
@@ -115,5 +131,9 @@ extension Resource where A: Decodable {
     
     init<Body: Encodable>(post endpoint: Endpoint, body: Body) {
         self.init(method: .post, url: endpoint.url, body: body)
+    }
+    
+    init<Body: Encodable>(put endpoint: Endpoint, body: Body) {
+        self.init(method: .put, url: endpoint.url, body: body)
     }
 }

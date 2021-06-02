@@ -32,11 +32,12 @@ struct Welcome: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .navigationBarTitle("")
-        .navigationBarHidden(true)
+        .contentShape(Rectangle())
         .onTapGesture {
             isShowingDetailView = true
         }
+        .navigationBarTitle("")
+        .navigationBarHidden(true)
     }
 }
 
