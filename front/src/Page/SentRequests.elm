@@ -23,7 +23,6 @@ import Element
         , width
         )
 import Element.Background as Background
-import Element.Border as Border
 import Element.Font as Font
 import Home.Route
 import Host exposing (Host)
@@ -86,10 +85,7 @@ view device tokens model =
                 ( Phone, Portrait ) ->
                     table
                         [ width fill
-                        , Border.rounded 10
                         , Background.color Color.white
-                        , Border.width 1
-                        , Border.color Color.gray300
                         , paddingXY 10 10
                         ]
                         { data = requests
@@ -104,11 +100,11 @@ view device tokens model =
                                                 , paddingXY 20 0
                                                 , width fill
                                                 ]
-                                                { route = Route.Home <| Home.Route.Person user.id
+                                                { route = Route.Home <| Home.Route.Contact user.id
                                                 , label =
                                                     row [ spacing 10 ]
-                                                        [ text <| String.toUpper user.lastName
-                                                        , text <| String.toTitleCase user.firstName
+                                                        [ text <| String.toUpper user.familyName
+                                                        , text <| String.toTitleCase user.givenName
                                                         ]
                                                 }
                               }
@@ -118,10 +114,7 @@ view device tokens model =
                 _ ->
                     table
                         [ width fill
-                        , Border.rounded 10
                         , Background.color Color.white
-                        , Border.width 1
-                        , Border.color Color.gray300
                         , paddingXY 0 20
                         ]
                         { data = requests
@@ -134,14 +127,22 @@ view device tokens model =
                                         |> Maybe.withDefault none
                             in
                             [ { header = none
+                              , width = shrink
+                              , view =
+                                    \user ->
+                                        UI.imageURL user.avatarURL 36
+                                            |> cell
+                              }
+                            , { header = none
                               , width = fill
                               , view =
                                     \user ->
-                                        cell <|
-                                            row [ centerY, spacing 10 ]
-                                                [ text <| String.toUpper user.lastName
-                                                , text <| String.toTitleCase user.firstName
-                                                ]
+                                        [ String.toUpper user.familyName
+                                        , String.toTitleCase user.givenName
+                                        ]
+                                            |> String.join " "
+                                            |> text
+                                            |> cell
                               }
                             , { header = none
                               , width = shrink
@@ -160,4 +161,4 @@ cell element =
         , paddingXY 20 0
         , width fill
         ]
-        element
+        (el [ centerY ] element)

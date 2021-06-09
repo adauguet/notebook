@@ -5,6 +5,7 @@ module RequestingUser exposing
     )
 
 import Json.Decode as D exposing (Decoder)
+import Json.Decode.Extra as D
 import Json.Decode.Pipeline as DP
 import Posix
 import Time exposing (Posix)
@@ -13,9 +14,10 @@ import UserId exposing (UserId)
 
 type alias RequestingUser =
     { id : UserId
-    , firstName : String
-    , lastName : String
+    , givenName : String
+    , familyName : String
     , receivedAt : Posix
+    , avatarURL : Maybe String
     , mResponse : Maybe Response
     }
 
@@ -29,7 +31,8 @@ decoder : Decoder RequestingUser
 decoder =
     D.succeed RequestingUser
         |> DP.required "id" UserId.decoder
-        |> DP.required "first_name" D.string
-        |> DP.required "last_name" D.string
+        |> DP.required "given_name" D.string
+        |> DP.required "family_name" D.string
         |> DP.required "received_at" Posix.decoder
+        |> DP.required "avatar_url" D.maybeString
         |> DP.hardcoded Nothing

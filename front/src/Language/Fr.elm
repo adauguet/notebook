@@ -21,6 +21,7 @@ import Tokens
         , EmailVerificationTokens
         , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
+        , FormsTokens
         , HomeTokens
         , LandingTokens
         , LoginErrorTokens
@@ -221,13 +222,14 @@ homeTokens =
     , personDetailsTokens = personDetailsTokens
     , editProfileTokens = editProfileTokens
     , myInfos = "Mes coordonnées"
+    , formsTokens = formsTokens
     }
 
 
 editProfileTokens : EditProfileTokens
 editProfileTokens =
-    { firstName = "Prénom"
-    , lastName = "Nom"
+    { givenName = "Prénom"
+    , familyName = "Nom"
     , email = "Email"
     , phoneNumber = "Numéro de téléphone"
     , addressStreet = "Adresse"
@@ -244,8 +246,8 @@ createAccountTokens : CreateAccountTokens
 createAccountTokens =
     { title = "CoRépertoire"
     , createYourAccount = "Créer votre compte CoRépertoire"
-    , firstName = "Prénom"
-    , lastName = "Nom"
+    , givenName = "Prénom"
+    , familyName = "Nom"
     , email = "Email"
     , password = "Mot de passe"
     , confirmYourPassword = "Confirmer"
@@ -352,8 +354,8 @@ authErrorTokens =
 
 accountDataErrorTokens : AccountDataErrorTokens
 accountDataErrorTokens =
-    { firstNameIsEmpty = "Le prénom ne doit pas être vide."
-    , lastNameIsEmpty = "Le nom ne doit pas être vide."
+    { givenNameIsEmpty = "Le prénom ne doit pas être vide."
+    , familyNameIsEmpty = "Le nom ne doit pas être vide."
     , emailErrorTokens = emailErrorTokens
     , passwordErrorTokens = passwordErrorTokens
     , passwordsDoNotMatch = "Les mots de passe ne correspondent pas."
@@ -424,3 +426,8 @@ formatTimeInterval from to =
 
     else
         "il y a " ++ String.fromInt years ++ " ans"
+
+
+formsTokens : FormsTokens
+formsTokens =
+    {}

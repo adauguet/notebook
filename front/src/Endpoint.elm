@@ -3,10 +3,15 @@ module Endpoint exposing
     , acceptRequest
     , account
     , avatar
+    , card
+    , contact
     , contacts
     , counters
     , delete
     , forgot
+    , form
+    , formAnswers
+    , forms
     , get
     , ignoreRequest
     , invites
@@ -24,9 +29,12 @@ module Endpoint exposing
     , verify
     )
 
+import Card
 import CardDAVHost exposing (CardDAVHost)
+import FormId exposing (FormId)
 import Host exposing (Host)
 import Http exposing (Body, Expect, emptyBody)
+import UUID exposing (UUID)
 import Url.Builder exposing (QueryParameter, crossOrigin, string)
 import UserId exposing (UserId)
 
@@ -115,6 +123,16 @@ contacts host =
     url host [ "contacts" ] []
 
 
+contact : Host -> UserId -> Endpoint
+contact host id =
+    url host [ "contacts", UserId.toString id ] []
+
+
+card : Host -> Card.Id -> Endpoint
+card host id =
+    url host [ "cards", Card.toString id ] []
+
+
 invites : Host -> Endpoint
 invites host =
     url host [ "invites" ] []
@@ -123,6 +141,21 @@ invites host =
 avatar : CardDAVHost -> Endpoint
 avatar host =
     url_ host [ "avatar" ] []
+
+
+form : Host -> UUID -> Endpoint
+form host uuid =
+    url host [ "form", UUID.toString uuid ] []
+
+
+forms : Host -> Endpoint
+forms host =
+    url host [ "forms" ] []
+
+
+formAnswers : Host -> FormId -> Endpoint
+formAnswers host id =
+    url host [ "forms", FormId.toString id, "answers" ] []
 
 
 

@@ -3,15 +3,13 @@ module Page.Contacts exposing (Model, Msg, init, update, view)
 import Address
 import Api
 import Browser.Navigation exposing (Key)
-import Contact exposing (Contact)
+import Contact exposing (Contact(..))
 import Element
     exposing
         ( Device
         , DeviceClass(..)
         , Element
         , Orientation(..)
-        , alignRight
-        , centerX
         , centerY
         , clip
         , clipX
@@ -21,12 +19,11 @@ import Element
         , indexedTable
         , minimum
         , none
+        , paddingEach
         , paddingXY
         , pointer
         , px
-        , row
         , shrink
-        , spacing
         , text
         , width
         )
@@ -99,50 +96,71 @@ view device tokens model =
                 [ width fill
                 , Border.rounded 10
                 , Background.color Color.white
-                , Border.width 1
-                , Border.color Color.gray300
-                , paddingXY 0 20
+                , paddingXY 8 8
                 , height fill
                 , clipX
                 ]
                 { data = contacts
                 , columns =
                     let
-                        formatMore list =
-                            "(+" ++ String.fromInt (List.length list) ++ ")"
+                        syncedColumn =
+                            { header = none
+                            , width = shrink
+                            , view =
+                                \_ contact ->
+                                    el [ paddingEach { left = 5, top = 5, bottom = 5, right = 0 }, height fill ] <|
+                                        el
+                                            [ width <| px 5
+                                            , height fill
+                                            , Background.color <|
+                                                case contact of
+                                                    ContactUser_ _ ->
+                                                        Color.cr_blue500
+
+                                                    ContactCard _ ->
+                                                        Color.gray200
+                                            , Border.rounded 10
+                                            ]
+                                            none
+                            }
 
                         profilePictureColumn =
                             { header = none
-                            , width = fill
+                            , width = shrink
                             , view =
                                 \index contact ->
                                     cell contact model.currentIndex index <|
-                                        case contact.avatarURL of
-                                            Just url ->
-                                                el
-                                                    [ width <| px 38
-                                                    , height <| px 38
-                                                    , Border.rounded 1000
-                                                    , clip
-                                                    , Background.image url
-                                                    ]
-                                                    none
+                                        case contact of
+                                            ContactUser_ user ->
+                                                UI.imageURL user.avatarURL 36
 
-                                            Nothing ->
-                                                el [ width <| px 38, height <| px 38, clip, Border.rounded 1000, clip, Background.color Color.gray200 ] <|
-                                                    UI.faIcon [ Font.size 20, Font.color Color.white, centerX, centerY ] "fas fa-user"
+                                            ContactCard card ->
+                                                UI.imageURL card.imageURL 36
                             }
 
                         nameColumn =
                             { header = UI.header tokens.name
-                            , width = fill
+                            , width = shrink
                             , view =
                                 \index contact ->
-                                    cell contact model.currentIndex index <|
-                                        row [ spacing 10 ]
-                                            [ text <| String.toUpper contact.lastName
-                                            , text <| String.toTitleCase <| String.toLower contact.firstName
-                                            ]
+                                    case contact of
+                                        ContactUser_ user ->
+                                            cell contact model.currentIndex index <|
+                                                el [ Font.bold ] <|
+                                                    text <|
+                                                        String.join " "
+                                                            [ String.toUpper user.familyName
+                                                            , String.toTitleCase <| String.toLower user.givenName
+                                                            ]
+
+                                        ContactCard card ->
+                                            cell contact model.currentIndex index <|
+                                                el [ Font.bold ] <|
+                                                    text <|
+                                                        String.join " "
+                                                            [ String.toUpper card.familyName
+                                                            , String.toTitleCase <| String.toLower card.givenName
+                                                            ]
                             }
 
                         emailColumn =
@@ -152,18 +170,28 @@ view device tokens model =
                                 \index contact ->
                                     let
                                         content =
-                                            case contact.emails of
-                                                [] ->
-                                                    none
+                                            case contact of
+                                                ContactUser_ user ->
+                                                    case user.emails of
+                                                        [] ->
+                                                            none
 
-                                                [ email ] ->
-                                                    el [ width fill, clip ] <| text <| Email.raw email
+                                                        [ email ] ->
+                                                            el [ width fill, clip ] <| text <| Email.raw email
 
-                                                x :: xs ->
-                                                    row [ width fill, clip, spacing 5 ]
-                                                        [ text <| Email.raw x
-                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                        ]
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| Email.raw x
+
+                                                ContactCard card ->
+                                                    case card.emails of
+                                                        [] ->
+                                                            none
+
+                                                        [ email ] ->
+                                                            el [ width fill, clip ] <| text <| Email.raw email
+
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| Email.raw x
                                     in
                                     cell contact model.currentIndex index content
                             }
@@ -175,18 +203,28 @@ view device tokens model =
                                 \index contact ->
                                     let
                                         content =
-                                            case contact.phoneNumbers of
-                                                [] ->
-                                                    none
+                                            case contact of
+                                                ContactUser_ user ->
+                                                    case user.phoneNumbers of
+                                                        [] ->
+                                                            none
 
-                                                [ phoneNumber ] ->
-                                                    el [ width fill, clip ] <| text <| PhoneNumber.format phoneNumber
+                                                        [ phoneNumber ] ->
+                                                            el [ width fill, clip ] <| text <| PhoneNumber.format phoneNumber
 
-                                                x :: xs ->
-                                                    row [ width fill, clip, spacing 5 ]
-                                                        [ text <| PhoneNumber.format x
-                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                        ]
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| PhoneNumber.format x
+
+                                                ContactCard card ->
+                                                    case card.phoneNumbers of
+                                                        [] ->
+                                                            none
+
+                                                        [ phoneNumber ] ->
+                                                            el [ width fill, clip ] <| text <| PhoneNumber.format phoneNumber
+
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| PhoneNumber.format x
                                     in
                                     cell contact model.currentIndex index content
                             }
@@ -198,37 +236,48 @@ view device tokens model =
                                 \index contact ->
                                     let
                                         content =
-                                            case contact.addresses of
-                                                [] ->
-                                                    none
+                                            case contact of
+                                                ContactUser_ user ->
+                                                    case user.addresses of
+                                                        [] ->
+                                                            none
 
-                                                [ address ] ->
-                                                    el [ width fill, clip ] <| text <| Address.format address
+                                                        [ address ] ->
+                                                            el [ width fill, clip ] <| text <| Address.format address
 
-                                                x :: xs ->
-                                                    row [ width fill, clip, spacing 5 ]
-                                                        [ text <| Address.format x
-                                                        , el [ alignRight, Font.color Color.gray400 ] <| text <| formatMore xs
-                                                        ]
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| Address.format x
+
+                                                ContactCard card ->
+                                                    case card.addresses of
+                                                        [] ->
+                                                            none
+
+                                                        [ address ] ->
+                                                            el [ width fill, clip ] <| text <| Address.format address
+
+                                                        x :: _ ->
+                                                            el [ width fill, clip ] <| text <| Address.format x
                                     in
                                     cell contact model.currentIndex index content
                             }
                     in
                     case ( device.class, device.orientation ) of
                         ( Phone, Portrait ) ->
-                            [ nameColumn ]
+                            [ syncedColumn, nameColumn ]
 
                         ( Phone, Landscape ) ->
-                            [ nameColumn, emailColumn, phoneNumberColumn ]
+                            [ syncedColumn, nameColumn, emailColumn, phoneNumberColumn ]
 
                         ( Tablet, Portrait ) ->
-                            [ nameColumn, emailColumn ]
+                            [ syncedColumn, nameColumn, emailColumn ]
 
                         ( Tablet, Landscape ) ->
-                            [ nameColumn, emailColumn, phoneNumberColumn ]
+                            [ syncedColumn, nameColumn, emailColumn, phoneNumberColumn ]
 
                         _ ->
-                            [ profilePictureColumn
+                            [ syncedColumn
+                            , profilePictureColumn
                             , nameColumn
                             , emailColumn
                             , phoneNumberColumn
@@ -251,9 +300,15 @@ cell contact currentIndex index content =
              else
                 Color.white
             )
-        , paddingXY 20 0
+        , paddingXY 10 0
         , width fill
         ]
-        { route = Route.Home <| Route.Person contact.id
+        { route =
+            case contact of
+                ContactUser_ user ->
+                    Route.Home <| Route.Contact user.id
+
+                ContactCard card ->
+                    Route.Home <| Route.Card card.id
         , label = el [ centerY, width fill ] <| content
         }

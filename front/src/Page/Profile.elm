@@ -13,8 +13,6 @@ import Element
         , Orientation(..)
         , alignRight
         , alignTop
-        , centerX
-        , centerY
         , clip
         , column
         , el
@@ -25,7 +23,6 @@ import Element
         , none
         , padding
         , paragraph
-        , px
         , row
         , shrink
         , spacing
@@ -50,16 +47,15 @@ import Tokens exposing (ProfileTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
-import UserDetails exposing (UserDetails)
 
 
 type alias Model =
     { key : Key
     , host : Host
     , cardDAVHost : CardDAVHost
-    , mDetails : Maybe UserDetails
-    , firstName : String
-    , lastName : String
+    , mDetails : Maybe CurrentUser
+    , givenName : String
+    , familyName : String
     }
 
 
@@ -69,15 +65,15 @@ init key host cardDAVHost user =
       , host = host
       , cardDAVHost = cardDAVHost
       , mDetails = Nothing
-      , firstName = user.firstName
-      , lastName = user.lastName
+      , givenName = user.givenName
+      , familyName = user.familyName
       }
     , Api.getCurrentUserDetails host GotUserDetails
     )
 
 
 type Msg
-    = GotUserDetails (Result Error UserDetails)
+    = GotUserDetails (Result Error CurrentUser)
     | ClickedEdit
     | ClickedEditProfilePicture
     | DidSelectProfilePicture File
@@ -89,8 +85,8 @@ update msg model =
     case msg of
         GotUserDetails (Ok details) ->
             ( { model
-                | firstName = details.firstName
-                , lastName = details.lastName
+                | givenName = details.givenName
+                , familyName = details.familyName
                 , mDetails = Just details
               }
             , Cmd.none
@@ -125,7 +121,7 @@ view device tokens model =
             none
 
 
-detailsView : Device -> ProfileTokens -> UserDetails -> Element Msg
+detailsView : Device -> ProfileTokens -> CurrentUser -> Element Msg
 detailsView device tokens details =
     let
         w =
@@ -138,20 +134,18 @@ detailsView device tokens details =
     in
     column [ spacing 20, width w ]
         [ column
-            [ Border.rounded 10
-            , padding 20
+            [ padding 20
             , Background.color Color.white
-            , Border.width 1
-            , Border.color Color.gray300
             , width fill
             , spacing 40
             ]
             [ profilePictureView details.avatarURL
-            , row [ spacing 10 ]
-                [ text <| String.toUpper details.lastName
-                , text <| String.toTitleCase details.firstName
-                ]
-            , if UserDetails.isEmpty details then
+            , [ String.toUpper details.familyName
+              , String.toTitleCase details.givenName
+              ]
+                |> String.join " "
+                |> text
+            , if CurrentUser.isEmpty details then
                 text tokens.youDoNotHaveAnyInformation
 
               else
@@ -215,36 +209,7 @@ profilePictureView mAvatarURL =
                 , onPress = Just ClickedEditProfilePicture
                 }
     in
-    case mAvatarURL of
-        Just url ->
-            el [ padding 4, inFront editButton ] <|
-                el
-                    [ width <| px 100
-                    , height <| px 100
-                    , Border.rounded 1000
-                    , clip
-                    , Background.image url
-                    ]
-                    none
-
-        Nothing ->
-            el [ padding 4, inFront editButton ] <|
-                el
-                    [ width <| px 100
-                    , height <| px 100
-                    , clip
-                    , Border.rounded 1000
-                    , clip
-                    , Background.color Color.gray200
-                    ]
-                <|
-                    UI.faIcon
-                        [ Font.size 55
-                        , Font.color Color.white
-                        , centerX
-                        , centerY
-                        ]
-                        "fas fa-user"
+    el [ padding 4, inFront editButton ] <| UI.imageURL mAvatarURL 100
 
 
 emailView : Email -> Element msg

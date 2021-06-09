@@ -7,7 +7,6 @@ import Element
         , DeviceClass(..)
         , Element
         , alignRight
-        , alignTop
         , centerX
         , column
         , el
@@ -19,6 +18,7 @@ import Element
         , paddingEach
         , paddingXY
         , paragraph
+        , px
         , row
         , scrollbarY
         , spacing
@@ -93,7 +93,7 @@ view device tokens =
                             ( 20, 50, 40 )
 
                         _ ->
-                            ( 100, 150, 40 )
+                            ( 100, 100, 40 )
               in
               column [ width fill, height fill, paddingEach { noPadding | top = topPadding, bottom = 50 }, spacing mainSpacing ] <|
                 [ row [ height fill ]
@@ -106,43 +106,29 @@ view device tokens =
                                 , text " à jour."
                                 ]
                             ]
-                        , column [ spacing 10, Font.size 18, Font.light ]
+                        , column [ spacing 10, Font.size 24, Font.light ]
                             [ paragraph [] [ text "CoRépertoire vous permet de vous constituer un carnet d'adresses toujours à jour." ]
                             , paragraph [] [ text "Nous ne faisons aucun usage de vos données : vos coordonnées sont privées, et elles le resteront !" ]
                             ]
-                        , wrappedRow [ spacing 10 ]
-                            [ Input.button
-                                [ paddingXY 24 12
-                                , Border.rounded 3
-                                , Border.width 1
-                                , mouseOver
-                                    [ Background.color Color.gray100
-                                    ]
-                                , width fill
-                                , Font.center
+                        , Input.button
+                            [ paddingXY 36 18
+                            , Border.rounded 3
+                            , Border.width 1
+                            , Border.color Color.cr_blue500
+                            , Background.color Color.cr_blue500
+                            , Font.color Color.white
+                            , Font.center
+                            , Font.size 24
+                            , Font.light
+                            , UI.shadowLg
+                            , mouseOver
+                                [ Background.color Color.cr_blue550
+                                , Border.color Color.cr_blue550
                                 ]
-                                { onPress = Just ClickedLogIn
-                                , label = text tokens.logIn
-                                }
-                            , Input.button
-                                [ paddingXY 24 12
-                                , Border.rounded 3
-                                , Border.width 1
-                                , Border.color Color.cr_blue500
-                                , Background.color Color.cr_blue500
-                                , Font.color Color.white
-                                , Font.center
-                                , UI.shadowLg
-                                , mouseOver
-                                    [ Background.color Color.cr_blue550
-                                    , Border.color Color.cr_blue550
-                                    ]
-                                , width fill
-                                ]
-                                { onPress = Just ClickedCreateAccount
-                                , label = text tokens.createAnAccount
-                                }
                             ]
+                            { onPress = Just ClickedCreateAccount
+                            , label = text tokens.createAnAccount
+                            }
                         ]
                     ]
                 , let
@@ -153,19 +139,22 @@ view device tokens =
 
                             _ ->
                                 80
+
+                    attributes =
+                        [ Font.center, Font.size 24, width fill, height fill, spacing 24 ]
                   in
                   wrappedRow [ height fill, width fill, spacing spacing_, Font.light ]
-                    [ column [ Font.center, Font.size 24, alignTop, width fill, spacing 5 ]
-                        [ paragraph [] [ text "Ajouter vos contacts," ]
-                        , paragraph [] [ text "une bonne fois pour toutes." ]
+                    [ column attributes
+                        [ paragraph [ Font.size 48, height <| px 50 ] [ text "🤝" ]
+                        , paragraph [ spacing 8 ] [ text "Ajouter vos contacts, une bonne fois pour toutes." ]
                         ]
-                    , column [ Font.center, Font.size 24, alignTop, width fill, spacing 5 ]
-                        [ paragraph [] [ text "Gérez uniquement vos coordonnées." ]
-                        , paragraph [] [ text "Celles de vos contacts sont automatiquement mises à jour." ]
+                    , column attributes
+                        [ paragraph [ Font.size 36, height <| px 50 ] [ text "🔄" ]
+                        , paragraph [ spacing 8 ] [ text "Gérez uniquement vos coordonnées. Celles de vos contacts sont automatiquement mises à jour." ]
                         ]
-                    , column [ Font.center, Font.size 24, alignTop, width fill, spacing 5 ]
-                        [ paragraph [] [ text "Gardez le contrôle." ]
-                        , paragraph [] [ text "Seuls vos contacts peuvent consulter vos coordonnées." ]
+                    , column attributes
+                        [ paragraph [ Font.size 48, height <| px 50 ] [ text "🔒" ]
+                        , paragraph [ spacing 8 ] [ text "Gardez le contrôle. Seuls vos contacts peuvent consulter vos coordonnées." ]
                         ]
                     ]
                 ]

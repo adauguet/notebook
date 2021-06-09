@@ -1,7 +1,7 @@
 module Address exposing
     ( Address
-    , blank
     , decoder
+    , empty
     , format
     , toValue
     )
@@ -20,8 +20,8 @@ type alias Address =
     }
 
 
-blank : Address
-blank =
+empty : Address
+empty =
     Address "" "" "" "" ""
 
 

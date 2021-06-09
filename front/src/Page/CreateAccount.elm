@@ -61,8 +61,8 @@ import UI.Color.Tailwind as Color
 type alias Model =
     { key : Key
     , host : Host
-    , firstName : String
-    , lastName : String
+    , givenName : String
+    , familyName : String
     , email : String
     , password : String
     , confirmPassword : String
@@ -75,8 +75,8 @@ init : Key -> Host -> Model
 init key host =
     { key = key
     , host = host
-    , firstName = ""
-    , lastName = ""
+    , givenName = ""
+    , familyName = ""
     , email = ""
     , password = ""
     , confirmPassword = ""
@@ -122,8 +122,8 @@ errorDescription tokens error =
 
 
 type Msg
-    = DidInputFirstName String
-    | DidInputLastName String
+    = DidInputGivenName String
+    | DidInputFamilyName String
     | OnInputEmail String
     | OnInputPassword String
     | OnInputConfirmPassword String
@@ -149,11 +149,11 @@ makeError error =
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        DidInputFirstName firstName ->
-            ( { model | firstName = firstName }, Cmd.none )
+        DidInputGivenName givenName ->
+            ( { model | givenName = givenName }, Cmd.none )
 
-        DidInputLastName lastName ->
-            ( { model | lastName = lastName }, Cmd.none )
+        DidInputFamilyName familyName ->
+            ( { model | familyName = familyName }, Cmd.none )
 
         OnInputEmail email ->
             ( { model | email = email }, Cmd.none )
@@ -165,7 +165,7 @@ update msg model =
             ( { model | confirmPassword = confirmPassword }, Cmd.none )
 
         OnClickCreateAccount ->
-            case AccountData.make model.firstName model.lastName model.email model.password model.confirmPassword of
+            case AccountData.make model.givenName model.familyName model.email model.password model.confirmPassword of
                 Ok data ->
                     ( { model | state = Loading 0 }
                     , Api.createAccount model.host data (Result.mapError makeError >> DidCreateAccount data.email)
@@ -226,16 +226,16 @@ view device tokens model =
                                     el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
                             , row [ spacing 10, width fill ]
                                 [ Input.text []
-                                    { onChange = DidInputFirstName
-                                    , text = model.firstName
+                                    { onChange = DidInputGivenName
+                                    , text = model.givenName
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.firstName
+                                    , label = Input.labelAbove [] <| text tokens.givenName
                                     }
                                 , Input.text []
-                                    { onChange = DidInputLastName
-                                    , text = model.lastName
+                                    { onChange = DidInputFamilyName
+                                    , text = model.familyName
                                     , placeholder = Nothing
-                                    , label = Input.labelAbove [] <| text tokens.lastName
+                                    , label = Input.labelAbove [] <| text tokens.familyName
                                     }
                                 ]
                             , Input.email []
@@ -348,16 +348,16 @@ phoneView tokens model =
                             el [ Font.color Color.red600 ] <| text <| errorDescription tokens.errorDescription error
                     , wrappedRow [ spacingXY 10 20, width fill ]
                         [ Input.text [ width <| minimum 200 <| fill ]
-                            { onChange = DidInputFirstName
-                            , text = model.firstName
+                            { onChange = DidInputGivenName
+                            , text = model.givenName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.firstName
+                            , label = Input.labelAbove [] <| text tokens.givenName
                             }
                         , Input.text [ width <| minimum 200 <| fill ]
-                            { onChange = DidInputLastName
-                            , text = model.lastName
+                            { onChange = DidInputFamilyName
+                            , text = model.familyName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.lastName
+                            , label = Input.labelAbove [] <| text tokens.familyName
                             }
                         ]
                     , Input.email []

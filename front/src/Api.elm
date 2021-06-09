@@ -3,18 +3,24 @@ module Api exposing
     , cancelRequest
     , connect
     , createAccount
+    , createForm
     , deleteAccount
-    , fetchPerson
     , forgotPassword
+    , getCard
     , getContacts
     , getCurrentUserCounters
     , getCurrentUserDetails
+    , getForm
+    , getFormAnswers
+    , getForms
     , getReceivedRequests
     , getSentRequests
+    , getUser
     , getUsersCount
     , ignoreRequest
     , login
     , logout
+    , postFormAnswer
     , postInvite
     , postRequest
     , putCurrentUserDetails
@@ -26,6 +32,7 @@ module Api exposing
 
 import AccountData exposing (AccountData)
 import Auth exposing (Auth)
+import Card exposing (Card)
 import CardDAVHost exposing (CardDAVHost)
 import Contact exposing (Contact)
 import Counters exposing (Counters)
@@ -34,16 +41,18 @@ import DirectoryUser exposing (DirectoryUser)
 import Email exposing (Email)
 import Endpoint exposing (delete, get, post, put)
 import File exposing (File)
+import Form exposing (Form)
+import FormAnswer exposing (FormAnswer)
+import FormId exposing (FormId)
 import Host exposing (Host)
 import Http exposing (Error, emptyBody, expectJson, expectString, expectWhatever, filePart, jsonBody, multipartBody)
 import Json.Decode as D
 import Json.Encode as E
 import Password exposing (Password)
-import Person exposing (Person)
 import RequestedUser exposing (RequestedUser)
 import RequestingUser exposing (RequestingUser)
 import ResetToken exposing (ResetToken)
-import UserDetails exposing (UserDetails)
+import UUID exposing (UUID)
 import UserId exposing (UserId)
 import VerificationCode exposing (VerificationCode)
 
@@ -142,11 +151,11 @@ searchDirectory host query msg =
         }
 
 
-fetchPerson : Host -> UserId -> (Result Error Person -> msg) -> Cmd msg
-fetchPerson host userId msg =
+getUser : Host -> UserId -> (Result Error Contact.ContactUser -> msg) -> Cmd msg
+getUser host userId msg =
     get
-        { endpoint = Endpoint.users host userId
-        , expect = expectJson msg Person.decoder
+        { endpoint = Endpoint.contact host userId
+        , expect = expectJson msg Contact.userDecoder
         }
 
 
@@ -162,19 +171,19 @@ getUsersCount host msg =
 -- current user
 
 
-getCurrentUserDetails : Host -> (Result Error UserDetails -> msg) -> Cmd msg
+getCurrentUserDetails : Host -> (Result Error CurrentUser -> msg) -> Cmd msg
 getCurrentUserDetails host msg =
     get
         { endpoint = Endpoint.user host
-        , expect = expectJson msg UserDetails.decoder
+        , expect = expectJson msg CurrentUser.decoder
         }
 
 
-putCurrentUserDetails : Host -> UserDetails -> (Result Error () -> msg) -> Cmd msg
+putCurrentUserDetails : Host -> CurrentUser -> (Result Error () -> msg) -> Cmd msg
 putCurrentUserDetails host userDetails msg =
     put
         { endpoint = Endpoint.user host
-        , body = jsonBody <| UserDetails.toValue userDetails
+        , body = jsonBody <| CurrentUser.toValue userDetails
         , expect = expectWhatever msg
         }
 
@@ -278,4 +287,63 @@ uploadProfilePicture host file msg =
         { endpoint = Endpoint.avatar host
         , body = multipartBody [ filePart "avatar" file ]
         , expect = expectString msg
+        }
+
+
+
+-- form
+
+
+getForms : Host -> (Result Error (List Form) -> msg) -> Cmd msg
+getForms host msg =
+    get
+        { endpoint = Endpoint.forms host
+        , expect = expectJson msg (D.list Form.decoder)
+        }
+
+
+createForm : Host -> String -> String -> (Result Error () -> msg) -> Cmd msg
+createForm host title message msg =
+    post
+        { endpoint = Endpoint.forms host
+        , body =
+            jsonBody <|
+                E.object
+                    [ ( "title", E.string title )
+                    , ( "message", E.string message )
+                    ]
+        , expect = expectWhatever msg
+        }
+
+
+postFormAnswer : Host -> UUID -> FormAnswer -> (Result Error () -> msg) -> Cmd msg
+postFormAnswer host uuid answer msg =
+    post
+        { endpoint = Endpoint.form host uuid
+        , body = jsonBody <| FormAnswer.toValue answer
+        , expect = expectWhatever msg
+        }
+
+
+getForm : Host -> UUID -> (Result Error Form -> msg) -> Cmd msg
+getForm host uuid msg =
+    get
+        { endpoint = Endpoint.form host uuid
+        , expect = expectJson msg Form.decoder
+        }
+
+
+getFormAnswers : Host -> FormId -> (Result Error (List FormAnswer) -> msg) -> Cmd msg
+getFormAnswers host id msg =
+    get
+        { endpoint = Endpoint.formAnswers host id
+        , expect = expectJson msg <| D.list FormAnswer.decoder
+        }
+
+
+getCard : Host -> Card.Id -> (Result Error Card -> msg) -> Cmd msg
+getCard host id msg =
+    get
+        { endpoint = Endpoint.card host id
+        , expect = expectJson msg Card.decoder
         }

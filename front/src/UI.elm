@@ -5,6 +5,7 @@ module UI exposing
     , containedButtonAttributes
     , faIcon
     , header
+    , imageURL
     , logo
     , mailTo
     , modalAttributes
@@ -27,6 +28,7 @@ import Element
         , Element
         , centerX
         , centerY
+        , clip
         , el
         , fill
         , height
@@ -34,6 +36,7 @@ import Element
         , link
         , minimum
         , mouseOver
+        , none
         , padding
         , paddingXY
         , paragraph
@@ -56,6 +59,49 @@ import UI.Color.Tailwind as Color
 import UI.Shadow
 
 
+
+-- imageUrl
+
+
+imageURL : Maybe String -> Int -> Element msg
+imageURL mUrl size =
+    case mUrl of
+        Just url ->
+            el
+                [ width <| px size
+                , height <| px size
+                , Border.rounded 1000
+                , clip
+                , Background.image url
+
+                -- , Border.glow Color.gray400 1
+                ]
+                none
+
+        Nothing ->
+            el
+                [ width <| px size
+                , height <| px size
+                , clip
+                , Border.rounded 1000
+                , Background.color Color.gray300
+
+                -- , Border.glow Color.gray400 1
+                ]
+                (faIcon
+                    [ Font.size (size // 2)
+                    , Font.color Color.white
+                    , centerX
+                    , centerY
+                    ]
+                    "fas fa-user"
+                )
+
+
+
+-- buttons
+
+
 buttonAttributes : List (Attribute msg)
 buttonAttributes =
     [ paddingXY 20 10
@@ -71,9 +117,12 @@ buttonAttributes =
 
 containedButtonAttributes : List (Attribute msg)
 containedButtonAttributes =
-    [ paddingXY 16 8
+    [ paddingXY 20 10
     , Border.rounded 3
     , Border.width 1
+    , mouseOver
+        [ Background.color Color.gray100
+        ]
     ]
 
 
@@ -114,7 +163,7 @@ header : String -> Element msg
 header string =
     el
         [ width fill
-        , paddingXY 20 0
+        , paddingXY 10 0
         , height <| px 40
         ]
         (el

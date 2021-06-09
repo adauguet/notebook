@@ -31,9 +31,11 @@ import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
 import Language
+import Origin exposing (Origin)
 import Page.CGU as CGU
 import Page.CreateAccount as CreateAccount
 import Page.ForgotPassword as ForgotPassword
+import Page.Form as Form
 import Page.Home as Home
 import Page.Landing as Landing
 import Page.Legal as Legal
@@ -53,6 +55,7 @@ type alias Model =
     { key : Key
     , page : Page
     , host : Host
+    , origin : Origin
     , cardDAVHost : CardDAVHost
     , defaultAuth :
         { email : String
@@ -75,10 +78,11 @@ type Page
     | ResetPassword ResetPassword.Model
     | Legal
     | CGU
+    | Form Form.Model
 
 
 init : Flags -> Url -> Key -> ( Model, Cmd Msg )
-init { hostString, cardDAVHostString, defaultAuth, window } url key =
+init { originString, hostString, cardDAVHostString, defaultAuth, window } url key =
     let
         host =
             Host.make hostString
@@ -88,6 +92,7 @@ init { hostString, cardDAVHostString, defaultAuth, window } url key =
     in
     ( { key = key
       , host = host
+      , origin = Origin.make originString
       , cardDAVHost = cardDAVHost
       , defaultAuth = defaultAuth
       , page = Redirect
@@ -111,6 +116,7 @@ type Msg
     | DidVerifyEmail (Result Error ())
     | ClickedLogIn
     | GotDevice Device
+    | GotFormMsg Form.Msg
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -177,6 +183,10 @@ update msg model =
         ( _, GotDevice device ) ->
             ( { model | device = device }, Cmd.none )
 
+        ( Form subModel, GotFormMsg subMsg ) ->
+            Form.update subMsg subModel
+                |> updateWith model Form GotFormMsg
+
         _ ->
             ( model, Cmd.none )
 
@@ -200,7 +210,7 @@ changeRoute mRoute model =
                                 |> updateWithSession model Home GotHomeMsg
 
                         _ ->
-                            Home.init key host model.cardDAVHost user subRoute
+                            Home.init key model.origin host model.cardDAVHost user subRoute
                                 |> updateWith model Home GotHomeMsg
 
                 Just Route.Legal ->
@@ -211,6 +221,13 @@ changeRoute mRoute model =
 
                 Just Route.Onboarding ->
                     ( { model | page = Onboarding <| Onboarding.init key host }, Cmd.none )
+
+                Just (Route.Form uuid) ->
+                    let
+                        ( m, cmd ) =
+                            Form.init host uuid
+                    in
+                    ( { model | page = Form m }, Cmd.map GotFormMsg cmd )
 
                 _ ->
                     ( { model | page = Redirect }, Route.pushHome key Route.Contacts )
@@ -244,6 +261,13 @@ changeRoute mRoute model =
                 Just (Route.ResetPassword (Just token) (Just email)) ->
                     ( { model | page = ResetPassword <| ResetPassword.init key host email token }, Cmd.none )
 
+                Just (Route.Form uuid) ->
+                    let
+                        ( m, cmd ) =
+                            Form.init host uuid
+                    in
+                    ( { model | page = Form m }, Cmd.map GotFormMsg cmd )
+
                 _ ->
                     ( { model | page = Redirect }, Route.push key Route.Login )
 
@@ -275,7 +299,7 @@ wrap tokens model { title, body } =
             [ width fill
             , height fill
             , Font.size 16
-            , Font.family [ Font.typeface "Roboto", Font.sansSerif ]
+            , Font.family [ Font.typeface "Nunito", Font.sansSerif ]
             , inFront <| Maybe.withDefault none <| Maybe.map overlay <| modal tokens model
             , Background.color Color.white
             ]
@@ -372,9 +396,15 @@ document tokens model =
             , body = CGU.view
             }
 
+        Form m ->
+            { title = "Form"
+            , body = Form.view m |> Element.map GotFormMsg
+            }
+
 
 type alias Flags =
-    { hostString : String
+    { originString : String
+    , hostString : String
     , cardDAVHostString : String
     , defaultAuth :
         { email : String

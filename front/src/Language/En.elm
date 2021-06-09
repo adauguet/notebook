@@ -22,6 +22,7 @@ import Tokens
         , EmailVerificationTokens
         , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
+        , FormsTokens
         , HomeTokens
         , LandingTokens
         , LoginErrorTokens
@@ -216,13 +217,14 @@ homeTokens =
     , personDetailsTokens = personDetailsTokens
     , editProfileTokens = editProfileTokens
     , myInfos = "My infos"
+    , formsTokens = formsTokens
     }
 
 
 editProfileTokens : EditProfileTokens
 editProfileTokens =
-    { firstName = "First name"
-    , lastName = "Last name"
+    { givenName = "First name"
+    , familyName = "Last name"
     , email = "Email"
     , phoneNumber = "Phone number"
     , addressStreet = "Address street"
@@ -239,8 +241,8 @@ createAccountTokens : CreateAccountTokens
 createAccountTokens =
     { title = "CoRépertoire"
     , createYourAccount = "Create your CoRépertoire account"
-    , firstName = "First name"
-    , lastName = "Last name"
+    , givenName = "First name"
+    , familyName = "Last name"
     , email = "Email"
     , password = "Password"
     , confirmYourPassword = "Confirm your password"
@@ -353,8 +355,8 @@ deleteAccountTokens =
 
 accountDataErrorTokens : AccountDataErrorTokens
 accountDataErrorTokens =
-    { firstNameIsEmpty = "First name must not be empty."
-    , lastNameIsEmpty = "Last name must not be empty."
+    { givenNameIsEmpty = "First name must not be empty."
+    , familyNameIsEmpty = "Last name must not be empty."
     , emailErrorTokens = emailErrorTokens
     , passwordErrorTokens = passwordErrorTokens
     , passwordsDoNotMatch = "Passwords do not match."
@@ -425,3 +427,8 @@ formatTimeInterval from to =
 
     else
         String.fromInt years ++ " years ago"
+
+
+formsTokens : FormsTokens
+formsTokens =
+    {}

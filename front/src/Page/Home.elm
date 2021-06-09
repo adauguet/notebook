@@ -31,7 +31,6 @@ import Element
         , mouseOver
         , none
         , padding
-        , paddingEach
         , paddingXY
         , paragraph
         , px
@@ -48,12 +47,16 @@ import Element.Input as Input
 import Home.Route as Route exposing (Route(..))
 import Host exposing (Host)
 import Http exposing (Error)
+import Origin exposing (Origin)
 import Page.Account as Account
+import Page.Card as Card
+import Page.Contact as PersonDetails
 import Page.Contacts as Contacts
 import Page.Directory as Directory
 import Page.EditProfile as EditProfile
+import Page.Form.Answers as FormAnswers
+import Page.Forms as Forms
 import Page.Invites as Invites
-import Page.PersonDetails as PersonDetails
 import Page.Profile as Profile
 import Page.ReceivedRequests as ReceivedRequests
 import Page.SentRequests as SentRequests
@@ -69,13 +72,12 @@ import UI.Footer as Footer
 type alias Model =
     { key : Key
     , host : Host
+    , origin : Origin
     , cardDAVHost : CardDAVHost
     , page : Page
     , email : String
     , password : String
     , user : CurrentUser
-
-    -- , query : String
     , contactsCount : Int
     , sentRequestsCount : Int
     , receivedRequestsCount : Int
@@ -89,10 +91,13 @@ type Page
     | Contacts Contacts.Model
     | Profile Profile.Model
     | PersonDetails PersonDetails.Model
+    | Card Card.Model
     | EditProfile EditProfile.Model
     | Directory Directory.Model
     | Account Account.Model
     | Invites Invites.Model
+    | Forms Forms.Model
+    | FormAnswers FormAnswers.Model
 
 
 type Tab
@@ -104,6 +109,7 @@ type Tab
     | TabAccount
     | None
     | TabInvites
+    | TabForms
 
 
 tabForPage : Page -> Tab
@@ -127,6 +133,9 @@ tabForPage page =
         PersonDetails _ ->
             None
 
+        Card _ ->
+            None
+
         Directory _ ->
             TabDirectory
 
@@ -136,9 +145,15 @@ tabForPage page =
         Invites _ ->
             TabInvites
 
+        Forms _ ->
+            TabForms
 
-init : Key -> Host -> CardDAVHost -> CurrentUser -> Route -> ( Model, Cmd Msg )
-init key host cardDAVHost user route =
+        FormAnswers _ ->
+            TabForms
+
+
+init : Key -> Origin -> Host -> CardDAVHost -> CurrentUser -> Route -> ( Model, Cmd Msg )
+init key origin host cardDAVHost user route =
     let
         ( page, cmd ) =
             case route of
@@ -154,8 +169,11 @@ init key host cardDAVHost user route =
                 Route.Profile ->
                     Profile.init key host cardDAVHost user |> lift Profile GotProfileMsg
 
-                Route.Person id ->
+                Route.Contact id ->
                     PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg
+
+                Route.Card id ->
+                    Card.init host id |> lift Card GotCardMsg
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
@@ -168,9 +186,16 @@ init key host cardDAVHost user route =
 
                 Route.Invites ->
                     ( Invites.init host, Cmd.none ) |> lift Invites GotInvitesMsg
+
+                Route.Forms ->
+                    Forms.init origin host |> lift Forms GotFormsMsg
+
+                Route.FormEdit uuid ->
+                    FormAnswers.init host uuid |> lift FormAnswers GotFormAnswersMsg
     in
     ( { key = key
       , host = host
+      , origin = origin
       , cardDAVHost = cardDAVHost
       , page = page
       , email = ""
@@ -198,6 +223,7 @@ type Msg
     | GotContactsMsg Contacts.Msg
     | GotProfileMsg Profile.Msg
     | GotPersonDetailsMsg PersonDetails.Msg
+    | GotCardMsg Card.Msg
     | GotEditProfileMsg EditProfile.Msg
     | GotCounters (Result Error Counters)
     | GotDirectoryMsg Directory.Msg
@@ -205,6 +231,8 @@ type Msg
     | ClickedCloseMenu
     | GotAccountMsg Account.Msg
     | GotInvitesMsg Invites.Msg
+    | GotFormsMsg Forms.Msg
+    | GotFormAnswersMsg FormAnswers.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -267,6 +295,15 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        GotCardMsg subMsg ->
+            case model.page of
+                Card subModel ->
+                    Card.update subMsg subModel
+                        |> updateWith model session Card GotCardMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
         GotEditProfileMsg subMsg ->
             case model.page of
                 EditProfile subModel ->
@@ -325,6 +362,24 @@ update msg model session =
                 _ ->
                     ( model, session, Cmd.none )
 
+        GotFormsMsg subMsg ->
+            case model.page of
+                Forms subModel ->
+                    Forms.update subMsg subModel
+                        |> updateWith model session Forms GotFormsMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
+        GotFormAnswersMsg subMsg ->
+            case model.page of
+                FormAnswers subModel ->
+                    FormAnswers.update subMsg subModel
+                        |> updateWith model session FormAnswers GotFormAnswersMsg
+
+                _ ->
+                    ( model, session, Cmd.none )
+
 
 updateRoute : Model -> Session -> Route -> ( Model, Session, Cmd Msg )
 updateRoute model session route =
@@ -352,8 +407,11 @@ updateRoute model session route =
                 Route.Profile ->
                     Profile.init key host model.cardDAVHost user |> lift Profile GotProfileMsg
 
-                Route.Person id ->
+                Route.Contact id ->
                     PersonDetails.init host id |> lift PersonDetails GotPersonDetailsMsg
+
+                Route.Card id ->
+                    Card.init host id |> lift Card GotCardMsg
 
                 Route.EditProfile ->
                     EditProfile.init key host |> lift EditProfile GotEditProfileMsg
@@ -366,6 +424,12 @@ updateRoute model session route =
 
                 Route.Invites ->
                     ( Invites.init host, Cmd.none ) |> lift Invites GotInvitesMsg
+
+                Route.Forms ->
+                    Forms.init model.origin host |> lift Forms GotFormsMsg
+
+                Route.FormEdit uuid ->
+                    FormAnswers.init host uuid |> lift FormAnswers GotFormAnswersMsg
     in
     ( { model | page = page, isMenuVisible = False }, session, cmd )
 
@@ -381,6 +445,9 @@ modal tokens model =
         Account subModel ->
             Account.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotAccountMsg)
 
+        Forms subModel ->
+            Forms.modal subModel.page |> Maybe.map (Element.map GotFormsMsg)
+
         _ ->
             Nothing
 
@@ -395,16 +462,16 @@ view device tokens model =
             column
                 [ width fill
                 , height fill
-                , spacing 50
                 , scrollbars
-                , Background.color Color.gray50
                 ]
-                [ row [ width fill ]
-                    [ el [ paddingXY 20 10 ] <| UI.logo 22
-                    ]
-                , row [ height fill, width fill, spacing 10 ]
-                    [ column [ height fill, spacing 32 ]
-                        [ let
+                [ row [ height fill, width fill ]
+                    [ column
+                        [ height fill
+                        , spacing 16
+                        , Background.color Color.gray100
+                        ]
+                        [ el [ paddingXY 20 36 ] <| UI.logo 22
+                        , let
                             separator =
                                 el [ width fill, paddingXY 10 10 ] <|
                                     el
@@ -415,19 +482,27 @@ view device tokens model =
                                         none
                           in
                           column [ height fill ]
-                            [ link (menuButtonAttributes <| tabForPage model.page == TabProfile)
+                            [ let
+                                isSelected =
+                                    tabForPage model.page == TabProfile
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.Profile
                                 , label =
                                     row [ spacing 15 ]
-                                        [ menuIcon "fas fa-address-card"
+                                        [ menuIcon isSelected "fas fa-address-card"
                                         , text tokens.myInfos
                                         ]
                                 }
-                            , link (menuButtonAttributes <| tabForPage model.page == TabContacts)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabContacts
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.Contacts
                                 , label =
                                     row [ spacing 15, width fill ]
-                                        [ menuIcon "fas fa-address-book"
+                                        [ menuIcon isSelected "fas fa-address-book"
                                         , text tokens.contacts
                                         , case model.contactsCount of
                                             0 ->
@@ -438,19 +513,27 @@ view device tokens model =
                                         ]
                                 }
                             , separator
-                            , link (menuButtonAttributes <| tabForPage model.page == TabDirectory)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabDirectory
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.Directory
                                 , label =
                                     row [ spacing 15 ]
-                                        [ menuIcon "fas fa-user-plus"
-                                        , text "Ajouter un contact"
+                                        [ menuIcon isSelected "fas fa-search"
+                                        , text "Rechercher"
                                         ]
                                 }
-                            , link (menuButtonAttributes <| tabForPage model.page == TabSentRequests)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabSentRequests
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.SentRequests
                                 , label =
                                     row [ spacing 15, width fill ]
-                                        [ menuIcon "fas fa-paper-plane"
+                                        [ menuIcon isSelected "fas fa-paper-plane"
                                         , text tokens.sentRequest
                                         , case model.sentRequestsCount of
                                             0 ->
@@ -460,11 +543,15 @@ view device tokens model =
                                                 el [ alignRight, paddingXY 10 5 ] (text <| String.fromInt count)
                                         ]
                                 }
-                            , link (menuButtonAttributes <| tabForPage model.page == TabReceivedRequests)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabReceivedRequests
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.ReceivedRequests
                                 , label =
                                     row [ spacing 15, width fill ]
-                                        [ menuIcon "fas fa-inbox"
+                                        [ menuIcon isSelected "fas fa-inbox"
                                         , text tokens.receivedRequest
                                         , case model.receivedRequestsCount of
                                             0 ->
@@ -482,88 +569,120 @@ view device tokens model =
                                         ]
                                 }
                             , separator
-                            , link (menuButtonAttributes <| tabForPage model.page == TabInvites)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabForms
+                              in
+                              link (menuButtonAttributes isSelected)
+                                { route = Route.Home Route.Forms
+                                , label =
+                                    row [ spacing 15 ]
+                                        [ menuIcon isSelected "fas fa-edit"
+                                        , text "Formulaires"
+                                        ]
+                                }
+                            , separator
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabInvites
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.Invites
                                 , label =
                                     row [ spacing 15 ]
-                                        [ menuIcon "fas fa-envelope"
+                                        [ menuIcon isSelected "fas fa-envelope"
                                         , text "Inviter un proche"
                                         ]
                                 }
                             , separator
-                            , link (menuButtonAttributes <| tabForPage model.page == TabAccount)
+                            , let
+                                isSelected =
+                                    tabForPage model.page == TabAccount
+                              in
+                              link (menuButtonAttributes isSelected)
                                 { route = Route.Home Route.Account
                                 , label =
                                     row [ spacing 15 ]
-                                        [ menuIcon "fas fa-user-circle"
+                                        [ menuIcon isSelected "fas fa-user-circle"
                                         , text "Mon compte"
                                         ]
                                 }
                             , Input.button
-                                [ paddingXY 20 0
-                                , height <| px 40
-                                , Font.color Color.gray900
-                                , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
-                                , width fill
-                                ]
+                                (menuButtonAttributes False)
                                 { onPress = Just ClickedLogout
                                 , label =
                                     row [ spacing 15 ]
-                                        [ menuIcon "fas fa-sign-out-alt"
+                                        [ menuIcon False "fas fa-sign-out-alt"
                                         , text tokens.logOut
                                         ]
                                 }
                             ]
                         ]
-                    , column
+                    , let
+                        headerAttributes =
+                            [ width fill, Font.size 32, Font.medium, paddingXY 16 32 ]
+                      in
+                      column
                         [ alignTop
                         , width fill
-                        , paddingEach { top = 0, left = 10, right = 10, bottom = 10 }
                         , height fill
                         ]
                         (case model.page of
                             SentRequests m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes envoyées"
+                                [ el headerAttributes <| text "Demandes envoyées"
                                 , SentRequests.view device tokens.sentRequestsTokens m |> Element.map GotSentRequestsMsg
                                 ]
 
                             ReceivedRequests m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Demandes reçues"
+                                [ el headerAttributes <| text "Demandes reçues"
                                 , ReceivedRequests.view device tokens.receivedRequestsTokens m |> Element.map GotReceivedRequestsMsg
                                 ]
 
                             Contacts m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Contacts"
+                                [ el headerAttributes <| text "Contacts"
                                 , Contacts.view device tokens.contactsTokens m |> Element.map GotContactsMsg
                                 ]
 
                             Profile m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mes coordonnées"
+                                [ el headerAttributes <| text "Mes coordonnées"
                                 , Profile.view device tokens.profileTokens m |> Element.map GotProfileMsg
                                 ]
 
                             PersonDetails m ->
-                                [ PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg ]
+                                [ PersonDetails.view m |> Element.map GotPersonDetailsMsg ]
+
+                            Card m ->
+                                [ Card.view m |> Element.map GotCardMsg ]
 
                             EditProfile m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Modifier mes coordonnées"
+                                [ el headerAttributes <| text "Modifier mes coordonnées"
                                 , EditProfile.view device tokens.editProfileTokens m |> Element.map GotEditProfileMsg
                                 ]
 
                             Directory m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Ajouter un contact"
+                                [ el headerAttributes <| text "Rechercher"
                                 , Directory.view device m |> Element.map GotDirectoryMsg
                                 ]
 
                             Account _ ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Mon compte"
+                                [ el headerAttributes <| text "Mon compte"
                                 , Account.view tokens.deleteAccountTokens |> Element.map GotAccountMsg
                                 ]
 
                             Invites m ->
-                                [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Inviter un proche"
+                                [ el headerAttributes <| text "Inviter un proche"
                                 , paragraph [ padding 10 ] [ text "Votre contact n'est pas encore inscrit ? Invitez-le à rejoindre CoRépertoire !" ]
                                 , Invites.view m |> Element.map GotInvitesMsg
+                                ]
+
+                            Forms m ->
+                                [ el headerAttributes <| text "Formulaires"
+                                , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
+                                ]
+
+                            FormAnswers m ->
+                                [ el headerAttributes <| text "Edit form"
+                                , FormAnswers.view m |> Element.map GotFormAnswersMsg
                                 ]
                         )
                     ]
@@ -587,7 +706,7 @@ phoneView device tokens model =
             menuAttributes =
                 [ paddingXY 20 0
                 , height <| px 40
-                , Font.color Color.gray900
+                , Font.color Color.white
                 , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
                 , width fill
                 ]
@@ -598,7 +717,7 @@ phoneView device tokens model =
                 { route = Route.Home Route.Profile
                 , label =
                     row [ spacing 15 ]
-                        [ menuIcon "fas fa-address-card"
+                        [ menuIcon False "fas fa-address-card"
                         , text tokens.myInfos
                         ]
                 }
@@ -606,7 +725,7 @@ phoneView device tokens model =
                 { route = Route.Home Route.Contacts
                 , label =
                     row [ spacing 15, width fill ]
-                        [ menuIcon "fas fa-address-book"
+                        [ menuIcon False "fas fa-address-book"
                         , text tokens.contacts
                         , case model.contactsCount of
                             0 ->
@@ -621,15 +740,15 @@ phoneView device tokens model =
                 { route = Route.Home Route.Directory
                 , label =
                     row [ spacing 15 ]
-                        [ menuIcon "fas fa-user-plus"
-                        , text "Ajouter un contact"
+                        [ menuIcon False "fas fa-search"
+                        , text "Rechercher"
                         ]
                 }
             , link menuAttributes
                 { route = Route.Home Route.SentRequests
                 , label =
                     row [ spacing 15, width fill ]
-                        [ menuIcon "fas fa-paper-plane"
+                        [ menuIcon False "fas fa-paper-plane"
                         , text tokens.sentRequest
                         , case model.sentRequestsCount of
                             0 ->
@@ -643,7 +762,7 @@ phoneView device tokens model =
                 { route = Route.Home Route.ReceivedRequests
                 , label =
                     row [ spacing 15, width fill ]
-                        [ menuIcon "fas fa-inbox"
+                        [ menuIcon False "fas fa-inbox"
                         , text tokens.receivedRequest
                         , case model.receivedRequestsCount of
                             0 ->
@@ -665,7 +784,7 @@ phoneView device tokens model =
                 { route = Route.Home Route.Invites
                 , label =
                     row [ spacing 15 ]
-                        [ menuIcon "fas fa-envelope"
+                        [ menuIcon False "fas fa-envelope"
                         , text "Inviter un proche"
                         ]
                 }
@@ -674,7 +793,7 @@ phoneView device tokens model =
                 { route = Route.Home Route.Account
                 , label =
                     row [ spacing 15 ]
-                        [ menuIcon "fas fa-user-circle"
+                        [ menuIcon False "fas fa-user-circle"
                         , text "Mon compte"
                         ]
                 }
@@ -682,7 +801,7 @@ phoneView device tokens model =
                 { onPress = Just ClickedLogout
                 , label =
                     row [ spacing 15 ]
-                        [ menuIcon "fas fa-sign-out-alt"
+                        [ menuIcon False "fas fa-sign-out-alt"
                         , text tokens.logOut
                         ]
                 }
@@ -731,8 +850,11 @@ phoneView device tokens model =
                         ]
 
                     PersonDetails m ->
-                        [ PersonDetails.view tokens.personDetailsTokens m |> Element.map GotPersonDetailsMsg
+                        [ PersonDetails.view m |> Element.map GotPersonDetailsMsg
                         ]
+
+                    Card m ->
+                        [ Card.view m |> Element.map GotCardMsg ]
 
                     EditProfile m ->
                         [ paragraph [ Font.size 22, Font.heavy, padding 10 ] [ text "Modifier mes coordonnées" ]
@@ -740,7 +862,7 @@ phoneView device tokens model =
                         ]
 
                     Directory m ->
-                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Ajouter un contact"
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Rechercher"
                         , Directory.view device m |> Element.map GotDirectoryMsg
                         ]
 
@@ -754,6 +876,16 @@ phoneView device tokens model =
                         , paragraph [ padding 10 ] [ text "Votre contact n'est pas encore inscrit ? Inviter-le à rejoindre CoRépertoire !" ]
                         , Invites.view m |> Element.map GotInvitesMsg
                         ]
+
+                    Forms m ->
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Formulaires"
+                        , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
+                        ]
+
+                    FormAnswers m ->
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Edit form"
+                        , FormAnswers.view m |> Element.map GotFormAnswersMsg
+                        ]
             ]
 
 
@@ -762,22 +894,25 @@ menuButtonAttributes isSelected =
     if isSelected then
         [ paddingXY 20 0
         , height <| px 40
-        , Font.color Color.gray900
-        , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
+        , Font.color Color.cr_blue500
+        , Font.bold
         , width fill
-        , Background.color Color.gray200
         ]
 
     else
         [ paddingXY 20 0
         , height <| px 40
-        , Font.color Color.gray900
-        , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
+        , Font.color Color.gray600
+        , Font.bold
         , width fill
-        , mouseOver [ Background.color Color.gray100 ]
+        , mouseOver [ Font.color Color.gray900 ]
         ]
 
 
-menuIcon : String -> Element msg
-menuIcon string =
-    el [ width <| px 20 ] <| UI.faIcon [ Font.color Color.gray500, centerX ] string
+menuIcon : Bool -> String -> Element msg
+menuIcon isSelected string =
+    if isSelected then
+        el [ width <| px 20 ] <| UI.faIcon [ Font.color Color.cr_blue500, centerX ] string
+
+    else
+        el [ width <| px 20 ] <| UI.faIcon [ Font.color Color.gray500, centerX ] string

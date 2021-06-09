@@ -11,6 +11,7 @@ module Tokens exposing
     , EmailVerificationTokens
     , ForgotPasswordErrorTokens
     , ForgotPasswordTokens
+    , FormsTokens
     , HomeTokens
     , LandingTokens
     , LoginErrorTokens
@@ -96,6 +97,7 @@ type alias HomeTokens =
     , search : String
     , personDetailsTokens : PersonDetailsTokens
     , myInfos : String
+    , formsTokens : FormsTokens
     }
 
 
@@ -144,8 +146,8 @@ type alias ProfileTokens =
 
 
 type alias EditProfileTokens =
-    { firstName : String
-    , lastName : String
+    { givenName : String
+    , familyName : String
     , email : String
     , phoneNumber : String
     , addressStreet : String
@@ -171,8 +173,8 @@ type alias DeleteAccountTokens =
 type alias CreateAccountTokens =
     { title : String
     , createYourAccount : String
-    , firstName : String
-    , lastName : String
+    , givenName : String
+    , familyName : String
     , email : String
     , password : String
     , confirmYourPassword : String
@@ -255,8 +257,8 @@ type alias AuthErrorTokens =
 
 
 type alias AccountDataErrorTokens =
-    { firstNameIsEmpty : String
-    , lastNameIsEmpty : String
+    { givenNameIsEmpty : String
+    , familyNameIsEmpty : String
     , emailErrorTokens : EmailErrorTokens
     , passwordErrorTokens : PasswordErrorTokens
     , passwordsDoNotMatch : String
@@ -265,3 +267,7 @@ type alias AccountDataErrorTokens =
 
 type alias EmailErrorTokens =
     String
+
+
+type alias FormsTokens =
+    {}

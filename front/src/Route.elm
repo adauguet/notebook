@@ -5,8 +5,10 @@ import Element exposing (Attribute, Element)
 import Email exposing (Email)
 import Home.Route as Home
 import ResetToken exposing (ResetToken)
+import UUID exposing (UUID)
 import Url exposing (Url)
 import Url.Parser exposing ((</>), (<?>), Parser, map, oneOf, s)
+import Url.Parser.Extra exposing (uuid)
 import Url.Parser.Query as Query
 import VerificationCode exposing (VerificationCode)
 
@@ -21,6 +23,7 @@ type Route
     | ResetPassword (Maybe ResetToken) (Maybe Email)
     | Legal
     | CGU
+    | Form UUID
 
 
 parser : Parser (Route -> a) a
@@ -35,6 +38,7 @@ parser =
         , map ResetPassword (s "login" </> s "reset" <?> ResetToken.parser "token" <?> email "email")
         , map Legal (s "legal")
         , map CGU (s "cgu")
+        , map Form (s "form" </> uuid)
         ]
 
 
@@ -72,6 +76,9 @@ toPieces route =
 
         CGU ->
             [ "cgu" ]
+
+        Form uuid_ ->
+            [ "form", UUID.toString uuid_ ]
 
 
 toString : Route -> String

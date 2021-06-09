@@ -141,11 +141,11 @@ view device tokens model =
                                             ]
                                         <|
                                             Route.link [ centerY ]
-                                                { route = Route.Home <| Home.Route.Person request.id
+                                                { route = Route.Home <| Home.Route.Contact request.id
                                                 , label =
                                                     row [ spacing 10 ]
-                                                        [ text <| String.toUpper request.lastName
-                                                        , text <| String.toTitleCase request.firstName
+                                                        [ text <| String.toUpper request.familyName
+                                                        , text <| String.toTitleCase request.givenName
                                                         ]
                                                 }
                               }
@@ -155,10 +155,7 @@ view device tokens model =
                 _ ->
                     indexedTable
                         [ width fill
-                        , Border.rounded 10
                         , Background.color Color.white
-                        , Border.width 1
-                        , Border.color Color.gray300
                         , paddingXY 0 20
                         ]
                         { data = requests
@@ -171,14 +168,21 @@ view device tokens model =
                                         |> Maybe.withDefault none
                             in
                             [ { header = none
+                              , width = shrink
+                              , view =
+                                    \_ request ->
+                                        UI.imageURL request.avatarURL 36 |> cell
+                              }
+                            , { header = none
                               , width = fill
                               , view =
                                     \_ request ->
-                                        cell <|
-                                            row [ spacing 10, centerY ]
-                                                [ text <| String.toUpper request.lastName
-                                                , text <| String.toTitleCase request.firstName
-                                                ]
+                                        [ String.toUpper request.familyName
+                                        , String.toTitleCase request.givenName
+                                        ]
+                                            |> String.join " "
+                                            |> text
+                                            |> cell
                               }
                             , { header = none
                               , width = shrink
@@ -222,4 +226,4 @@ cell element =
         , paddingXY 20 0
         , width fill
         ]
-        element
+        (el [ centerY ] element)

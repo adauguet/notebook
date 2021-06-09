@@ -3,6 +3,7 @@ module Page.EditProfile exposing (Model, Msg, init, update, view)
 import Address exposing (Address)
 import Api
 import Browser.Navigation exposing (Key)
+import CurrentUser exposing (CurrentUser)
 import Element
     exposing
         ( Attribute
@@ -46,14 +47,13 @@ import Tokens exposing (EditProfileTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
-import UserDetails exposing (UserDetails)
 
 
 type alias Model =
     { key : Key
     , host : Host
-    , firstName : String
-    , lastName : String
+    , givenName : String
+    , familyName : String
     , emails : NonEmpty String
     , phoneNumbers : NonEmpty String
     , addresses : NonEmpty Address
@@ -70,11 +70,11 @@ init : Key -> Host -> ( Model, Cmd Msg )
 init key host =
     ( { key = key
       , host = host
-      , firstName = ""
-      , lastName = ""
+      , givenName = ""
+      , familyName = ""
       , emails = NonEmpty.fromElement ""
       , phoneNumbers = NonEmpty.fromElement ""
-      , addresses = NonEmpty.fromElement Address.blank
+      , addresses = NonEmpty.fromElement Address.empty
       , state = Default
       }
     , Api.getCurrentUserDetails host GotUserDetails
@@ -82,9 +82,9 @@ init key host =
 
 
 type Msg
-    = GotUserDetails (Result Error UserDetails)
-    | DidInputFirstName String
-    | DidInputLastName String
+    = GotUserDetails (Result Error CurrentUser)
+    | DidInputGivenName String
+    | DidInputFamilyName String
     | DidInputEmail Int String
     | DidInputPhoneNumber Int String
     | ClickedCancel
@@ -108,8 +108,8 @@ update msg model =
     case msg of
         GotUserDetails (Ok details) ->
             ( { model
-                | firstName = details.firstName
-                , lastName = details.lastName
+                | givenName = details.givenName
+                , familyName = details.familyName
                 , emails =
                     details.emails
                         |> List.map Email.raw
@@ -123,7 +123,7 @@ update msg model =
                 , addresses =
                     details.addresses
                         |> NonEmpty.fromList
-                        |> NonEmpty.withDefault Address.blank
+                        |> NonEmpty.withDefault Address.empty
               }
             , Cmd.none
             )
@@ -131,11 +131,11 @@ update msg model =
         GotUserDetails (Err _) ->
             ( model, Cmd.none )
 
-        DidInputFirstName firstName ->
-            ( { model | firstName = firstName }, Cmd.none )
+        DidInputGivenName givenName ->
+            ( { model | givenName = givenName }, Cmd.none )
 
-        DidInputLastName lastName ->
-            ( { model | lastName = lastName }, Cmd.none )
+        DidInputFamilyName familyName ->
+            ( { model | familyName = familyName }, Cmd.none )
 
         DidInputEmail index email ->
             ( { model | emails = NonEmpty.setAt index email model.emails }, Cmd.none )
@@ -152,8 +152,8 @@ update msg model =
 
         ClickedSaveChanges ->
             case
-                UserDetails.make model.firstName
-                    model.lastName
+                CurrentUser.make model.givenName
+                    model.familyName
                     (NonEmpty.toList model.emails)
                     (NonEmpty.toList model.phoneNumbers)
                     (NonEmpty.toList model.addresses)
@@ -212,14 +212,14 @@ update msg model =
             ( { model | addresses = NonEmpty.setAt index { address | country = country } model.addresses }, Cmd.none )
 
         ClickedAddAddress ->
-            ( { model | addresses = NonEmpty.add Address.blank model.addresses }, Cmd.none )
+            ( { model | addresses = NonEmpty.add Address.empty model.addresses }, Cmd.none )
 
         ClickedDeleteAddress index ->
             ( { model
                 | addresses =
                     model.addresses
                         |> NonEmpty.removeAt index
-                        |> NonEmpty.withDefault Address.blank
+                        |> NonEmpty.withDefault Address.empty
               }
             , Cmd.none
             )
@@ -246,16 +246,16 @@ view device tokens model =
                 [ row [ width fill, spacing 10 ]
                     [ wrappedRow [ width fill, spacing 10 ]
                         [ Input.text [ width <| minimum 150 <| fill ]
-                            { onChange = DidInputFirstName
-                            , text = model.firstName
+                            { onChange = DidInputGivenName
+                            , text = model.givenName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.firstName
+                            , label = Input.labelAbove [] <| text tokens.givenName
                             }
                         , Input.text [ width <| minimum 150 <| fill ]
-                            { onChange = DidInputLastName
-                            , text = model.lastName
+                            { onChange = DidInputFamilyName
+                            , text = model.familyName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.lastName
+                            , label = Input.labelAbove [] <| text tokens.familyName
                             }
                         ]
                     , el [ width <| px rightColumnWidth ] none
@@ -292,16 +292,16 @@ view device tokens model =
                 [ row [ width fill, spacing 10 ]
                     [ wrappedRow [ width fill, spacing 10 ]
                         [ Input.text [ width <| minimum 150 <| fill ]
-                            { onChange = DidInputFirstName
-                            , text = model.firstName
+                            { onChange = DidInputGivenName
+                            , text = model.givenName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.firstName
+                            , label = Input.labelAbove [] <| text tokens.givenName
                             }
                         , Input.text [ width <| minimum 150 <| fill ]
-                            { onChange = DidInputLastName
-                            , text = model.lastName
+                            { onChange = DidInputFamilyName
+                            , text = model.familyName
                             , placeholder = Nothing
-                            , label = Input.labelAbove [] <| text tokens.lastName
+                            , label = Input.labelAbove [] <| text tokens.familyName
                             }
                         ]
                     , el [ width <| px rightColumnWidth ] none

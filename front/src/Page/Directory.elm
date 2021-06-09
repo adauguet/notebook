@@ -221,7 +221,7 @@ view device model =
             phoneViewPortrait model
 
         _ ->
-            column [ spacing 10, width fill, clipY, height fill ]
+            column [ spacing 10, width fill, clipY, height fill, padding 16 ]
                 [ Input.text []
                     { onChange = InputSearch
                     , text = model.searchString
@@ -234,11 +234,8 @@ view device model =
 
                     Results users ->
                         indexedTable
-                            [ Border.rounded 10
-                            , paddingXY 20 5
+                            [ paddingXY 20 5
                             , Background.color Color.white
-                            , Border.width 1
-                            , Border.color Color.gray300
                             , height fill
                             , width fill
                             , scrollbarY
@@ -256,10 +253,12 @@ view device model =
                                                 , Border.color Color.gray200
                                                 , height <| px 50
                                                 ]
-                                                [ row [ spacing 10 ]
-                                                    [ text <| String.toUpper user.lastName
-                                                    , text <| String.toTitleCase user.firstName
-                                                    ]
+                                                [ UI.imageURL user.avatarURL 36
+                                                , [ String.toUpper user.familyName
+                                                  , String.toTitleCase user.givenName
+                                                  ]
+                                                    |> String.join " "
+                                                    |> text
                                                 , el [ alignRight ] <|
                                                     case user.status of
                                                         User ->
@@ -314,7 +313,7 @@ view device model =
                                                                     [ Background.color Color.gray100
                                                                     ]
                                                                 ]
-                                                                { route = Route.Home <| Home.Route.Person user.id
+                                                                { route = Route.Home <| Home.Route.Contact user.id
                                                                 , label = text "Afficher"
                                                                 }
                                                 ]
@@ -365,8 +364,8 @@ phoneViewLandscape model =
                                         , height <| px 50
                                         ]
                                         [ row [ spacing 10 ]
-                                            [ text <| String.toUpper user.lastName
-                                            , text <| String.toTitleCase user.firstName
+                                            [ text <| String.toUpper user.familyName
+                                            , text <| String.toTitleCase user.givenName
                                             ]
                                         , el [ alignRight ] <|
                                             case user.status of
@@ -413,7 +412,7 @@ phoneViewLandscape model =
                                                         , moveRight 20
                                                         , Border.rounded 3
                                                         ]
-                                                        { route = Route.Home <| Home.Route.Person user.id
+                                                        { route = Route.Home <| Home.Route.Contact user.id
                                                         , label = text "Afficher"
                                                         }
                                         ]
@@ -462,10 +461,11 @@ userView index user =
         , Border.width 1
         , Border.color Color.gray300
         ]
-        [ row [ spacing 10 ]
-            [ text <| String.toUpper user.lastName
-            , text <| String.toTitleCase user.firstName
-            ]
+        [ [ String.toUpper user.familyName
+          , String.toTitleCase user.givenName
+          ]
+            |> String.join " "
+            |> text
         , el [ alignRight ] <|
             case user.status of
                 User ->
@@ -511,7 +511,7 @@ userView index user =
                         , moveRight 20
                         , Border.rounded 3
                         ]
-                        { route = Route.Home <| Home.Route.Person user.id
+                        { route = Route.Home <| Home.Route.Contact user.id
                         , label = text "Afficher"
                         }
         ]

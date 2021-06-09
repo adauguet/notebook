@@ -11,5 +11,5 @@ raw (Host string) =
 
 
 make : String -> Host
-make host =
-    Host host
+make string =
+    Host string
