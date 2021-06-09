@@ -53,6 +53,13 @@ packages:
       sha256: 8236b9d3e3c01b29c3d7bf7791af8c87e87ea9b2052e9d7bc32038f524242679
   original:
     hackage: scotty-cookie-0.1.0.3
+- completed:
+    hackage: google-cloud-0.0.4@sha256:0c858811f2a1b63fbe6e4e0ff83a1fd99f8453a95d2cb657938c367f28d72214,1063
+    pantry-tree:
+      size: 583
+      sha256: 5d93c65ac790ef2dc621b1c5268f13713703e4ee4d8995aae3c50df3c51fa5fa
+  original:
+    hackage: google-cloud-0.0.4
 snapshots:
 - completed:
     size: 565712

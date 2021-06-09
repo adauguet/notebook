@@ -17,5 +17,5 @@ instance FromJSON AccountData where
     AccountData
       <$> o .: "email"
       <*> o .: "password"
-      <*> o .: "first_name"
-      <*> o .: "last_name"
+      <*> o .: "given_name"
+      <*> o .: "family_name"

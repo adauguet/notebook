@@ -7,7 +7,7 @@ import Data.Aeson
 import Data.Aeson.Casing
 import Data.Time.Clock.POSIX
 import Database.PostgreSQL.Simple.FromRow
-import Domain.User
+import Domain.UserId
 
 data Request = Request
   { requestSenderId :: UserId,
@@ -48,8 +48,12 @@ instance ToJSON ReceivedRequest where
 
 data RequestedUser = RequestedUser
   { requestedUserId :: UserId,
-    requestedUserFirstName :: Text,
-    requestedUserLastName :: Text,
+    requestedUserPrefix :: Maybe Text,
+    requestedUserGivenName :: Text,
+    requestedUserMiddleName :: Maybe Text,
+    requestedUserFamilyName :: Text,
+    requestedUserPreviousFamilyName :: Maybe Text,
+    requestedUserSuffix :: Maybe Text,
     requestedUserAvatarURL :: Maybe Text,
     requestedUserSentAt :: UTCTime
   }
@@ -59,25 +63,43 @@ instance FromJSON RequestedUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance ToJSON RequestedUser where
-  toJSON (RequestedUser uId firstName lastName avatarURl sentAt) =
+  toJSON (RequestedUser uId prefix givenName middleName familyName previousFamilyName suffix avatarURl sentAt) =
     object
       [ "id" .= uId,
-        "first_name" .= firstName,
-        "last_name" .= lastName,
+        "prefix" .= prefix,
+        "given_name" .= givenName,
+        "middle_name" .= middleName,
+        "family_name" .= familyName,
+        "previous_family_name" .= previousFamilyName,
+        "suffix" .= suffix,
         "avatar_url" .= avatarURl,
         "sent_at" .= utcTimeToPOSIXSeconds sentAt
       ]
 
 instance FromRow RequestedUser where
-  fromRow = RequestedUser <$> field <*> field <*> field <*> field <*> field
+  fromRow =
+    RequestedUser
+      <$> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
 
 optionalFields :: RowParser a -> RowParser (Maybe a)
 optionalFields p = Just <$> p
 
 data RequestingUser = RequestingUser
   { requestingUserId :: UserId,
-    requestingUserFirstName :: Text,
-    requestingUserLastName :: Text,
+    requestingUserPrefix :: Maybe Text,
+    requestingUserGivenName :: Text,
+    requestingUserMiddleName :: Maybe Text,
+    requestingUserFamilyName :: Text,
+    requestingUserPreviousFamilyName :: Maybe Text,
+    requestingUserSuffix :: Maybe Text,
     requestingUserAvatarURL :: Maybe Text,
     requestingUserReceivedAt :: UTCTime,
     requestingUserIgnoredAt :: Maybe UTCTime
@@ -88,15 +110,30 @@ instance FromJSON RequestingUser where
   parseJSON = genericParseJSON $ aesonPrefix snakeCase
 
 instance ToJSON RequestingUser where
-  toJSON (RequestingUser uId firstName lastName avatarURL receivedAt ignoredAt) =
+  toJSON (RequestingUser uId prefix givenName middleName familyName previousFamilyName suffix avatarURL receivedAt ignoredAt) =
     object
       [ "id" .= uId,
-        "first_name" .= firstName,
-        "last_name" .= lastName,
+        "prefix" .= prefix,
+        "given_name" .= givenName,
+        "middle_name" .= middleName,
+        "family_name" .= familyName,
+        "previous_family_name" .= previousFamilyName,
+        "suffix" .= suffix,
         "avatar_url" .= avatarURL,
         "received_at" .= utcTimeToPOSIXSeconds receivedAt,
         "denied_at" .= fmap utcTimeToPOSIXSeconds ignoredAt
       ]
 
 instance FromRow RequestingUser where
-  fromRow = RequestingUser <$> field <*> field <*> field <*> field <*> field <*> field
+  fromRow =
+    RequestingUser
+      <$> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field
+        <*> field

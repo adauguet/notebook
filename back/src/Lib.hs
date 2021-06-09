@@ -44,13 +44,19 @@ instance AuthService App where
   resetPassword = D.resetPassword
   authenticate = D.authenticate
 
+  getCurrentUserDetails = D.getCurrentUserDetails
+  setCurrentUserDetails = D.setCurrentUserDetails
+  getCurrentUserCounters = D.getCurrentUserCounters
+  setCurrentUserName = D.setCurrentUserName
+  setCurrentUserEmails = D.setCurrentUserEmails
+  setCurrentUserPhoneNumbers = D.setCurrentUserPhoneNumbers
+  setCurrentUserAddresses = D.setCurrentUserAddresses
+  completeOnboarding = D.completeOnboarding
+
   getUser = D.getUser
-  getUserDetails = D.getUserDetails
-  setUserDetails = D.setUserDetails
   searchDirectory = D.searchDirectory
   searchDirectory2 = D.searchDirectory2
   fetchPerson = D.fetchPerson
-  getUsersCount = D.getUsersCount
 
   createRequest = D.createRequest
   fetchAllRequestsSent = D.fetchAllRequestsSent
@@ -59,17 +65,30 @@ instance AuthService App where
   setRequestIgnored = D.setRequestIgnored
   cancelRequest = D.cancelRequest
 
-  fetchContacts = D.fetchContacts
+  fetchDetailedContacts = D.fetchDetailedContacts
   fetchContactDetails = D.fetchContactDetails
-
-  getCounters = D.getCounters
+  fetchContacts = D.fetchContacts
 
   createInvite = D.createInvite
 
+  createCards = D.createCards
+  setCard = D.setCard
+  removeCard = D.removeCard
+  createCard = D.createCard
+  getCard = D.getCard
+
+  createForm = D.createForm
+  getForms = D.getForms
+  getForm = D.getForm
+  getFormByUUID = D.getFormByUUID
+
+  answerForm = D.answerForm
+  getFormAnswers = D.getFormAnswers
+
 instance AuthRepo App where
   insertUser = PG.insertUser
-  setEmailVerified = PG.setEmailVerified
-  getCurrentUser = PG.getCurrentUser
+  updateEmailVerified = PG.updateEmailVerified
+  selectCurrentUserFromEmail = PG.selectCurrentUserFromEmail
   deleteAuth = PG.deleteAuth
   updatePassword = PG.updatePassword
 
@@ -98,38 +117,68 @@ instance ResetPasswordRepo App where
   deleteResetToken = RE.deleteResetToken
 
 instance UserRepo App where
-  selectUserDetails = PG.selectUserDetails
-  updateUserDetails = PG.updateUserDetails
+  selectCurrentUserDetails = PG.selectCurrentUserDetails
   selectDirectoryUsers = PG.selectDirectoryUsers
   selectDirectoryUsers2 = PG.selectDirectoryUsers2
   selectUser = PG.selectUser
-  selectUsersCount = PG.selectUsersCount
+  selectCurrentUser = PG.selectCurrentUser
   selectUserByEmail = PG.selectUserByEmail
+  updateCurrentUserName = PG.updateCurrentUserName
+  updateHasCompletedOnboarding = PG.updateHasCompletedOnboarding
 
 instance RequestRepo App where
   insertRequest = PG.insertRequest
-  getPendingSentRequests = PG.getPendingSentRequests
-  getPendingReceivedRequests = PG.getPendingReceivedRequests
+  selectPendingSentRequests = PG.selectPendingSentRequests
+  selectPendingReceivedRequests = PG.selectPendingReceivedRequests
   updateRequestAccepted = PG.updateRequestAccepted
   updateRequestIgnored = PG.updateRequestIgnored
   selectSentRequest = PG.selectSentRequest
   selectReceivedRequest = PG.selectReceivedRequest
-  getSentRequestsCount = PG.getSentRequestsCount
-  getReceivedRequestsCount = PG.getReceivedRequestsCount
+  selectSentRequestsCount = PG.selectSentRequestsCount
+  selectReceivedRequestsCount = PG.selectReceivedRequestsCount
   deleteRequest = PG.deleteRequest
 
 instance ContactRepo App where
-  getContacts = PG.getContacts
-  getContactDetails = PG.getContactDetails
-  getContactsCount = PG.getContactsCount
+  selectDetailedContacts = PG.selectDetailedContacts
+  selectContactDetails = PG.selectContactDetails
+  selectContactsCount = PG.selectContactsCount
+  selectContacts = PG.selectContacts
 
 instance EmailRepo App where
   insertEmail = PG.insertEmail
+  deleteEmails = PG.deleteEmails
+  insertEmails = PG.insertEmails
+
+instance PhoneNumberRepo App where
+  deletePhoneNumbers = PG.deletePhoneNumbers
+  insertPhoneNumbers = PG.insertPhoneNumbers
+
+instance AddressRepo App where
+  deleteAddresses = PG.deleteAddresses
+  insertAddresses = PG.insertAddresses
 
 instance InviteRepo App where
   insertInvite = PG.insertInvite
   selectInvitesSendersIds = PG.selectInvitesSendersIds
   deleteInvites = PG.deleteInvites
+
+instance CardRepo App where
+  insertCards = PG.insertCards
+  updateCard = PG.updateCard
+  deleteCard = PG.deleteCard
+  selectContactCard = PG.selectContactCard
+  insertCard = PG.insertCard
+
+instance FormRepo App where
+  insertForm = PG.insertForm
+  selectForm = PG.selectForm
+  selectFormByUUID = PG.selectFormByUUID
+  selectForms = PG.selectForms
+
+instance FormAnswerRepo App where
+  insertFormAnswer = PG.insertFormAnswer
+  selectFormAnswers = PG.selectFormAnswers
+
 
 main :: IO ()
 main = do

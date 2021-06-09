@@ -25,16 +25,16 @@ login conf = do
     Left D.LoginErrorEmailNotVerified -> do
       lift $ logLocM InfoS "Could not login: email not verified"
       status status403
-    Right (currentUser, D.SessionId sessionId) -> do
+    Right (currentUserDetails, D.SessionId sessionId) -> do
       let isSecure = configSecure conf
       setCookie'' "session_id" sessionId (3600 * 24 * 7) isSecure
       status status200
-      json currentUser
+      json currentUserDetails
 
 connect :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 connect = do
   uId <- requestValidSession
-  res <- lift $ D.getUser uId
+  res <- lift $ D.getCurrentUserDetails uId
   case res of
     Left err -> do
       lift $ logLocM InfoS $ ls $ "Could not connect: " <> err

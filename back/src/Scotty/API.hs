@@ -12,12 +12,17 @@ import Network.Wai.Handler.Warp
 import Network.Wai.Middleware.RequestLogger
 import qualified Scotty.Account as Account
 import qualified Scotty.CORS as CORS
+import qualified Scotty.Card as Card
+import qualified Scotty.Cards as Cards
 import Scotty.Config
 import qualified Scotty.Contact as Contact
+import qualified Scotty.ContactDetails as ContactDetails
+import qualified Scotty.CurrentUser as CurrentUser
+import qualified Scotty.Form as Form
 import qualified Scotty.Invite as Invite
 import qualified Scotty.Login as Login
 import qualified Scotty.Request as Request
-import qualified Scotty.User as User
+import qualified Scotty.Users as Users
 import Web.Scotty.Trans
 
 type API r m = (MonadIO m, AuthService m, KatipContext m)
@@ -47,14 +52,18 @@ routes conf = do
   post "/login/forgot" Login.forgot
   post "/login/reset" Login.resetPassword
 
-  get "/user" User.getUserDetails
-  put "/user" User.putUserDetails
-  get "/user/counters" User.getCounters
+  get "/user" CurrentUser.getDetails
+  put "/user" CurrentUser.putDetails
+  get "/user/counters" CurrentUser.getCounters
+  put "/user/name" CurrentUser.putName
+  put "/user/phones" CurrentUser.putPhones
+  put "/user/emails" CurrentUser.putEmails
+  put "/user/addresses" CurrentUser.putAddresses
+  put "/user/onboarding" CurrentUser.completeOnboarding
 
-  get "/users/search" User.search
-  get "/users/search2" User.search2
-  get "/users/:id" User.fetch
-  get "/users/count" User.count
+  get "/users/search" Users.search
+  get "/users/search2" Users.search2
+  get "/users/:id" Users.fetch
 
   post "/requests" Request.create
   get "/requests/sent" Request.fetchSent
@@ -64,6 +73,23 @@ routes conf = do
   delete "/requests" Request.cancel
 
   get "/contacts" Contact.fetchAll
-  get "/contacts/:id" Contact.fetch
+  get "/contacts/:id" ContactDetails.fetch
+  -- get "/v2/contacts" Contact.fetchAll
 
   post "/invites" Invite.create
+
+  post "/cards" Cards.create
+
+  post "/card" Card.create
+
+  put "/cards/:id" Cards.update
+  delete "/cards/:id" Cards.delete
+  get "/cards/:id" Cards.get
+
+  get "/forms" Form.fetchAll
+  post "/forms" Form.create
+  get "/forms/:id" Form.get
+  get "/forms/:id/answers" Form.getAnswers
+
+  get "/form/:uuid" Form.getByUUID
+  post "/form/:uuid" Form.postAnswer

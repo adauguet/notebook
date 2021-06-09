@@ -6,7 +6,7 @@ import Database.PostgreSQL.Simple.SqlQQ
 import qualified Domain.Types as D
 import PostgreSQL.Common
 
-insertRequest :: PG r m => D.UserId -> D.UserId -> m (Either D.CreateRequestError ())
+insertRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Either D.CreateRequestError ())
 insertRequest uId recipientId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
@@ -23,16 +23,20 @@ insertRequest uId recipientId = do
     _ ->
       return $ Left D.CreateRequestError
 
-getPendingSentRequests :: PG r m => D.UserId -> m [D.RequestedUser]
-getPendingSentRequests uId = do
+selectPendingSentRequests :: PG r m => D.CurrentUserId -> m [D.RequestedUser]
+selectPendingSentRequests uId = do
   do
     withConn $ \connection ->
       query
         connection
         [sql| SELECT
                 users.id,
-                users.first_name,
-                users.last_name,
+                users.prefix,
+                users.given_name,
+                users.middle_name,
+                users.family_name,
+                users.previous_family_name,
+                users.suffix,
                 users.avatar_url,
                 requests.created_at
               FROM requests, users
@@ -42,16 +46,20 @@ getPendingSentRequests uId = do
       |]
         (Only uId)
 
-getPendingReceivedRequests :: PG r m => D.UserId -> m [D.RequestingUser]
-getPendingReceivedRequests uId = do
+selectPendingReceivedRequests :: PG r m => D.CurrentUserId -> m [D.RequestingUser]
+selectPendingReceivedRequests uId = do
   do
     withConn $ \connection ->
       query
         connection
         [sql| SELECT
                 users.id,
-                users.first_name,
-                users.last_name,
+                users.prefix,
+                users.given_name,
+                users.middle_name,
+                users.family_name,
+                users.previous_family_name,
+                users.suffix,
                 users.avatar_url,
                 requests.created_at,
                 requests.denied_at
@@ -63,7 +71,7 @@ getPendingReceivedRequests uId = do
       |]
         (Only uId)
 
-updateRequestAccepted :: PG r m => D.UserId -> D.UserId -> m (Either Text ())
+updateRequestAccepted :: PG r m => D.CurrentUserId -> D.UserId -> m (Either Text ())
 updateRequestAccepted uId senderId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
@@ -80,7 +88,7 @@ updateRequestAccepted uId senderId = do
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ fromString (show x)
 
-updateRequestIgnored :: PG r m => D.UserId -> D.UserId -> m (Either Text ())
+updateRequestIgnored :: PG r m => D.CurrentUserId -> D.UserId -> m (Either Text ())
 updateRequestIgnored uId senderId = do
   now <- liftIO getCurrentTime
   res <- withConn $ \connection ->
@@ -97,7 +105,7 @@ updateRequestIgnored uId senderId = do
     1 -> return $ Right ()
     x -> return $ Left $ "Expected 1 updated row, got " ++ tshow x
 
-deleteRequest :: PG r m => D.UserId -> D.UserId -> m (Either Text ())
+deleteRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Either Text ())
 deleteRequest senderId recipientId = do
   res <- withConn $ \c -> execute c q (senderId, recipientId)
   case res of
@@ -106,7 +114,7 @@ deleteRequest senderId recipientId = do
   where
     q = [sql|DELETE FROM requests WHERE sender_id = ? AND recipient_id = ?|]
 
-selectSentRequest :: PG r m => D.UserId -> D.UserId -> m (Maybe D.RequestedUser)
+selectSentRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Maybe D.RequestedUser)
 selectSentRequest uId recipientId = do
   res <- withConn $ \connection -> query connection q (uId, recipientId)
   case res of
@@ -119,8 +127,12 @@ selectSentRequest uId recipientId = do
       [sql|
           SELECT
               users.id,
-              users.first_name,
-              users.last_name,
+              users.prefix,
+              users.given_name,
+              users.middle_name,
+              users.family_name,
+              users.previous_family_name,
+              users.suffix,
               users.avatar_url,
               requests.created_at
             FROM requests
@@ -130,7 +142,7 @@ selectSentRequest uId recipientId = do
               AND recipient_id = ?
           |]
 
-selectReceivedRequest :: PG r m => D.UserId -> D.UserId -> m (Maybe D.RequestingUser)
+selectReceivedRequest :: PG r m => D.CurrentUserId -> D.UserId -> m (Maybe D.RequestingUser)
 selectReceivedRequest uId senderId = do
   res <- withConn $ \connection -> query connection q (uId, senderId)
   case res of
@@ -143,8 +155,12 @@ selectReceivedRequest uId senderId = do
       [sql|
           SELECT
             users.id,
-            users.first_name,
-            users.last_name,
+            users.prefix,
+            users.given_name,
+            users.middle_name,
+            users.family_name,
+            users.previous_family_name,
+            users.suffix,
             users.avatar_url,
             requests.created_at,
             requests.denied_at
@@ -155,8 +171,8 @@ selectReceivedRequest uId senderId = do
             AND sender_id = ?
           |]
 
-getSentRequestsCount :: PG r m => D.UserId -> m (Either Text Int)
-getSentRequestsCount uId = do
+selectSentRequestsCount :: PG r m => D.CurrentUserId -> m (Either Text Int)
+selectSentRequestsCount uId = do
   res <- withConn $ \c -> try $ query c q (Only uId)
   case res of
     Left (e :: SomeException) ->
@@ -173,8 +189,8 @@ getSentRequestsCount uId = do
                 AND accepted_at IS NULL
       |]
 
-getReceivedRequestsCount :: PG r m => D.UserId -> m (Either Text Int)
-getReceivedRequestsCount uId = do
+selectReceivedRequestsCount :: PG r m => D.CurrentUserId -> m (Either Text Int)
+selectReceivedRequestsCount uId = do
   res <- withConn $ \c -> try $ query c q (Only uId)
   case res of
     Left (e :: SomeException) ->

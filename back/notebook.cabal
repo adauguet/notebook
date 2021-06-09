@@ -4,7 +4,7 @@ cabal-version: 1.12
 --
 -- see: https://github.com/sol/hpack
 --
--- hash: ce9daac74c03a47fe1c572202ae99a6988c8d33b7f87cb7b41cab4207c87e7d7
+-- hash: de389688bf31c1bca4e6bbc8793730b85daea548b4e31fe0aa774f744a3da08a
 
 name:           notebook
 version:        0.1.0.0
@@ -32,8 +32,16 @@ library
       Domain.AccountData
       Domain.Address
       Domain.Auth
+      Domain.Card
+      Domain.Card.Data
       Domain.Contact
+      Domain.Counters
+      Domain.CurrentUser
+      Domain.CurrentUserDetails
+      Domain.CurrentUserId
       Domain.DirectoryUser
+      Domain.Form
+      Domain.Name
       Domain.Person
       Domain.PhoneNumber
       Domain.Request
@@ -42,14 +50,25 @@ library
       Domain.SessionId
       Domain.Types
       Domain.User
+      Domain.UserId
+      Domain.VerificationCode
       Lib
       Log
+      PostgreSQL.Addresses
       PostgreSQL.Auth
+      PostgreSQL.Cards
       PostgreSQL.Common
       PostgreSQL.Config
       PostgreSQL.Contact
+      PostgreSQL.ContactCard
+      PostgreSQL.ContactDetails
+      PostgreSQL.ContactUser
+      PostgreSQL.Emails
+      PostgreSQL.Form
       PostgreSQL.Invite
       PostgreSQL.Main
+      PostgreSQL.Name
+      PostgreSQL.PhoneNumbers
       PostgreSQL.Request
       PostgreSQL.User
       Postmark
@@ -58,14 +77,19 @@ library
       Redis.SessionRepo
       Scotty.Account
       Scotty.API
+      Scotty.Card
+      Scotty.Cards
       Scotty.Config
       Scotty.Contact
+      Scotty.ContactDetails
       Scotty.CORS
+      Scotty.CurrentUser
+      Scotty.Form
       Scotty.Helpers
       Scotty.Invite
       Scotty.Login
       Scotty.Request
-      Scotty.User
+      Scotty.Users
       SMTP
   other-modules:
       Paths_notebook
@@ -103,6 +127,7 @@ library
     , text
     , time
     , url
+    , uuid
     , wai
     , wai-cors
     , wai-extra
@@ -149,61 +174,7 @@ executable notebook-exe
     , text
     , time
     , url
-    , wai
-    , wai-cors
-    , wai-extra
-    , warp
-    , yaml
-  default-language: Haskell2010
-
-test-suite notebook-test
-  type: exitcode-stdio-1.0
-  main-is: Spec.hs
-  other-modules:
-      APISpec
-      Domain.ServiceSpec
-      Fixture
-      PostgreSQL.AuthSpec
-      Redis.SessionRepoSpec
-      Paths_notebook
-  hs-source-dirs:
-      test
-  default-extensions: NoImplicitPrelude DeriveGeneric GeneralizedNewtypeDeriving OverloadedStrings ConstraintKinds FlexibleContexts QuasiQuotes ScopedTypeVariables DisambiguateRecordFields
-  ghc-options: -Wall -Wincomplete-record-updates -Wincomplete-uni-patterns -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
-  build-depends:
-      aeson
-    , aeson-casing
-    , aeson-qq
-    , base >=4.7 && <5
-    , blaze-html
-    , classy-prelude
-    , clay
-    , composition
-    , cookie
-    , cryptonite
-    , data-has
-    , exceptions
-    , hedis
-    , hspec
-    , hspec-wai
-    , hspec-wai-json
-    , http-conduit
-    , http-types
-    , katip
-    , mime-mail
-    , mtl
-    , network
-    , notebook
-    , pcre-heavy
-    , postgresql-simple
-    , safe-exceptions
-    , scotty
-    , scotty-cookie
-    , smtp-mail
-    , string-random
-    , text
-    , time
-    , url
+    , uuid
     , wai
     , wai-cors
     , wai-extra

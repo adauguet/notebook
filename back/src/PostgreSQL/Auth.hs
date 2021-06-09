@@ -19,14 +19,15 @@ insertUser' email password salt firstName lastName = do
   where
     q =
       [sql| INSERT INTO users (
-              first_name,
-              last_name,
+              given_name,
+              family_name,
               email,
               salt,
               password,
               email_verification_code,
-              is_email_verified)
-            VALUES (?, ?, ?, ?, ?, ?, false)
+              is_email_verified,
+              has_completed_onboarding)
+            VALUES (?, ?, ?, ?, ?, ?, false, false)
             RETURNING id
       |]
 
@@ -42,8 +43,8 @@ insertUser email password salt firstName lastName =
                 Handler (\(e :: SomeException) -> pure $ Left $ D.RegistrationErrorUnknown $ tshow e)
               ]
 
-setEmailVerified :: PG r m => D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ())
-setEmailVerified email vCode = do
+updateEmailVerified :: PG r m => D.Email -> D.VerificationCode -> m (Either D.EmailVerificationError ())
+updateEmailVerified email vCode = do
   let rawEmail = D.rawEmail email
       q_select = [sql|SELECT email_verification_code, is_email_verified FROM users WHERE email = ?|]
   result <- withConn $ \c -> try $ query c q_select (Only rawEmail)
@@ -70,9 +71,9 @@ setEmailVerified email vCode = do
     Right _ ->
       return $ Left D.EmailVerificationErrorInvalidEmail
 
-getCurrentUser :: PG r m => D.Email -> m (Maybe D.CurrentUser)
-getCurrentUser email = do
-  result <- withConn $ \c -> try $ query c q (Only email)
+selectCurrentUserFromEmail :: PG r m => D.Email -> m (Maybe D.CurrentUser)
+selectCurrentUserFromEmail email = do
+  result <- withConn $ \connection -> try $ query connection q (Only email)
   case result of
     Left (e :: SomeException) -> do
       logLocM WarningS $ "Could not execute select: " <> ls (show e)
@@ -82,21 +83,7 @@ getCurrentUser email = do
     _ -> do
       logLocM WarningS $ ls (show result)
       return Nothing
-  where
-    q =
-      [sql|
-          SELECT
-            id,
-            first_name,
-            last_name,
-            avatar_url,
-            email,
-            password,
-            salt,
-            email_verification_code,
-            is_email_verified
-          FROM users
-          WHERE email = ?|]
+  where q = [sql| SELECT id, prefix, given_name, middle_name, family_name, previous_family_name, suffix, avatar_url, email, password, salt, email_verification_code, is_email_verified FROM users WHERE email = ? |]
 
 deleteAuth :: PG r m => D.Email -> D.HashedPassword -> m (Either D.AccountDeletionError ())
 deleteAuth email hashedPassword = do

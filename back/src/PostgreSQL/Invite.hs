@@ -6,7 +6,7 @@ import Database.PostgreSQL.Simple.SqlQQ
 import qualified Domain.Types as D
 import PostgreSQL.Common
 
-insertInvite :: PG r m => D.UserId -> D.Email -> m (Either D.CreateInviteError ())
+insertInvite :: PG r m => D.CurrentUserId -> D.Email -> m (Either D.CreateInviteError ())
 insertInvite uId email = do
   res <- withConn $ \connection -> try $ execute connection q (uId, email)
   case res of
@@ -17,7 +17,7 @@ insertInvite uId email = do
   where
     q = [sql| INSERT INTO invites (sender_id, email) VALUES (?, ?)|]
 
-selectInvitesSendersIds :: PG r m => D.Email -> m (Either Text [D.UserId])
+selectInvitesSendersIds :: PG r m => D.Email -> m (Either Text [D.CurrentUserId])
 selectInvitesSendersIds email = do
   res <- withConn $ \connection -> try $ query connection q (Only email)
   case res of

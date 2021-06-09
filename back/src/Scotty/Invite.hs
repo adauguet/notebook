@@ -22,8 +22,8 @@ create = do
     Left (CreateInviteErrorCouldNotSelectUserByEmail e) -> do
       lift $ logLocM WarningS $ ls $ "could not select user by email: " <> e
       status status500
-    Left (CreateInviteErrorCountNotSelectUser e) -> do
-      lift $ logLocM WarningS $ ls $ "could not select user: " <> e
+    Left (CreateInviteErrorCountNotSelectCurrentUser e) -> do
+      lift $ logLocM WarningS $ ls $ "could not select current user: " <> e
       status status500
     Left (CreateInviteErrorCouldNotCreateInvite e) -> do
       lift $ logLocM WarningS $ ls $ tshow e

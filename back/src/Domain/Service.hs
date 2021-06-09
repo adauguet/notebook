@@ -2,9 +2,10 @@
 
 module Domain.Service where
 
-import ClassyPrelude hiding (mapM_)
+import ClassyPrelude hiding (handle, mapM_)
 import Control.Monad.Except
-import Domain.Types as D
+import Data.UUID
+import Domain.Types hiding (setCurrentUserAddresses, setCurrentUserEmails, setCurrentUserPhoneNumbers)
 
 register :: (AuthRepo m, EmailNotifier m, SaltProvider m, PasswordHasher m, EmailRepo m, InviteRepo m, RequestRepo m, UserRepo m) => AccountData -> m (Either RegistrationError ())
 register (AccountData email password firstName lastName) = runExceptT $ do
@@ -25,32 +26,37 @@ register (AccountData email password firstName lastName) = runExceptT $ do
   lift $ notifyNewAccountCreated firstName lastName
 
 verifyEmail :: (AuthRepo m) => Email -> VerificationCode -> m (Either EmailVerificationError ())
-verifyEmail = setEmailVerified
+verifyEmail = updateEmailVerified
 
-login :: (AuthRepo m, SessionRepo m, PasswordHasher m) => Auth -> m (Either LoginError (CurrentUser, SessionId))
+login :: (AuthRepo m, SessionRepo m, PasswordHasher m, UserRepo m) => Auth -> m (Either LoginError (CurrentUserDetails, SessionId))
 login (Auth email password) = do
-  result <- getCurrentUser email
+  result <- selectCurrentUserFromEmail email
   case result of
     Nothing ->
       return $ Left LoginErrorInvalidEmail
     Just currentUser -> do
       hashedPassword <- hashPassword password (currentUserSalt currentUser)
-      if hashedPassword /= D.currentUserHashedPassword currentUser
+      if hashedPassword /= currentUserHashedPassword currentUser
         then return $ Left LoginErrorInvalidPassword
         else
-          if not $ D.currentUserIsEmailVerified currentUser
+          if not $ currentUserIsEmailVerified currentUser
             then return $ Left LoginErrorEmailNotVerified
             else do
-              res <- newSession (D.currentUserId currentUser)
+              res <- newSession (currentUserId currentUser)
               case res of
                 Nothing ->
                   return $ Left LoginErrorCouldNotCreateSession
-                Just sId' ->
-                  return $ Right (currentUser, sId')
+                Just sId' -> do
+                  res2 <- selectCurrentUserDetails (currentUserId currentUser)
+                  case res2 of
+                    Left _ ->
+                      return $ Left LoginErrorCouldNotCreateSession
+                    Right details ->
+                      return $ Right (details, sId')
 
-deleteAccount :: (AuthRepo m, SessionRepo m, PasswordHasher m) => UserId -> SessionId -> Auth -> m (Either AccountDeletionError ())
+deleteAccount :: (AuthRepo m, SessionRepo m, PasswordHasher m) => CurrentUserId -> SessionId -> Auth -> m (Either AccountDeletionError ())
 deleteAccount _ sId (Auth email password) = do
-  mUser <- getCurrentUser email
+  mUser <- selectCurrentUserFromEmail email
   case mUser of
     Just user -> do
       hashedPassword <- hashPassword password (currentUserSalt user)
@@ -72,7 +78,7 @@ left f value =
     Right b ->
       Right b
 
-logout :: (SessionRepo m) => UserId -> SessionId -> m (Either LogoutError ())
+logout :: (SessionRepo m) => CurrentUserId -> SessionId -> m (Either LogoutError ())
 logout _ = deleteSession
 
 forgotPassword :: (ResetPasswordRepo m, EmailNotifier m, UserRepo m) => Email -> m (Either ForgotPasswordError ())
@@ -92,7 +98,7 @@ forgotPassword email = do
 
 resetPassword :: (ResetPasswordRepo m, AuthRepo m, PasswordHasher m) => ResetPasswordData -> m (Either ResetPasswordError ())
 resetPassword (ResetPasswordData email password token) = do
-  mUser <- getCurrentUser email
+  mUser <- selectCurrentUserFromEmail email
   case mUser of
     Just user -> do
       hashedPassword <- hashPassword password (currentUserSalt user)
@@ -109,7 +115,7 @@ resetPassword (ResetPasswordData email password token) = do
     Nothing ->
       return $ Left ResetPasswordErrorInvalidAuth
 
-authenticate :: (SessionRepo m) => SessionId -> m (Either Text UserId)
+authenticate :: (SessionRepo m) => SessionId -> m (Either Text CurrentUserId)
 authenticate sessionId = do
   res <- isSessionValid sessionId
   case res of
@@ -118,24 +124,34 @@ authenticate sessionId = do
     _ ->
       return $ Left "could not authenticate"
 
+getCurrentUserDetails :: (UserRepo m) => CurrentUserId -> m (Either Text CurrentUserDetails)
+getCurrentUserDetails = selectCurrentUserDetails
+
 getUser :: (UserRepo m) => UserId -> m (Either Text User)
 getUser = selectUser
 
-getUserDetails :: (UserRepo m) => UserId -> m (Either Text UserDetails)
-getUserDetails = selectUserDetails
+setCurrentUserDetails :: (UserRepo m, PhoneNumberRepo m, EmailRepo m, AddressRepo m) => CurrentUserId -> CurrentUserDetailsData -> m (Either Text ())
+setCurrentUserDetails uId (CurrentUserDetailsData prefix givenName middleName familyName previousFamilyName suffix _ phoneNumbers emails addresses) = runExceptT $ do
+  -- compute the name
+  let name = Name prefix givenName middleName familyName previousFamilyName suffix
+  -- update name
+  _ <- ExceptT $ updateCurrentUserName uId name
+  -- update phone numbers
+  _ <- ExceptT $ setCurrentUserPhoneNumbers uId phoneNumbers
+  -- update emails
+  _ <- ExceptT $ setCurrentUserEmails uId emails
+  -- update addresses
+  ExceptT $ setCurrentUserAddresses uId addresses
 
-setUserDetails :: (UserRepo m) => UserId -> UserDetails -> m (Either Text ())
-setUserDetails = updateUserDetails
-
-searchDirectory :: (UserRepo m) => UserId -> Text -> m (Either Text [DirectoryUser])
+searchDirectory :: (UserRepo m) => CurrentUserId -> Text -> m (Either Text [DirectoryUser])
 searchDirectory = selectDirectoryUsers
 
-searchDirectory2 :: (UserRepo m) => UserId -> Text -> m (Either Text [DirectoryUser2])
+searchDirectory2 :: (UserRepo m) => CurrentUserId -> Text -> m (Either Text [DirectoryUser2])
 searchDirectory2 = selectDirectoryUsers2
 
-fetchPerson :: (UserRepo m, ContactRepo m, RequestRepo m) => UserId -> UserId -> m (Either Text Person)
+fetchPerson :: (UserRepo m, ContactRepo m, RequestRepo m) => CurrentUserId -> UserId -> m (Either Text Person)
 fetchPerson cUserId uId = do
-  res <- getContactDetails cUserId uId
+  res <- selectContactDetails cUserId uId
   case res of
     Left _ -> do
       res2 <- selectUser uId
@@ -157,61 +173,123 @@ fetchPerson cUserId uId = do
     Right details ->
       return $ Right $ PersonContact details
 
-getUsersCount :: (UserRepo m) => m (Either Text Int)
-getUsersCount = selectUsersCount
-
-createRequest :: (RequestRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either CreateRequestError ())
+createRequest :: (RequestRepo m, EmailNotifier m, UserRepo m) => CurrentUserId -> UserId -> m (Either CreateRequestError ())
 createRequest senderId recipientId = runExceptT $ do
   ExceptT $ insertRequest senderId recipientId
-  sender <- withExceptT CreateRequestErrorCouldNotFetchSender $ ExceptT $ selectUser senderId
+  sender <- withExceptT CreateRequestErrorCouldNotFetchSender $ ExceptT $ selectCurrentUser senderId
   recipient <- withExceptT CreateRequestErrorCouldNotFetchRecipient $ ExceptT $ selectUser recipientId
   lift $ notifyRequest sender recipient
 
-fetchAllRequestsSent :: (RequestRepo m) => UserId -> m [RequestedUser]
-fetchAllRequestsSent = getPendingSentRequests
+fetchAllRequestsSent :: (RequestRepo m) => CurrentUserId -> m [RequestedUser]
+fetchAllRequestsSent = selectPendingSentRequests
 
-fetchAllRequestsReceived :: (RequestRepo m) => UserId -> m [RequestingUser]
-fetchAllRequestsReceived = getPendingReceivedRequests
+fetchAllRequestsReceived :: (RequestRepo m) => CurrentUserId -> m [RequestingUser]
+fetchAllRequestsReceived = selectPendingReceivedRequests
 
-setRequestAccepted :: (RequestRepo m, EmailNotifier m, UserRepo m) => UserId -> UserId -> m (Either Text ())
-setRequestAccepted uId senderId = runExceptT $ do
-  ExceptT $ updateRequestAccepted uId senderId
-  recipient <- ExceptT $ selectUser uId
+setRequestAccepted :: (RequestRepo m, EmailNotifier m, UserRepo m) => CurrentUserId -> UserId -> m (Either Text ())
+setRequestAccepted cuId senderId = runExceptT $ do
+  ExceptT $ updateRequestAccepted cuId senderId
+  recipient <- ExceptT $ selectCurrentUser cuId
   sender <- ExceptT $ selectUser senderId
   _ <- lift $ notifyRequestAccept sender recipient
   return ()
 
-setRequestIgnored :: (RequestRepo m) => UserId -> UserId -> m (Either Text ())
+setRequestIgnored :: (RequestRepo m) => CurrentUserId -> UserId -> m (Either Text ())
 setRequestIgnored = updateRequestIgnored
 
-cancelRequest :: (RequestRepo m) => UserId -> UserId -> m (Either Text ())
+cancelRequest :: (RequestRepo m) => CurrentUserId -> UserId -> m (Either Text ())
 cancelRequest = deleteRequest
 
-fetchContacts :: (ContactRepo m) => UserId -> m [Contact]
-fetchContacts = getContacts
+fetchDetailedContacts :: (ContactRepo m) => CurrentUserId -> m [ContactUser]
+fetchDetailedContacts = selectDetailedContacts
 
-fetchContactDetails :: (ContactRepo m) => UserId -> UserId -> m (Either Text UserDetails)
-fetchContactDetails = getContactDetails
+fetchContactDetails :: (ContactRepo m) => CurrentUserId -> UserId -> m (Either Text ContactUser)
+fetchContactDetails = selectContactDetails
 
-getCounters :: (RequestRepo m, ContactRepo m) => UserId -> m (Either Text Counters)
-getCounters uId = runExceptT $ do
-  contactsCount <- ExceptT $ getContactsCount uId
-  sentRequestsCount <- ExceptT $ getSentRequestsCount uId
-  receivedRequestsCount <- ExceptT $ getReceivedRequestsCount uId
+getCurrentUserCounters :: (RequestRepo m, ContactRepo m) => CurrentUserId -> m (Either Text Counters)
+getCurrentUserCounters uId = runExceptT $ do
+  contactsCount <- ExceptT $ selectContactsCount uId
+  sentRequestsCount <- ExceptT $ selectSentRequestsCount uId
+  receivedRequestsCount <- ExceptT $ selectReceivedRequestsCount uId
   return $ Counters contactsCount sentRequestsCount receivedRequestsCount
 
-createInvite :: (InviteRepo m, UserRepo m, EmailNotifier m) => UserId -> Email -> m (Either CreateInviteError ())
+createInvite :: (InviteRepo m, UserRepo m, EmailNotifier m) => CurrentUserId -> Email -> m (Either CreateInviteError ())
 createInvite uId email = do
   res <- selectUserByEmail email
   case res of
-    Left D.SelectUserByEmailErrorNotFound -> runExceptT $ do
-      user <- withExceptT CreateInviteErrorCountNotSelectUser $ ExceptT $ selectUser uId
+    Left SelectUserByEmailErrorNotFound -> runExceptT $ do
+      user <- withExceptT CreateInviteErrorCountNotSelectCurrentUser $ ExceptT $ selectCurrentUser uId
       ExceptT $ insertInvite uId email
       lift $ notifyInvite user email
       return ()
-    Left (D.SelectUserByEmailErrorUnexpected e) ->
-      return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail e
-    Left (D.SelectUserByEmailMultipleResults count) ->
-      return $ Left $ D.CreateInviteErrorCouldNotSelectUserByEmail $ "multiple results" <> tshow count
+    Left (SelectUserByEmailErrorUnexpected e) ->
+      return $ Left $ CreateInviteErrorCouldNotSelectUserByEmail e
+    Left (SelectUserByEmailMultipleResults count) ->
+      return $ Left $ CreateInviteErrorCouldNotSelectUserByEmail $ "multiple results" <> tshow count
     Right _ ->
-      return $ Left D.CreateInviteErrorUserAlreadyExists
+      return $ Left CreateInviteErrorUserAlreadyExists
+
+setCurrentUserName :: (UserRepo m) => CurrentUserId -> Name -> m (Either Text ())
+setCurrentUserName = updateCurrentUserName
+
+setCurrentUserPhoneNumbers :: (PhoneNumberRepo m) => CurrentUserId -> [PhoneNumber] -> m (Either Text ())
+setCurrentUserPhoneNumbers uId phoneNumbers = runExceptT $ do
+  ExceptT $ deletePhoneNumbers uId
+  ExceptT $ insertPhoneNumbers uId phoneNumbers
+
+setCurrentUserEmails :: (EmailRepo m) => CurrentUserId -> [Email] -> m (Either Text ())
+setCurrentUserEmails uId emails = runExceptT $ do
+  ExceptT $ deleteEmails uId
+  ExceptT $ insertEmails uId emails
+
+setCurrentUserAddresses :: (AddressRepo m) => CurrentUserId -> [Address] -> m (Either Text ())
+setCurrentUserAddresses uId addresses = runExceptT $ do
+  ExceptT $ deleteAddresses uId
+  ExceptT $ insertAddresses uId addresses
+
+completeOnboarding :: (UserRepo m) => CurrentUserId -> m (Either Text ())
+completeOnboarding = updateHasCompletedOnboarding
+
+createCards :: (CardRepo m) => CurrentUserId -> [CardData] -> m (Either Text ())
+createCards = insertCards
+
+fetchContacts :: (ContactRepo m) => CurrentUserId -> m (Either Text [Contact])
+fetchContacts = selectContacts
+
+setCard :: (CardRepo m) => CurrentUserId -> CardId -> CardData -> m (Either Text Card)
+setCard cUId cardId card = do
+  _ <- updateCard cUId cardId card
+  selectContactCard cUId cardId
+
+getCard :: (CardRepo m) => CurrentUserId -> CardId -> m (Either Text Card)
+getCard = selectContactCard
+
+removeCard :: (CardRepo m) => CurrentUserId -> CardId -> m (Either Text ())
+removeCard = deleteCard
+
+createCard :: (CardRepo m) => CurrentUserId -> CardData -> m (Either Text CardId)
+createCard cUId card = do
+  let uId = toUserId cUId
+   in insertCard uId card
+
+createForm :: (FormRepo m) => CurrentUserId -> FormData -> m (Either Text Form)
+createForm cUId formData = runExceptT $ do
+  fId <- ExceptT $ insertForm cUId formData
+  ExceptT $ selectForm fId
+
+getForm :: (FormRepo m) => FormId -> m (Either Text Form)
+getForm = selectForm
+
+getFormByUUID :: (FormRepo m) => UUID -> m (Either Text Form)
+getFormByUUID = selectFormByUUID
+
+getForms :: (FormRepo m) => CurrentUserId -> m (Either Text [Form])
+getForms = selectForms
+
+answerForm :: (FormRepo m, FormAnswerRepo m) => UUID -> FormAnswerData -> m (Either Text ())
+answerForm uuid answer = runExceptT $ do
+  form <- ExceptT $ selectFormByUUID uuid
+  ExceptT $ insertFormAnswer (formId form) answer
+
+getFormAnswers :: (FormAnswerRepo m) => CurrentUserId -> FormId -> m (Either Text [FormAnswer])
+getFormAnswers _ = selectFormAnswers

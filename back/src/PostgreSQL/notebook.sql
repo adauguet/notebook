@@ -81,8 +81,7 @@ CREATE OR REPLACE FUNCTION public.immutable_unaccent (regdictionary, text)
     RETURNS text
     LANGUAGE c
     IMMUTABLE STRICT
-    AS '$libdir/unaccent'
-,
+    AS '$libdir/unaccent',
     'unaccent_dict';
 
 CREATE OR REPLACE FUNCTION public.f_unaccent (text)
@@ -108,3 +107,96 @@ CREATE INDEX users_unaccent_first_name_trgm_idx ON users USING gist (f_unaccent 
 
 CREATE INDEX users_unaccent_last_name_trgm_idx ON users USING gist (f_unaccent (last_name) gist_trgm_ops);
 
+-- changes done locally on the 2021/05/11
+ALTER TABLE users RENAME first_name TO given_name;
+
+ALTER TABLE users RENAME last_name TO family_name;
+
+ALTER TABLE users
+    ADD COLUMN prefix text,
+    ADD COLUMN middle_name text,
+    ADD COLUMN previous_family_name text,
+    ADD COLUMN suffix text,
+    ADD COLUMN nickname text;
+
+ALTER TABLE users
+    ADD COLUMN has_completed_onboarding BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE users
+    ALTER COLUMN has_completed_onboarding DROP DEFAULT;
+
+-- changes done locally on the 2021/05/25
+CREATE TABLE cards (
+    id bigserial PRIMARY KEY NOT NULL,
+    user_id bigint NOT NULL,
+    prefix text NOT NULL,
+    given_name text NOT NULL,
+    middle_name text NOT NULL,
+    family_name text NOT NULL,
+    previous_family_name text NOT NULL,
+    suffix text NOT NULL,
+    nickname text NOT NULL,
+    note text NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE cards_emails (
+    id bigserial PRIMARY KEY NOT NULL,
+    card_id bigint NOT NULL,
+    email text NOT NULL,
+    FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE
+);
+
+CREATE TABLE cards_phone_numbers (
+    id bigserial PRIMARY KEY NOT NULL,
+    card_id bigint NOT NULL,
+    phone_number text NOT NULL,
+    FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE
+);
+
+CREATE TABLE cards_addresses (
+    id bigserial PRIMARY KEY NOT NULL,
+    card_id bigint NOT NULL,
+    street text,
+    street_line_2 text,
+    postal_code text,
+    city text,
+    country text,
+    FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE
+);
+
+--
+
+ALTER TABLE users
+    ADD COLUMN note TEXT;
+
+ALTER TABLE users
+    DROP COLUMN nickname;
+
+ALTER TABLE cards
+    ADD COLUMN image_url TEXT;
+
+CREATE TABLE forms (
+    id bigserial PRIMARY KEY NOT NULL,
+    user_id bigint NOT NULL,
+    uuid TEXT NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE form_answers (
+    id bigserial PRIMARY KEY NOT NULL,
+    form_id bigint NOT NULL,
+    name TEXT NOT NULL,
+    street TEXT,
+    street_line_2 TEXT,
+    postal_code TEXT,
+    city TEXT,
+    country TEXT,
+    FOREIGN KEY (form_id) REFERENCES forms (id) ON DELETE CASCADE
+);
+
+ALTER TABLE forms ADD COLUMN created_at timestamptz NOT NULL DEFAULT NOW();
+
+ALTER TABLE form_answers ADD COLUMN created_at timestamptz NOT NULL DEFAULT NOW();

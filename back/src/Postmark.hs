@@ -63,8 +63,8 @@ send value =
           logLocM WarningS $ ls $ getResponseBody response
           return ()
 
-sendInvite :: (PM r m, KatipContext m) => D.User -> D.Email -> m ()
-sendInvite (D.User _ firstName lastName _ _) (D.Email email) =
+sendInvite :: (PM r m, KatipContext m) => D.CurrentUser -> D.Email -> m ()
+sendInvite user (D.Email email) =
   send $
     \baseURL from ->
       [aesonQQ| {
@@ -72,13 +72,13 @@ sendInvite (D.User _ firstName lastName _ _) (D.Email email) =
         To: #{email},
         TemplateId: 21806555,
         TemplateModel: {
-          username: #{firstName <> " " <> lastName},
+          username: #{D.currentUserFullName user},
           create_account_url: #{exportURL baseURL}
         }
       } |]
 
 sendEmailVerification :: (PM r m, KatipContext m) => D.User -> D.VerificationCode -> m ()
-sendEmailVerification (D.User _ firstName _ _ (D.Email email)) vCode =
+sendEmailVerification (D.User _ _ givenName _ _ _ _ _ (D.Email email)) vCode =
   send $
     \baseURL from ->
       let confirmEmailURL =
@@ -92,13 +92,13 @@ sendEmailVerification (D.User _ firstName _ _ (D.Email email)) vCode =
             To: #{email},
             TemplateId: 21867244,
             TemplateModel: {
-              user_first_name: #{firstName},
+              user_first_name: #{givenName},
               confirm_email_url: #{confirmEmailURL}
             }
           } |]
 
 sendResetPasswordEmail :: (PM r m, KatipContext m) => D.User -> D.ResetToken -> m ()
-sendResetPasswordEmail (D.User _ firstName _ _ (D.Email email)) resetToken =
+sendResetPasswordEmail (D.User _ _ givenName _ _ _ _ _ (D.Email email)) resetToken =
   send $
     \baseURL from ->
       let resetPasswordURL =
@@ -112,13 +112,13 @@ sendResetPasswordEmail (D.User _ firstName _ _ (D.Email email)) resetToken =
             To: #{email},
             TemplateId: 21893039,
             TemplateModel: {
-              user_first_name: #{firstName},
+              user_first_name: #{givenName},
               reset_password_url: #{resetPasswordURL}
             }
           } |]
 
-sendRequestNotificationEmail :: (PM r m, KatipContext m) => D.User -> D.User -> m ()
-sendRequestNotificationEmail (D.User _ senderFirstName senderLastName _ _) (D.User _ recipientFirstName _ _ recipientEmail) =
+sendRequestNotificationEmail :: (PM r m, KatipContext m) => D.CurrentUser -> D.User -> m ()
+sendRequestNotificationEmail sender (D.User _ _ recipientGivenName _ _ _ _ _ recipientEmail) =
   send $
     \baseURL from ->
       [aesonQQ| {
@@ -126,22 +126,22 @@ sendRequestNotificationEmail (D.User _ senderFirstName senderLastName _ _) (D.Us
         To: #{recipientEmail},
         TemplateId: 21894143,
         TemplateModel: {
-          recipient_first_name: #{recipientFirstName},
-          sender_name: #{senderFirstName <> " " <> senderLastName},
+          recipient_first_name: #{recipientGivenName},
+          sender_name: #{D.currentUserFullName sender},
           base_url: #{exportURL baseURL}
         }
       } |]
 
-sendAcceptRequestNotificationEmail :: (PM r m, KatipContext m) => D.User -> D.User -> m ()
-sendAcceptRequestNotificationEmail (D.User _ senderFirstName _ _ senderEmail) (D.User _ recipientFirstName recipientLastName _ _) =
+sendAcceptRequestNotificationEmail :: (PM r m, KatipContext m) => D.User -> D.CurrentUser -> m ()
+sendAcceptRequestNotificationEmail (D.User _ _ senderGivenName _ _ _ _ _ senderEmail) recipient =
   send $ \baseURL from ->
     [aesonQQ| {
       From: #{from},
       To: #{senderEmail},
       TemplateId: 21894148,
       TemplateModel: {
-        sender_first_name: #{senderFirstName},
-        recipient_name: #{recipientFirstName <> " " <> recipientLastName},
+        sender_first_name: #{senderGivenName},
+        recipient_name: #{D.currentUserFullName recipient},
         base_url: #{exportURL baseURL}
       }
     } |]

@@ -28,7 +28,7 @@ getSession :: (MonadIO m, KatipContext m) => ActionT LText m D.SessionId
 getSession =
   D.SessionId <$> getCookie' "session_id"
 
-requestValidSession :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m D.UserId
+requestValidSession :: (MonadIO m, AuthService m, KatipContext m) => ActionT LText m D.CurrentUserId
 requestValidSession = do
   sessionId <- D.SessionId <$> getCookie' "session_id"
   res <- lift $ authenticate sessionId

@@ -9,75 +9,21 @@ import Database.PostgreSQL.Simple.SqlQQ
 import Domain.Types
 import PostgreSQL.Common
 
-selectUserDetails :: PG r m => UserId -> m (Either Text UserDetails)
-selectUserDetails uId = do
+selectCurrentUserDetails :: PG r m => CurrentUserId -> m (Either Text CurrentUserDetails)
+selectCurrentUserDetails uId =
   do
     withTrans $ \connection -> do
-      users <- query connection [sql|SELECT first_name, last_name, avatar_url FROM users WHERE id = ?|] (Only uId)
-      emails <- query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only uId)
+      users <- query connection [sql|SELECT prefix, given_name, middle_name, family_name, previous_family_name, suffix, avatar_url, has_completed_onboarding FROM users WHERE id = ?|] (Only uId)
       phoneNumbers <- query connection [sql|SELECT phone_number FROM phone_numbers WHERE user_id = ?|] (Only uId)
+      emails <- query connection [sql|SELECT email FROM emails WHERE user_id = ?|] (Only uId)
       addresses <- query connection [sql|SELECT street, street_line_2, postal_code, city, country FROM addresses WHERE user_id = ?|] (Only uId)
       case users of
-        [(firstName, lastName, avatar_url)] ->
-          return $ Right $ UserDetails firstName lastName avatar_url emails phoneNumbers addresses
+        [(prefix, givenName, middleName, familyName, previousFamilyName, suffix, avatarURL, hasCompletedOnboarding)] ->
+          return $ Right $ CurrentUserDetails uId prefix givenName middleName familyName previousFamilyName suffix avatarURL hasCompletedOnboarding phoneNumbers emails addresses
         _ ->
           return $ Left "could not select user details"
 
-updateUserDetails :: PG r m => UserId -> UserDetails -> m (Either Text ())
-updateUserDetails uId (UserDetails firstName lastName _ emails phoneNumbers addresses) = do
-  res <- try $
-    withTrans $ \connection -> do
-      -- update user first name and last name
-      _ <-
-        execute
-          connection
-          [sql|UPDATE users SET first_name = ?, last_name = ? WHERE id = ?|]
-          (firstName, lastName, uId)
-
-      -- update emails
-      _ <-
-        execute
-          connection
-          [sql|DELETE FROM emails WHERE user_id = ?|]
-          (Only uId)
-      _ <-
-        executeMany
-          connection
-          [sql|INSERT INTO emails (user_id, email) VALUES (?, ?)|]
-          $ map (uId,) emails
-
-      -- update phone numbers
-      _ <-
-        execute
-          connection
-          [sql|DELETE FROM phone_numbers WHERE user_id = ?|]
-          (Only uId)
-      _ <-
-        executeMany
-          connection
-          [sql|INSERT INTO phone_numbers (user_id, phone_number) VALUES (?, ?)|]
-          $ map (uId,) phoneNumbers
-
-      -- update addresses
-      _ <-
-        execute
-          connection
-          [sql|DELETE FROM addresses WHERE user_id = ?|]
-          (Only uId)
-      _ <-
-        executeMany
-          connection
-          [sql|INSERT INTO addresses (user_id, street, street_line_2, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?)|]
-          $ map (\(Address street streetLine2 postalCode city country) -> (uId, street, streetLine2, postalCode, city, country)) addresses
-
-      return ()
-  case res of
-    Left (e :: SomeException) ->
-      return $ Left $ tshow e
-    Right _ ->
-      return $ Right ()
-
-selectDirectoryUsers :: PG r m => UserId -> Text -> m (Either Text [DirectoryUser])
+selectDirectoryUsers :: PG r m => CurrentUserId -> Text -> m (Either Text [DirectoryUser])
 selectDirectoryUsers uId searchString = do
   case searchString of
     "" -> return $ Right []
@@ -86,7 +32,7 @@ selectDirectoryUsers uId searchString = do
       return $
         Right $
           fmap
-            ( \(id_, firstName, lastName, avatarURL, mSentRequestId, mSendRequestCreatedAt, mSentRequestAcceptedAt, mReceivedRequestId, mReceivedRequestCreatedAt, mReceivedRequestAcceptedAt, mReceivedRequestDeniedAt) ->
+            ( \(id_, prefix, givenName, middleName, familyName, previousFamilyName, suffix, avatarURL, mSentRequestId, mSendRequestCreatedAt, mSentRequestAcceptedAt, mReceivedRequestId, mReceivedRequestCreatedAt, mReceivedRequestAcceptedAt, mReceivedRequestDeniedAt) ->
                 let mSentRequest = case (mSentRequestId, mSendRequestCreatedAt) of
                       (Just sentRequestId, Just sentRequestCreatedAt) ->
                         Just $ SentRequest sentRequestId sentRequestCreatedAt
@@ -110,7 +56,7 @@ selectDirectoryUsers uId searchString = do
                             DirectoryUserStatusRequestedUser sentRequest
                           _ ->
                             DirectoryUserStatusUser
-                 in DirectoryUser id_ firstName lastName avatarURL status
+                 in DirectoryUser id_ prefix givenName middleName familyName previousFamilyName suffix avatarURL status
             )
             xs
   where
@@ -118,8 +64,12 @@ selectDirectoryUsers uId searchString = do
       [sql|
             SELECT
               users.id,
-              users.first_name,
-              users.last_name,
+              users.prefix,
+              users.given_name,
+              users.middle_name,
+              users.family_name,
+              users.previous_family_name,
+              users.suffix,
               users.avatar_url,
               sent_requests.id,
               sent_requests.created_at,
@@ -135,11 +85,11 @@ selectDirectoryUsers uId searchString = do
               ON received_requests.sender_id = users.id AND received_requests.recipient_id = ?
             WHERE users.id != ?
               AND received_requests.denied_at IS NULL
-              AND f_unaccent(first_name || ' ' || last_name) %> f_unaccent(?)
-            ORDER BY last_name, first_name
+              AND f_unaccent(given_name || ' ' || family_name) %> f_unaccent(?)
+            ORDER BY family_name, given_name
           |]
 
-selectDirectoryUsers2 :: PG r m => UserId -> Text -> m (Either Text [DirectoryUser2])
+selectDirectoryUsers2 :: PG r m => CurrentUserId -> Text -> m (Either Text [DirectoryUser2])
 selectDirectoryUsers2 uId searchString = do
   case searchString of
     "" -> return $ Right []
@@ -155,15 +105,19 @@ selectDirectoryUsers2 uId searchString = do
       [sql|
             SELECT
               users.id,
-              users.first_name,
-              users.last_name,
+              users.prefix,
+              users.given_name,
+              users.middle_name,
+              users.family_name,
+              users.previous_family_name,
+              users.suffix,
               users.avatar_url
             FROM users
             LEFT JOIN (SELECT * FROM contacts_view WHERE user_id = ?) AS contacts ON users.id = contacts.contact_id
             WHERE contacts.contact_id IS NULL
               AND users.id != ?
-              AND f_unaccent(users.first_name || ' ' || users.last_name) %> f_unaccent(?)
-            ORDER BY users.last_name, users.first_name
+              AND f_unaccent(users.given_name || ' ' || users.family_name) %> f_unaccent(?)
+            ORDER BY users.family_name, users.given_name
           |]
 
 selectUser :: PG r m => UserId -> m (Either Text User)
@@ -177,31 +131,20 @@ selectUser pId = do
     Right list ->
       return $ Left $ "could not select user: expected 1, got " <> tshow (length list) <> " instead."
   where
-    q = [sql|SELECT id, first_name, last_name, avatar_url, email FROM users WHERE id = ?|]
+    q = [sql|SELECT id, prefix, given_name, middle_name, family_name, previous_family_name, suffix, avatar_url, email FROM users WHERE id = ?|]
 
-insertEmail :: PG r m => UserId -> Email -> m (Either Text ())
-insertEmail uId email = do
-  res <- try $ withConn $ \connection -> do execute connection q (uId, email)
+selectCurrentUser :: PG r m => CurrentUserId -> m (Either Text CurrentUser)
+selectCurrentUser pId = do
+  res <- try $ withConn $ \connection -> query connection q (Only pId)
   case res of
     Left (e :: SomeException) ->
-      return $ Left $ "could not insert email: " <> tshow e
-    Right _ ->
-      return $ Right ()
-  where
-    q = [sql|INSERT INTO emails (user_id, email) VALUES (?, ?)|]
-
-selectUsersCount :: PG r m => m (Either Text Int)
-selectUsersCount = do
-  res <- try $ withConn $ \connection -> query_ connection q
-  case res of
-    Left (e :: SomeException) ->
-      return $ Left $ "could not select users count: " <> tshow e
-    Right [Only count] ->
-      return $ Right count
+      return $ Left $ "could not select current user: " <> tshow e
+    Right [user] ->
+      return $ Right user
     Right list ->
-      return $ Left $ "could not select users count: expected 1, got " <> tshow (length list) <> " instead"
+      return $ Left $ "could not select current user: expected 1, got " <> tshow (length list) <> " instead."
   where
-    q = [sql|SELECT COUNT(1) FROM users|]
+    q = [sql|SELECT id, prefix, given_name, middle_name, family_name, previous_family_name, suffix, avatar_url, email, password, salt, email_verification_code, is_email_verified FROM users WHERE id = ?|]
 
 selectUserByEmail :: PG r m => Email -> m (Either SelectUserByEmailError User)
 selectUserByEmail email = do
@@ -216,4 +159,14 @@ selectUserByEmail email = do
     Right list ->
       return $ Left $ SelectUserByEmailMultipleResults (length list)
   where
-    q = [sql|SELECT id, first_name, last_name, avatar_url, email FROM users WHERE email = ?|]
+    q = [sql|SELECT id, prefix, given_name, middle_name, family_name, previous_family_name, suffix, avatar_url, email FROM users WHERE email = ?|]
+
+updateHasCompletedOnboarding :: PG r m => CurrentUserId -> m (Either Text ())
+updateHasCompletedOnboarding uId = do
+  res <- try $ withConn $ \connection -> execute connection q (Only uId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not update has_completed_onboarding: " <> tshow e
+    Right _ ->
+      return $ Right ()
+  where q = [sql|UPDATE users SET has_completed_onboarding = 'true' WHERE id = ?|]
