@@ -35,9 +35,9 @@ struct Name: Encodable {
                 
     private enum CodingKeys: String, CodingKey {
         case prefix
-        case givenName = "first_name"
+        case givenName = "given_name"
         case middleName = "middle_name"
-        case familyName = "last_name"
+        case familyName = "family_name"
         case previousFamilyName = "previous_family_name"
         case suffix
     }

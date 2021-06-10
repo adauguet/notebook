@@ -72,7 +72,7 @@ struct ConfirmAddresses: View {
                     }
                 }
                 NavigationLink(
-                    destination: ConfirmAvatar(viewModel: ConfirmAvatar.ViewModel(avatarURL: viewModel.user.avatarURL)).environmentObject(model),
+                    destination: ConfirmProfilePicture(viewModel: ConfirmProfilePicture.ViewModel(avatarURL: viewModel.user.avatarURL)).environmentObject(model),
                     isActive: $viewModel.showNextStep,
                     label: {
                         EmptyView()
@@ -111,7 +111,7 @@ struct AddressFieldView: View {
             Button(action: {
                 onDelete()
             }, label: {
-                Image(systemName: "multiply")
+                Image.multiply
             })
         }
         .textFieldStyle(RoundedBorderTextFieldStyle())

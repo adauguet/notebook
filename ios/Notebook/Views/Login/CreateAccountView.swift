@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct CreateAccountView: View {
-    @State var firstName: String = ""
-    @State var lastName: String = ""
+    @State var familyName: String = ""
+    @State var givenName: String = ""
     @State var email: String = ""
     @State var password: String = ""
     @State var confirmPassword: String = ""
@@ -42,11 +42,11 @@ struct CreateAccountView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text("create_account_view.first_name")
-                                    TextField("", text: $firstName)
+                                    TextField("", text: $familyName)
                                 }
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text("create_account_view.last_name")
-                                    TextField("", text: $lastName)
+                                    TextField("", text: $givenName)
                                 }
                             }
                             VStack(alignment: .leading, spacing: 5) {
@@ -82,7 +82,7 @@ struct CreateAccountView: View {
                         .disableAutocorrection(true)
                         .textFieldStyle(RoundedBorderTextFieldStyle())
                         Button(action: {
-                            viewModel.createAccount(givenName: firstName, familyName: lastName, email: email, password: password, confirmPassword: confirmPassword)
+                            viewModel.createAccount(givenName: familyName, familyName: givenName, email: email, password: password, confirmPassword: confirmPassword)
                         }) {
                             HStack {
                                 Spacer()
@@ -100,13 +100,8 @@ struct CreateAccountView: View {
                 switch viewModel.state {
                 case .loading:
                     ZStack {
-                        if #available(iOS 14.0, *) {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .ignoresSafeArea()
-                        } else {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .edgesIgnoringSafeArea(.all)
-                        }
+                        Color(.sRGB, white: 1, opacity: 0.5)
+                            .ignoresSafeArea()
                         Spinner()
                     }
                 default:

@@ -56,5 +56,59 @@
 			<string>Mes adresses</string>
 		</dict>
 	</dict>
+    <key>Importing d contact(s)...</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@num_contacts@</string>
+        <key>num_contacts</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>zero</key>
+            <string>Import de 0 contact...</string>
+            <key>one</key>
+            <string>Import d'un contact...</string>
+            <key>other</key>
+            <string>Import de %d contacts...</string>
+        </dict>
+    </dict>
+    <key>d contact(s) found:</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@num_contacts@</string>
+        <key>num_contacts</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>zero</key>
+            <string>0 contact trouvé:</string>
+            <key>one</key>
+            <string>1 contact trouvé:</string>
+            <key>other</key>
+            <string>%d contacts trouvés:</string>
+        </dict>
+    </dict>
+    <key>Import (n) contact(s)</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@num_contacts@</string>
+        <key>num_contacts</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>zero</key>
+            <string>Importer 0 contact</string>
+            <key>one</key>
+            <string>Importer 1 contact</string>
+            <key>other</key>
+            <string>Importer %d contacts</string>
+        </dict>
+    </dict>
 </dict>
 </plist>

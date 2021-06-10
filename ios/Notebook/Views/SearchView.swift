@@ -9,7 +9,6 @@ import Combine
 import SwiftUI
 
 struct SearchView: View {
-    @Binding var isPresented: Bool
     @ObservedObject var viewModel = SearchViewModel()
     
     var body: some View {
@@ -19,10 +18,7 @@ struct SearchView: View {
                     .padding(horizontal: 16, vertical: 0)
                     .font(.callout)
                 SearchBar(text: $viewModel.searchText, placeholder: NSLocalizedString("search_view.search", comment: ""))
-                    .navigationBarTitle("search_view.add_title")
-                    .navigationBarItems(trailing: Button("search_view.close") {
-                        self.isPresented.toggle()
-                    })
+                    .navigationBarTitle("search_view.directory")
                 switch viewModel.state {
                 case .idle:
                     Spacer()
@@ -60,7 +56,7 @@ struct SearchView: View {
                             destination: InviteView(),
                             label: {
                                 HStack {
-                                    Image(systemName: "envelope").foregroundColor(.gray)
+                                    Image.envelope.foregroundColor(.gray)
                                     Text("search_view.invite_to_corepertoire")
                                 }
                             })
@@ -245,6 +241,6 @@ struct Search_Preview: PreviewProvider {
     ]
     
     static var previews: some View {
-        SearchView(isPresented: .constant(true), viewModel: SearchViewModel(searchText: "dauguet", state: .loaded(users)))
+        SearchView(viewModel: SearchViewModel(searchText: "dauguet", state: .loaded(users)))
     }
 }

@@ -21,11 +21,17 @@ struct ProfilePicture: View {
         WebImage(url: avatarURL)
             .resizable()
             .placeholder {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .foregroundColor(Color(UIColor.systemGray4))
+                ZStack {
+                    LinearGradient(gradient: Gradient(colors: [Color(UIColor.systemGray2), Color(UIColor.systemGray)]), startPoint: .top, endPoint: .bottom)
+                        .mask(
+                            Image.personCropCircleFill
+                                .resizable()
+                                .frame(width: size, height: size, alignment: .center)
+                                .padding()
+                                .aspectRatio(contentMode: .fit)
+                        )
+                }
             }
-            .indicator(.activity)
             .background(Color.white)
             .transition(.fade(duration: 0.5))
             .aspectRatio(contentMode: .fill)

@@ -6,9 +6,8 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
-struct ConfirmAvatar: View {
+struct ConfirmProfilePicture: View {
     @ObservedObject var viewModel: ViewModel
     @EnvironmentObject var model: Model
 
@@ -44,7 +43,7 @@ struct ConfirmAvatar: View {
                 Spacer()
                 Logo()
                 VStack {
-                    Text("My profile picture").font(.title)
+                    Text("confirm_profile_picture.my_profile_picture").font(.title)
                     ProfilePictureView(image: $viewModel.image)
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 150, height: 150, alignment: .center)
@@ -52,7 +51,7 @@ struct ConfirmAvatar: View {
                         .clipShape(Circle())
                         .clipped()
                 }
-                Button("add profile picture") {
+                Button("confirm_profile_picture.add_profile_picture") {
                     isShowingImagePicker = true
                 }
                 Spacer()
@@ -63,12 +62,12 @@ struct ConfirmAvatar: View {
                         EmptyView()
                     })
                 HStack {
-                    Button("Skip", action: {
+                    Button("confirm_profile_picture.skip", action: {
                         viewModel.onComplete()
                     })
                     .foregroundColor(.gray)
                     Spacer()
-                    Button("Next") {
+                    Button("confirm_profile_picture.next") {
                         viewModel.onClickNext {
                             viewModel.onComplete()
                         }
@@ -95,14 +94,14 @@ struct ConfirmAvatar: View {
                 return Image(uiImage: image)
                     .resizable()
             } else {
-                return Image(systemName: "person.crop.circle.fill")
+                return Image.personCropCircleFill
                     .resizable()
             }
         }
     }
 }
 
-extension ConfirmAvatar {
+extension ConfirmProfilePicture {
     class ViewModel: ObservableObject {
         enum Status {
             case idle
@@ -120,7 +119,7 @@ extension ConfirmAvatar {
             if let url = avatarURL {
                 URLSession.shared.dataTask(with: url) { data, _, error in
                     if let error = error {
-                        return print(error)
+                        return print(#function, error)
                     }
                     guard let data = data else { return }
                     let image = UIImage(data: data)
@@ -152,6 +151,6 @@ extension ConfirmAvatar {
 
 struct ConfirmAvatar_Previews: PreviewProvider {
     static var previews: some View {
-        ConfirmAvatar(viewModel: ConfirmAvatar.ViewModel(avatarURL: CurrentUser.antoine.avatarURL)).environmentObject(Model())
+        ConfirmProfilePicture(viewModel: ConfirmProfilePicture.ViewModel(avatarURL: CurrentUser.antoine.avatarURL)).environmentObject(Model())
     }
 }

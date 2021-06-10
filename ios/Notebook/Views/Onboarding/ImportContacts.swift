@@ -24,7 +24,7 @@ struct ImportContacts: View {
                 Spacer()
             }
             HStack {
-                Text("My contacts").font(.title)
+                Text("import_contacts.my_contacts").font(.title)
                 Spacer()
             }
             switch viewModel.state {
@@ -36,10 +36,10 @@ struct ImportContacts: View {
                 }
             case .uploading(let cards):
                 Spacer()
-                Text("Importing \(cards.count) contacts...").foregroundColor(.gray)
+                Text(String.localizedStringWithFormat(NSLocalizedString("Importing d contact(s)...", comment: ""), cards.count))
                 Spacer()
                 HStack {
-                    Button("Skip", action: { viewModel.onComplete(completion: logIn) }).foregroundColor(.gray)
+                    Button("import_contacts.skip", action: { viewModel.onComplete(completion: logIn) }).foregroundColor(.gray)
                     Spacer()
                         .buttonStyle(FilledButtonStyle2())
                 }
@@ -47,12 +47,12 @@ struct ImportContacts: View {
                 Spacer()
                 VStack(spacing: 16) {
                     Text("⚠️").font(.title)
-                    Text("Failed to import contacts")
-                    Button("Try again", action: viewModel.onClickTryAgain)
+                    Text("import_contacts.failed_to_import_contacts")
+                    Button("import_contacts.try_again", action: viewModel.onClickTryAgain)
                 }
                 Spacer()
                 HStack {
-                    Button("Skip", action: { viewModel.onComplete(completion: logIn) })
+                    Button("import_contacts.skip", action: { viewModel.onComplete(completion: logIn) })
                     .foregroundColor(.gray)
                     Spacer()
                         .buttonStyle(FilledButtonStyle2())
@@ -68,17 +68,15 @@ struct ImportContacts: View {
         var body: some View {
             VStack(spacing: 32) {
                 VStack(alignment: .leading, spacing: 32) {
-                    Spacer()
-                    Text("This is where the magic begins!").font(Font.system(size: 24, weight: .semibold))
-                    Text("Import your contacts, start to receive updates when anything changes!")
+                    Text("import_contacts.message")
                     HStack {
                         Spacer()
                         Button(action: onClickImportContacts, label: {
-                            Text("Import my contacts")
+                            Text("import_contacts.import_my_contacts")
                                 .font(.headline)
                                 .padding(horizontal: 32, vertical: 16)
                         })
-                        .background(Color("blue"))
+                        .background(Color.Notebook.blue)
                         .foregroundColor(.white)
                         .cornerRadius(5.0)
                         .shadow(color: .gray, radius: 3, x: 0, y: 3)
@@ -88,7 +86,7 @@ struct ImportContacts: View {
                 }
                 Spacer()
                 HStack {
-                    Button("Skip", action: onClickSkip)
+                    Button("import_contacts.skip", action: onClickSkip)
                         .foregroundColor(.gray)
                     Spacer()
                         .buttonStyle(FilledButtonStyle2())
@@ -106,7 +104,7 @@ struct ImportContacts: View {
             VStack(alignment: .leading, spacing: 32) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        Text("\(cards.count) contacts found:")
+                        Text(key: "d contact(s) found:", arg: cards.count)
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(cards, id: \.self) { card in
                                 HStack {
@@ -119,17 +117,24 @@ struct ImportContacts: View {
                     }
                 }
                 HStack {
-                    Button("Skip", action: onClickSkip)
+                    Button("import_contacts.skip", action: onClickSkip)
                         .foregroundColor(.gray)
                     Spacer()
                     Button(action: { onClickUpload(cards) }, label: {
-                        Text("Import \(cards.count) contacts").font(.headline)
+                        Text(key: "Import d contact(s)", arg: cards.count)
                     })
                     .buttonStyle(FilledButtonStyle2())
                     .shadow(color: .gray, radius: 3, x: 0, y: 3)
                 }
             }
         }
+    }
+}
+
+
+extension Text {
+    init(key: String, arg: CVarArg) {
+        self.init(String.localizedStringWithFormat(NSLocalizedString(key, comment: ""), arg))
     }
 }
 
@@ -152,7 +157,7 @@ extension ImportContacts {
             URLSession.shared.load(Resource(put: .userOnboarding)) { result in
                 switch result {
                 case .failure(let error):
-                    print(error)
+                    print(#function, error)
                     completion()
                 case .success:
                     completion()
@@ -176,8 +181,8 @@ extension ImportContacts {
                 CNContactNicknameKey,
                 CNContactPhoneNumbersKey,
                 CNContactEmailAddressesKey,
-                CNContactPostalAddressesKey,
-                CNContactNoteKey
+                CNContactPostalAddressesKey
+//                CNContactNoteKey
             ] as [CNKeyDescriptor]
             do {
                 try CNContactStore().enumerateContacts(with: CNContactFetchRequest(keysToFetch: keysToFetch)) {
@@ -186,7 +191,7 @@ extension ImportContacts {
                 }
                 state = .loaded(cards: contacts.map(CardData.init))
             } catch {
-                print("unable to import contacts: \(error)")
+                print(#function, "unable to import contacts: \(error)")
                 state = .failure
             }
         }
@@ -196,7 +201,7 @@ extension ImportContacts {
             URLSession.shared.load(Resource(post: .cards, body: cards)) { [weak self] result in
                 switch result {
                 case .failure(let error):
-                    print(error)
+                    print(#function, error)
                     self?.state = .failure
                 case .success:
                     self?.onComplete {

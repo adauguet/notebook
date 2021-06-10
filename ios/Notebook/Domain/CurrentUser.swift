@@ -29,9 +29,9 @@ extension CurrentUser: Decodable {
         case id
         case hasCompletedOnboarding = "has_completed_onboarding"
         case prefix
-        case givenName = "first_name"
+        case givenName = "given_name"
         case middleName = "middle_name"
-        case familyName = "last_name"
+        case familyName = "family_name"
         case previousFamilyName = "previous_family_name"
         case suffix
         case avatarURL = "avatar_url"

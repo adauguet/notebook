@@ -30,7 +30,7 @@ struct ContactCardCreateView: View {
                         return
                     }
                     uploadCardImage(cardId: cardId, image: image) { error in
-                        print(error)
+                        print(#function, error)
                     } success: { _ in
                         success()
                     }
@@ -95,15 +95,10 @@ struct ContactCardCreateView: View {
                     }
                 }
                 Section(header: Text("contact_card_edit_view.note")) {
-                    if #available(iOS 14.0, *) {
-                        TextEditor(text: $viewModel.card.note)
-                    } else {
-                        TextView(text: $viewModel.card.note)
-                            .frame(height: 100)
-                    }
+                    TextEditor(text: $viewModel.card.note)
                 }
             }
-            .modifier(GroupedListModifier())
+            .listStyle(InsetGroupedListStyle())
             .navigationBarTitle("contact_card_create_view.new_contact", displayMode: .inline)
             .navigationBarItems(leading: Button("contact_card_create_view.cancel") {
                 self.isPresented = false
@@ -137,11 +132,7 @@ struct ContactCardCreateView: View {
 struct SectionHeaderStyle: ViewModifier {
     func body(content: Content) -> some View {
         Group {
-            if #available(iOS 14, *) {
-                AnyView(content.textCase(.none))
-            } else {
-                content
-            }
+            AnyView(content.textCase(.none))
         }
     }
 }
@@ -155,7 +146,6 @@ struct ProfilePictureView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 150, height: 150, alignment: .center)
-                .foregroundColor(Color(UIColor.systemGray4))
                 .clipShape(Circle())
                 .clipped()
             
@@ -172,14 +162,17 @@ struct ProfilePictureView: View {
                     endPoint: .bottom
                 )
                 .mask(
-                    Image(systemName: "person.crop.circle.fill")
+                    Image.personCropCircleFill
                         .resizable()
-                        .frame(width: 200, height: 200, alignment: .center)
+                        .frame(width: 150, height: 150, alignment: .center)
                         .padding()
                         .aspectRatio(contentMode: .fit)
                 )
             }
-            .frame(width: 200, height: 200, alignment: .center)
+            .frame(width: 150, height: 150, alignment: .center)
+            .background(Color.white)
+            .clipShape(Circle())
+            .clipped()
         }
     }
 }
@@ -194,23 +187,6 @@ struct ContactCardCreateView_Previews: PreviewProvider {
             isPresented: .constant(true),
             viewModel: ContactCardCreateView.ViewModel(card: .empty)
         )
-        .environment(\.locale, Locale(identifier: "fr"))
-    }
-}
-
-struct TextView: UIViewRepresentable {
-    @Binding var text: String
-    
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
-        view.isScrollEnabled = true
-        view.isEditable = true
-        view.isUserInteractionEnabled = true
-        view.frame = CGRect(x: 0, y: 0, width: 200, height: 2000)
-        return view
-    }
-    
-    func updateUIView(_ uiView: UITextView, context: Context) {
-        uiView.text = text
+        .environment(\.locale, .fr)
     }
 }

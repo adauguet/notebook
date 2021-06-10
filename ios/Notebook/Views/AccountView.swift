@@ -12,30 +12,37 @@ import SwiftUI
 struct AccountView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var viewModel = ViewModel()
+    
     @State private var isShowingImagePicker = false
     @State private var inputImage: UIImage?
     @State var isNavigationBarHidden: Bool = true
+    
+    var addEditButtonTitle: LocalizedStringKey {
+        switch viewModel.imageStatus {
+        case .url(let url):
+            if url == nil {
+                return "contact_card_edit_view.add_picture"
+            } else {
+                return "contact_card_edit_view.edit_picture"
+            }
+        case .image:
+            return "contact_card_edit_view.edit_picture"
+        }
+    }
 
     var body: some View {
         NavigationView {
             VStack {
-                ZStack(alignment: Alignment(horizontal: .trailing, vertical: .top)) {
+                VStack {
                     EditableProfilePicture(status: $viewModel.imageStatus, size: 150)
-                    Button(action: { isShowingImagePicker = true }, label: {
-                        ZStack {
-                            Color.white
-                                .frame(width: 22, height: 22, alignment: .center)
-                                .clipShape(Circle())
-                            Image(systemName: "pencil.circle.fill")
-                                .resizable()
-                                .frame(width: 22, height: 22, alignment: .center)
-                        }
-                    })
+                    Button(addEditButtonTitle) {
+                        isShowingImagePicker = true
+                    }
                 }
                 .padding()
                 List {
                     Section {
-                        NavigationLink("account_view.my_details", destination: DetailsView(isNavigationBarHidden: $isNavigationBarHidden))
+                        NavigationLink("account_view.my_details", destination: CurrentUserView(isNavigationBarHidden: $isNavigationBarHidden))
                     }
                     Section {
                         NavigationLink("account_view.sync_ios", destination: TutorielView())
@@ -48,20 +55,21 @@ struct AccountView: View {
                         }
                     }
                 }
-                .modifier(GroupedListModifier())
+                .listStyle(InsetGroupedListStyle())
                 .navigationBarTitle("account_view.account")
                 .navigationBarHidden(isNavigationBarHidden)
-                .sheet(isPresented: $isShowingImagePicker, onDismiss: {
-                    guard let image = inputImage?.reduce() else { return }
-                    viewModel.uploadImage(image: image)
-                }) {
-                    ImagePicker(image: self.$inputImage)
-                }
                 .onAppear {
                     isNavigationBarHidden = true
                 }
             }
-        }.onAppear(perform: viewModel.loadUserDetails)
+        }
+        .onAppear(perform: viewModel.loadUserDetails)
+        .sheet(isPresented: $isShowingImagePicker, onDismiss: {
+            guard let image = inputImage?.reduce() else { return }
+            viewModel.uploadImage(image: image)
+        }) {
+            ImagePicker(image: self.$inputImage)
+        }
     }
         
     struct VersionView: View {
@@ -115,16 +123,6 @@ struct AccountView: View {
     }
 }
 
-extension Bundle {
-    var shortVersionString: String? {
-        return infoDictionary?["CFBundleShortVersionString"] as? String
-    }
-
-    var buildVersion: String? {
-        return infoDictionary?["CFBundleVersion"] as? String
-    }
-}
-
 extension AccountView {
     class ViewModel: ObservableObject {
         @Published var imageStatus: EditableProfilePicture.Status = .url(nil)
@@ -143,13 +141,13 @@ extension AccountView {
         }
 
         func loadUserDetails() {
-            URLSession.shared.load(Resource<Details>(get: .user)) { result in
+            URLSession.shared.load(Resource<CurrentUserData>(get: .user)) { result in
                 switch result {
-                case .success(let details):
-                    guard let url = details.avatarURL else { return }
+                case .success(let currentUserData):
+                    guard let url = currentUserData.avatarURL else { return }
                     URLSession.shared.dataTask(with: url) { data, _, error in
                         if let error = error {
-                            return print(error)
+                            return print(#function, error)
                         }
                         guard let data = data else { return }
                         if let image = UIImage(data: data) {

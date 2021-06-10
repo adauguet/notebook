@@ -26,7 +26,6 @@ enum Endpoint {
     case userOnboarding
     case invites
     case cards
-    case contactsV2
     case cardId(id: Int)
     case card
     
@@ -68,8 +67,6 @@ enum Endpoint {
             return "/invites"
         case .cards:
             return "/cards"
-        case .contactsV2:
-            return "/v2/contacts"
         case .cardId(let id):
             return "/cards/\(id)"
         case .card:

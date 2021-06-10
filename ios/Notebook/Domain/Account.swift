@@ -38,8 +38,8 @@ enum AccountError: Error {
 
 extension Account: Encodable {
     enum CodingKeys: String, CodingKey {
-        case givenName = "first_name"
-        case familyName = "last_name"
+        case givenName = "given_name"
+        case familyName = "family_name"
         case email
         case password
     }

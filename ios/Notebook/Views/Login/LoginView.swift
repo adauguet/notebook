@@ -78,7 +78,7 @@ struct LoginView: View {
                                     .padding(horizontal: 16, vertical: 10)
                                 Spacer()
                             }
-                            .background(Color.accent.opacity(0.2))
+                            .background(Color.accentColor.opacity(0.2))
                             .cornerRadius(5)
                         }
                     }
@@ -88,13 +88,7 @@ struct LoginView: View {
                 switch viewModel.state {
                 case .loading:
                     ZStack {
-                        if #available(iOS 14.0, *) {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .ignoresSafeArea()
-                        } else {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .edgesIgnoringSafeArea(.all)
-                        }
+                        Color(.sRGB, white: 1, opacity: 0.5).ignoresSafeArea()
                         Spinner()
                     }
                 default:
@@ -133,7 +127,7 @@ extension LoginView {
                         switch result {
                         case .failure(let error):
                             self.state = .error(error)
-                            print(error)
+                            print(#function, error)
                             failure()
                         case .success(let currentUser):
                             self.state = .idle

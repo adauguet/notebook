@@ -100,7 +100,7 @@ struct PhoneNumberFieldView: View {
             Button(action: {
                 onDelete()
             }, label: {
-                Image(systemName: "multiply")
+                Image.multiply
             })
         }
     }

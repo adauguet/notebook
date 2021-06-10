@@ -11,6 +11,6 @@ struct TextButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration
             .label
-            .foregroundColor(Color.accent.opacity(configuration.isPressed ? 0.5 : 1))
+            .foregroundColor(Color.accentColor.opacity(configuration.isPressed ? 0.5 : 1))
     }
 }

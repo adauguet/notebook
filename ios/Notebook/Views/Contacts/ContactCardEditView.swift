@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct ContactCardEditView: View {
     
@@ -66,7 +65,7 @@ struct ContactCardEditView: View {
     var body: some View {
         List {
             Section(header: VStack(alignment: .center) {
-                EditableProfilePicture(status: $viewModel.status, size: 200)
+                EditableProfilePicture(status: $viewModel.status, size: 150)
                 Button(action: { isShowingImagePicker = true }, label: {
                     switch viewModel.status {
                     case .url(let url):
@@ -151,7 +150,7 @@ struct ContactCardEditView: View {
                 .buttonStyle(BorderlessButtonStyle())
             }
         }
-        .modifier(GroupedListModifier())
+        .listStyle(InsetGroupedListStyle())
         .alert(isPresented: $showConfirmDelete) { Alert(
             title: Text("contact_card_edit_view.delete_contact"),
             message: Text("contact_card_edit_view.are_you_sure"),
@@ -187,6 +186,10 @@ struct ContactCardEditView_Previews: PreviewProvider {
     static var previews: some View {
         let viewModel = ContactCardEditView.ViewModel(card: .antoine)
         ContactCardEditView(viewModel: viewModel)
-        ContactCardEditView(viewModel: viewModel).environment(\.locale, .init(identifier: "fr"))
+        ContactCardEditView(viewModel: viewModel).environment(\.locale, .fr)
     }
+}
+
+extension Locale {
+    static let fr = Locale(identifier: "fr")
 }

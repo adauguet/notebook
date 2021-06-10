@@ -48,7 +48,7 @@ extension Resource where A: Decodable {
                 return .success(result)
             } catch {
                 if let string = String(bytes: data, encoding: .utf8) {
-                    print(string)
+                    print(#function, string)
                 }
                 return .failure(error)
             }

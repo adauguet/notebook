@@ -55,8 +55,8 @@
 
 // SearchView
 "search_view.search" = "Rechercher";
-"search_view.description" = "Rechercher des personnes à ajouter à vos contacts.";
-"search_view.add_title" = "Ajouter un contact";
+"search_view.description" = "Ajoutez des personnes à vos contacts.";
+"search_view.directory" = "Annuaire";
 "search_view.close" = "Fermer";
 "search_view.add" = "Ajouter";
 "search_view.cancel" = "Annuler";
@@ -96,10 +96,9 @@
 
 // ContentView
 "content_view.contacts" = "Contacts";
-"content_view.requests" = "Demandes";
-"content_view.invites" = "Invitations";
-"content_view.account" = "Compte";
 "content_view.search" = "Rechercher";
+"content_view.requests" = "Demandes";
+"content_view.account" = "Compte";
 
 // Account
 "account.first_name_is_empty" = "Le prénom de doit pas être vide.";
@@ -204,6 +203,21 @@
 "confirm_addresses.postal_code" = "Code postal";
 "confirm_addresses.city" = "Ville";
 "confirm_addresses.country" = "Pays";
+
+// ConfirmProfilePicture
+"confirm_profile_picture.my_profile_picture" = "Mon image de profil";
+"confirm_profile_picture.add_profile_picture" = "Ajouter une image de profil";
+"confirm_profile_picture.skip" = "Passer";
+"confirm_profile_picture.next" = "Suivant";
+
+// ImportContacts
+"import_contacts.my_contacts" = "Mes contacts";
+"import_contacts.skip" = "Passer";
+"import_contacts.failed_to_import_contacts" = "Erreur dans l'import des contacts";
+"import_contacts.try_again" = "Réessayer";
+"import_contacts.message" = "Gérez tous vos contacts au même endroit.";
+"import_contacts.import_my_contacts" = "Importer mes contacts";
+"import_contacts.skip" = "Passer";
 
 // ContactCardEditView
 "contact_card_edit_view.prefix" = "Préfixe";

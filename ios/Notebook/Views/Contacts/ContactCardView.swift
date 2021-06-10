@@ -6,42 +6,21 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct ContactCardView: View {
     
     @State var card: Card
-
+    
     @State private var coordinate: Coordinate?
     @SwiftUI.Environment(\.editMode) var editMode
-
+    
     var body: some View {
         if editMode?.wrappedValue == .inactive {
             GeometryReader { g in
                 ScrollView {
                     VStack {
-                        WebImage(url: card.imageURL)
-                            .resizable()
-                            .placeholder {
-                                ZStack {
-                                    LinearGradient(gradient: Gradient(colors: [Color(UIColor.systemGray2), Color(UIColor.systemGray)]), startPoint: .top, endPoint: .bottom)
-                                    .mask(
-                                        Image(systemName: "person.crop.circle.fill")
-                                            .resizable()
-                                            .frame(width: 200, height: 200, alignment: .center)
-                                            .padding()
-                                            .aspectRatio(contentMode: .fit)
-                                    )
-                                }
-                                .frame(width: 200, height: 200, alignment: .center)
-                            }
-                            .indicator(.activity)
-                            .transition(.fade(duration: 0.5))
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 200, height: 200, alignment: .center)
-                            .clipShape(Circle())
-                            .clipped()
-                            .padding(EdgeInsets(top: 80, leading: 0, bottom: 20, trailing: 0))
+                        ProfilePicture(avatarURL: card.imageURL, size: 150)
+                            .padding(top: 80)
                             .shadow(radius: 5)
                         Text(card.fullName).font(.title)
                         if let previousFamilyName = card.previousFamilyName {
@@ -75,7 +54,7 @@ struct ContactCardView: View {
                         if card.addresses.isNotEmpty {
                             Section(header: Text("contact_detail_view.addresses")) {
                                 ForEach(card.addresses, id: \.self) { address in
-                                    Button { openAddress(address: address) { coordinate in
+                                    Button { address.open { coordinate in
                                         self.coordinate = coordinate
                                     }} label: {
                                         AddressView(address: address)
@@ -84,13 +63,16 @@ struct ContactCardView: View {
                             }
                         }
                     }
-                    .modifier(GroupedListModifier())
+                    .listStyle(InsetGroupedListStyle())
                     .navigationBarTitle("", displayMode: .large)
                     .frame(height: g.size.height)
-
+                    
                 }
                 .background(Color(UIColor.systemGray6))
                 .edgesIgnoringSafeArea(.vertical)
+                .actionSheet(item: $coordinate) { coordinate in
+                    NavigateActionSheet(coordinate: coordinate.data)
+                }
                 .navigationBarItems(trailing: Button("contact_detail_view.edit", action: {
                     editMode?.wrappedValue = .active
                 }))

@@ -68,13 +68,8 @@ struct ForgotPasswordView: View {
                 switch viewModel.state {
                 case .loading:
                     ZStack {
-                        if #available(iOS 14.0, *) {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .ignoresSafeArea()
-                        } else {
-                            Color(.sRGB, white: 1, opacity: 0.5)
-                                .edgesIgnoringSafeArea(.all)
-                        }
+                        Color(.sRGB, white: 1, opacity: 0.5)
+                            .edgesIgnoringSafeArea(.all)
                         Spinner()
                     }
                 default:

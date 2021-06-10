@@ -134,8 +134,8 @@ extension RequestsView {
 }
 
 struct RequestsView_Previews: PreviewProvider {
-    static let antoine = RequestingUser(id: 1, firstName: "Antoine", lastName: "DAUGUET", avatarURL: nil, receivedAt: Date(timeIntervalSince1970: 0), deniedAt: Date(timeIntervalSince1970: 1))
-    static let alice = RequestedUser(id: 1, firstName: "Alice", lastName: "DAUGUET", avatarURL: nil, sentAt: Date(timeIntervalSince1970: 2))
+    static let antoine = RequestingUser(id: 1, givenName: "Antoine", familyName: "DAUGUET", avatarURL: nil, receivedAt: Date(timeIntervalSince1970: 0), deniedAt: Date(timeIntervalSince1970: 1))
+    static let alice = RequestedUser(id: 1, givenName: "Alice", familyName: "DAUGUET", avatarURL: nil, sentAt: Date(timeIntervalSince1970: 2))
 
     static var previews: some View {
         RequestsView()

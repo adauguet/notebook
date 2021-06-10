@@ -33,3 +33,14 @@ extension String {
         return (self as NSString).substring(with: nsrange)
     }
 }
+
+extension String {
+    static let personCropCircle = "person.crop.circle"
+    static let magnifyingglass = "magnifyingglass"
+    static let bell = "bell"
+    static let person = "person"
+    static let envelope = "envelope"
+    static let plus = "plus"
+    static let personCropCircleFill = "person.crop.circle.fill"
+    static let multiply = "multiply"
+}

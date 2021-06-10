@@ -19,7 +19,7 @@ struct User: Equatable, Identifiable {
     let status: Status
     
     var fullName: String {
-        fullNameFormatter(firstName: givenName, lastName: familyName)
+        fullNameFormatter(givenName: givenName, familyName: familyName)
     }
 }
 
@@ -37,8 +37,8 @@ extension User {
     }
 }
 
-func fullNameFormatter(firstName: String, lastName: String) -> String {
-    return lastName.uppercased() + " " + firstName.capitalized
+func fullNameFormatter(givenName: String, familyName: String) -> String {
+    return familyName.uppercased() + " " + givenName.capitalized
 }
 
 extension User: Decodable {
@@ -46,9 +46,9 @@ extension User: Decodable {
     private enum Keys: String, CodingKey {
         case id
         case prefix = "prefix"
-        case givenName = "first_name"
+        case givenName = "given_name"
         case middleName = "middle_name"
-        case familyName = "last_name"
+        case familyName = "family_name"
         case previousFamilyName = "previous_family_name"
         case suffix = "suffix"
         case avatarURL = "avatar_url"

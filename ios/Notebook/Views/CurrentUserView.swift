@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-struct DetailsView: View {
+struct CurrentUserView: View {
     @State var status: Status = .loading
     @SwiftUI.Environment(\.editMode) var editMode
     @Binding var isNavigationBarHidden: Bool
     
     enum Status {
         case loading
-        case loaded(Details)
+        case loaded(CurrentUserData)
         case error
     }
 
@@ -23,30 +23,30 @@ struct DetailsView: View {
         case .loading:
             Text("details_view.loading")
                 .onAppear {
-                    URLSession.shared.load(Resource<Details>(get: .user)) { result in
+                    URLSession.shared.load(Resource<CurrentUserData>(get: .user)) { result in
                         switch result {
-                        case .success(let details):
-                            self.status = .loaded(details)
+                        case .success(let currentUserData):
+                            self.status = .loaded(currentUserData)
                         case .failure:
                             self.status = .error
                         }
                     }
                 }
-        case .loaded(var details):
+        case .loaded(var currentUserData):
             VStack {
                 if editMode?.wrappedValue == .inactive {
-                    DefaultView(details: details)
+                    DefaultView(currentUserData: currentUserData)
                 } else {
-                    EditView(details: .init(get: {
-                        details
-                    }, set: { details in
-                        self.status = .loaded(details)
+                    EditView(currentUserData: .init(get: {
+                        currentUserData
+                    }, set: { currentUserData in
+                        self.status = .loaded(currentUserData)
                     })).onDisappear {
-                        details.filterEmails()
-                        details.filterPhoneNumbers()
-                        details.filterAddresses()
-                        URLSession.shared.load(Resource<()>(put: .user, body: details)) { _ in }
-                        self.status = .loaded(details)
+                        currentUserData.filterEmails()
+                        currentUserData.filterPhoneNumbers()
+                        currentUserData.filterAddresses()
+                        URLSession.shared.load(Resource<()>(put: .user, body: currentUserData)) { _ in }
+                        self.status = .loaded(currentUserData)
                     }
                 }
             }
@@ -62,97 +62,97 @@ struct DetailsView: View {
 }
 
 struct DefaultView: View {
-    var details: Details
+    var currentUserData: CurrentUserData
 
     var body: some View {
         List {
             Section {
-                Text(details.givenName)
-                Text(details.familyName)
+                Text(currentUserData.givenName)
+                Text(currentUserData.familyName)
             }
             Section(header: Text("details_view.phone_numbers")) {
-                ForEach(details.phoneNumbers, id: \.self) { phoneNumber in
+                ForEach(currentUserData.phoneNumbers, id: \.self) { phoneNumber in
                     Text(phoneNumber)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
             }
             Section(header: Text("details_view.emails")) {
-                ForEach(details.emails, id: \.self) { email in
+                ForEach(currentUserData.emails, id: \.self) { email in
                     Text(email)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
             }
             Section(header: Text("details_view.addresses")) {
-                ForEach(details.addresses, id: \.self) { address in
+                ForEach(currentUserData.addresses, id: \.self) { address in
                     AddressView(address: address)
                 }
             }
         }
-        .modifier(GroupedListModifier())
+        .listStyle(InsetGroupedListStyle())
     }
 }
 
 struct EditView: View {
-    @Binding var details: Details
+    @Binding var currentUserData: CurrentUserData
     
     var body: some View {
         List {
             Section {
-                TextField("details_view.first_name", text: $details.givenName)
-                TextField("details_view.last_name", text: $details.familyName)
+                TextField("details_view.first_name", text: $currentUserData.givenName)
+                TextField("details_view.last_name", text: $currentUserData.familyName)
             }
             Section(header: Text("details_view.phone_numbers")) {
-                ForEach(details.phoneNumbers.indices, id: \.self) { i in
-                    TextField("details_view.phone_number", text: $details.phoneNumbers[i])
+                ForEach(currentUserData.phoneNumbers.indices, id: \.self) { i in
+                    TextField("details_view.phone_number", text: $currentUserData.phoneNumbers[i])
                 }.onDelete(perform: deletePhoneNumbers)
                 Button("details_view.add_phone_number") {}.onTapGesture {
-                    details.phoneNumbers.append("")
+                    currentUserData.phoneNumbers.append("")
                 }
             }
             Section(header: Text("details_view.emails")) {
-                ForEach(details.emails.indices, id: \.self) { i in
-                    TextField("details_view.email", text: $details.emails[i])
+                ForEach(currentUserData.emails.indices, id: \.self) { i in
+                    TextField("details_view.email", text: $currentUserData.emails[i])
                 }.onDelete(perform: deleteEmails)
                 Button("details_view.add_email") {}.onTapGesture {
-                    details.emails.append("")
+                    currentUserData.emails.append("")
                 }
             }
             Section(header: Text("details_view.addresses")) {
-                ForEach(details.addresses.indices, id: \.self) { i in
-                    EditAddressView(address: $details.addresses[i])
+                ForEach(currentUserData.addresses.indices, id: \.self) { i in
+                    EditAddressView(address: $currentUserData.addresses[i])
                 }.onDelete(perform: deleteAddresses)
                 Button("details_view.add_address") {}.onTapGesture {
-                    details.addresses.append(.empty)
+                    currentUserData.addresses.append(.empty)
                 }
             }
         }
-        .modifier(GroupedListModifier())
+        .listStyle(InsetGroupedListStyle())
     }
 
     func deleteEmails(_ offsets: IndexSet) {
-        details.emails.remove(atOffsets: offsets)
+        currentUserData.emails.remove(atOffsets: offsets)
     }
 
     func deletePhoneNumbers(_ offsets: IndexSet) {
-        details.phoneNumbers.remove(atOffsets: offsets)
+        currentUserData.phoneNumbers.remove(atOffsets: offsets)
     }
 
     func deleteAddresses(_ offsets: IndexSet) {
-        details.addresses.remove(atOffsets: offsets)
+        currentUserData.addresses.remove(atOffsets: offsets)
     }
 }
 
-struct DetailsView_Previews: PreviewProvider {
-    static let details = Details(givenName: "Antoine",
+struct CurrentUserView_Previews: PreviewProvider {
+    static let currentUserData = CurrentUserData(givenName: "Antoine",
                                  familyName: "DAUGUET",
                                  avatarURL: URL(string: "https://storage.googleapis.com/notebook-avatars/931cc3b9-c204-4bce-b0b0-32d8f283268c"),
-                                 emails: ["person19@example.com"],
                                  phoneNumbers: ["06 00 00 00 03", "+33 6 00 00 00 01"],
+                                 emails: ["person19@example.com"],
                                  addresses: [Address.rueDeLEglise])
     static var previews: some View {
-        DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false))
-        DetailsView(status: .loaded(details), isNavigationBarHidden: .constant(false)).environment(\.editMode, .constant(EditMode.active))
+        CurrentUserView(status: .loaded(currentUserData), isNavigationBarHidden: .constant(false))
+        CurrentUserView(status: .loaded(currentUserData), isNavigationBarHidden: .constant(false)).environment(\.editMode, .constant(EditMode.active))
     }
 }

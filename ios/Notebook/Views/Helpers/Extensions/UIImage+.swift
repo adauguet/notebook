@@ -18,7 +18,7 @@ extension UIImage {
     
     private func compress(quality: CGFloat) -> UIImage? {
         guard let data = jpegData(compressionQuality: quality) else { return nil }
-        print(data.sizeDescription)
+        print(#function, data.sizeDescription)
         return UIImage(data: data)
     }
     

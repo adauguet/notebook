@@ -11,7 +11,7 @@ struct FilledButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration
             .label
-            .background(Color.accent.opacity(configuration.isPressed ? 0.5 : 1))
+            .background(Color.accentColor.opacity(configuration.isPressed ? 0.5 : 1))
             .foregroundColor(.white)
             .cornerRadius(5)
     }
@@ -22,7 +22,7 @@ struct FilledButtonStyle2: ButtonStyle {
         configuration
             .label
             .padding(horizontal: 16, vertical: 8)
-            .background(Color.accent.opacity(configuration.isPressed ? 0.5 : 1))
+            .background(Color.accentColor.opacity(configuration.isPressed ? 0.5 : 1))
             .foregroundColor(.white)
             .cornerRadius(5)
     }

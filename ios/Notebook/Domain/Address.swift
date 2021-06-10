@@ -7,6 +7,7 @@
 
 import Foundation
 import Contacts
+import CoreLocation
 
 struct Address: Hashable {
     var street: String
@@ -55,5 +56,18 @@ extension Address {
         self.postalCode = address.postalCode
         self.city = address.city
         self.country = address.country
+    }
+}
+
+extension Address {
+    func open(success: @escaping (Coordinate) -> Void) {
+        CLGeocoder().geocodeAddressString(string) { placemarks, error in
+            if let error = error {
+                return print(#function, "could not geocode address \(string): \(error)")
+            }
+            if let coordinate = placemarks?.first?.location?.coordinate {
+                success(Coordinate(coordinate: coordinate))
+            }
+        }
     }
 }

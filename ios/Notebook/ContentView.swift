@@ -14,7 +14,11 @@ class Model: ObservableObject {
         case loading, loggedIn, loggedOut
         case onboarding(CurrentUser)
     }
-    @Published var state: State = .loading
+    @Published var state: State
+    
+    init(state: State = .loading) {
+        self.state = state
+    }
 }
 
 struct ContentView: View {
@@ -41,33 +45,19 @@ struct ContentView: View {
             TabView {
                 ContactsView(viewModel: ContactsView.ViewModel())
                     .tabItem {
-//                        Label("content_view.contacts", systemImage: "person.crop.circle")
-                        // .font(.system(size: 24)) can be removed when iOS 13 support is dropped
-                        // Use Label() instead when iOS 13 is dropped
-                        Image(systemName: "person.crop.circle").font(Font.system(size: 24).weight(.light))
-                        Text("content_view.contacts")
+                        Label("content_view.contacts", systemImage: .personCropCircle)
                     }
-//                SearchView(isPresented: .constant(true), viewModel: SearchViewModel())
-//                    .tabItem {
-//                        Image(systemName: "magnifyingglass").font(Font.system(size: 24).weight(.light))
-//                        Text("content_view.search")
-//                    }
-//                NavigationView {
-//                    InviteView()
-//                }
-//                .tabItem {
-//                    Image(systemName: "envelope").font(Font.system(size: 24).weight(.light))
-//                    Text("content_view.invites")
-//                }
+                SearchView()
+                    .tabItem {
+                        Label("content_view.search", systemImage: .magnifyingglass)
+                    }
                 RequestsView()
                     .tabItem {
-                        Image(systemName: "bell").font(Font.system(size: 24).weight(.light))
-                        Text("content_view.requests")
+                        Label("content_view.requests", systemImage: .bell)
                     }
                 AccountView()
                     .tabItem {
-                        Image(systemName: "person").font(Font.system(size: 24).weight(.light))
-                        Text("content_view.account")
+                        Label("content_view.account", systemImage: .person)
                     }
             }
         case .loggedOut:
@@ -82,6 +72,6 @@ struct ContentView: View {
 
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
-        ContentView().environmentObject(Model())
+        ContentView().environmentObject(Model(state: .loggedIn))
     }
 }

@@ -7,6 +7,6 @@ if let data = string.data(using: .utf8) {
     do {
         try JSONDecoder().decode(URL.self, from: data)
     } catch {
-        print(error)
+        print(#function, error)
     }
 }

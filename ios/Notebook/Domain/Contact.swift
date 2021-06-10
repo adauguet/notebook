@@ -78,7 +78,7 @@ enum Contact: Identifiable {
                                  previousFamilyName: nil,
                                  suffix: "Junior",
                                  avatarURL: URL(string: "https://randomuser.me/api/portraits/women/51.jpg"),
-                                 phoneNumbers: [],
+                                 phoneNumbers: ["06 00 00 00 06"],
                                  emails: [],
                                  addresses: [])
         static let donHenri = User(id: 0,
@@ -90,7 +90,7 @@ enum Contact: Identifiable {
                                    suffix: nil,
                                    avatarURL: nil,
                                    phoneNumbers: [],
-                                   emails: [],
+                                   emails: ["person23@example.com"],
                                    addresses: [])
     }    
 }

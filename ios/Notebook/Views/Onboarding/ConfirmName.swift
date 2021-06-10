@@ -141,7 +141,7 @@ extension ConfirmName {
                 URLSession.shared.load(Resource(method: .put, endpoint: .userName, body: name)) { [weak self] result in
                     switch result {
                     case .failure(let error):
-                        print(error)
+                        print(#function, error)
                         self?.state = .error(error)
                     case .success:
                         self?.state = .idle

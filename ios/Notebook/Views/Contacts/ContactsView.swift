@@ -11,10 +11,8 @@ import Combine
 
 struct ContactsView: View {
     
-    @State private var isPresentingSearchViewModal = false
     @State private var isPresentingCreateCard = false
     @ObservedObject var viewModel = ViewModel()
-    @State private var isPresentingActionSheet = false
     
     var body: some View {
         NavigationView {
@@ -23,19 +21,11 @@ struct ContactsView: View {
                     self.viewModel.loadContacts()
                 }
                 .navigationBarTitle("contacts_list.contacts")
-                .navigationBarItems(trailing: Button("contacts_list.add") {
-                    self.isPresentingActionSheet = true
-                })
-                .actionSheet(isPresented: $isPresentingActionSheet, content: {
-                    ActionSheet(title: Text("contacts_list.new_contact"), message: nil, buttons: [
-                        .default(Text("contacts_list.search_user"), action: { isPresentingSearchViewModal = true }),
-                        .default(Text("contacts_list.create_card"), action: { isPresentingCreateCard = true }),
-                        .cancel()
-                    ])
-                })
-                .sheet(isPresented: $isPresentingSearchViewModal) {
-                    SearchView(isPresented: self.$isPresentingSearchViewModal)
-                }
+                .navigationBarItems(trailing: Button(action: {
+                    self.isPresentingCreateCard = true
+                }, label: {
+                    Image.plus
+                }))
                 .sheet(isPresented: $isPresentingCreateCard) {
                     ContactCardCreateView(isPresented: self.$isPresentingCreateCard, viewModel: ContactCardCreateView.ViewModel(card: .empty))
                 }
@@ -171,7 +161,7 @@ extension ContactsView {
         }
         
         func loadContacts() {
-            URLSession.shared.load(Resource<[Contact]>(get: .contactsV2)) { [weak self] result in
+            URLSession.shared.load(Resource<[Contact]>(get: .contacts)) { [weak self] result in
                 switch result {
                 case .success(let contacts):
                     self?.state = .loaded(contacts: contacts)

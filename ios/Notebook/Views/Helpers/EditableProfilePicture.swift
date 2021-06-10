@@ -29,21 +29,25 @@ struct EditableProfilePicture: View {
     struct ContainerView: View {
         @Binding var status: Status
         let size: CGFloat
-
+        
         var body: some View {
             switch status {
             case .url(let url):
                 WebImage(url: url)
                     .resizable()
                     .placeholder {
-                        ZStack { LinearGradient(gradient: Gradient(colors: [Color(UIColor.systemGray2), Color(UIColor.systemGray)]),
-                                                startPoint: .top,
-                                                endPoint: .bottom).mask(Image(systemName: "person.crop.circle.fill")
-                                                                            .resizable()
-                                                                            .frame(width: size, height: size, alignment: .center)
-                                                                            .padding()
-                                                                            .aspectRatio(contentMode: .fit)) }
-                            .frame(width: size, height: size, alignment: .center)
+                        ZStack {
+                            LinearGradient(gradient: Gradient(colors: [Color(UIColor.systemGray2), Color(UIColor.systemGray)]),
+                                           startPoint: .top,
+                                           endPoint: .bottom)
+                                .mask(Image(systemName: "person.crop.circle.fill")
+                                        .resizable()
+                                        .frame(width: size, height: size, alignment: .center)
+                                        .padding()
+                                        .aspectRatio(contentMode: .fit))
+                        }
+                        .frame(width: size, height: size, alignment: .center)
+                        .background(Color.white)
                     }
                     .indicator(.activity)
                     .transition(.fade(duration: 0.5))
