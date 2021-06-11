@@ -18,7 +18,7 @@ data CardData = CardData
     cardEmails :: [Email],
     cardAddresses :: [Address],
     cardNote :: Text
-  }
+  } deriving (Show)
 
 instance FromJSON CardData where
   parseJSON = withObject "CardData" $ \o ->
