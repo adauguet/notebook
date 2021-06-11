@@ -179,14 +179,14 @@ formContentView tokens model state =
                     , text = model.password
                     , placeholder = Nothing
                     , label = Input.labelAbove [] <| text tokens.password
-                    , show = False
+                    , show = model.showPassword
                     }
                 , Input.newPassword [ width <| minimum 160 <| fill ]
                     { onChange = DidInputConfirmPassword
                     , text = model.confirmPassword
                     , placeholder = Nothing
                     , label = Input.labelAbove [] <| text tokens.confirmYourPassword
-                    , show = False
+                    , show = model.showPassword
                     }
                 ]
             , paragraph

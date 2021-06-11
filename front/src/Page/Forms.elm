@@ -10,21 +10,23 @@ import Element
         , el
         , fill
         , height
+        , indexedTable
         , mouseOver
         , newTabLink
         , none
         , padding
         , paragraph
+        , pointer
         , px
         , row
         , shrink
         , spacing
-        , table
         , text
         , width
         )
 import Element.Background as Background
 import Element.Border as Border
+import Element.Events exposing (onMouseEnter, onMouseLeave)
 import Element.Font as Font
 import Element.Input as Input
 import Form exposing (Form)
@@ -45,6 +47,7 @@ type alias Model =
     , host : Host
     , forms : List Form
     , page : Page
+    , currentIndex : Int
     }
 
 
@@ -59,6 +62,7 @@ init origin host =
       , host = host
       , forms = []
       , page = List
+      , currentIndex = -1
       }
     , Api.getForms host GotForms
     )
@@ -70,7 +74,8 @@ type Msg
     | GotCreateMsg Create.Msg
     | ClickedCloseCreate
     | DidCreateForm (Result Http.Error ())
-    | ClickedForm Form
+    | DidEnterRow Int
+    | DidLeaveRow
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -106,8 +111,11 @@ update msg model =
         DidCreateForm (Err _) ->
             ( model, Cmd.none )
 
-        ClickedForm _ ->
-            ( model, Cmd.none )
+        DidEnterRow index ->
+            ( { model | currentIndex = index }, Cmd.none )
+
+        DidLeaveRow ->
+            ( { model | currentIndex = -1 }, Cmd.none )
 
 
 view : FormsTokens -> Model -> Element Msg
@@ -118,7 +126,7 @@ view _ model =
                 { onPress = Just ClickedCreate
                 , label = text "Créer un formulaire"
                 }
-        , table
+        , indexedTable
             [ Border.widthEach { bottom = 0, left = 0, right = 0, top = 1 }
             , Border.color Color.gray300
             ]
@@ -127,43 +135,45 @@ view _ model =
                 [ { header = none
                   , width = fill
                   , view =
-                        \form ->
-                            column [ width fill ]
-                                [ row [ width fill, padding 16 ]
-                                    [ column
-                                        [ width fill
-                                        , spacing 8
-                                        , Border.rounded 3
-                                        ]
-                                        [ el [ Font.size 20, Font.medium ] <| text form.title
-                                        , paragraph [ Font.size 16 ]
-                                            [ text form.message ]
-                                        , newTabLink
-                                            [ Font.color Color.cr_blue500
-                                            , Font.medium
-                                            , mouseOver [ Font.color Color.cr_blue550 ]
+                        \index form ->
+                            cell form model.currentIndex index <|
+                                column [ width fill ]
+                                    [ row [ width fill, padding 16 ]
+                                        [ column
+                                            [ width fill
+                                            , spacing 8
+                                            , Border.rounded 3
                                             ]
-                                            { url = Form.link form model.origin
-                                            , label = text <| Form.link form model.origin
-                                            }
+                                            [ el [ Font.size 20, Font.medium ] <| text form.title
+                                            , paragraph [ Font.size 16 ]
+                                                [ text form.message ]
+                                            , newTabLink
+                                                [ Font.color Color.cr_blue500
+                                                , Font.medium
+                                                , mouseOver [ Font.color Color.cr_blue550 ]
+                                                ]
+                                                { url = Form.link form model.origin
+                                                , label = text <| Form.link form model.origin
+                                                }
+                                            ]
                                         ]
+                                    , divider
                                     ]
-                                , divider
-                                ]
                   }
                 , { header = none
                   , width = shrink
                   , view =
-                        \form ->
-                            column [ width fill, height fill ]
-                                [ column [ height fill, padding 16 ]
-                                    [ link (centerY :: Font.color Color.cr_blue500 :: Font.medium :: UI.textButtonAttributes)
-                                        { route = Route.Home <| Home.Route.FormEdit form.id
-                                        , label = text "Réponses"
-                                        }
+                        \index form ->
+                            cell form model.currentIndex index <|
+                                column [ width fill, height fill ]
+                                    [ column [ height fill, padding 16 ]
+                                        [ link (centerY :: Font.color Color.cr_blue500 :: Font.medium :: UI.textButtonAttributes)
+                                            { route = Route.Home <| Home.Route.FormEdit form.id
+                                            , label = text "Réponses"
+                                            }
+                                        ]
+                                    , divider
                                     ]
-                                , divider
-                                ]
                   }
                 ]
             }
@@ -173,6 +183,26 @@ view _ model =
 divider : Element msg
 divider =
     el [ width fill, height <| px 1, Background.color Color.gray300 ] none
+
+
+cell : Form -> Int -> Int -> Element Msg -> Element Msg
+cell form currentIndex index content =
+    Route.link
+        [ pointer
+        , onMouseEnter <| DidEnterRow index
+        , onMouseLeave DidLeaveRow
+        , Background.color
+            (if currentIndex == index then
+                Color.gray100
+
+             else
+                Color.white
+            )
+        , height fill
+        ]
+        { route = Route.Home <| Home.Route.FormEdit form.id
+        , label = el [ centerY, width fill, height fill ] content
+        }
 
 
 modal : Page -> Maybe (Element Msg)

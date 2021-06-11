@@ -57,13 +57,16 @@ view : Device -> LandingTokens -> Element Msg
 view device tokens =
     column
         [ width fill
-        , Background.color Color.white
+
+        -- , Background.color Color.white
+        , Background.tiled "img/pattern.svg"
         , height fill
         , scrollbarY
         ]
         [ column
             [ width (fill |> maximum 1200)
-            , Background.color Color.white
+
+            -- , Background.color Color.white
             , height fill
             , centerX
             , paddingXY 20 0

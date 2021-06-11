@@ -3,7 +3,6 @@ module Page.Contact exposing (Model, Msg, init, update, view)
 import Address exposing (Address)
 import Api
 import Contact exposing (Contact(..), ContactUser)
-import Counters exposing (Counters)
 import Element
     exposing
         ( Element
@@ -30,7 +29,6 @@ import String.Extra as String
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
-import User exposing (User)
 import UserId exposing (UserId)
 
 
@@ -52,28 +50,12 @@ init host id =
 
 
 type Msg
-    = ClickedConnect User
-    | DidConnect (Result Error ())
-    | GotUser (Result Error Contact.ContactUser)
+    = GotUser (Result Error Contact.ContactUser)
 
 
-update : (Msg -> parentMsg) -> (Result Error Counters -> parentMsg) -> Msg -> Model -> ( Model, Cmd parentMsg )
-update toParentMsg gotCounters msg model =
+update : Msg -> Model -> ( Model, Cmd parentMsg )
+update msg model =
     case msg of
-        ClickedConnect user ->
-            ( model, Api.postRequest model.host user.id DidConnect |> Cmd.map toParentMsg )
-
-        DidConnect (Ok _) ->
-            ( model
-            , Cmd.batch
-                [ Api.getUser model.host model.id GotUser |> Cmd.map toParentMsg
-                , Api.getCurrentUserCounters model.host gotCounters
-                ]
-            )
-
-        DidConnect (Err _) ->
-            ( model, Api.getCurrentUserCounters model.host gotCounters )
-
         GotUser (Ok person) ->
             ( { model | mPerson = Just person }, Cmd.none )
 

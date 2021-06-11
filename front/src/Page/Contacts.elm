@@ -310,5 +310,5 @@ cell contact currentIndex index content =
 
                 ContactCard card ->
                     Route.Home <| Route.Card card.id
-        , label = el [ centerY, width fill ] <| content
+        , label = el [ centerY, width fill ] content
         }

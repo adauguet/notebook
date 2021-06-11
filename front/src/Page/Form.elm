@@ -329,8 +329,7 @@ mail content =
                     ]
                     content
         ]
-    <|
-        stripes 20
+        (stripes 20)
 
 
 stripes : Int -> Element msg

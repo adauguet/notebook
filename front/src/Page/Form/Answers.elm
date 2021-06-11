@@ -34,9 +34,7 @@ type alias Model =
 init : Host -> FormId -> ( Model, Cmd Msg )
 init host uuid =
     ( []
-    , Cmd.batch
-        [ Api.getFormAnswers host uuid GotFormAnswers
-        ]
+    , Api.getFormAnswers host uuid GotFormAnswers
     )
 
 
@@ -51,11 +49,7 @@ update msg model =
         GotFormAnswers (Ok answers) ->
             ( answers, Cmd.none )
 
-        GotFormAnswers (Err error) ->
-            let
-                _ =
-                    Debug.log "error" error
-            in
+        GotFormAnswers (Err _) ->
             ( model, Cmd.none )
 
         ClickedExport ->

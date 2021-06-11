@@ -1,4 +1,4 @@
-module Page.CGU exposing (..)
+module Page.CGU exposing (view)
 
 import Element
     exposing

@@ -288,7 +288,7 @@ update msg model session =
                 PersonDetails subModel ->
                     let
                         ( m, cmd ) =
-                            PersonDetails.update GotPersonDetailsMsg GotCounters subMsg subModel
+                            PersonDetails.update subMsg subModel
                     in
                     ( { model | page = PersonDetails m }, session, cmd )
 
