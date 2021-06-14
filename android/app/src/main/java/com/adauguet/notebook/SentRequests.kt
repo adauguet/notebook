@@ -1,11 +1,9 @@
 package com.adauguet.notebook
 
 import android.util.Log
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Divider
@@ -13,7 +11,6 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,9 +29,9 @@ import androidx.lifecycle.ViewModel
 import com.adauguet.notebook.domain.SentRequest
 import com.adauguet.notebook.networking.WebService
 import com.adauguet.notebook.networking.load
-import com.adauguet.notebook.ui.theme.Blue
-import com.google.accompanist.glide.GlideImage
+import com.google.accompanist.glide.rememberGlidePainter
 import java.text.DateFormat
+import java.util.*
 
 class SentRequestsViewModel(val webService: WebService): ViewModel() {
     private val tag = "SentRequestsViewModel"
@@ -83,31 +81,25 @@ fun SentRequestRow(sentRequest: SentRequest, onClickDelete : () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlideImage(
-                data = sentRequest.avatarURL!!,
+            Image(
+                painter = rememberGlidePainter(
+                    request = sentRequest.avatarURL ?: "",
+                    shouldRefetchOnSizeChange = { _, _ -> false },
+                ),
                 contentDescription = stringResource(R.string.SentRequests_Avatar),
-                error = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = stringResource(R.string.SentRequests_Avatar),
-                        tint = Color.LightGray,
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(Blue)
-                    )
-                },
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape),
+                contentScale = ContentScale.Crop,
             )
             Column(modifier = Modifier.padding(start = 12.dp)) {
                 Row {
                     Text(
                         fontSize = 18.sp ,
-                        text = sentRequest.lastName,
+                        text = sentRequest.familyName.uppercase(Locale.ROOT),
                         modifier = Modifier.padding(end = 5.dp)
                     )
-                    Text(fontSize = 18.sp, text = sentRequest.firstName)
+                    Text(fontSize = 18.sp, text = sentRequest.givenName.toTitleCase())
                 }
                 Text(
                     fontSize = 14.sp,

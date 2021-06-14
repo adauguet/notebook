@@ -6,11 +6,11 @@ import java.util.*
 
 class ReceivedRequest(
     @SerializedName("id") val id: Int,
-    @SerializedName("first_name")  val firstName: String,
-    @SerializedName("last_name")  val lastName: String,
+    @SerializedName("given_name")  val givenName: String,
+    @SerializedName("family_name")  val familyName: String,
     @SerializedName("avatar_url")  val avatarURL: URL?,
     @SerializedName("received_at") val receivedAt: Date,
-    @SerializedName("ignored_at") val ignoredAt: Date?,
+    // @SerializedName("ignored_at") val ignoredAt: Date?,
 ){
-    override fun toString(): String = "$id $firstName $lastName $avatarURL"
+    override fun toString(): String = "$id $givenName $familyName $avatarURL"
 }

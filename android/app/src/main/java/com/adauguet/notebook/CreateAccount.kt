@@ -40,8 +40,8 @@ class CreateAccountViewModel(val webService: WebService, initialState: State = S
 
     enum class State {
         Idle,
-        FirstNameIsEmpty,
-        LastNameIsEmpty,
+        GivenNameIsEmpty,
+        FamilyNameIsEmpty,
         PasswordIsTooShort,
         PasswordsDoNotMatch,
         PasswordHashingError,
@@ -51,13 +51,13 @@ class CreateAccountViewModel(val webService: WebService, initialState: State = S
         Success,
     }
 
-    fun createAccount(firstName: String, lastName: String, emailStr: String, passwordStr: String, passwordConfirmStr: String) {
-        if (firstName.isEmpty()) {
-            _state.value = State.FirstNameIsEmpty
+    fun createAccount(givenName: String, familyName: String, emailStr: String, passwordStr: String, passwordConfirmStr: String) {
+        if (givenName.isEmpty()) {
+            _state.value = State.GivenNameIsEmpty
             return
         }
-        if (lastName.isEmpty()) {
-            _state.value = State.LastNameIsEmpty
+        if (familyName.isEmpty()) {
+            _state.value = State.FamilyNameIsEmpty
             return
         }
         val email = try {
@@ -82,7 +82,7 @@ class CreateAccountViewModel(val webService: WebService, initialState: State = S
             return
         }
         _state.value = State.Loading
-        load(webService.api.createAccount(Account(firstName, lastName, email, password)), failure = {
+        load(webService.api.createAccount(Account(givenName, familyName, email, password)), failure = {
             _state.value = State.Failure
         }, success = {
             _state.value = State.Success
@@ -92,8 +92,8 @@ class CreateAccountViewModel(val webService: WebService, initialState: State = S
 
 @Composable
 fun CreateAccountView(viewModel: CreateAccountViewModel) {
-    var firstName by remember { mutableStateOf("") }
-    var lastName by remember { mutableStateOf("") }
+    var givenName by remember { mutableStateOf("") }
+    var familyName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordConfirm by remember { mutableStateOf("") }
@@ -153,16 +153,16 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 VerticalSpacer(height = 24.dp)
                 Row(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
-                        value = firstName,
+                        value = givenName,
                         label = { Text(stringResource(R.string.CreateAccount_FirstName)) },
-                        onValueChange =  { firstName = it },
+                        onValueChange =  { givenName = it },
                         modifier = Modifier.weight(1f),
                     )
                     HorizontalSpacer(width = 6.dp)
                     OutlinedTextField(
-                        value = lastName,
+                        value = familyName,
                         label = { Text(stringResource(R.string.CreateAccount_LastName)) },
-                        onValueChange =  { lastName = it },
+                        onValueChange =  { familyName = it },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -202,9 +202,9 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                         ErrorMessage(text = stringResource(R.string.CreateAccount_PasswordTooShort))
                     CreateAccountViewModel.State.PasswordsDoNotMatch ->
                         ErrorMessage(text = stringResource(R.string.CreateAccount_PasswordsDoNotMatch))
-                    CreateAccountViewModel.State.FirstNameIsEmpty ->
+                    CreateAccountViewModel.State.GivenNameIsEmpty ->
                         ErrorMessage(text = stringResource(R.string.CreateAccount_FirstNameEmpty))
-                    CreateAccountViewModel.State.LastNameIsEmpty ->
+                    CreateAccountViewModel.State.FamilyNameIsEmpty ->
                         ErrorMessage(text = stringResource(R.string.CreateAccount_LastNameEmpty))
                     CreateAccountViewModel.State.EmailIsInvalid ->
                         ErrorMessage(text = stringResource(R.string.CreateAccount_EmailInvalid))
@@ -215,7 +215,7 @@ fun CreateAccountView(viewModel: CreateAccountViewModel) {
                 }
                 VerticalSpacer(height = 24.dp)
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = { viewModel.createAccount(firstName, lastName, email, password, passwordConfirm) }) {
+                    Button(onClick = { viewModel.createAccount(givenName, familyName, email, password, passwordConfirm) }) {
                         ButtonLabel(text = stringResource(R.string.CreateAccount_CreateMyAccount))
                     }
                 }

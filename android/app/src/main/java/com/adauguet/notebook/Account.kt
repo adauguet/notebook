@@ -1,6 +1,8 @@
 package com.adauguet.notebook
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -24,23 +26,27 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.adauguet.notebook.networking.load
 import com.adauguet.notebook.ui.theme.Blue
-import com.google.accompanist.glide.GlideImage
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import java.net.URL
 import java.io.*
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.accompanist.glide.rememberGlidePainter
+import com.google.accompanist.imageloading.ImageLoadState
 
 sealed class ImageState {
     object Empty: ImageState()
@@ -71,52 +77,69 @@ class AccountViewModel(val webService: WebService, val onClickDetails: () -> Uni
         val bitmap = BitmapFactory.decodeStream(context.contentResolver.openInputStream(uri))
         _image.value = ImageState.Data(bitmap)
 
-//        runBlocking {
-//            launch {
-                // create a file to write bitmap data
-                val f = File(context.cacheDir, "avatar.png")
-                f.createNewFile()
+        // create a file to write bitmap data
+        val f = File(context.cacheDir, "avatar.png")
+        f.createNewFile()
 
-                // Convert bitmap to byte array
-                val bos = ByteArrayOutputStream()
-                bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos)
-                val bitmapData = bos.toByteArray()
+        // Convert bitmap to byte array
+        val bos = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos)
+        val bitmapData = bos.toByteArray()
 
-                // write the bytes in file
-                var fos: FileOutputStream? = null
-                try {
-                    fos = FileOutputStream(f)
-                } catch (e: FileNotFoundException) {
-                    e.printStackTrace()
-                }
-                try {
-                    fos?.write(bitmapData)
-                    fos?.flush()
-                    fos?.close()
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                }
+        // write the bytes in file
+        var fos: FileOutputStream? = null
+        try {
+            fos = FileOutputStream(f)
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+        try {
+            fos?.write(bitmapData)
+            fos?.flush()
+            fos?.close()
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
 
-                val reqFile = RequestBody.create(MediaType.parse("image/*"), f)
-                val body = MultipartBody.Part.createFormData("avatar", f.name, reqFile)
+        val reqFile = RequestBody.create(MediaType.parse("image/*"), f)
+        val body = MultipartBody.Part.createFormData("avatar", f.name, reqFile)
 
-                load(webService.go.uploadAvatar(body), failure = {
-                    Log.v(tag, "could not upload avatar")
-                }, success = {
-                    Log.v(tag, "did upload avatar")
-                })
-//            }
-//        }
+        load(webService.cardDAV.uploadAvatar(body), failure = {
+            Log.v(tag, "could not upload avatar")
+        }, success = {
+            Log.v(tag, "did upload avatar")
+        })
     }
 }
 
 @Composable
-fun AccountView(viewModel: AccountViewModel) {
+fun AccountView(viewModel: AccountViewModel, didGrantReadWriteContactsPermission: () -> Unit) {
     val context = LocalContext.current
     val imageState by viewModel.image.observeAsState(initial = ImageState.Empty)
+    val tag = "AccountView"
 
-    val getContent = rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
-        viewModel.didChooseImage(context, uri)
+    val getContent = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let { it ->
+            viewModel.didChooseImage(context, it)
+        }
+    }
+
+    fun checkPermissions(): Boolean {
+        return listOf(Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_CONTACTS).all { permission ->
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    var isPermissionGranted by rememberSaveable { mutableStateOf(checkPermissions()) }
+
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+        if (permissions[Manifest.permission.WRITE_CONTACTS] == true && permissions[Manifest.permission.READ_CONTACTS] == true) {
+            Log.d(tag,"Permission granted")
+            isPermissionGranted = checkPermissions()
+            didGrantReadWriteContactsPermission()
+        } else {
+            Log.d(tag,"Permission denied")
+        }
     }
 
     Scaffold(topBar = { SimpleTopBar(stringResource(R.string.Account_Account)) }) {
@@ -137,27 +160,39 @@ fun AccountView(viewModel: AccountViewModel) {
                                     .background(Color.LightGray)
                                 ) {}
                             }
-                        is ImageState.Url ->
-                            GlideImage(
-                                data = (imageState as ImageState.Url).url,
-                                contentDescription = "",
-                                error = {
-                                    Icon(
-                                        imageVector = Icons.Filled.AccountCircle,
-                                        contentDescription = stringResource(R.string.Contacts_Avatar),
-                                        tint = Color.LightGray,
-                                        modifier = Modifier
-                                            .size(96.dp)
-                                            .background(Blue)
-                                    )
-                                },
-                                modifier = Modifier
-                                    .padding(12.dp)
-                                    .size(200.dp)
-                                    .clip(CircleShape)
-                            )
+                        is ImageState.Url -> {
+                            Box {
+                                val painter = rememberGlidePainter(
+                                    request = (imageState as ImageState.Url).url,
+                                    shouldRefetchOnSizeChange = { _, _ -> false },
+                                )
+                                Image(
+                                    painter = painter,
+                                    contentDescription = "Profile picture",
+                                    modifier = Modifier
+                                        .padding(12.dp)
+                                        .size(200.dp)
+                                        .clip(CircleShape),
+                                    contentScale = ContentScale.Crop,
+                                )
+                                when (painter.loadState) {
+                                    is ImageLoadState.Error ->
+                                        Icon(
+                                            imageVector = Icons.Filled.AccountCircle,
+                                            contentDescription = stringResource(R.string.Contacts_Avatar),
+                                            tint = Color.LightGray,
+                                            modifier = Modifier
+                                                .size(96.dp)
+                                                .background(Blue)
+                                        )
+                                    else ->
+                                        Unit
+                                }
+                            }
+                        }
                         is ImageState.Data ->
                             Image(
+                                contentScale = ContentScale.Crop,
                                 bitmap = (imageState as ImageState.Data).bitmap.asImageBitmap(),
                                 contentDescription = null,
                                 modifier = Modifier
@@ -207,6 +242,23 @@ fun AccountView(viewModel: AccountViewModel) {
                         viewModel.logout(context)
                     }
             )
+            Divider(startIndent = 12.dp)
+            if (isPermissionGranted) {
+                Text(
+                    text = stringResource(id = R.string.Account_YourContactsAreNowSyncedWithAndroid),
+                    style = MaterialTheme.typography.caption,
+                    modifier = Modifier.padding(12.dp)
+                )
+                Button(onClick = { didGrantReadWriteContactsPermission() }, modifier = Modifier.padding(12.dp)) {
+                    Text(stringResource(id = R.string.Account_SyncYourContactsManually))
+                }
+            } else {
+                Button(onClick = {
+                    launcher.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS))
+                }, modifier = Modifier.padding(12.dp)) {
+                    Text(text = stringResource(id = R.string.Account_SyncMyContactsWithAndroid))
+                }
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.adauguet.notebook
 
+import android.os.Bundle
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
@@ -17,6 +19,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
+import com.adauguet.notebook.domain.ContactCard
+import com.adauguet.notebook.domain.ContactUser
 import com.adauguet.notebook.networking.WebService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -37,7 +41,7 @@ sealed class Tab(val route: String, val title: Int, val icon: ImageVector) {
 @FlowPreview
 @ExperimentalCoroutinesApi
 @Composable
-fun HomeView(rootNavHostController: NavHostController) {
+fun HomeView(rootNavHostController: NavHostController, didGrantWriteContactsPermission: () -> Unit) {
     val navHostController = rememberNavController()
     val webService = WebService(context = LocalContext.current)
     val onClickLogOut = { rootNavHostController.navigate("main") {
@@ -53,7 +57,7 @@ fun HomeView(rootNavHostController: NavHostController) {
                 composable(Tab.Contacts.route) {
                     ContactsView(
                         viewModel = ContactsViewModel(webService),
-                        onSelectContact = { contact -> navHostController.navigate("contact/${contact.id}") },
+                        navController = navHostController,
                         onClickAdd = { navHostController.navigate("add-contact") }
                     )
                 }
@@ -64,7 +68,7 @@ fun HomeView(rootNavHostController: NavHostController) {
                         webService = webService,
                         onClickLogOut = onClickLogOut,
                         onClickDetails = onClickDetails,
-                    ))
+                    ), didGrantReadWriteContactsPermission = didGrantWriteContactsPermission)
                 }
                 composable("details") {
                     DetailsView(viewModel = DetailsViewModel(webService = webService))
@@ -72,9 +76,14 @@ fun HomeView(rootNavHostController: NavHostController) {
                 composable("add-contact") {
                     SearchView(viewModel = SearchViewModel(webService = webService))
                 }
-                composable("contact/{contactId}", arguments = listOf(navArgument("contactId") { type = NavType.IntType })) { backStackEntry ->
-                    backStackEntry.arguments?.getInt("contactId")?.let { contactId ->
-                        ContactDetailsView(viewModel = ContactDetailsViewModel(webService = webService, contactId = contactId))
+                composable("user_details") {
+                    navHostController.previousBackStackEntry?.arguments?.getParcelable<ContactUser>("user")?.let { user ->
+                        ContactUserView(user = user)
+                    }
+                }
+                composable("card_details") {
+                    navHostController.previousBackStackEntry?.arguments?.getParcelable<ContactCard>("card")?.let { card ->
+                        ContactCardView(card = card)
                     }
                 }
             }
@@ -91,7 +100,7 @@ fun SimpleTopBar(title: String) {
 private fun BottomBar(navHostController: NavHostController) {
     BottomNavigation {
         val navBackStackEntry by navHostController.currentBackStackEntryAsState()
-        val currentRoute = navBackStackEntry?.arguments?.getString(KEY_ROUTE)
+        val currentRoute = navBackStackEntry?.destination?.route
         Tab.all().forEach { tab ->
             BottomNavigationItem(
                 icon = { Icon(tab.icon, contentDescription = null) },
@@ -102,7 +111,7 @@ private fun BottomBar(navHostController: NavHostController) {
                         // Pop up to the start destination of the graph to
                         // avoid building up a large stack of destinations
                         // on the back stack as users select items
-                        popUpTo = navHostController.graph.startDestination
+                        popUpTo(navHostController.graph.startDestinationId)
                         // Avoid multiple copies of the same destination when
                         // reselecting the same item
                         launchSingleTop = true

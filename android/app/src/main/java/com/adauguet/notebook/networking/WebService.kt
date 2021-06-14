@@ -23,6 +23,7 @@ class WebService(context: Context) {
         .registerTypeAdapter(Password::class.java, PasswordSerializer())
         .registerTypeAdapter(Date::class.java, PosixTypeAdapter())
         .registerTypeAdapter(SearchResult::class.java, SearchResultDeserializer())
+        .registerTypeAdapter(ContactEnum::class.java, ContactEnumDeserializer())
         .create()
     private val client: OkHttpClient = OkHttpClient()
         .newBuilder()
@@ -30,16 +31,17 @@ class WebService(context: Context) {
         .addInterceptor(ReceivedCookiesInterceptor(context))
         .build()
     val api: API = Retrofit.Builder()
-        .baseUrl(com.adauguet.notebook.BuildConfig.HOST)
+        .baseUrl(BuildConfig.HOST)
         .addConverterFactory(GsonConverterFactory.create(gson))
         .client(client)
         .build()
         .create(API::class.java)
-    val go: GO = Retrofit.Builder()
-        .baseUrl("http://10.0.2.2:8080")
+    val cardDAV: CardDAV = Retrofit.Builder()
+        .baseUrl(BuildConfig.CARDDAV)
+        .addConverterFactory(GsonConverterFactory.create(gson))
         .client(client)
         .build()
-        .create(GO::class.java)
+        .create(CardDAV::class.java)
 
     fun connect(failure: () -> Unit, success: () -> Unit) {
         api.connect().enqueue(object : Callback<Void> {
@@ -47,25 +49,11 @@ class WebService(context: Context) {
                 Log.e(tag, t.toString())
             }
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
+                Log.d(tag, response.toString())
                 if (response.isSuccessful) {
                     success()
                 } else {
                     failure()
-                }
-            }
-        })
-    }
-
-    fun login(auth: Auth, failure: (Int) -> Unit, success: () -> Unit) {
-        api.login(auth).enqueue(object: Callback<Void> {
-            override fun onFailure(call: Call<Void>, t: Throwable) {
-                Log.e(tag, t.toString())
-            }
-            override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                if (response.isSuccessful) {
-                    success()
-                } else {
-                    failure(response.code())
                 }
             }
         })
@@ -164,34 +152,38 @@ class WebService(context: Context) {
     }
 }
 
-fun <T>load(call: Call<T>, failure: () -> Unit, success: (T) -> Unit) {
+fun <T>load(call: Call<T>, failure: (Int?) -> Unit, success: (T) -> Unit) {
     call.enqueue(object: Callback<T> {
         override fun onResponse(call: Call<T>, response: Response<T>) {
             if (response.isSuccessful) {
                 response.body()?.let(success)
             } else {
-                failure()
+                failure(response.code())
             }
         }
 
         override fun onFailure(call: Call<T>, t: Throwable) {
             Log.e("load", "could not execute request: $t")
+            Log.i("load", "${call.request()}")
+            failure(null)
         }
     })
 }
 
-fun load(call: Call<Void>, failure: () -> Unit, success: () -> Unit) {
+fun load(call: Call<Void>, failure: (Int?) -> Unit, success: () -> Unit) {
     call.enqueue(object: Callback<Void> {
         override fun onResponse(call: Call<Void>, response: Response<Void>) {
             if (response.isSuccessful) {
                 success()
             } else {
-                failure()
+                failure(response.code())
             }
         }
 
         override fun onFailure(call: Call<Void>, t: Throwable) {
-            Log.e("load", "could not execute request: $t")
+            Log.e("load 2", "could not execute request: $t")
+            Log.i("load 2", "${call.request()}")
+            failure(null)
         }
     })
 }

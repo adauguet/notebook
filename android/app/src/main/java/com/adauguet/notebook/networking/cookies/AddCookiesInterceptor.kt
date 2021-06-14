@@ -1,11 +1,8 @@
 package com.adauguet.notebook.networking.cookies
 
 import android.content.Context
-import android.util.Log
-// import android.util.Log
 import androidx.preference.PreferenceManager
 import okhttp3.Interceptor
-import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 

@@ -58,12 +58,12 @@ class DetailsViewModel(val webService: WebService): ViewModel() {
         _state.value = EditState.Idle
     }
 
-    fun onFirstNameInput(firstName: String) {
-        _user.value = _user.value?.copy(firstName = firstName)
+    fun onGivenNameInput(givenName: String) {
+        _user.value = _user.value?.copy(givenName = givenName)
     }
 
-    fun onLastNameInput(lastName: String) {
-        _user.value = _user.value?.copy(lastName = lastName)
+    fun onFamilyNameInput(familyName: String) {
+        _user.value = _user.value?.copy(familyName = familyName)
     }
 
     fun onPhoneNumberInput(index: Int, phoneNumber: String) {
@@ -195,8 +195,8 @@ fun DetailsView(viewModel: DetailsViewModel) {
                     DetailsViewModel.EditState.Edit ->
                         EditView(
                             user = it,
-                            onFirstNameInput = { string -> viewModel.onFirstNameInput(string) },
-                            onLastNameInput = { string -> viewModel.onLastNameInput(string) },
+                            onFirstNameInput = { string -> viewModel.onGivenNameInput(string) },
+                            onLastNameInput = { string -> viewModel.onFamilyNameInput(string) },
                             onEmailInput = { index, string -> viewModel.onEmailInput(index, string) },
                             onClickDeleteEmail = { index -> viewModel.deleteEmail(index) },
                             onClickAddEmail = { viewModel.addEmail() },
@@ -228,7 +228,7 @@ fun UserDetailsView(user: User) {
         .padding(16.dp)
         .verticalScroll(scrollState)) {
         Text(
-            text = "${user.firstName} ${user.lastName}",
+            text = "${user.givenName} ${user.familyName}",
             style = MaterialTheme.typography.h5,
             modifier = Modifier.padding(8.dp)
         )
@@ -318,7 +318,7 @@ fun EditView(
             .fillMaxWidth()
             .padding(12.dp)) {
             TextField(
-                value = user.firstName,
+                value = user.givenName,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(autoCorrect = false),
                 modifier = Modifier.fillMaxWidth(),
@@ -326,7 +326,7 @@ fun EditView(
             )
             Spacer(modifier = Modifier.height(5.dp))
             TextField(
-                value = user.lastName,
+                value = user.familyName,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(autoCorrect = false),
                 modifier = Modifier.fillMaxWidth(),
@@ -450,8 +450,8 @@ fun DetailsViewPreview() {
     UserDetailsView(
         user = User(
             id = 1,
-            firstName = "Antoine",
-            lastName = "DAUGUET",
+            givenName = "Antoine",
+            familyName = "DAUGUET",
             avatarURL = null,
             emails = mutableListOf("person19@example.com"),
             phoneNumbers = mutableListOf("06 00 00 00 03"),
@@ -471,8 +471,8 @@ fun DetailsViewPreview() {
 fun EditDetailsPreview() {
     EditView(user = User(
         id = 1,
-        firstName = "Antoine",
-        lastName = "DAUGUET",
+        givenName = "Antoine",
+        familyName = "DAUGUET",
         avatarURL = null,
         emails = mutableListOf("person19@example.com"),
         phoneNumbers = mutableListOf("06 00 00 00 03"),

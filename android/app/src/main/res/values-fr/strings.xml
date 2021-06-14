@@ -13,9 +13,16 @@
     <string name="Account_MyDetails">Mes coordonnées</string>
     <string name="Account_Version">Version</string>
     <string name="Account_LogOut">Se déconnecter</string>
+    <string name="Account_YourContactsAreNowSyncedWithAndroid">Vos contacts sont maintenant syncronisés avec Android.</string>
+    <string name="Account_SyncYourContactsManually">Synchroniser manuellement</string>
+    <string name="Account_SyncMyContactsWithAndroid">Synchroniser mes contacts avec Android</string>
 
     <string name="Contacts_Contacts">Contacts</string>
     <string name="Contacts_Add">Ajouter</string>
+
+    <string name="ContactDetails_PhoneNumber">Téléphone</string>
+    <string name="ContactDetails_Email">Email</string>
+    <string name="ContactDetails_Address">Adresse</string>
 
     <string name="CreateAccount_Loading">Chargement …</string>
     <string name="CreateAccount_Success">Votre compte a été créé avec succès !</string>

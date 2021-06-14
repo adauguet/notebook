@@ -14,10 +14,17 @@
     <string name="Account_Version">Version</string>
     <string name="Account_LogOut">Log out</string>
     <string name="Account_ChevronRight" translatable="false">Chevron right</string>
+    <string name="Account_YourContactsAreNowSyncedWithAndroid">Your contacts are synced with Android.</string>
+    <string name="Account_SyncYourContactsManually">Sync manually</string>
+    <string name="Account_SyncMyContactsWithAndroid">Sync my contacts with Android</string>
 
     <string name="Contacts_Contacts">Contacts</string>
     <string name="Contacts_Add">Add</string>
     <string name="Contacts_Avatar" translatable="false">Avatar</string>
+
+    <string name="ContactDetails_PhoneNumber">Phone</string>
+    <string name="ContactDetails_Email">Email</string>
+    <string name="ContactDetails_Address">Address</string>
 
     <string name="CreateAccount_Loading">Loading…</string>
     <string name="CreateAccount_Success">Your account has been created successfully!</string>
@@ -44,7 +51,7 @@
     <string name="Details_Edit">Edit</string>
     <string name="Details_Done">Done</string>
     <string name="Details_AddEmail">Add email</string>
-    <string name="Details_AddPhoneNumber">Add phone number</string>
+    <string name="Details_AddPhoneNumber">Add phone</string>
     <string name="Details_AddAddress">Add address</string>
     <string name="Details_Delete" translatable="false">Delete</string>
 

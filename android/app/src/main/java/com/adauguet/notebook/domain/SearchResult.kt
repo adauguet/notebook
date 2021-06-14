@@ -5,8 +5,8 @@ import java.util.*
 
 data class SearchResult(
     val id: Int,
-    val firstName: String,
-    val lastName: String,
+    val givenName: String,
+    val familyName: String,
     val avatarURL: URL?,
     val state: State
 ) {

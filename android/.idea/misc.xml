@@ -45,12 +45,30 @@
         <entry key="../../../../../layout/compose-model-1619681494451.xml" value="0.10277777777777777" />
         <entry key="../../../../../layout/compose-model-1619700609642.xml" value="0.28425925925925927" />
         <entry key="../../../../../layout/compose-model-1619700929691.xml" value="1.0" />
+        <entry key="../../../../../layout/compose-model-1620050016735.xml" value="0.2953703703703704" />
+        <entry key="../../../../../layout/compose-model-1620052143154.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620053106585.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620054371234.xml" value="0.1891891891891892" />
+        <entry key="../../../../../layout/compose-model-1620140648946.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620372511486.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620378673421.xml" value="0.2777777777777778" />
+        <entry key="../../../../../layout/compose-model-1620388515292.xml" value="0.20083962138407593" />
+        <entry key="../../../../../layout/compose-model-1620388534965.xml" value="0.16342905405405406" />
+        <entry key="../../../../../layout/compose-model-1620388537287.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620729579215.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620729587126.xml" value="0.22170608108108109" />
+        <entry key="../../../../../layout/compose-model-1620729592773.xml" value="0.22170608108108109" />
+        <entry key="../../../../../layout/compose-model-1620737667122.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1623655706131.xml" value="0.11041666666666666" />
+        <entry key="../../../../../layout/compose-model-1623678027076.xml" value="0.1" />
         <entry key="app/src/main/res/drawable-v24/ic_launcher_foreground.xml" value="0.2935185185185185" />
         <entry key="app/src/main/res/drawable/ic_launcher_background.xml" value="0.2935185185185185" />
         <entry key="app/src/main/res/drawable/ic_launcher_foreground.xml" value="0.2537037037037037" />
         <entry key="app/src/main/res/layout/logo.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.2935185185185185" />
         <entry key="app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.1" />
+        <entry key="app/src/main/res/xml/authenticator.xml" value="0.3161231884057971" />
+        <entry key="app/src/main/res/xml/syncadapter.xml" value="0.3161231884057971" />
       </map>
     </option>
   </component>

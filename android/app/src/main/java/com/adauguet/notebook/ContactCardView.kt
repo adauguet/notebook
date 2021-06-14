@@ -1,66 +1,35 @@
 package com.adauguet.notebook
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.*
+import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import com.adauguet.notebook.domain.Address
-import com.adauguet.notebook.domain.Contact
-import com.adauguet.notebook.networking.WebService
-import com.adauguet.notebook.networking.load
+import com.adauguet.notebook.domain.ContactCard
 import com.adauguet.notebook.ui.theme.Blue
-import com.google.accompanist.glide.GlideImage
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.ScrollableState
-import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.startActivity
-import androidx.core.content.ContextCompat.startActivity
-
-class ContactDetailsViewModel(webService: WebService, contactId: Int): ViewModel() {
-    private val tag = "ContactDetailsViewModel"
-
-    private val _contact = MutableLiveData<Contact>()
-    val contact: LiveData<Contact> = _contact
-
-    init {
-        load(webService.api.contact(contactId), failure = {
-            Log.e(tag, "could not load contact details")
-        }, success = { contact ->
-            _contact.value = contact
-        })
-    }
-}
+import com.google.accompanist.glide.rememberGlidePainter
+import com.google.accompanist.imageloading.ImageLoadState
+import java.util.*
 
 @Composable
-fun ContactDetailsView(viewModel: ContactDetailsViewModel) {
-    val contact by viewModel.contact.observeAsState()
-    contact?.let { ContactView(it) }
-}
-
-@Composable
-private fun ContactView(contact: Contact) {
+fun ContactCardView(card: ContactCard) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
 
@@ -73,39 +42,47 @@ private fun ContactView(contact: Contact) {
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
-            GlideImage(
-                data = contact.avatarURL ?: "",
-                contentDescription = "",
-                error = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = stringResource(R.string.Contacts_Avatar),
-                        tint = Color.LightGray,
-                        modifier = Modifier
-                            .size(96.dp)
-                            .background(Blue)
-                    )
-                },
-                modifier = Modifier
-                    .padding(12.dp)
-                    .size(200.dp)
-                    .clip(CircleShape)
-            )
+            val painter = rememberGlidePainter(request = card.imageURL)
+            Box {
+                Image(
+                    painter = painter,
+                    contentDescription = "",
+                    modifier = Modifier
+                        .padding(12.dp)
+                        .size(200.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+                )
+                when (painter.loadState) {
+                    is ImageLoadState.Error -> {
+                        Icon(
+                            imageVector = Icons.Filled.AccountCircle,
+                            contentDescription = stringResource(R.string.Contacts_Avatar),
+                            tint = Color.LightGray,
+                            modifier = Modifier
+                                .size(96.dp)
+                                .background(Blue)
+                        )
+                    }
+                    else ->
+                        Unit
+                }
+            }
         }
         Row(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "${contact.firstName} ${contact.lastName}",
+                text = "${card.givenName.toTitleCase()} ${card.familyName.uppercase(Locale.ROOT)}",
                 fontWeight = FontWeight.Bold,
                 fontSize = 32.sp,
             )
         }
         Column(modifier = Modifier.padding(32.dp)) {
-            contact.phoneNumbers.forEach { phoneNumber ->
+            card.phoneNumbers.forEach { phoneNumber ->
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text("Phone number", style = MaterialTheme.typography.caption)
+                    Text(stringResource(R.string.ContactDetails_PhoneNumber), style = MaterialTheme.typography.caption)
                     Text(
                         text = phoneNumber,
                         style = MaterialTheme.typography.body1,
@@ -121,9 +98,9 @@ private fun ContactView(contact: Contact) {
                     )
                 }
             }
-            contact.emails.forEach { email ->
+            card.emails.forEach { email ->
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text("Email", style = MaterialTheme.typography.caption)
+                    Text(stringResource(R.string.ContactDetails_Email), style = MaterialTheme.typography.caption)
                     Text(
                         text = email,
                         style = MaterialTheme.typography.body1,
@@ -138,9 +115,9 @@ private fun ContactView(contact: Contact) {
                     )
                 }
             }
-            contact.addresses.forEach { address ->
+            card.addresses.forEach { address ->
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text("Address", style = MaterialTheme.typography.caption)
+                    Text(stringResource(R.string.ContactDetails_Address), style = MaterialTheme.typography.caption)
                     if (address.street.isNotEmpty()) {
                         Text(address.street, style = MaterialTheme.typography.body1, fontWeight = FontWeight.SemiBold)
                     }

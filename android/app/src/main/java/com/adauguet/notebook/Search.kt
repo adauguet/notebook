@@ -1,14 +1,13 @@
 package com.adauguet.notebook
 
 import android.util.Log
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,7 +17,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,12 +32,12 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.mapLatest
 import androidx.lifecycle.*
-import com.adauguet.notebook.ui.theme.Blue
-import com.google.accompanist.glide.GlideImage
+import com.google.accompanist.glide.rememberGlidePainter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.launch
 import java.net.URL
+import java.util.*
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -146,29 +145,29 @@ fun SearchView(viewModel: SearchViewModel) {
                             when (result.state) {
                                 is SearchResult.State.User ->
                                     UserRow(
-                                        firstName = result.firstName,
-                                        lastName = result.lastName,
+                                        givenName = result.givenName,
+                                        familyName = result.familyName,
                                         avatarURL = result.avatarURL,
                                         onClickAdd = { viewModel.addContact(id = result.id) }
                                     )
                                 is SearchResult.State.Requested ->
                                     SentRequestRow(
-                                        firstName = result.firstName,
-                                        lastName = result.lastName,
+                                        givenName = result.givenName,
+                                        familyName = result.familyName,
                                         avatarURL = result.avatarURL,
                                         onClickCancel = { viewModel.cancelRequest(id = result.id) }
                                     )
                                 is SearchResult.State.Requesting ->
                                     ReceivedRequestRow(
-                                        firstName = result.firstName,
-                                        lastName = result.lastName,
+                                        givenName = result.givenName,
+                                        familyName = result.familyName,
                                         avatarURL = result.avatarURL,
                                         onClickAccept = { viewModel.acceptRequest(id = result.id) }
                                     )
                                 is SearchResult.State.Contact ->
                                     ContactRow(
-                                        firstName = result.firstName,
-                                        lastName = result.lastName,
+                                        givenName = result.givenName,
+                                        familyName = result.familyName,
                                         avatarURL = result.avatarURL
                                     )
                             }
@@ -181,7 +180,7 @@ fun SearchView(viewModel: SearchViewModel) {
 }
 
 @Composable
-private fun UserRow(firstName: String, lastName: String, avatarURL: URL?, onClickAdd: () -> Unit) {
+private fun UserRow(givenName: String, familyName: String, avatarURL: URL?, onClickAdd: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,26 +189,20 @@ private fun UserRow(firstName: String, lastName: String, avatarURL: URL?, onClic
             .fillMaxWidth()
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlideImage(
-                data = avatarURL ?: "",
+            Image(
+                painter = rememberGlidePainter(
+                    request = avatarURL ?: "",
+                    shouldRefetchOnSizeChange = { _, _ -> false },
+                ),
                 contentDescription = stringResource(R.string.Search_Avatar),
-                error = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = stringResource(R.string.Search_Avatar),
-                        tint = Color.LightGray,
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(Blue)
-                    )
-                },
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape),
+                contentScale = ContentScale.Crop,
             )
             Text(
                 fontSize = 18.sp,
-                text = "$lastName $firstName",
+                text = "${familyName.uppercase(Locale.ROOT)} ${givenName.toTitleCase()}",
                 modifier = Modifier.padding(start = 16.dp)
             )
         }
@@ -221,7 +214,7 @@ private fun UserRow(firstName: String, lastName: String, avatarURL: URL?, onClic
 }
 
 @Composable
-private fun SentRequestRow(firstName: String, lastName: String, avatarURL: URL?, onClickCancel: () -> Unit) {
+private fun SentRequestRow(givenName: String, familyName: String, avatarURL: URL?, onClickCancel: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -230,25 +223,19 @@ private fun SentRequestRow(firstName: String, lastName: String, avatarURL: URL?,
             .fillMaxWidth()
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlideImage(
-                data = avatarURL ?: "",
+            Image(
+                painter = rememberGlidePainter(
+                    request = avatarURL ?: "",
+                    shouldRefetchOnSizeChange = { _, _ -> false },
+                ),
                 contentDescription = stringResource(R.string.Search_Avatar),
-                error = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = stringResource(R.string.Search_Avatar),
-                        tint = Color.LightGray,
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(Blue)
-                    )
-                },
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape),
+                contentScale = ContentScale.Crop,
             )
             Column(modifier = Modifier.padding(start = 16.dp)) {
-                Text(fontSize = 18.sp, text = "$lastName $firstName")
+                Text(fontSize = 18.sp, text = "${familyName.uppercase(Locale.ROOT)} ${givenName.toTitleCase()}")
                 Text(
                     text = stringResource(R.string.Search_RequestSent),
                     style = MaterialTheme.typography.caption
@@ -263,7 +250,7 @@ private fun SentRequestRow(firstName: String, lastName: String, avatarURL: URL?,
 }
 
 @Composable
-private fun ReceivedRequestRow(firstName: String, lastName: String, avatarURL: URL?, onClickAccept: () -> Unit) {
+private fun ReceivedRequestRow(givenName: String, familyName: String, avatarURL: URL?, onClickAccept: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -272,25 +259,19 @@ private fun ReceivedRequestRow(firstName: String, lastName: String, avatarURL: U
             .fillMaxWidth()
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlideImage(
-                data = avatarURL ?: "",
+            Image(
+                painter = rememberGlidePainter(
+                    request = avatarURL ?: "",
+                    shouldRefetchOnSizeChange = { _, _ -> false },
+                ),
                 contentDescription = stringResource(R.string.Search_Avatar),
-                error = {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = stringResource(R.string.Search_Avatar),
-                        tint = Color.LightGray,
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(Blue)
-                    )
-                },
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape),
+                contentScale = ContentScale.Crop,
             )
             Column(modifier = Modifier.padding(start = 16.dp)) {
-                Text(fontSize = 18.sp, text = "$firstName $lastName")
+                Text(fontSize = 18.sp, text = "${familyName.uppercase(Locale.ROOT)} ${givenName.toTitleCase()}")
                 Text(
                     text = stringResource(R.string.Search_RequestReceived),
                     style = MaterialTheme.typography.caption
@@ -305,32 +286,26 @@ private fun ReceivedRequestRow(firstName: String, lastName: String, avatarURL: U
 }
 
 @Composable
-private fun ContactRow(firstName: String, lastName: String, avatarURL: URL?) {
+private fun ContactRow(givenName: String, familyName: String, avatarURL: URL?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .fillMaxWidth()
     ) {
-        GlideImage(
-            data = avatarURL ?: "",
+        Image(
+            painter = rememberGlidePainter(
+                request = avatarURL ?: "",
+                shouldRefetchOnSizeChange = { _, _ -> false },
+            ),
             contentDescription = stringResource(R.string.Search_Avatar),
-            error = {
-                Icon(
-                    imageVector = Icons.Filled.AccountCircle,
-                    contentDescription = stringResource(R.string.Search_Avatar),
-                    tint = Color.LightGray,
-                    modifier = Modifier
-                        .size(12.dp)
-                        .background(Blue)
-                )
-            },
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape),
+            contentScale = ContentScale.Crop,
         )
         Column(modifier = Modifier.padding(start = 16.dp)) {
-            Text(fontSize = 18.sp, text = "$lastName $firstName")
+            Text(fontSize = 18.sp, text = "${familyName.uppercase(Locale.ROOT)} ${givenName.toTitleCase()}")
             Text(stringResource(R.string.Search_ContactAdded), style = MaterialTheme.typography.caption)
         }
     }
