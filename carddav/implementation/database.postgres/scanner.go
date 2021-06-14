@@ -12,37 +12,37 @@ type scanner interface {
 
 func scanUser(s scanner) (domain.User, error) {
 	var id int64
-	var firstName, lastName string
+	var givenName, familyName string
 	var avatarUrl *string
-	err := s.Scan(&id, &firstName, &lastName, &avatarUrl)
+	err := s.Scan(&id, &givenName, &familyName, &avatarUrl)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("could not scan user: %v", err)
 	}
 	return domain.User{
-		ID:        id,
-		FirstName: firstName,
-		LastName:  lastName,
-		AvatarURL: avatarUrl,
+		ID:         id,
+		GivenName:  givenName,
+		FamilyName: familyName,
+		AvatarURL:  avatarUrl,
 	}, nil
 }
 
 func scanCurrentUser(s scanner) (domain.CurrentUser, error) {
 	var id int64
-	var firstName, lastName, email string
+	var givenName, familyName, email string
 	var salt, password []byte
 	var avatarUrl *string
-	err := s.Scan(&id, &firstName, &lastName, &avatarUrl, &email, &salt, &password)
+	err := s.Scan(&id, &givenName, &familyName, &avatarUrl, &email, &salt, &password)
 	if err != nil {
 		return domain.CurrentUser{}, fmt.Errorf("could not scan user: %v", err)
 	}
 	return domain.CurrentUser{
-		ID:        id,
-		FirstName: firstName,
-		LastName:  lastName,
-		AvatarURL: avatarUrl,
-		Email:     email,
-		Salt:      salt,
-		Password:  password,
+		ID:         id,
+		GivenName:  givenName,
+		FamilyName: familyName,
+		AvatarURL:  avatarUrl,
+		Email:      email,
+		Salt:       salt,
+		Password:   password,
 	}, nil
 }
 
@@ -67,5 +67,19 @@ func scanAddress(s scanner) (domain.Address, error) {
 		PostalCode:  postalCode,
 		City:        city,
 		Country:     country,
+	}, nil
+}
+
+func scanCard(s scanner) (domain.Card, error) {
+	var id, userId int64
+	var avatarUrl *string
+	err := s.Scan(&id, &userId, &avatarUrl)
+	if err != nil {
+		return domain.Card{}, fmt.Errorf("could not scan card: %v", err)
+	}
+	return domain.Card{
+		ID:        id,
+		UserId:    userId,
+		AvatarURL: avatarUrl,
 	}, nil
 }

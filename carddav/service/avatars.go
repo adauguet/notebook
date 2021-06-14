@@ -22,7 +22,6 @@ func (s AvatarService) SetAvatar(file io.Reader, userId int64) (string, error) {
 	}
 
 	filename := s.Namer.Create()
-	// filename := uuid.NewV4().String()
 
 	urlStr, err := s.AvatarRepo.Store(file, filename)
 	if err != nil {
@@ -39,6 +38,35 @@ func (s AvatarService) SetAvatar(file io.Reader, userId int64) (string, error) {
 	err = s.Database.UpdateAvatarURL(userId, urlStr)
 	if err != nil {
 		return "", fmt.Errorf("could not update avatar: %v", err)
+	}
+
+	return urlStr, nil
+}
+
+func (s AvatarService) SetCardImage(file io.Reader, userId int64, cardId int64) (string, error) {
+
+	card, err := s.Database.GetCardById(userId, cardId)
+	if err != nil {
+		return "", fmt.Errorf("could not get card by id: %v", err)
+	}
+
+	filename := s.Namer.Create()
+
+	urlStr, err := s.AvatarRepo.Store(file, filename)
+	if err != nil {
+		return "", fmt.Errorf("could not store card image: %v", err)
+	}
+
+	if card.AvatarURL != nil {
+		err := s.AvatarRepo.Delete(path.Base(*card.AvatarURL))
+		if err != nil {
+			fmt.Printf("could not delete card image: %v", err)
+		}
+	}
+
+	err = s.Database.UpdateCardImageURL(userId, cardId, urlStr)
+	if err != nil {
+		return "", fmt.Errorf("could not update card image url: %v", err)
 	}
 
 	return urlStr, nil

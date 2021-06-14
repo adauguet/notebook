@@ -58,6 +58,8 @@ func (r *Router) Run(port int, allowOrigins []string) {
 		avatar.Use(r.sessionAuth())
 		avatar.POST("", r.updateAvatar)
 		avatar.DELETE("", r.deleteAvatar)
+
+		avatar.POST("cards/:id", r.updateCardImage)
 	}
 
 	e.Run(":" + strconv.Itoa(port))

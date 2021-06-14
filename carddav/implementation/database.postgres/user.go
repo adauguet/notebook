@@ -2,14 +2,13 @@ package postgres
 
 import (
 	"fmt"
-	"log"
 
 	"github.com/adauguet/notebook-carddav/domain"
 )
 
 func (p postgres) GetUser(currentUserId int64, userId int64) (*domain.User, error) {
 	row := p.db.QueryRow(`
-		SELECT id, first_name, last_name, avatar_url
+		SELECT id, given_name, family_name, avatar_url
 		FROM (
 			SELECT contact_id
 			FROM contacts_view
@@ -28,7 +27,7 @@ func (p postgres) GetUser(currentUserId int64, userId int64) (*domain.User, erro
 
 func (p postgres) GetUsers(currentUserId int64) ([]domain.User, error) {
 	rows, err := p.db.Query(`
-		SELECT id, first_name, last_name, avatar_url
+		SELECT id, given_name, family_name, avatar_url
 		FROM (
 			SELECT contact_id
 			FROM contacts_view
@@ -142,7 +141,20 @@ func (p postgres) getUserAddresses(userId int64) ([]domain.Address, error) {
 }
 
 func (p postgres) UpdateAvatarURL(currentUserId int64, avatarURL string) error {
-	log.Printf("%d %s", currentUserId, avatarURL)
 	_, err := p.db.Exec(`UPDATE users SET avatar_url = $1 WHERE id = $2`, avatarURL, currentUserId)
+	return err
+}
+
+func (p postgres) GetCardById(currentUserId, cardId int64) (*domain.Card, error) {
+	row := p.db.QueryRow(`SELECT id, user_id, image_url FROM cards WHERE id = $1 AND user_id = $2`, cardId, currentUserId)
+	user, err := scanCard(row)
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (p postgres) UpdateCardImageURL(currentUserId, cardId int64, imageURL string) error {
+	_, err := p.db.Exec(`UPDATE cards SET image_url = $1 WHERE id = $2 AND user_id = $3`, imageURL, cardId, currentUserId)
 	return err
 }

@@ -6,8 +6,8 @@ func (p postgres) GetCurrentUserByEmail(email string) (*domain.CurrentUser, erro
 	row := p.db.QueryRow(`
 		SELECT
 			id,
-			first_name,
-			last_name,
+			given_name,
+			family_name,
 			avatar_url,
 			email,
 			salt,
@@ -25,8 +25,8 @@ func (p postgres) GetCurrentUserById(id int64) (*domain.CurrentUser, error) {
 	row := p.db.QueryRow(`
 		SELECT
 			id,
-			first_name,
-			last_name,
+			given_name,
+			family_name,
 			avatar_url,
 			email,
 			salt,

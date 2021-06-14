@@ -8,6 +8,8 @@ type Database interface {
 	GetCurrentUserByEmail(email string) (*CurrentUser, error)
 	UpdateAvatarURL(currentUserId int64, avatarURL string) error
 	GetCurrentUserById(id int64) (*CurrentUser, error)
+	GetCardById(currentUserId, cardId int64) (*Card, error)
+	UpdateCardImageURL(currentUserId, cardId int64, imageURL string) error
 }
 
 type AuthRepo interface {
