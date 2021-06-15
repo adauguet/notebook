@@ -706,7 +706,8 @@ phoneView device tokens model =
             menuAttributes =
                 [ paddingXY 20 0
                 , height <| px 40
-                , Font.color Color.white
+                , Font.color Color.gray600
+                , Font.bold
                 , Border.roundEach { topLeft = 0, topRight = 100, bottomLeft = 0, bottomRight = 100 }
                 , width fill
                 ]
@@ -777,6 +778,15 @@ phoneView device tokens model =
                                     , Border.rounded 100
                                     ]
                                     (text <| String.fromInt count)
+                        ]
+                }
+            , separator
+            , link menuAttributes
+                { route = Route.Home Route.Forms
+                , label =
+                    row [ spacing 15 ]
+                        [ menuIcon False "fas fa-edit"
+                        , text "Formulaires"
                         ]
                 }
             , separator

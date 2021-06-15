@@ -17,6 +17,7 @@ import Element
         , height
         , html
         , inFront
+        , maximum
         , mouseOver
         , none
         , padding
@@ -195,7 +196,12 @@ view model =
 formView : FormModel -> Element FormMsg
 formView model =
     column
-        [ centerX, centerY, spacing 36, width <| px 800 ]
+        [ centerX
+        , centerY
+        , spacing 36
+        , width <| maximum 800 <| fill
+        , padding 16
+        ]
         [ UI.logo 24
         , paragraph [ Font.size 24, Font.medium ] [ text model.form.title ]
         , paragraph [ Font.size 18, Font.medium ] [ text model.form.message ]
@@ -250,13 +256,12 @@ contentView model =
         inputAttributes =
             [ Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
             , Border.rounded 0
-            , height <| px 10
             , paddingEach { top = 16, left = 0, right = 0, bottom = 8 }
             , focused [ Border.color Color.black ]
             ]
     in
     el [ width fill, height fill ] <|
-        column [ padding 36, alignRight, alignBottom ]
+        column [ padding 36, alignBottom, alignRight ]
             [ Input.text inputAttributes
                 { onChange = OnInputName
                 , text = model.name
@@ -301,7 +306,7 @@ contentView model =
 mail : Element msg -> Element msg
 mail content =
     el
-        [ width <| px 800
+        [ width fill
         , height <| px 400
         , Border.rounded 5
         , clip

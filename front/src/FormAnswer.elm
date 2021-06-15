@@ -13,10 +13,10 @@ type alias FormAnswer =
 
 
 toValue : FormAnswer -> Value
-toValue answer =
+toValue { name, address } =
     E.object
-        [ ( "name", E.string answer.name )
-        , ( "address", Address.toValue answer.address )
+        [ ( "name", E.string name )
+        , ( "address", Address.toValue address )
         ]
 
 

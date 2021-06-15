@@ -36,13 +36,13 @@ decoder =
 
 
 toValue : Address -> Value
-toValue address =
+toValue { street, streetLine2, postalCode, city, country } =
     E.object
-        [ ( "street", E.string address.street )
-        , ( "street_line_2", E.string address.streetLine2 )
-        , ( "postal_code", E.string address.postalCode )
-        , ( "city", E.string address.city )
-        , ( "country", E.string address.country )
+        [ ( "street", E.string street )
+        , ( "street_line_2", E.string streetLine2 )
+        , ( "postal_code", E.string postalCode )
+        , ( "city", E.string city )
+        , ( "country", E.string country )
         ]
 
 

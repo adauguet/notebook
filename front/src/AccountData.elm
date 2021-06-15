@@ -55,12 +55,12 @@ make givenName familyName email password confirmPassword =
 
 
 encode : AccountData -> Value
-encode data =
+encode { givenName, familyName, email, password } =
     E.object
-        [ ( "given_name", GivenName.encode data.givenName )
-        , ( "family_name", FamilyName.encode data.familyName )
-        , ( "email", Email.toValue data.email )
-        , ( "password", Password.encode <| Same.raw data.password )
+        [ ( "given_name", GivenName.encode givenName )
+        , ( "family_name", FamilyName.encode familyName )
+        , ( "email", Email.toValue email )
+        , ( "password", Password.encode <| Same.raw password )
         ]
 
 

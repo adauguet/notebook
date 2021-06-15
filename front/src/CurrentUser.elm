@@ -6,6 +6,7 @@ import Json.Decode as D exposing (Decoder, list)
 import Json.Decode.Extra as D
 import Json.Decode.Pipeline as DP
 import Json.Encode as E exposing (Value)
+import Json.Encode.Extra as E
 import PhoneNumber exposing (PhoneNumber)
 import Result.Extra as Result
 import Validate exposing (with, withError)
@@ -92,23 +93,16 @@ decoder =
 
 
 toValue : CurrentUser -> Value
-toValue details =
+toValue { prefix, givenName, middleName, familyName, previousFamilyName, suffix, avatarURL, phoneNumbers, emails, addresses } =
     E.object
-        [ ( "prefix", E.null )
-        , ( "given_name", E.string details.givenName )
-        , ( "middle_name", E.null )
-        , ( "family_name", E.string details.familyName )
-        , ( "previous_family_name", E.null )
-        , ( "suffix", E.null )
-        , ( "avatar_url"
-          , case details.avatarURL of
-                Just url ->
-                    E.string url
-
-                Nothing ->
-                    E.null
-          )
-        , ( "phone_numbers", E.list PhoneNumber.toValue details.phoneNumbers )
-        , ( "emails", E.list Email.toValue details.emails )
-        , ( "addresses", E.list Address.toValue details.addresses )
+        [ ( "prefix", E.maybeString prefix )
+        , ( "given_name", E.string givenName )
+        , ( "middle_name", E.maybeString middleName )
+        , ( "family_name", E.string familyName )
+        , ( "previous_family_name", E.maybeString previousFamilyName )
+        , ( "suffix", E.maybeString suffix )
+        , ( "avatar_url", E.maybeString avatarURL )
+        , ( "phone_numbers", E.list PhoneNumber.toValue phoneNumbers )
+        , ( "emails", E.list Email.toValue emails )
+        , ( "addresses", E.list Address.toValue addresses )
         ]
