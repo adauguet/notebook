@@ -2,6 +2,7 @@ module Page.Form exposing (Model, Msg, init, update, view)
 
 import Address exposing (Address)
 import Api
+import Basics.String.Extra as String
 import Element
     exposing
         ( Element
@@ -19,6 +20,7 @@ import Element
         , inFront
         , maximum
         , mouseOver
+        , moveDown
         , none
         , padding
         , paddingEach
@@ -36,17 +38,23 @@ import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Form exposing (Form)
-import FormAnswer exposing (FormAnswer)
+import FormAnswerData exposing (FormAnswerData)
 import Home.Route
 import Host exposing (Host)
 import Http
 import Route
+import Situation exposing (Situation(..))
 import Svg
 import Svg.Attributes as Attributes
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
 import UUID exposing (UUID)
+
+
+type RadioOption
+    = RadioSingle
+    | RadioCouple
 
 
 type Model
@@ -59,12 +67,13 @@ type alias FormModel =
     { host : Host
     , form : Form
     , state : FormState
-    , name : String
+    , lastName : String
     , street : String
     , streetLine2 : String
     , postalCode : String
     , city : String
     , country : String
+    , situation : Situation
     }
 
 
@@ -73,12 +82,13 @@ initialForm host form =
     { host = host
     , form = form
     , state = Initial
-    , name = ""
-    , street = ""
+    , lastName = "DAUGUET"
+    , street = "1 rue de la Paix"
     , streetLine2 = ""
-    , postalCode = ""
-    , city = ""
+    , postalCode = "75002"
+    , city = "PARIS"
     , country = ""
+    , situation = Couple "Alice" "Antoine"
     }
 
 
@@ -88,8 +98,21 @@ type FormState
     | Error Error
 
 
+selectedRadioOption : Situation -> RadioOption
+selectedRadioOption option =
+    case option of
+        Single _ ->
+            RadioSingle
+
+        Couple _ _ ->
+            RadioCouple
+
+
 type Error
-    = NameIsEmpty
+    = FirstNameIsEmpty
+    | FirstName1IsEmpty
+    | FirstName2IsEmpty
+    | LastNameIsEmpty
     | AddressIsEmpty
     | Network
 
@@ -97,7 +120,7 @@ type Error
 init : Host -> UUID -> ( Model, Cmd Msg )
 init host uuid =
     ( Loading host
-    , Api.getForm host uuid GotForm
+    , Api.getFormByUUID host uuid GotForm
     )
 
 
@@ -108,13 +131,16 @@ type Msg
 
 
 type FormMsg
-    = OnInputName String
+    = OnInputFirstName String
+    | OnInputFirstName2 String
+    | OnInputLastName String
     | OnInputStreet String
     | OnInputStreetLine2 String
     | OnInputPostalCode String
     | OnInputCity String
     | OnInputCountry String
     | OnClickSend
+    | DidSelectOption RadioOption
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -141,43 +167,91 @@ update msg model =
 
 updateForm : FormMsg -> FormModel -> ( FormModel, Cmd Msg )
 updateForm msg model =
-    case msg of
-        OnInputName name ->
-            ( { model | name = name }, Cmd.none )
+    case ( msg, model.situation ) of
+        ( OnInputFirstName firstName, Single _ ) ->
+            ( { model | situation = Single firstName }, Cmd.none )
 
-        OnInputStreet street ->
+        ( OnInputFirstName firstName, Couple _ b ) ->
+            ( { model | situation = Couple firstName b }, Cmd.none )
+
+        ( OnInputFirstName2 _, Single _ ) ->
+            ( model, Cmd.none )
+
+        ( OnInputFirstName2 firstName2, Couple a _ ) ->
+            ( { model | situation = Couple a firstName2 }, Cmd.none )
+
+        ( OnInputLastName lastName, _ ) ->
+            ( { model | lastName = lastName }, Cmd.none )
+
+        ( OnInputStreet street, _ ) ->
             ( { model | street = street }, Cmd.none )
 
-        OnInputStreetLine2 streetLine2 ->
+        ( OnInputStreetLine2 streetLine2, _ ) ->
             ( { model | streetLine2 = streetLine2 }, Cmd.none )
 
-        OnInputPostalCode postalCode ->
+        ( OnInputPostalCode postalCode, _ ) ->
             ( { model | postalCode = String.filter Char.isDigit postalCode }, Cmd.none )
 
-        OnInputCity city ->
+        ( OnInputCity city, _ ) ->
             ( { model | city = city }, Cmd.none )
 
-        OnInputCountry country ->
+        ( OnInputCountry country, _ ) ->
             ( { model | country = country }, Cmd.none )
 
-        OnClickSend ->
-            if String.isEmpty model.name then
-                ( { model | state = Error NameIsEmpty }, Cmd.none )
+        ( OnClickSend, Single firstName ) ->
+            if String.isEmpty firstName then
+                ( { model | state = Error FirstNameIsEmpty }, Cmd.none )
+
+            else if String.isEmpty model.lastName then
+                ( { model | state = Error LastNameIsEmpty }, Cmd.none )
 
             else
                 let
                     address =
                         Address model.street model.streetLine2 model.postalCode model.city model.country
                 in
-                if address == Address.empty then
+                if Address.isEmpty address then
                     ( { model | state = Error AddressIsEmpty }, Cmd.none )
 
                 else
                     let
                         answer =
-                            FormAnswer model.name address
+                            FormAnswerData (Situation.Single firstName) model.lastName address
                     in
-                    ( { model | state = Uploading }, Api.postFormAnswer model.host model.form.uuid answer DidSend )
+                    ( { model | state = Uploading }, Api.postFormAnswers model.host model.form.uuid answer DidSend )
+
+        ( OnClickSend, Couple firstName1 firstName2 ) ->
+            if String.isEmpty firstName1 then
+                ( { model | state = Error FirstName1IsEmpty }, Cmd.none )
+
+            else if String.isEmpty firstName2 then
+                ( { model | state = Error FirstName2IsEmpty }, Cmd.none )
+
+            else if String.isEmpty model.lastName then
+                ( { model | state = Error LastNameIsEmpty }, Cmd.none )
+
+            else
+                let
+                    address =
+                        Address model.street model.streetLine2 model.postalCode model.city model.country
+                in
+                if Address.isEmpty address then
+                    ( { model | state = Error AddressIsEmpty }, Cmd.none )
+
+                else
+                    let
+                        answer =
+                            FormAnswerData (Couple firstName1 firstName2) model.lastName address
+                    in
+                    ( { model | state = Uploading }, Api.postFormAnswers model.host model.form.uuid answer DidSend )
+
+        ( DidSelectOption option, _ ) ->
+            case option of
+                RadioSingle ->
+                    ( { model | situation = Single "" }, Cmd.none )
+
+                RadioCouple ->
+                    ( { model | situation = Couple "" "" }, Cmd.none )
 
 
 view : Model -> Element Msg
@@ -205,16 +279,35 @@ formView model =
         [ UI.logo 24
         , paragraph [ Font.size 24, Font.medium ] [ text model.form.title ]
         , paragraph [ Font.size 18, Font.medium ] [ text model.form.message ]
+        , el [ alignRight ] <|
+            Input.radioRow [ spacing 16 ]
+                { onChange = DidSelectOption
+                , options =
+                    [ Input.option RadioSingle <| text "👤 Célib'"
+                    , Input.option RadioCouple <| text "👥 Couple"
+                    ]
+                , selected = Just <| selectedRadioOption model.situation
+                , label = Input.labelHidden ""
+                }
         , mail <| contentView model
         , case model.state of
             Error error ->
-                el [ Font.color Color.red500, Font.medium ] <|
+                el [ Font.color Color.red600, Font.medium ] <|
                     text
                         (case error of
                             Network ->
                                 ""
 
-                            NameIsEmpty ->
+                            FirstNameIsEmpty ->
+                                "Le prénom n'est pas renseigné"
+
+                            FirstName1IsEmpty ->
+                                "Le premier prénom n'est pas renseigné."
+
+                            FirstName2IsEmpty ->
+                                "Le deuxième prénom n'est pas renseigné."
+
+                            LastNameIsEmpty ->
                                 "Le nom n'est pas renseigné."
 
                             AddressIsEmpty ->
@@ -261,13 +354,46 @@ contentView model =
             ]
     in
     el [ width fill, height fill ] <|
-        column [ padding 36, alignBottom, alignRight ]
-            [ Input.text inputAttributes
-                { onChange = OnInputName
-                , text = model.name
-                , placeholder = Just <| Input.placeholder [] <| text "Nom"
-                , label = Input.labelHidden "Nom"
-                }
+        column [ padding 36, alignBottom, alignRight, spacing 4 ]
+            [ case model.situation of
+                Single firstName ->
+                    row [ spacing 8 ]
+                        [ Input.text inputAttributes
+                            { onChange = OnInputFirstName
+                            , text = firstName
+                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
+                            , label = Input.labelHidden "Prénom"
+                            }
+                        , Input.text inputAttributes
+                            { onChange = OnInputLastName
+                            , text = model.lastName
+                            , placeholder = Just <| Input.placeholder [] <| text "Nom"
+                            , label = Input.labelHidden "Nom"
+                            }
+                        ]
+
+                Couple firstName1 firstName2 ->
+                    row [ spacing 8 ]
+                        [ Input.text (width (px 100) :: inputAttributes)
+                            { onChange = OnInputFirstName
+                            , text = firstName1
+                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
+                            , label = Input.labelHidden "Prénom"
+                            }
+                        , el [ centerY, moveDown 3 ] <| text "et"
+                        , Input.text (width (px 100) :: inputAttributes)
+                            { onChange = OnInputFirstName2
+                            , text = firstName2
+                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
+                            , label = Input.labelHidden "Prénom"
+                            }
+                        , Input.text inputAttributes
+                            { onChange = OnInputLastName
+                            , text = model.lastName
+                            , placeholder = Just <| Input.placeholder [] <| text "Nom"
+                            , label = Input.labelHidden "Nom"
+                            }
+                        ]
             , Input.text inputAttributes
                 { onChange = OnInputStreet
                 , text = model.street
@@ -277,7 +403,7 @@ contentView model =
             , Input.text inputAttributes
                 { onChange = OnInputStreetLine2
                 , text = model.streetLine2
-                , placeholder = Just <| Input.placeholder [] <| text "Adresse ligne 2"
+                , placeholder = Nothing
                 , label = Input.labelHidden "Adresse ligne 2"
                 }
             , row [ width fill, spacing 8 ]
@@ -310,12 +436,7 @@ mail content =
         , height <| px 400
         , Border.rounded 5
         , clip
-        , Border.shadow
-            { offset = ( 0, 0 )
-            , size = 4
-            , blur = 8
-            , color = Color.gray200
-            }
+        , Border.glow Color.gray200 8
         , inFront <|
             el
                 [ centerX
@@ -425,7 +546,7 @@ successView name =
                 , el [ Font.semiBold ] <| text "nouvelle génération"
                 , text " !"
                 ]
-            , paragraph [] [ text "C'est gratuit, rapide, et privé !" ]
+            , paragraph [] [ text "C'est gratuit, privé, et sécurisé !" ]
             ]
         , wrappedRow [ width fill, spacing 8, Font.size 18 ]
             [ Route.link UI.containedButtonAttributes

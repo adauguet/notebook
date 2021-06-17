@@ -1,52 +1,46 @@
-module FormAnswer exposing (FormAnswer, decoder, listToCSV, toValue)
+module FormAnswer exposing (FormAnswer, decoder, listToCSV)
 
 import Address exposing (Address)
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
-import Json.Encode as E exposing (Value)
+import Posix
+import Situation exposing (Situation)
+import Time exposing (Posix)
+import Tokens exposing (FormAnswerTokens)
 
 
 type alias FormAnswer =
-    { name : String
+    { situation : Situation
+    , lastName : String
     , address : Address
+    , createdAt : Posix
     }
-
-
-toValue : FormAnswer -> Value
-toValue { name, address } =
-    E.object
-        [ ( "name", E.string name )
-        , ( "address", Address.toValue address )
-        ]
 
 
 decoder : Decoder FormAnswer
 decoder =
     D.succeed FormAnswer
-        |> DP.required "name" D.string
+        |> DP.custom Situation.decoder
+        |> DP.required "last_name" D.string
         |> DP.required "address" Address.decoder
+        |> DP.required "created_at" Posix.decoder
 
 
-listToCSV : List FormAnswer -> String
-listToCSV answers =
+listToCSV : FormAnswerTokens -> List FormAnswer -> String
+listToCSV { givenName, lastName, street, streetLine2, postalCode, city, country, formatFirstNames } answers =
     let
         headers =
-            [ "Nom"
-            , "Adresse"
-            , "Adresse ligne 2"
-            , "Code postal"
-            , "Ville"
-            , "Pays"
-            ]
+            [ givenName, lastName, street, streetLine2, postalCode, city, country ]
                 |> String.join ","
     in
-    (headers :: (answers |> List.map toCSV))
+    (headers :: (answers |> List.map (toCSV formatFirstNames)))
         |> String.join "\n"
 
 
-toCSV : FormAnswer -> String
-toCSV answer =
-    [ answer.name
+toCSV : (String -> String -> String) -> FormAnswer -> String
+toCSV formatFirstNames answer =
+    [ Situation.firstNames formatFirstNames answer.situation
+    , answer.lastName
     , answer.address.street
     , answer.address.streetLine2
     , answer.address.postalCode

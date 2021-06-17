@@ -3,6 +3,7 @@ module UI exposing
     , call
     , cardAttributes
     , containedButtonAttributes
+    , destructiveButtonAttributes
     , faIcon
     , header
     , imageURL
@@ -105,12 +106,31 @@ imageURL mUrl size =
 buttonAttributes : List (Attribute msg)
 buttonAttributes =
     [ paddingXY 20 10
+    , Border.width 1
+    , Border.color Color.cr_blue500
     , Border.rounded 3
+    , Border.glow Color.gray100 2
     , Background.color Color.cr_blue500
     , Font.color Color.white
-    , shadowLg
     , mouseOver
         [ Background.color Color.cr_blue550
+        , Border.color Color.cr_blue550
+        ]
+    ]
+
+
+destructiveButtonAttributes : List (Attribute msg)
+destructiveButtonAttributes =
+    [ paddingXY 20 10
+    , Border.width 1
+    , Border.color Color.red500
+    , Border.rounded 3
+    , Border.glow Color.gray100 2
+    , Background.color Color.red500
+    , Font.color Color.white
+    , mouseOver
+        [ Background.color Color.red600
+        , Border.color Color.red600
         ]
     ]
 

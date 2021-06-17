@@ -15,6 +15,7 @@ import Element
         )
 import Element.Font as Font
 import Element.Input as Input
+import FormData exposing (FormData)
 import Host exposing (Host)
 import Http
 import UI
@@ -67,28 +68,27 @@ update parentMsg msg model =
                 ( { model | error = Just MessageIsEmpty }, Cmd.none )
 
             else
-                ( model, Api.createForm model.host model.title model.message parentMsg )
+                ( model, Api.createForm model.host (FormData model.title model.message) parentMsg )
 
 
 view : (Msg -> msg) -> msg -> Model -> Element msg
 view parentMsg clickedCancel model =
     column UI.modalAttributes
         [ row [ width fill ]
-            [ text "New form"
-            , el [ alignRight ] <|
-                Input.button UI.textButtonAttributes
-                    { onPress = Just clickedCancel
-                    , label = UI.faIcon [] "fas fa-times"
-                    }
+            [ el [ Font.bold, Font.size 20 ] <| text "Nouveau formulaire"
+            , Input.button (alignRight :: UI.textButtonAttributes)
+                { onPress = Just clickedCancel
+                , label = UI.faIcon [] "fas fa-times"
+                }
             ]
         , Input.text []
             { onChange = OnInputTitle >> parentMsg
             , text = model.title
             , placeholder = Nothing
             , label =
-                Input.labelAbove [] <|
+                Input.labelAbove [ Font.size 18, Font.semiBold ] <|
                     row [ spacing 4 ]
-                        [ text "Title"
+                        [ text "Titre"
                         , UI.faIcon
                             [ Font.color Color.red600
                             , Font.size 10
@@ -101,7 +101,7 @@ view parentMsg clickedCancel model =
             , text = model.message
             , placeholder = Nothing
             , label =
-                Input.labelAbove [] <|
+                Input.labelAbove [ Font.size 18, Font.semiBold ] <|
                     row [ spacing 4 ]
                         [ text "Message"
                         , UI.faIcon
@@ -114,6 +114,6 @@ view parentMsg clickedCancel model =
             }
         , Input.button (alignRight :: UI.buttonAttributes)
             { onPress = Just (parentMsg ClickedCreate)
-            , label = text "Create Form"
+            , label = text "Créer un formulaire"
             }
         ]

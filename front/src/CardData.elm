@@ -1,10 +1,11 @@
-module CardData exposing (CardData, decoder)
+module CardData exposing (CardData, decoder, toValue)
 
 import Address exposing (Address)
 import Element exposing (DeviceClass(..))
 import Email exposing (Email)
 import Json.Decode as D exposing (Decoder)
 import Json.Decode.Pipeline as DP
+import Json.Encode as E exposing (Value)
 import PhoneNumber exposing (PhoneNumber)
 
 
@@ -37,3 +38,20 @@ decoder =
         |> DP.required "emails" (D.list Email.decoder)
         |> DP.required "addresses" (D.list Address.decoder)
         |> DP.required "note" D.string
+
+
+toValue : CardData -> Value
+toValue { prefix, givenName, middleName, familyName, previousFamilyName, suffix, nickname, phoneNumbers, emails, addresses, note } =
+    E.object
+        [ ( "prefix", E.string prefix )
+        , ( "given_name", E.string givenName )
+        , ( "middle_name", E.string middleName )
+        , ( "family_name", E.string familyName )
+        , ( "previous_family_name", E.string previousFamilyName )
+        , ( "suffix", E.string suffix )
+        , ( "nickname", E.string nickname )
+        , ( "phone_numbers", E.list PhoneNumber.toValue phoneNumbers )
+        , ( "emails", E.list Email.toValue emails )
+        , ( "addresses", E.list Address.toValue addresses )
+        , ( "note", E.string note )
+        ]

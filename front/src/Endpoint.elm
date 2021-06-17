@@ -11,6 +11,7 @@ module Endpoint exposing
     , forgot
     , form
     , formAnswers
+    , formUUID
     , forms
     , get
     , ignoreRequest
@@ -143,9 +144,14 @@ avatar host =
     url_ host [ "avatar" ] []
 
 
-form : Host -> UUID -> Endpoint
-form host uuid =
+formUUID : Host -> UUID -> Endpoint
+formUUID host uuid =
     url host [ "form", UUID.toString uuid ] []
+
+
+form : Host -> FormId -> Endpoint
+form host id =
+    url host [ "forms", FormId.toString id ] []
 
 
 forms : Host -> Endpoint

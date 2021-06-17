@@ -54,7 +54,7 @@ import Page.Contact as PersonDetails
 import Page.Contacts as Contacts
 import Page.Directory as Directory
 import Page.EditProfile as EditProfile
-import Page.Form.Answers as FormAnswers
+import Page.Form.Details as FormDetails
 import Page.Forms as Forms
 import Page.Invites as Invites
 import Page.Profile as Profile
@@ -75,8 +75,6 @@ type alias Model =
     , origin : Origin
     , cardDAVHost : CardDAVHost
     , page : Page
-    , email : String
-    , password : String
     , user : CurrentUser
     , contactsCount : Int
     , sentRequestsCount : Int
@@ -97,7 +95,7 @@ type Page
     | Account Account.Model
     | Invites Invites.Model
     | Forms Forms.Model
-    | FormAnswers FormAnswers.Model
+    | FormDetails FormDetails.Model
 
 
 type Tab
@@ -148,7 +146,7 @@ tabForPage page =
         Forms _ ->
             TabForms
 
-        FormAnswers _ ->
+        FormDetails _ ->
             TabForms
 
 
@@ -190,16 +188,14 @@ init key origin host cardDAVHost user route =
                 Route.Forms ->
                     Forms.init origin host |> lift Forms GotFormsMsg
 
-                Route.FormEdit uuid ->
-                    FormAnswers.init host uuid |> lift FormAnswers GotFormAnswersMsg
+                Route.FormEdit id ->
+                    FormDetails.init key origin host id |> lift FormDetails GotFormAnswersMsg
     in
     ( { key = key
       , host = host
       , origin = origin
       , cardDAVHost = cardDAVHost
       , page = page
-      , email = ""
-      , password = ""
       , user = user
       , contactsCount = 0
       , sentRequestsCount = 0
@@ -232,7 +228,7 @@ type Msg
     | GotAccountMsg Account.Msg
     | GotInvitesMsg Invites.Msg
     | GotFormsMsg Forms.Msg
-    | GotFormAnswersMsg FormAnswers.Msg
+    | GotFormAnswersMsg FormDetails.Msg
 
 
 update : Msg -> Model -> Session -> ( Model, Session, Cmd Msg )
@@ -373,9 +369,9 @@ update msg model session =
 
         GotFormAnswersMsg subMsg ->
             case model.page of
-                FormAnswers subModel ->
-                    FormAnswers.update subMsg subModel
-                        |> updateWith model session FormAnswers GotFormAnswersMsg
+                FormDetails subModel ->
+                    FormDetails.update subMsg subModel
+                        |> updateWith model session FormDetails GotFormAnswersMsg
 
                 _ ->
                     ( model, session, Cmd.none )
@@ -392,6 +388,9 @@ updateRoute model session route =
 
         user =
             model.user
+
+        origin =
+            model.origin
 
         ( page, cmd ) =
             case route of
@@ -426,10 +425,10 @@ updateRoute model session route =
                     ( Invites.init host, Cmd.none ) |> lift Invites GotInvitesMsg
 
                 Route.Forms ->
-                    Forms.init model.origin host |> lift Forms GotFormsMsg
+                    Forms.init origin host |> lift Forms GotFormsMsg
 
                 Route.FormEdit uuid ->
-                    FormAnswers.init host uuid |> lift FormAnswers GotFormAnswersMsg
+                    FormDetails.init key origin host uuid |> lift FormDetails GotFormAnswersMsg
     in
     ( { model | page = page, isMenuVisible = False }, session, cmd )
 
@@ -446,7 +445,10 @@ modal tokens model =
             Account.modal tokens.deleteAccountTokens subModel |> Maybe.map (Element.map GotAccountMsg)
 
         Forms subModel ->
-            Forms.modal subModel.page |> Maybe.map (Element.map GotFormsMsg)
+            Forms.modal subModel.modal |> Maybe.map (Element.map GotFormsMsg)
+
+        FormDetails subModel ->
+            FormDetails.modal subModel |> Maybe.map (Element.map GotFormAnswersMsg)
 
         _ ->
             Nothing
@@ -620,7 +622,7 @@ view device tokens model =
                         ]
                     , let
                         headerAttributes =
-                            [ width fill, Font.size 32, Font.medium, paddingXY 16 32 ]
+                            [ width fill, Font.size 32, Font.medium, padding 32 ]
                       in
                       column
                         [ alignTop
@@ -680,9 +682,9 @@ view device tokens model =
                                 , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
                                 ]
 
-                            FormAnswers m ->
-                                [ el headerAttributes <| text "Edit form"
-                                , FormAnswers.view m |> Element.map GotFormAnswersMsg
+                            FormDetails m ->
+                                [ el headerAttributes <| text "Formulaire"
+                                , FormDetails.view tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
                                 ]
                         )
                     ]
@@ -892,9 +894,9 @@ phoneView device tokens model =
                         , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
                         ]
 
-                    FormAnswers m ->
-                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Edit form"
-                        , FormAnswers.view m |> Element.map GotFormAnswersMsg
+                    FormDetails m ->
+                        [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Formulaire"
+                        , FormDetails.view tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
                         ]
             ]
 

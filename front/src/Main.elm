@@ -343,7 +343,7 @@ document tokens model =
             }
 
         Onboarding m ->
-            { title = "Onboarding"
+            { title = tokens.titlesTokens.onboarding
             , body = Onboarding.view m
             }
 
@@ -387,17 +387,17 @@ document tokens model =
             }
 
         Legal ->
-            { title = "Mentions légales"
+            { title = tokens.titlesTokens.legal
             , body = Legal.view
             }
 
         CGU ->
-            { title = "CGU"
+            { title = tokens.titlesTokens.termsOfUse
             , body = CGU.view
             }
 
         Form m ->
-            { title = "Form"
+            { title = tokens.titlesTokens.form
             , body = Form.view m |> Element.map GotFormMsg
             }
 

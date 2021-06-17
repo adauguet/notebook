@@ -264,13 +264,13 @@ view device tokens model =
                                         ]
                                     , paragraph
                                         [ Font.size 12, Font.color Color.gray500 ]
-                                        [ text "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence." ]
+                                        [ text tokens.thisPasswordProtectsYourPersonnalData ]
                                     ]
                                 , Input.checkbox []
                                     { onChange = CheckedShowPassword
                                     , icon = defaultCheckbox
                                     , checked = model.showPassword
-                                    , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                                    , label = Input.labelRight [] <| text tokens.showPassword
                                     }
                                 ]
                             , row [ width fill, spacing 10 ]
@@ -310,15 +310,15 @@ view device tokens model =
                                 , Font.size 36
                                 ]
                                 "fas fa-check-circle"
-                            , paragraph [ Font.center ] [ text "Votre compte a été créé avec succès !" ]
+                            , paragraph [ Font.center ] [ text tokens.accountSuccessfullyCreated ]
                             , column [ spacing 15 ]
                                 [ paragraph []
-                                    [ text "Nous avons envoyé un email de confirmation à l'adresse "
+                                    [ text tokens.weSentYouAConfirmationEmail
                                     , el [ Font.bold ] <| text <| Email.raw email
                                     , text "."
                                     ]
-                                , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail afin de confirmer votre adresse email." ]
-                                , paragraph [] [ text "À tout de suite ! 😉" ]
+                                , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
+                                , paragraph [] [ text tokens.seeYouSoon ]
                                 ]
                             ]
 
@@ -381,13 +381,13 @@ phoneView tokens model =
                             , label = Input.labelAbove [] <| text tokens.confirmYourPassword
                             , show = model.showPassword
                             }
-                        , paragraph [ Font.size 12, Font.color Color.gray500 ] [ text "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence." ]
+                        , paragraph [ Font.size 12, Font.color Color.gray500 ] [ text tokens.thisPasswordProtectsYourPersonnalData ]
                         ]
                     , Input.checkbox []
                         { onChange = CheckedShowPassword
                         , icon = defaultCheckbox
                         , checked = model.showPassword
-                        , label = Input.labelRight [] <| text "Afficher le mot de passe"
+                        , label = Input.labelRight [] <| text tokens.showPassword
                         }
                     , el [ alignRight ] <|
                         Input.button
@@ -418,15 +418,15 @@ phoneView tokens model =
                     , Font.size 36
                     ]
                     "fas fa-check-circle"
-                , paragraph [ Font.center ] [ text "Votre compte a été créé avec succès !" ]
+                , paragraph [ Font.center ] [ text tokens.accountSuccessfullyCreated ]
                 , column [ spacing 30 ]
                     [ paragraph []
-                        [ text "Nous avons envoyé un email de confirmation à l'adresse "
+                        [ text tokens.weSentYouAConfirmationEmail
                         , el [ Font.bold ] <| text <| Email.raw email
                         , text "."
                         ]
-                    , paragraph [] [ text "Merci de cliquer sur le lien contenu dans le mail pour confirmer votre adresse email." ]
-                    , paragraph [] [ text "À tout de suite ! 😉" ]
+                    , paragraph [] [ text tokens.pleaseCheckYourInboxAndConfirmYourEmail ]
+                    , paragraph [] [ text tokens.seeYouSoon ]
                     ]
                 ]
 

@@ -5,6 +5,7 @@ module Api exposing
     , createAccount
     , createForm
     , deleteAccount
+    , deleteForm
     , forgotPassword
     , getCard
     , getContacts
@@ -12,6 +13,7 @@ module Api exposing
     , getCurrentUserDetails
     , getForm
     , getFormAnswers
+    , getFormByUUID
     , getForms
     , getReceivedRequests
     , getSentRequests
@@ -20,10 +22,11 @@ module Api exposing
     , ignoreRequest
     , login
     , logout
-    , postFormAnswer
+    , postFormAnswers
     , postInvite
     , postRequest
     , putCurrentUserDetails
+    , putForm
     , resetPassword
     , searchDirectory
     , uploadProfilePicture
@@ -43,6 +46,8 @@ import Endpoint exposing (delete, get, post, put)
 import File exposing (File)
 import Form exposing (Form)
 import FormAnswer exposing (FormAnswer)
+import FormAnswerData exposing (FormAnswerData)
+import FormData exposing (FormData)
 import FormId exposing (FormId)
 import Host exposing (Host)
 import Http exposing (Error, emptyBody, expectJson, expectString, expectWhatever, filePart, jsonBody, multipartBody)
@@ -302,34 +307,52 @@ getForms host msg =
         }
 
 
-createForm : Host -> String -> String -> (Result Error () -> msg) -> Cmd msg
-createForm host title message msg =
+createForm : Host -> FormData -> (Result Error () -> msg) -> Cmd msg
+createForm host formData msg =
     post
         { endpoint = Endpoint.forms host
-        , body =
-            jsonBody <|
-                E.object
-                    [ ( "title", E.string title )
-                    , ( "message", E.string message )
-                    ]
+        , body = jsonBody <| FormData.toValue formData
+
+        -- jsonBody <|
+        --     E.object
+        --         [ ( "title", E.string title )
+        --         , ( "message", E.string message )
+        --         ]
         , expect = expectWhatever msg
         }
 
 
-postFormAnswer : Host -> UUID -> FormAnswer -> (Result Error () -> msg) -> Cmd msg
-postFormAnswer host uuid answer msg =
+postFormAnswers : Host -> UUID -> FormAnswerData -> (Result Error () -> msg) -> Cmd msg
+postFormAnswers host uuid answer msg =
     post
-        { endpoint = Endpoint.form host uuid
-        , body = jsonBody <| FormAnswer.toValue answer
+        { endpoint = Endpoint.formUUID host uuid
+        , body = jsonBody <| FormAnswerData.toValue answer
         , expect = expectWhatever msg
         }
 
 
-getForm : Host -> UUID -> (Result Error Form -> msg) -> Cmd msg
-getForm host uuid msg =
+getFormByUUID : Host -> UUID -> (Result Error Form -> msg) -> Cmd msg
+getFormByUUID host uuid msg =
     get
-        { endpoint = Endpoint.form host uuid
+        { endpoint = Endpoint.formUUID host uuid
         , expect = expectJson msg Form.decoder
+        }
+
+
+getForm : Host -> FormId -> (Result Error Form -> msg) -> Cmd msg
+getForm host id msg =
+    get
+        { endpoint = Endpoint.form host id
+        , expect = expectJson msg Form.decoder
+        }
+
+
+putForm : Host -> FormId -> FormData -> (Result Error () -> msg) -> Cmd msg
+putForm host id formData msg =
+    put
+        { endpoint = Endpoint.form host id
+        , body = jsonBody <| FormData.toValue formData
+        , expect = expectWhatever msg
         }
 
 
@@ -339,6 +362,19 @@ getFormAnswers host id msg =
         { endpoint = Endpoint.formAnswers host id
         , expect = expectJson msg <| D.list FormAnswer.decoder
         }
+
+
+deleteForm : Host -> FormId -> (Result Error () -> msg) -> Cmd msg
+deleteForm host id msg =
+    delete
+        { endpoint = Endpoint.form host id
+        , body = emptyBody
+        , expect = expectWhatever msg
+        }
+
+
+
+-- cards
 
 
 getCard : Host -> Card.Id -> (Result Error Card -> msg) -> Cmd msg

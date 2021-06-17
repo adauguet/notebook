@@ -39,7 +39,6 @@ import File.Select as Select
 import Home.Route as Route
 import Host exposing (Host)
 import Http exposing (Error)
-import List.Extra as List
 import PhoneNumber exposing (PhoneNumber)
 import Route
 import String.Extra as String

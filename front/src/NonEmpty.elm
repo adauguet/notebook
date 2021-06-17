@@ -10,7 +10,7 @@ module NonEmpty exposing
     , withDefault
     )
 
-import List.Extra as List
+import List.Extra
 
 
 type NonEmpty a
@@ -44,7 +44,7 @@ setAt index element (NonEmpty x xs) =
             NonEmpty element xs
 
         _ ->
-            NonEmpty x (List.setAt (index - 1) element xs)
+            NonEmpty x (List.Extra.setAt (index - 1) element xs)
 
 
 removeAt : Int -> NonEmpty a -> Maybe (NonEmpty a)
@@ -59,7 +59,7 @@ removeAt index (NonEmpty x xs) =
                     Just <| NonEmpty x1 x1s
 
         _ ->
-            Just <| NonEmpty x (List.removeAt (index - 1) xs)
+            Just <| NonEmpty x (List.Extra.removeAt (index - 1) xs)
 
 
 add : a -> NonEmpty a -> NonEmpty a

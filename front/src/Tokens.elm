@@ -11,6 +11,7 @@ module Tokens exposing
     , EmailVerificationTokens
     , ForgotPasswordErrorTokens
     , ForgotPasswordTokens
+    , FormAnswerTokens
     , FormsTokens
     , HomeTokens
     , LandingTokens
@@ -53,6 +54,10 @@ type alias TitlesTokens =
     , forgotPassword : String
     , emailVerification : String
     , resetPassword : String
+    , onboarding : String
+    , legal : String
+    , termsOfUse : String
+    , form : String
     }
 
 
@@ -98,6 +103,7 @@ type alias HomeTokens =
     , personDetailsTokens : PersonDetailsTokens
     , myInfos : String
     , formsTokens : FormsTokens
+    , formAnswerTokens : FormAnswerTokens
     }
 
 
@@ -178,10 +184,14 @@ type alias CreateAccountTokens =
     , email : String
     , password : String
     , confirmYourPassword : String
+    , thisPasswordProtectsYourPersonnalData : String
+    , showPassword : String
     , createAccount : String
     , creatingYourAccount : String
+    , accountSuccessfullyCreated : String
     , weSentYouAConfirmationEmail : String
     , pleaseCheckYourInboxAndConfirmYourEmail : String
+    , seeYouSoon : String
     , errorDescription : CreateAccountErrorDescriptionTokens
     , logInInstead : String
     }
@@ -271,3 +281,15 @@ type alias EmailErrorTokens =
 
 type alias FormsTokens =
     {}
+
+
+type alias FormAnswerTokens =
+    { givenName : String
+    , lastName : String
+    , street : String
+    , streetLine2 : String
+    , postalCode : String
+    , city : String
+    , country : String
+    , formatFirstNames : String -> String -> String
+    }

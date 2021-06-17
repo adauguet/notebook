@@ -135,9 +135,7 @@ addressView address =
           else
             text address.streetLine2
         , paragraph [ spacing 5 ]
-            [ text address.postalCode
-            , text " "
-            , text address.city
+            [ text <| address.postalCode ++ " " ++ address.city
             ]
         , text address.country
         ]

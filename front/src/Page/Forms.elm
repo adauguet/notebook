@@ -5,21 +5,21 @@ import Element
     exposing
         ( Element
         , alignRight
-        , centerY
         , column
         , el
         , fill
         , height
         , mouseOver
-        , newTabLink
         , none
         , padding
-        , shrink
+        , paragraph
         , spacing
         , table
         , text
+        , textColumn
         , width
         )
+import Element.Border as Border
 import Element.Font as Font
 import Element.Input as Input
 import Form exposing (Form)
@@ -39,13 +39,13 @@ type alias Model =
     { origin : Origin
     , host : Host
     , forms : List Form
-    , page : Page
+    , modal : Modal
     , currentIndex : Int
     }
 
 
-type Page
-    = List
+type Modal
+    = None
     | Create Create.Model
 
 
@@ -54,7 +54,7 @@ init origin host =
     ( { origin = origin
       , host = host
       , forms = []
-      , page = List
+      , modal = None
       , currentIndex = -1
       }
     , Api.getForms host GotForms
@@ -73,7 +73,7 @@ update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
         ClickedCreate ->
-            ( { model | page = Create <| Create.init model.host }, Cmd.none )
+            ( { model | modal = Create <| Create.init model.host }, Cmd.none )
 
         GotForms (Ok forms) ->
             ( { model | forms = forms }, Cmd.none )
@@ -82,8 +82,8 @@ update msg model =
             ( model, Cmd.none )
 
         GotCreateMsg subMsg ->
-            case model.page of
-                List ->
+            case model.modal of
+                None ->
                     ( model, Cmd.none )
 
                 Create subModel ->
@@ -91,13 +91,13 @@ update msg model =
                         ( m, cmd ) =
                             Create.update DidCreateForm subMsg subModel
                     in
-                    ( { model | page = Create m }, cmd )
+                    ( { model | modal = Create m }, cmd )
 
         ClickedCloseCreate ->
-            ( { model | page = List }, Cmd.none )
+            ( { model | modal = None }, Cmd.none )
 
         DidCreateForm (Ok _) ->
-            ( model, Cmd.none )
+            ( { model | modal = None }, Api.getForms model.host GotForms )
 
         DidCreateForm (Err _) ->
             ( model, Cmd.none )
@@ -105,77 +105,44 @@ update msg model =
 
 view : FormsTokens -> Model -> Element Msg
 view _ model =
-    column [ spacing 16, width fill ]
-        [ el [ alignRight, padding 16 ] <|
+    column [ width fill, padding 32, spacing 32 ]
+        [ el [ alignRight ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just ClickedCreate
                 , label = text "Créer un formulaire"
                 }
-        , table []
+        , table [ spacing 24 ]
             { data = model.forms
             , columns =
-                [ { header = el [ padding 16 ] <| text "Titre"
+                [ { header = none
                   , width = fill
                   , view =
                         \form ->
-                            column [ width fill, height fill ]
-                                [ column
-                                    [ width fill
-                                    , padding 16
-                                    , centerY
-                                    ]
-                                    [ el [ Font.size 20, Font.medium ] <| text form.title
-
-                                    -- , paragraph [ Font.size 16 ]
-                                    --     [ text form.message ]
-                                    -- , newTabLink
-                                    --     [ Font.color Color.cr_blue500
-                                    --     , Font.medium
-                                    --     , mouseOver [ Font.color Color.cr_blue550 ]
-                                    --     ]
-                                    --     { url = Form.link form model.origin
-                                    --     , label = text <| Form.link form model.origin
-                                    --     }
-                                    ]
+                            link
+                                [ width fill
+                                , height fill
+                                , Border.glow Color.gray200 4
+                                , Border.rounded 8
+                                , mouseOver [ Border.glow Color.gray300 4 ]
                                 ]
-                  }
-                , { header = el [ padding 16 ] <| text "Lien"
-                  , width = shrink
-                  , view =
-                        \form ->
-                            el [ width fill, padding 16, centerY ] <|
-                                newTabLink [ Font.color Color.cr_blue500, Font.medium, mouseOver [ Font.color Color.cr_blue550 ] ]
-                                    { url = Form.link form model.origin
-                                    , label = text <| Form.link form model.origin
-                                    }
-                  }
-                , { header = el [ padding 16 ] <| text "Réponses"
-                  , width = shrink
-                  , view =
-                        \form ->
-                            el [ width fill, padding 16, centerY, Font.alignRight ] <|
-                                text <|
-                                    String.fromInt form.count
-                  }
-                , { header = none
-                  , width = shrink
-                  , view =
-                        \form ->
-                            el [ width fill, padding 16, centerY ] <|
-                                link (centerY :: Font.color Color.cr_blue500 :: Font.medium :: UI.textButtonAttributes)
-                                    { route = Route.Home <| Home.Route.FormEdit form.id
-                                    , label = text "Afficher"
-                                    }
+                                { route = Route.Home <| Home.Route.FormEdit form.id
+                                , label =
+                                    textColumn [ width fill, height fill, padding 24, spacing 8 ]
+                                        [ paragraph [ Font.size 20, Font.bold ] [ text form.title ]
+                                        , paragraph [] [ text form.message ]
+                                        , paragraph [ Font.color Color.gray400 ] [ text <| String.fromInt form.count ++ " réponses" ]
+                                        ]
+                                }
                   }
                 ]
             }
         ]
 
 
-modal : Page -> Maybe (Element Msg)
+modal : Modal -> Maybe (Element Msg)
 modal page =
     case page of
-        List ->
+        None ->
             Nothing
 
         Create m ->

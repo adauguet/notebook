@@ -21,6 +21,7 @@ import Tokens
         , EmailVerificationTokens
         , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
+        , FormAnswerTokens
         , FormsTokens
         , HomeTokens
         , LandingTokens
@@ -223,6 +224,7 @@ homeTokens =
     , editProfileTokens = editProfileTokens
     , myInfos = "Mes coordonnées"
     , formsTokens = formsTokens
+    , formAnswerTokens = formAnswerTokens
     }
 
 
@@ -251,10 +253,14 @@ createAccountTokens =
     , email = "Email"
     , password = "Mot de passe"
     , confirmYourPassword = "Confirmer"
+    , thisPasswordProtectsYourPersonnalData = "Ce mot de passe protège vos données personnelles. Utilisez au moins 8 caractères, 12 de préférence."
+    , showPassword = "Afficher le mot de passe"
     , createAccount = "Créer mon compte"
     , creatingYourAccount = "Création de votre compte ..."
-    , weSentYouAConfirmationEmail = "Nous vous avons envoyé un email de confirmation."
-    , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de vérifier votre boîte mail et de confirmer votre email."
+    , accountSuccessfullyCreated = "Votre compte a été créé avec succès !"
+    , weSentYouAConfirmationEmail = "Nous avons envoyé un email de confirmation à l'adresse "
+    , pleaseCheckYourInboxAndConfirmYourEmail = "Merci de cliquer sur le lien contenu dans le mail afin de confirmer votre adresse email."
+    , seeYouSoon = "À tout de suite ! 😉"
     , errorDescription = createAccountErrorDescriptionTokens
     , logInInstead = "Se connecter"
     }
@@ -308,6 +314,10 @@ titlesTokens =
     , forgotPassword = "Mot de passe oublié"
     , emailVerification = "Vérification d'email"
     , resetPassword = "Réinitialisation"
+    , onboarding = "Accueil"
+    , legal = "Mentions légales"
+    , termsOfUse = "CGU"
+    , form = "Formulaire"
     }
 
 
@@ -431,3 +441,16 @@ formatTimeInterval from to =
 formsTokens : FormsTokens
 formsTokens =
     {}
+
+
+formAnswerTokens : FormAnswerTokens
+formAnswerTokens =
+    { givenName = "Prénom"
+    , lastName = "Nom"
+    , street = "Adresse"
+    , streetLine2 = "Adresse ligne 2"
+    , postalCode = "Code postal"
+    , city = "Ville"
+    , country = "Pays"
+    , formatFirstNames = \a b -> a ++ " et " ++ b
+    }

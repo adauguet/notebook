@@ -31,7 +31,7 @@ import Element.Input as Input
 import Home.Route
 import Host exposing (Host)
 import Http exposing (Error)
-import List.Extra as List
+import List.Extra as ListExtra
 import RequestingUser exposing (RequestingUser, Response(..))
 import Route
 import String.Extra as String
@@ -91,9 +91,9 @@ update toParentMsg gotCounters msg model =
             ( model, Api.ignoreRequest model.host request.id (\_ -> DidIgnore index) |> Cmd.map toParentMsg )
 
         DidAccept index ->
-            ( case List.getAt index model.requests of
+            ( case ListExtra.getAt index model.requests of
                 Just request ->
-                    { model | requests = List.setAt index { request | mResponse = Just Accepted } model.requests }
+                    { model | requests = ListExtra.setAt index { request | mResponse = Just Accepted } model.requests }
 
                 Nothing ->
                     model
@@ -101,9 +101,9 @@ update toParentMsg gotCounters msg model =
             )
 
         DidIgnore index ->
-            ( case List.getAt index model.requests of
+            ( case ListExtra.getAt index model.requests of
                 Just request ->
-                    { model | requests = List.setAt index { request | mResponse = Just Ignored } model.requests }
+                    { model | requests = ListExtra.setAt index { request | mResponse = Just Ignored } model.requests }
 
                 Nothing ->
                     model

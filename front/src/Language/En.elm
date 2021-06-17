@@ -22,6 +22,7 @@ import Tokens
         , EmailVerificationTokens
         , ForgotPasswordErrorTokens
         , ForgotPasswordTokens
+        , FormAnswerTokens
         , FormsTokens
         , HomeTokens
         , LandingTokens
@@ -169,6 +170,10 @@ titlesTokens =
     , forgotPassword = "Forgot password"
     , emailVerification = "Email verification"
     , resetPassword = "Reset password"
+    , onboarding = "Onboarding"
+    , legal = "Legal"
+    , termsOfUse = "Terms of Use"
+    , form = "Form"
     }
 
 
@@ -218,6 +223,7 @@ homeTokens =
     , editProfileTokens = editProfileTokens
     , myInfos = "My infos"
     , formsTokens = formsTokens
+    , formAnswerTokens = formAnswerTokens
     }
 
 
@@ -246,10 +252,14 @@ createAccountTokens =
     , email = "Email"
     , password = "Password"
     , confirmYourPassword = "Confirm your password"
+    , thisPasswordProtectsYourPersonnalData = "This password protects your personnal data. Please use at least 8 characters, preferably 12."
+    , showPassword = "Show Password"
     , createAccount = "Create account"
     , creatingYourAccount = "Creating your account..."
-    , weSentYouAConfirmationEmail = "We sent you a confirmation email."
+    , accountSuccessfullyCreated = "Your account has been created successfully!"
+    , weSentYouAConfirmationEmail = "We sent a confirmation email at "
     , pleaseCheckYourInboxAndConfirmYourEmail = "Please check your inbox and confirm your email."
+    , seeYouSoon = "See you soon! 😉"
     , errorDescription = createAccountErrorDescriptionTokens
     , logInInstead = "Log in instead"
     }
@@ -432,3 +442,16 @@ formatTimeInterval from to =
 formsTokens : FormsTokens
 formsTokens =
     {}
+
+
+formAnswerTokens : FormAnswerTokens
+formAnswerTokens =
+    { givenName = "First Name"
+    , lastName = "Last Name"
+    , street = "Address"
+    , streetLine2 = "Address line 2"
+    , postalCode = "Postal Code"
+    , city = "City"
+    , country = "Country"
+    , formatFirstNames = \a b -> a ++ " and " ++ b
+    }

@@ -50,4 +50,4 @@ view _ =
             , Background.color Color.white
             , width (px 500)
             ]
-            [ text "Onboarding" ]
+            [ text "Accueil" ]
