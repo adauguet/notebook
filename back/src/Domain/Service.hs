@@ -277,6 +277,12 @@ createForm cUId formData = runExceptT $ do
   fId <- ExceptT $ insertForm cUId formData
   ExceptT $ selectForm fId
 
+putForm :: (FormRepo m) => CurrentUserId -> FormId -> FormData -> m (Either Text ())
+putForm = updateForm
+
+removeForm :: (FormRepo m) => CurrentUserId -> FormId -> m (Either Text ())
+removeForm = deleteForm
+
 getForm :: (FormRepo m) => FormId -> m (Either Text Form)
 getForm = selectForm
 
@@ -286,10 +292,12 @@ getFormByUUID = selectFormByUUID
 getForms :: (FormRepo m) => CurrentUserId -> m (Either Text [Form])
 getForms = selectForms
 
-answerForm :: (FormRepo m, FormAnswerRepo m) => UUID -> FormAnswerData -> m (Either Text ())
-answerForm uuid answer = runExceptT $ do
+postFormAnswer :: (FormRepo m, FormAnswerRepo m) => UUID -> FormAnswerData -> m (Either Text ())
+postFormAnswer uuid answer = runExceptT $ do
   form <- ExceptT $ selectFormByUUID uuid
   ExceptT $ insertFormAnswer (formId form) answer
 
 getFormAnswers :: (FormAnswerRepo m) => CurrentUserId -> FormId -> m (Either Text [FormAnswer])
-getFormAnswers _ = selectFormAnswers
+getFormAnswers _ fId = runExceptT $ do
+  rows <- ExceptT $ selectFormAnswers fId
+  return $ formAnswerFromRow <$> rows

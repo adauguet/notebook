@@ -42,6 +42,31 @@ get = do
       lift $ logLocM WarningS $ ls $ "could not get form: " <> show e
       status status500
 
+put :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+put = do
+  uId <- requestValidSession
+  fId <- D.FormId <$> param "id"
+  formData <- parse'
+  res <- lift $ D.putForm uId fId formData
+  case res of
+    Right _ ->
+      status status200
+    Left e -> do
+      lift $ logLocM WarningS $ ls $ "could not put form: " <> show e
+      status status500
+
+delete :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+delete = do
+  uId <- requestValidSession
+  fId <- D.FormId <$> param "id"
+  res <- lift $ D.removeForm uId fId
+  case res of
+    Right _ ->
+      status status200
+    Left e -> do
+      lift $ logLocM WarningS $ ls $ "could not delete form: " <> show e
+      status status500
+
 getByUUID :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
 getByUUID = do
   mUUID <- fromText <$> param "uuid"
@@ -58,13 +83,13 @@ getByUUID = do
       lift $ logLocM WarningS "could not retrieve uuid param"
       status status400
 
-postAnswer :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
-postAnswer = do
+postAnswers :: (MonadIO m, D.AuthService m, KatipContext m) => ActionT LText m ()
+postAnswers = do
   mUUID <- fromText <$> param "uuid"
   case mUUID of
     Just uuid -> do
-      answer <- parse'
-      res <- lift $ D.answerForm uuid answer
+      answers <- parse'
+      res <- lift $ D.postFormAnswer uuid answers
       case res of
         Right _ ->
           status status200

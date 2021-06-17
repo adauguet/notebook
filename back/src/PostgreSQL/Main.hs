@@ -13,6 +13,7 @@ module PostgreSQL.Main
     module PostgreSQL.Contact,
     module PostgreSQL.ContactCard,
     module PostgreSQL.Form,
+    module PostgreSQL.FormAnswers,
   )
 where
 
@@ -30,3 +31,4 @@ import PostgreSQL.Request
 import PostgreSQL.User
 import PostgreSQL.ContactCard
 import PostgreSQL.Form
+import PostgreSQL.FormAnswers

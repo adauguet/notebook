@@ -200,3 +200,15 @@ CREATE TABLE form_answers (
 ALTER TABLE forms ADD COLUMN created_at timestamptz NOT NULL DEFAULT NOW();
 
 ALTER TABLE form_answers ADD COLUMN created_at timestamptz NOT NULL DEFAULT NOW();
+
+-- 16/06/2021 not yet in production
+
+ALTER TABLE form_answers DROP COLUMN name;
+
+ALTER TABLE form_answers ADD COLUMN first_name TEXT NOT NULL;
+
+ALTER TABLE form_answers ADD COLUMN last_name TEXT NOT NULL;
+
+ALTER TABLE form_answers RENAME COLUMN first_name to first_name1;
+
+ALTER TABLE form_answers ADD COLUMN first_name2 TEXT;

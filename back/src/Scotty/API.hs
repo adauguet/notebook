@@ -89,7 +89,9 @@ routes conf = do
   get "/forms" Form.fetchAll
   post "/forms" Form.create
   get "/forms/:id" Form.get
+  put "/forms/:id" Form.put
+  delete "/forms/:id" Form.delete
   get "/forms/:id/answers" Form.getAnswers
 
   get "/form/:uuid" Form.getByUUID
-  post "/form/:uuid" Form.postAnswer
+  post "/form/:uuid" Form.postAnswers

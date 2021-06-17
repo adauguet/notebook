@@ -26,6 +26,32 @@ insertForm currentUserId (D.FormData title message) = do
     Right _ ->
       return $ Left "could not insert form: more than one result returned."
 
+updateForm :: PG r m => D.CurrentUserId -> D.FormId -> D.FormData -> m (Either Text ())
+updateForm currentUserId formId (D.FormData title message) = do
+  res <- try $ withConn $ \connection ->
+    execute connection
+      [sql|UPDATE forms SET title = ?, message = ? WHERE id = ? AND user_id = ?|]
+      (title, message, formId, currentUserId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not update form: " <> tshow e
+    Right _ ->
+      return $ Right ()
+
+
+deleteForm :: PG r m => D.CurrentUserId -> D.FormId -> m (Either Text ())
+deleteForm currentUserId formId = do
+  res <- try $ withConn $ \connection ->
+    execute connection
+      [sql|DELETE FROM forms WHERE id = ? AND user_id = ?|]
+      (formId, currentUserId)
+  case res of
+    Left (e :: SomeException) ->
+      return $ Left $ "could not delete form: " <> tshow e
+    Right _ ->
+      return $ Right ()
+
+
 selectForm :: PG r m => D.FormId -> m (Either Text D.Form)
 selectForm fId = do
   let _ = [sql|SELECT COUNT(1) FROM form_answers WHERE form_id = ?|]
@@ -49,7 +75,7 @@ selectForm fId = do
             message,
             forms.created_at,
             (SELECT COUNT(id) FROM form_answers WHERE form_id = ?) AS count
-          FROM (SELECT user_id, uuid, title, message FROM forms WHERE id = ?) AS forms
+          FROM (SELECT user_id, uuid, title, message, created_at FROM forms WHERE id = ?) AS forms
           INNER JOIN users on forms.user_id = users.id
        |]
         (fId, fId)
@@ -106,12 +132,12 @@ selectFormByUUID uuid = do
         (Only uuid)
   case res of
     Left (e :: SomeException) ->
-      return $ Left $ "could not select form: " <> tshow e
+      return $ Left $ "could not select form by UUID: " <> tshow e
     Right [(fId, uId, prefix, givenName, middleName, familyName, previousFamilyName, suffix, avatarURL, email, title, message, createdAt, count)] -> do
       let user = D.User uId prefix givenName middleName familyName previousFamilyName suffix avatarURL email
       return $ Right $ D.Form fId user uuid title message createdAt count
     Right _ ->
-      return $ Left "could not select form: more than one form returned."
+      return $ Left "could not select form by UUID: more than one form returned."
 
 selectForms :: PG r m => D.CurrentUserId -> m (Either Text [D.Form])
 selectForms cUId = do
@@ -155,7 +181,7 @@ selectForms cUId = do
         (Only cUId)
   case res of
     Left (e :: SomeException) ->
-      return $ Left $ "could not select form: " <> tshow e
+      return $ Left $ "could not select forms: " <> tshow e
     Right rows -> do
       let forms =
             mapMaybe
@@ -165,33 +191,3 @@ selectForms cUId = do
               )
               rows
       return $ Right forms
-
-insertFormAnswer :: PG r m => D.FormId -> D.FormAnswerData -> m (Either Text ())
-insertFormAnswer formId (D.FormAnswerData name (D.Address street streetLine2 postalCode city country)) = do
-  res <- try $
-    withConn $ \connection ->
-      execute
-        connection
-        [sql|INSERT INTO form_answers (form_id, name, street, street_line_2, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?, ?)|]
-        (formId, name, street, streetLine2, postalCode, city, country)
-  case res of
-    Left (e :: SomeException) ->
-      return $ Left $ "could not insert email: " <> tshow e
-    Right _ ->
-      return $ Right ()
-
-selectFormAnswers :: PG r m => D.FormId -> m (Either Text [D.FormAnswer])
-selectFormAnswers fId = do
-  res <- try $
-    withConn $ \connection ->
-      query connection [sql|
-        SELECT name, street, street_line_2, postal_code, city, country, created_at
-        FROM form_answers
-        WHERE form_id = ?
-        ORDER BY created_at
-      |] (Only fId)
-  case res of
-    Left (e :: SomeException) ->
-      return $ Left $ "could not select form answers: " <> tshow e
-    Right answers ->
-      return $ Right answers

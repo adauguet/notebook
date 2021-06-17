@@ -104,13 +104,15 @@ class (Monad m) => AuthService m where
 
   -- forms
   createForm :: CurrentUserId -> FormData -> m (Either Text Form)
+  putForm :: CurrentUserId -> FormId -> FormData -> m (Either Text ())
+  removeForm :: CurrentUserId -> FormId -> m (Either Text ())
   getForms :: CurrentUserId -> m (Either Text [Form])
   getFormByUUID :: UUID -> m (Either Text Form)
   getForm :: FormId -> m (Either Text Form)
 
   -- form answers
-  answerForm :: UUID -> FormAnswerData -> m (Either Text ())
   getFormAnswers :: CurrentUserId -> FormId -> m (Either Text [FormAnswer])
+  postFormAnswer :: UUID -> FormAnswerData -> m (Either Text ())
 
 class (Monad m) => AuthRepo m where
   insertUser :: Email -> HashedPassword -> Salt -> Text -> Text -> m (Either RegistrationError (UserId, VerificationCode))
@@ -199,13 +201,15 @@ class (Monad m) => CardRepo m where
 
 class (Monad m) => FormRepo m where
   insertForm :: CurrentUserId -> FormData -> m (Either Text FormId)
+  updateForm :: CurrentUserId -> FormId -> FormData -> m (Either Text ())
+  deleteForm :: CurrentUserId -> FormId -> m (Either Text ())
   selectForm :: FormId -> m (Either Text Form)
   selectFormByUUID :: UUID -> m (Either Text Form)
   selectForms :: CurrentUserId -> m (Either Text [Form])
 
 class (Monad m) => FormAnswerRepo m where
   insertFormAnswer :: FormId -> FormAnswerData -> m (Either Text ())
-  selectFormAnswers :: FormId -> m (Either Text [FormAnswer])
+  selectFormAnswers :: FormId -> m (Either Text [FormAnswerRow])
 
 -- Errors
 

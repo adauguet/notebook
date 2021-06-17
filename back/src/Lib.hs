@@ -7,6 +7,7 @@ import qualified Crypto as C
 import qualified Domain.Service as D
 import Domain.Types
 import Katip
+    ( runKatipContextT, Katip, KatipContext, KatipContextT )
 import Log
 import qualified PostgreSQL.Main as PG
 import qualified Postmark as PM
@@ -78,11 +79,13 @@ instance AuthService App where
   getCard = D.getCard
 
   createForm = D.createForm
+  putForm = D.putForm
+  removeForm = D.removeForm
   getForms = D.getForms
   getForm = D.getForm
   getFormByUUID = D.getFormByUUID
 
-  answerForm = D.answerForm
+  postFormAnswer = D.postFormAnswer
   getFormAnswers = D.getFormAnswers
 
 instance AuthRepo App where
@@ -171,6 +174,8 @@ instance CardRepo App where
 
 instance FormRepo App where
   insertForm = PG.insertForm
+  updateForm = PG.updateForm
+  deleteForm = PG.deleteForm
   selectForm = PG.selectForm
   selectFormByUUID = PG.selectFormByUUID
   selectForms = PG.selectForms
