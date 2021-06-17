@@ -190,31 +190,31 @@ textCSV =
 
 view : FormAnswerTokens -> Model -> Element Msg
 view tokens model =
+    case model.mForm of
+        Just form ->
+            formView tokens model.origin form model.answers
+
+        Nothing ->
+            none
+
+
+formView : FormAnswerTokens -> Origin -> Form -> List FormAnswer -> Element Msg
+formView tokens origin form answers =
     column [ width fill, padding 32, spacing 48 ]
-        [ case model.mForm of
-            Just form ->
-                column [ spacing 16 ]
-                    [ textColumn [ spacing 16 ]
-                        [ paragraph [ Font.size 20, Font.bold ] [ text form.title ]
-                        , paragraph [ Font.size 18 ] [ text form.message ]
-                        ]
-                    , Input.button [ Font.color Color.cr_blue500 ] { onPress = Just ClickedEditForm, label = text "Modifier" }
-                    ]
-
-            Nothing ->
-                none
-        , case model.mForm of
-            Just form ->
-                column [ spacing 16 ]
-                    [ el [ Font.size 20, Font.bold ] <| text "Lien de partage"
-                    , newTabLink [ Font.color Color.cr_blue500, Font.medium, mouseOver [ Font.color Color.cr_blue550 ] ]
-                        { url = Form.link form model.origin
-                        , label = text <| Form.link form model.origin
-                        }
-                    ]
-
-            Nothing ->
-                none
+        [ column [ spacing 16 ]
+            [ textColumn [ spacing 16 ]
+                [ paragraph [ Font.size 20, Font.bold ] [ text form.title ]
+                , paragraph [ Font.size 18 ] [ text form.message ]
+                ]
+            , Input.button [ Font.color Color.cr_blue500 ] { onPress = Just ClickedEditForm, label = text "Modifier" }
+            ]
+        , column [ spacing 16 ]
+            [ el [ Font.size 20, Font.bold ] <| text "Lien de partage"
+            , newTabLink [ Font.color Color.cr_blue500, Font.medium, mouseOver [ Font.color Color.cr_blue550 ] ]
+                { url = Form.link form origin
+                , label = text <| Form.link form origin
+                }
+            ]
         , column [ spacing 16 ]
             [ row [ width fill ]
                 [ el [ Font.size 20, Font.bold ] <| text "Réponses"
@@ -229,7 +229,7 @@ view tokens model =
                             , label = text title
                             }
                   in
-                  case List.length model.answers of
+                  case List.length answers of
                     0 ->
                         none
 
@@ -239,30 +239,25 @@ view tokens model =
                     n ->
                         exportButton <| "Exporter " ++ String.fromInt n ++ " réponses"
                 ]
-            , case model.answers of
+            , case answers of
                 [] ->
                     el [ Font.color Color.gray400 ] <| text "Vous n'avez pas encore de réponses."
 
-                answers ->
-                    answersView tokens answers
+                list ->
+                    answersView tokens list
             ]
-        , case model.mForm of
-            Just form ->
-                column []
-                    [ Input.button []
-                        { onPress = Just <| ClickedDelete form.id
-                        , label =
-                            el
-                                [ Font.color Color.red500
-                                , mouseOver [ Font.color Color.red600 ]
-                                ]
-                            <|
-                                text "Supprimer ce formulaire"
-                        }
-                    ]
-
-            Nothing ->
-                none
+        , column []
+            [ Input.button []
+                { onPress = Just <| ClickedDelete form.id
+                , label =
+                    el
+                        [ Font.color Color.red500
+                        , mouseOver [ Font.color Color.red600 ]
+                        ]
+                    <|
+                        text "Supprimer ce formulaire"
+                }
+            ]
         ]
 
 
