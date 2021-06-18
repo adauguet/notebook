@@ -71,11 +71,14 @@ view device tokens =
             , centerX
             , paddingXY 20 0
             ]
-            [ wrappedRow [ width fill, paddingXY 0 20 ]
+            [ wrappedRow [ width fill, spacing 16, paddingXY 0 20 ]
                 [ UI.logo 22
                 , case device.class of
                     Phone ->
-                        none
+                        Input.button UI.containedButtonAttributes
+                            { onPress = Just ClickedLogIn
+                            , label = text tokens.logIn
+                            }
 
                     _ ->
                         row [ alignRight, spacing 10 ]
