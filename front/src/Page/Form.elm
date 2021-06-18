@@ -104,7 +104,6 @@ type FormState
 
 type Error
     = FirstNameIsEmpty
-    | FirstName2IsEmpty
     | LastNameIsEmpty
     | AddressIsEmpty
     | Network
@@ -259,9 +258,6 @@ formView model =
 
                             FirstNameIsEmpty ->
                                 "Le prénom n'est pas renseigné"
-
-                            FirstName2IsEmpty ->
-                                "Le deuxième prénom n'est pas renseigné."
 
                             LastNameIsEmpty ->
                                 "Le nom n'est pas renseigné."
