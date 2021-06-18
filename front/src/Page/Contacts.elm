@@ -96,7 +96,7 @@ view device tokens model =
                 [ width fill
                 , Border.rounded 10
                 , Background.color Color.white
-                , paddingXY 8 8
+                , paddingEach { top = 8, left = 0, right = 8, bottom = 8 }
                 , height fill
                 , clipX
                 ]

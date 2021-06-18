@@ -52,11 +52,6 @@ import UI.Color.Tailwind as Color
 import UUID exposing (UUID)
 
 
-type RadioOption
-    = RadioSingle
-    | RadioCouple
-
-
 type Model
     = Loading Host
     | Form FormModel
@@ -67,14 +62,21 @@ type alias FormModel =
     { host : Host
     , form : Form
     , state : FormState
+    , firstName1 : String
+    , firstName2 : String
     , lastName : String
     , street : String
     , streetLine2 : String
     , postalCode : String
     , city : String
     , country : String
-    , situation : Situation
+    , option : RadioOption
     }
+
+
+type RadioOption
+    = RadioSingle
+    | RadioCouple
 
 
 initialForm : Host -> Form -> FormModel
@@ -82,13 +84,15 @@ initialForm host form =
     { host = host
     , form = form
     , state = Initial
-    , lastName = "DAUGUET"
-    , street = "1 rue de la Paix"
+    , firstName1 = ""
+    , firstName2 = ""
+    , lastName = ""
+    , street = ""
     , streetLine2 = ""
-    , postalCode = "75002"
-    , city = "PARIS"
+    , postalCode = ""
+    , city = ""
     , country = ""
-    , situation = Couple "Alice" "Antoine"
+    , option = RadioCouple
     }
 
 
@@ -98,19 +102,8 @@ type FormState
     | Error Error
 
 
-selectedRadioOption : Situation -> RadioOption
-selectedRadioOption option =
-    case option of
-        Single _ ->
-            RadioSingle
-
-        Couple _ _ ->
-            RadioCouple
-
-
 type Error
     = FirstNameIsEmpty
-    | FirstName1IsEmpty
     | FirstName2IsEmpty
     | LastNameIsEmpty
     | AddressIsEmpty
@@ -167,91 +160,57 @@ update msg model =
 
 updateForm : FormMsg -> FormModel -> ( FormModel, Cmd Msg )
 updateForm msg model =
-    case ( msg, model.situation ) of
-        ( OnInputFirstName firstName, Single _ ) ->
-            ( { model | situation = Single firstName }, Cmd.none )
+    case msg of
+        OnInputFirstName firstName ->
+            ( { model | firstName1 = firstName }, Cmd.none )
 
-        ( OnInputFirstName firstName, Couple _ b ) ->
-            ( { model | situation = Couple firstName b }, Cmd.none )
+        OnInputFirstName2 firstName2 ->
+            ( { model | firstName2 = firstName2 }, Cmd.none )
 
-        ( OnInputFirstName2 _, Single _ ) ->
-            ( model, Cmd.none )
-
-        ( OnInputFirstName2 firstName2, Couple a _ ) ->
-            ( { model | situation = Couple a firstName2 }, Cmd.none )
-
-        ( OnInputLastName lastName, _ ) ->
+        OnInputLastName lastName ->
             ( { model | lastName = lastName }, Cmd.none )
 
-        ( OnInputStreet street, _ ) ->
+        OnInputStreet street ->
             ( { model | street = street }, Cmd.none )
 
-        ( OnInputStreetLine2 streetLine2, _ ) ->
+        OnInputStreetLine2 streetLine2 ->
             ( { model | streetLine2 = streetLine2 }, Cmd.none )
 
-        ( OnInputPostalCode postalCode, _ ) ->
+        OnInputPostalCode postalCode ->
             ( { model | postalCode = String.filter Char.isDigit postalCode }, Cmd.none )
 
-        ( OnInputCity city, _ ) ->
+        OnInputCity city ->
             ( { model | city = city }, Cmd.none )
 
-        ( OnInputCountry country, _ ) ->
+        OnInputCountry country ->
             ( { model | country = country }, Cmd.none )
 
-        ( OnClickSend, Single firstName ) ->
-            if String.isEmpty firstName then
-                ( { model | state = Error FirstNameIsEmpty }, Cmd.none )
+        OnClickSend ->
+            case Situation.make model.firstName1 model.firstName2 of
+                Err Situation.FirstNameIsEmpty ->
+                    ( { model | state = Error FirstNameIsEmpty }, Cmd.none )
 
-            else if String.isEmpty model.lastName then
-                ( { model | state = Error LastNameIsEmpty }, Cmd.none )
+                Ok situation ->
+                    if String.isEmpty model.lastName then
+                        ( { model | state = Error LastNameIsEmpty }, Cmd.none )
 
-            else
-                let
-                    address =
-                        Address model.street model.streetLine2 model.postalCode model.city model.country
-                in
-                if Address.isEmpty address then
-                    ( { model | state = Error AddressIsEmpty }, Cmd.none )
+                    else
+                        let
+                            address =
+                                Address model.street model.streetLine2 model.postalCode model.city model.country
+                        in
+                        if Address.isEmpty address then
+                            ( { model | state = Error AddressIsEmpty }, Cmd.none )
 
-                else
-                    let
-                        answer =
-                            FormAnswerData (Situation.Single firstName) model.lastName address
-                    in
-                    ( { model | state = Uploading }, Api.postFormAnswers model.host model.form.uuid answer DidSend )
+                        else
+                            let
+                                answer =
+                                    FormAnswerData situation model.lastName address
+                            in
+                            ( { model | state = Uploading }, Api.postFormAnswers model.host model.form.uuid answer DidSend )
 
-        ( OnClickSend, Couple firstName1 firstName2 ) ->
-            if String.isEmpty firstName1 then
-                ( { model | state = Error FirstName1IsEmpty }, Cmd.none )
-
-            else if String.isEmpty firstName2 then
-                ( { model | state = Error FirstName2IsEmpty }, Cmd.none )
-
-            else if String.isEmpty model.lastName then
-                ( { model | state = Error LastNameIsEmpty }, Cmd.none )
-
-            else
-                let
-                    address =
-                        Address model.street model.streetLine2 model.postalCode model.city model.country
-                in
-                if Address.isEmpty address then
-                    ( { model | state = Error AddressIsEmpty }, Cmd.none )
-
-                else
-                    let
-                        answer =
-                            FormAnswerData (Couple firstName1 firstName2) model.lastName address
-                    in
-                    ( { model | state = Uploading }, Api.postFormAnswers model.host model.form.uuid answer DidSend )
-
-        ( DidSelectOption option, _ ) ->
-            case option of
-                RadioSingle ->
-                    ( { model | situation = Single "" }, Cmd.none )
-
-                RadioCouple ->
-                    ( { model | situation = Couple "" "" }, Cmd.none )
+        DidSelectOption option ->
+            ( { model | option = option }, Cmd.none )
 
 
 view : Model -> Element Msg
@@ -286,7 +245,7 @@ formView model =
                     [ Input.option RadioSingle <| text "👤 Célib'"
                     , Input.option RadioCouple <| text "👥 Couple"
                     ]
-                , selected = Just <| selectedRadioOption model.situation
+                , selected = Just model.option
                 , label = Input.labelHidden ""
                 }
         , mail <| contentView model
@@ -300,9 +259,6 @@ formView model =
 
                             FirstNameIsEmpty ->
                                 "Le prénom n'est pas renseigné"
-
-                            FirstName1IsEmpty ->
-                                "Le premier prénom n'est pas renseigné."
 
                             FirstName2IsEmpty ->
                                 "Le deuxième prénom n'est pas renseigné."
@@ -355,12 +311,12 @@ contentView model =
     in
     el [ width fill, height fill ] <|
         column [ padding 36, alignBottom, alignRight, spacing 4 ]
-            [ case model.situation of
-                Single firstName ->
+            [ case model.option of
+                RadioSingle ->
                     row [ spacing 8 ]
                         [ Input.text inputAttributes
                             { onChange = OnInputFirstName
-                            , text = firstName
+                            , text = model.firstName1
                             , placeholder = Just <| Input.placeholder [] <| text "Prénom"
                             , label = Input.labelHidden "Prénom"
                             }
@@ -372,18 +328,18 @@ contentView model =
                             }
                         ]
 
-                Couple firstName1 firstName2 ->
+                RadioCouple ->
                     wrappedRow [ width fill, spacing 8 ]
                         [ Input.text (width (px 100) :: inputAttributes)
                             { onChange = OnInputFirstName
-                            , text = firstName1
+                            , text = model.firstName1
                             , placeholder = Just <| Input.placeholder [] <| text "Prénom"
                             , label = Input.labelHidden "Prénom"
                             }
                         , el [ centerY, moveDown 3 ] <| text "et"
                         , Input.text (width (px 100) :: inputAttributes)
                             { onChange = OnInputFirstName2
-                            , text = firstName2
+                            , text = model.firstName2
                             , placeholder = Just <| Input.placeholder [] <| text "Prénom"
                             , label = Input.labelHidden "Prénom"
                             }
