@@ -205,7 +205,7 @@ formView tokens origin form answers =
         [ width fill
         , height fill
         , clipX
-        , padding 8
+        , padding 36
         , spacing 48
         ]
         [ column [ width fill, spacing 16 ]
