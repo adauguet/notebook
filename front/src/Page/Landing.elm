@@ -14,7 +14,6 @@ import Element
         , height
         , maximum
         , mouseOver
-        , none
         , paddingEach
         , paddingXY
         , paragraph

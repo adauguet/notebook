@@ -832,7 +832,6 @@ phoneView device tokens model =
     else
         column
             [ width fill
-            , Background.color Color.gray500
             , height fill
             ]
             [ row [ padding 20, spacing 20 ]
