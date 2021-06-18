@@ -19,6 +19,7 @@ import Element
         , indexedTable
         , minimum
         , none
+        , padding
         , paddingEach
         , paddingXY
         , pointer
@@ -47,7 +48,7 @@ import UI.Color.Tailwind as Color
 type alias Model =
     { key : Key
     , host : Host
-    , contacts : List Contact
+    , contacts : Maybe (List Contact)
     , currentIndex : Int
     }
 
@@ -56,7 +57,7 @@ init : Key -> Host -> ( Model, Cmd Msg )
 init key host =
     ( { key = key
       , host = host
-      , contacts = []
+      , contacts = Nothing
       , currentIndex = -1
       }
     , Api.getContacts host GotContacts
@@ -73,7 +74,7 @@ update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
         GotContacts (Ok contacts) ->
-            ( { model | contacts = contacts }, Cmd.none )
+            ( { model | contacts = Just contacts }, Cmd.none )
 
         GotContacts (Err _) ->
             ( model, Cmd.none )
@@ -88,10 +89,13 @@ update msg model =
 view : Device -> ContactsTokens -> Model -> Element Msg
 view device tokens model =
     case model.contacts of
-        [] ->
-            el (UI.cardAttributes ++ [ width fill, Font.color Color.gray500 ]) <| text tokens.noContacts
+        Nothing ->
+            el [ padding 32, Font.color Color.gray500 ] <| text "Chargement ..."
 
-        contacts ->
+        Just [] ->
+            el [ padding 32, Font.color Color.gray500 ] <| text tokens.noContacts
+
+        Just contacts ->
             indexedTable
                 [ width fill
                 , Border.rounded 10
