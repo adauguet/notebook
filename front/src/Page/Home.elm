@@ -679,7 +679,7 @@ view device tokens model =
 
                             Forms m ->
                                 [ el headerAttributes <| text "Formulaires"
-                                , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
+                                , Forms.view m |> Element.map GotFormsMsg
                                 ]
 
                             FormDetails m ->
@@ -832,7 +832,7 @@ phoneView device tokens model =
     else
         column
             [ width fill
-            , Background.color Color.gray50
+            , Background.color Color.gray500
             , height fill
             ]
             [ row [ padding 20, spacing 20 ]
@@ -891,7 +891,7 @@ phoneView device tokens model =
 
                     Forms m ->
                         [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Formulaires"
-                        , Forms.view tokens.formsTokens m |> Element.map GotFormsMsg
+                        , Forms.view m |> Element.map GotFormsMsg
                         ]
 
                     FormDetails m ->

@@ -29,7 +29,6 @@ import Http
 import Origin exposing (Origin)
 import Page.Form.Create as Create
 import Route exposing (link)
-import Tokens exposing (FormsTokens)
 import UI
 import UI.Color as Color
 import UI.Color.Tailwind as Color
@@ -103,8 +102,8 @@ update msg model =
             ( model, Cmd.none )
 
 
-view : FormsTokens -> Model -> Element Msg
-view _ model =
+view : Model -> Element Msg
+view model =
     column [ width fill, padding 32, spacing 32 ]
         [ el [ alignRight ] <|
             Input.button UI.buttonAttributes

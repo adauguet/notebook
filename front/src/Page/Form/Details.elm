@@ -9,15 +9,25 @@ import Element
         , alignRight
         , centerX
         , centerY
+        , clip
+        , clipX
+        , clipY
         , column
         , el
         , fill
+        , height
+        , maximum
+        , minimum
         , mouseOver
         , newTabLink
         , none
         , padding
         , paragraph
+        , px
         , row
+        , scrollbarX
+        , scrollbarY
+        , scrollbars
         , shrink
         , spacing
         , spacingXY
@@ -200,22 +210,40 @@ view tokens model =
 
 formView : FormAnswerTokens -> Origin -> Form -> List FormAnswer -> Element Msg
 formView tokens origin form answers =
-    column [ width fill, padding 32, spacing 48 ]
-        [ column [ spacing 16 ]
-            [ textColumn [ spacing 16 ]
+    column
+        [ width fill
+        , height fill
+        , clipX
+        , padding 8
+        , spacing 48
+
+        -- , Element.explain Debug.todo
+        ]
+        [ column [ width fill, spacing 16 ]
+            [ textColumn [ width fill, spacing 16 ]
                 [ paragraph [ Font.size 20, Font.bold ] [ text form.title ]
                 , paragraph [ Font.size 18 ] [ text form.message ]
                 ]
             , Input.button [ Font.color Color.cr_blue500 ] { onPress = Just ClickedEditForm, label = text "Modifier" }
             ]
-        , column [ spacing 16 ]
+        , column [ width fill, spacing 16 ]
             [ el [ Font.size 20, Font.bold ] <| text "Lien de partage"
-            , newTabLink [ Font.color Color.cr_blue500, Font.medium, mouseOver [ Font.color Color.cr_blue550 ] ]
-                { url = Form.link form origin
-                , label = text <| Form.link form origin
-                }
+            , textColumn []
+                [ paragraph []
+                    [ newTabLink [ Font.color Color.cr_blue500, Font.medium, mouseOver [ Font.color Color.cr_blue550 ] ]
+                        { url = Form.link form origin
+                        , label = text <| Form.link form origin
+                        }
+                    ]
+                ]
             ]
-        , column [ spacing 16 ]
+        , column
+            [ width fill
+
+            -- , clipX
+            -- , height fill
+            , spacing 16
+            ]
             [ row [ width fill ]
                 [ el [ Font.size 20, Font.bold ] <| text "Réponses"
                 , let
@@ -246,7 +274,7 @@ formView tokens origin form answers =
                 list ->
                     answersView tokens list
             ]
-        , column []
+        , column [ width fill ]
             [ Input.button []
                 { onPress = Just <| ClickedDelete form.id
                 , label =
@@ -263,45 +291,47 @@ formView tokens origin form answers =
 
 answersView : FormAnswerTokens -> List FormAnswer -> Element Msg
 answersView tokens answers =
-    column [ spacing 16 ]
-        [ let
-            headerAttributes =
-                [ Font.color Color.gray400 ]
-          in
-          table [ spacingXY 32 16 ]
-            { data = answers
-            , columns =
-                [ { header = el headerAttributes <| text "Prénom"
-                  , width = shrink
-                  , view = \answer -> text <| Situation.firstNames tokens.formatFirstNames answer.situation
-                  }
-                , { header = el headerAttributes <| text "Nom"
-                  , width = shrink
-                  , view = \answer -> text answer.lastName
-                  }
-                , { header = el headerAttributes <| text "Adresse"
-                  , width = shrink
-                  , view = \answer -> text answer.address.street
-                  }
-                , { header = none
-                  , width = shrink
-                  , view = \answer -> text <| answer.address.streetLine2
-                  }
-                , { header = el headerAttributes <| text "Code postal"
-                  , width = shrink
-                  , view = \answer -> el [ Font.alignRight ] <| text <| answer.address.postalCode
-                  }
-                , { header = el headerAttributes <| text "Ville"
-                  , width = shrink
-                  , view = \answer -> text <| answer.address.city
-                  }
-                , { header = el headerAttributes <| text "Pays"
-                  , width = shrink
-                  , view = \answer -> text <| answer.address.country
-                  }
-                ]
-            }
+    let
+        headerAttributes =
+            [ Font.color Color.gray400 ]
+    in
+    table
+        [ spacing 16
+        , width fill
+        , Element.explain Debug.todo
         ]
+        { data = answers
+        , columns =
+            [ { header = el headerAttributes <| text "Prénom"
+              , width = shrink
+              , view = \answer -> text <| Situation.firstNames tokens.formatFirstNames answer.situation
+              }
+            , { header = el headerAttributes <| text "Nom"
+              , width = shrink
+              , view = \answer -> text answer.lastName
+              }
+            , { header = el headerAttributes <| text "Adresse"
+              , width = shrink
+              , view = \answer -> text answer.address.street
+              }
+            , { header = none
+              , width = shrink
+              , view = \answer -> text <| answer.address.streetLine2
+              }
+            , { header = el headerAttributes <| text "Code postal"
+              , width = shrink
+              , view = \answer -> el [ Font.alignRight ] <| text <| answer.address.postalCode
+              }
+            , { header = el headerAttributes <| text "Ville"
+              , width = shrink
+              , view = \answer -> text <| answer.address.city
+              }
+            , { header = el headerAttributes <| text "Pays"
+              , width = shrink
+              , view = \answer -> text <| answer.address.country
+              }
+            ]
+        }
 
 
 modal : Model -> Maybe (Element Msg)

@@ -373,7 +373,7 @@ contentView model =
                         ]
 
                 Couple firstName1 firstName2 ->
-                    row [ spacing 8 ]
+                    wrappedRow [ width fill, spacing 8 ]
                         [ Input.text (width (px 100) :: inputAttributes)
                             { onChange = OnInputFirstName
                             , text = firstName1
@@ -406,8 +406,8 @@ contentView model =
                 , placeholder = Nothing
                 , label = Input.labelHidden "Adresse ligne 2"
                 }
-            , row [ width fill, spacing 8 ]
-                [ Input.text (inputAttributes ++ [ width <| px 120 ])
+            , wrappedRow [ spacing 8 ]
+                [ Input.text inputAttributes
                     { onChange = OnInputPostalCode
                     , text = model.postalCode
                     , placeholder = Just <| Input.placeholder [] <| text "Code postal"
