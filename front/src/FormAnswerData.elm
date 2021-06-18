@@ -1,4 +1,4 @@
-module FormAnswerData exposing (..)
+module FormAnswerData exposing (FormAnswerData, toValue)
 
 import Address exposing (Address)
 import Json.Encode as E exposing (Value)

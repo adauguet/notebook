@@ -9,28 +9,19 @@ import Element
         , alignRight
         , centerX
         , centerY
-        , clip
         , clipX
-        , clipY
         , column
         , el
         , fill
         , height
-        , maximum
-        , minimum
         , mouseOver
         , newTabLink
         , none
         , padding
         , paragraph
-        , px
         , row
-        , scrollbarX
-        , scrollbarY
-        , scrollbars
         , shrink
         , spacing
-        , spacingXY
         , table
         , text
         , textColumn
@@ -216,8 +207,6 @@ formView tokens origin form answers =
         , clipX
         , padding 8
         , spacing 48
-
-        -- , Element.explain Debug.todo
         ]
         [ column [ width fill, spacing 16 ]
             [ textColumn [ width fill, spacing 16 ]
@@ -239,9 +228,6 @@ formView tokens origin form answers =
             ]
         , column
             [ width fill
-
-            -- , clipX
-            -- , height fill
             , spacing 16
             ]
             [ row [ width fill ]
@@ -298,7 +284,6 @@ answersView tokens answers =
     table
         [ spacing 16
         , width fill
-        , Element.explain Debug.todo
         ]
         { data = answers
         , columns =
