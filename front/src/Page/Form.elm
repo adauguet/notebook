@@ -5,7 +5,11 @@ import Api
 import Basics.String.Extra as String
 import Element
     exposing
-        ( Element
+        ( Attribute
+        , Device
+        , DeviceClass(..)
+        , Element
+        , Orientation(..)
         , alignBottom
         , alignRight
         , centerX
@@ -14,6 +18,7 @@ import Element
         , column
         , el
         , fill
+        , fillPortion
         , focused
         , height
         , html
@@ -212,16 +217,19 @@ updateForm msg model =
             ( { model | option = option }, Cmd.none )
 
 
-view : Model -> Element Msg
-view model =
-    case model of
-        Loading _ ->
+view : Device -> Model -> Element Msg
+view { class, orientation } model =
+    case ( class, orientation, model ) of
+        ( _, _, Loading _ ) ->
             none
 
-        Form m ->
+        ( Phone, Portrait, Form m ) ->
+            formViewPhone m |> Element.map FormMsg
+
+        ( _, _, Form m ) ->
             formView m |> Element.map FormMsg
 
-        Success name ->
+        ( _, _, Success name ) ->
             successView name
 
 
@@ -237,147 +245,175 @@ formView model =
         [ UI.logo 24
         , paragraph [ Font.size 24, Font.medium ] [ text model.form.title ]
         , paragraph [ Font.size 18, Font.medium ] [ text model.form.message ]
-        , el [ alignRight ] <|
-            Input.radioRow [ spacing 16 ]
-                { onChange = DidSelectOption
-                , options =
-                    [ Input.option RadioSingle <| text "👤 Célib'"
-                    , Input.option RadioCouple <| text "👥 Couple"
-                    ]
-                , selected = Just model.option
-                , label = Input.labelHidden ""
-                }
+        , options model.option
         , mail <| contentView model
-        , case model.state of
-            Error error ->
-                el [ Font.color Color.red600, Font.medium ] <|
-                    text
-                        (case error of
-                            Network ->
-                                ""
-
-                            FirstNameIsEmpty ->
-                                "Le prénom n'est pas renseigné"
-
-                            LastNameIsEmpty ->
-                                "Le nom n'est pas renseigné."
-
-                            AddressIsEmpty ->
-                                "L'adresse n'est pas renseignée."
-                        )
-
-            _ ->
-                none
-        , Input.button
-            [ alignRight
-            , Font.semiBold
-            , Background.color Color.white
-            , Border.rounded 5
-            , Border.shadow
-                { offset = ( 0, 1 )
-                , size = 2
-                , blur = 4
-                , color = Color.gray200
-                }
-            , paddingXY 32 16
-            , mouseOver
-                [ Background.color Color.gray100 ]
-            ]
-            { onPress = Just OnClickSend
-            , label =
-                case model.state of
-                    Uploading ->
-                        text "..."
-
-                    _ ->
-                        text "Envoyer mon adresse"
-            }
+        , errorMsg model.state
+        , sendButton model.state
         ]
+
+
+formViewPhone : FormModel -> Element FormMsg
+formViewPhone model =
+    let
+        border =
+            el [ width fill, height <| px 12, Border.rounded 5, clip ] <| stripes 20
+    in
+    column
+        [ spacing 36
+        , width <| maximum 800 <| fill
+        , padding 16
+        ]
+        [ UI.logo 24
+        , paragraph [ Font.size 24, Font.medium ] [ text model.form.title ]
+        , paragraph [ Font.size 18, Font.medium ] [ text model.form.message ]
+        , options model.option
+        , column [ spacing 0 ]
+            [ border
+            , column [ width fill ]
+                [ case model.option of
+                    RadioSingle ->
+                        firstName1Input model.firstName1
+
+                    RadioCouple ->
+                        row [ spacing 8 ]
+                            [ firstName1Input model.firstName1
+                            , el [ centerY, moveDown 3 ] <| text "et"
+                            , firstName2Input model.firstName2
+                            ]
+                , lastNameInput model.lastName
+                ]
+            ]
+        , column [ spacing 16 ]
+            [ column [ width fill ]
+                [ streetInput model.street
+                , streetLine2Input model.streetLine2
+                , row [ spacing 8 ]
+                    [ el [ width <| fillPortion 1 ] <| postalCodeInput model.postalCode
+                    , el [ width <| fillPortion 2 ] <| cityInput model.city
+                    ]
+                , countryInput model.country
+                ]
+            , border
+            ]
+        , errorMsg model.state
+        , sendButton model.state
+        ]
+
+
+inputAttributes : List (Attribute msg)
+inputAttributes =
+    [ Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
+    , Border.rounded 0
+    , paddingEach { top = 16, left = 0, right = 0, bottom = 8 }
+    , focused [ Border.color Color.black ]
+    ]
+
+
+firstName1Input : String -> Element FormMsg
+firstName1Input firstName1 =
+    Input.text inputAttributes
+        { onChange = OnInputFirstName
+        , text = firstName1
+        , placeholder = Just <| Input.placeholder [] <| text "Prénom"
+        , label = Input.labelHidden "Prénom"
+        }
+
+
+firstName2Input : String -> Element FormMsg
+firstName2Input firstName2 =
+    Input.text inputAttributes
+        { onChange = OnInputFirstName2
+        , text = firstName2
+        , placeholder = Just <| Input.placeholder [] <| text "Prénom"
+        , label = Input.labelHidden "Prénom"
+        }
+
+
+lastNameInput : String -> Element FormMsg
+lastNameInput lastName =
+    Input.text inputAttributes
+        { onChange = OnInputLastName
+        , text = lastName
+        , placeholder = Just <| Input.placeholder [] <| text "Nom"
+        , label = Input.labelHidden "Nom"
+        }
+
+
+streetInput : String -> Element FormMsg
+streetInput street =
+    Input.text inputAttributes
+        { onChange = OnInputStreet
+        , text = street
+        , placeholder = Just <| Input.placeholder [] <| text "Adresse"
+        , label = Input.labelHidden "Adresse"
+        }
+
+
+streetLine2Input : String -> Element FormMsg
+streetLine2Input streetLine2 =
+    Input.text inputAttributes
+        { onChange = OnInputStreetLine2
+        , text = streetLine2
+        , placeholder = Nothing
+        , label = Input.labelHidden "Adresse ligne 2"
+        }
+
+
+postalCodeInput : String -> Element FormMsg
+postalCodeInput postalCode =
+    Input.text inputAttributes
+        { onChange = OnInputPostalCode
+        , text = postalCode
+        , placeholder = Just <| Input.placeholder [] <| text "Code postal"
+        , label = Input.labelHidden "Code postal"
+        }
+
+
+cityInput : String -> Element FormMsg
+cityInput city =
+    Input.text inputAttributes
+        { onChange = OnInputCity
+        , text = city
+        , placeholder = Just <| Input.placeholder [] <| text "Ville"
+        , label = Input.labelHidden "Ville"
+        }
+
+
+countryInput : String -> Element FormMsg
+countryInput country =
+    Input.text inputAttributes
+        { onChange = OnInputCountry
+        , text = country
+        , placeholder = Just <| Input.placeholder [] <| text "Pays"
+        , label = Input.labelHidden "Pays"
+        }
 
 
 contentView : FormModel -> Element FormMsg
 contentView model =
-    let
-        inputAttributes =
-            [ Border.widthEach { bottom = 1, left = 0, right = 0, top = 0 }
-            , Border.rounded 0
-            , paddingEach { top = 16, left = 0, right = 0, bottom = 8 }
-            , focused [ Border.color Color.black ]
-            ]
-    in
     el [ width fill, height fill ] <|
-        column [ padding 36, alignBottom, alignRight, spacing 4 ]
+        column [ padding 36, alignBottom, alignRight, spacing 4, width <| px 500 ]
             [ case model.option of
                 RadioSingle ->
                     row [ spacing 8 ]
-                        [ Input.text inputAttributes
-                            { onChange = OnInputFirstName
-                            , text = model.firstName1
-                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
-                            , label = Input.labelHidden "Prénom"
-                            }
-                        , Input.text inputAttributes
-                            { onChange = OnInputLastName
-                            , text = model.lastName
-                            , placeholder = Just <| Input.placeholder [] <| text "Nom"
-                            , label = Input.labelHidden "Nom"
-                            }
+                        [ firstName1Input model.firstName1
+                        , lastNameInput model.lastName
                         ]
 
                 RadioCouple ->
-                    wrappedRow [ width fill, spacing 8 ]
-                        [ Input.text (width (px 100) :: inputAttributes)
-                            { onChange = OnInputFirstName
-                            , text = model.firstName1
-                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
-                            , label = Input.labelHidden "Prénom"
-                            }
+                    row [ width fill, spacing 8 ]
+                        [ firstName1Input model.firstName1
                         , el [ centerY, moveDown 3 ] <| text "et"
-                        , Input.text (width (px 100) :: inputAttributes)
-                            { onChange = OnInputFirstName2
-                            , text = model.firstName2
-                            , placeholder = Just <| Input.placeholder [] <| text "Prénom"
-                            , label = Input.labelHidden "Prénom"
-                            }
-                        , Input.text inputAttributes
-                            { onChange = OnInputLastName
-                            , text = model.lastName
-                            , placeholder = Just <| Input.placeholder [] <| text "Nom"
-                            , label = Input.labelHidden "Nom"
-                            }
+                        , firstName2Input model.firstName2
+                        , lastNameInput model.lastName
                         ]
-            , Input.text inputAttributes
-                { onChange = OnInputStreet
-                , text = model.street
-                , placeholder = Just <| Input.placeholder [] <| text "Adresse"
-                , label = Input.labelHidden "Adresse"
-                }
-            , Input.text inputAttributes
-                { onChange = OnInputStreetLine2
-                , text = model.streetLine2
-                , placeholder = Nothing
-                , label = Input.labelHidden "Adresse ligne 2"
-                }
-            , wrappedRow [ spacing 8 ]
-                [ Input.text inputAttributes
-                    { onChange = OnInputPostalCode
-                    , text = model.postalCode
-                    , placeholder = Just <| Input.placeholder [] <| text "Code postal"
-                    , label = Input.labelHidden "Code postal"
-                    }
-                , Input.text inputAttributes
-                    { onChange = OnInputCity
-                    , text = model.city
-                    , placeholder = Just <| Input.placeholder [] <| text "Ville"
-                    , label = Input.labelHidden "Ville"
-                    }
+            , streetInput model.street
+            , streetLine2Input model.streetLine2
+            , row [ width fill, spacing 8 ]
+                [ el [ width <| fillPortion 1 ] <| postalCodeInput model.postalCode
+                , el [ width <| fillPortion 2 ] <| cityInput model.city
                 ]
-            , Input.text inputAttributes
-                { onChange = OnInputCountry
-                , text = model.country
-                , placeholder = Just <| Input.placeholder [] <| text "Pays"
-                , label = Input.labelHidden "Pays"
-                }
+            , countryInput model.country
             ]
 
 
@@ -516,3 +552,69 @@ successView name =
             , text " de vos données personnelles. 😉"
             ]
         ]
+
+
+options : RadioOption -> Element FormMsg
+options option =
+    el [ alignRight ] <|
+        Input.radioRow [ spacing 16 ]
+            { onChange = DidSelectOption
+            , options =
+                [ Input.option RadioSingle <| text "👤 Célib'"
+                , Input.option RadioCouple <| text "👥 Couple"
+                ]
+            , selected = Just option
+            , label = Input.labelHidden ""
+            }
+
+
+errorMsg : FormState -> Element FormMsg
+errorMsg state =
+    case state of
+        Error error ->
+            el [ Font.color Color.red600, Font.medium ] <|
+                text
+                    (case error of
+                        Network ->
+                            ""
+
+                        FirstNameIsEmpty ->
+                            "Le prénom n'est pas renseigné"
+
+                        LastNameIsEmpty ->
+                            "Le nom n'est pas renseigné."
+
+                        AddressIsEmpty ->
+                            "L'adresse n'est pas renseignée."
+                    )
+
+        _ ->
+            none
+
+
+sendButton : FormState -> Element FormMsg
+sendButton state =
+    Input.button
+        [ alignRight
+        , Font.semiBold
+        , Background.color Color.white
+        , Border.rounded 5
+        , Border.shadow
+            { offset = ( 0, 1 )
+            , size = 2
+            , blur = 4
+            , color = Color.gray200
+            }
+        , paddingXY 32 16
+        , mouseOver
+            [ Background.color Color.gray100 ]
+        ]
+        { onPress = Just OnClickSend
+        , label =
+            case state of
+                Uploading ->
+                    text "..."
+
+                _ ->
+                    text "Envoyer mon adresse"
+        }

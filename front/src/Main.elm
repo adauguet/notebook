@@ -398,7 +398,7 @@ document tokens model =
 
         Form m ->
             { title = tokens.titlesTokens.form
-            , body = Form.view m |> Element.map GotFormMsg
+            , body = Form.view model.device m |> Element.map GotFormMsg
             }
 
 
