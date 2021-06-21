@@ -3,7 +3,9 @@ module Page.Forms exposing (Model, Msg, init, modal, update, view)
 import Api
 import Element
     exposing
-        ( Element
+        ( Device
+        , DeviceClass(..)
+        , Element
         , alignRight
         , column
         , el
@@ -102,9 +104,18 @@ update msg model =
             ( model, Cmd.none )
 
 
-view : Model -> Element Msg
-view model =
-    column [ width fill, padding 32, spacing 32 ]
+view : Device -> Model -> Element Msg
+view device model =
+    column
+        [ width fill
+        , case device.class of
+            Phone ->
+                padding 8
+
+            _ ->
+                padding 32
+        , spacing 32
+        ]
         [ el [ alignRight ] <|
             Input.button UI.buttonAttributes
                 { onPress = Just ClickedCreate

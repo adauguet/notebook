@@ -35,6 +35,7 @@ import Element
         , row
         , spacing
         , text
+        , textColumn
         , width
         , wrappedRow
         )
@@ -59,6 +60,7 @@ import UUID exposing (UUID)
 
 type Model
     = Loading Host
+    | NotFound
     | Form FormModel
     | Success String
 
@@ -146,6 +148,9 @@ update msg model =
         ( GotForm (Ok form), Loading host ) ->
             ( Form <| initialForm host form, Cmd.none )
 
+        ( GotForm (Err _), Loading _ ) ->
+            ( NotFound, Cmd.none )
+
         ( FormMsg subMsg, Form m ) ->
             Tuple.mapFirst Form <| updateForm subMsg m
 
@@ -223,6 +228,9 @@ view { class, orientation } model =
         ( _, _, Loading _ ) ->
             none
 
+        ( _, _, NotFound ) ->
+            notFoundView
+
         ( Phone, Portrait, Form m ) ->
             formViewPhone m |> Element.map FormMsg
 
@@ -231,6 +239,28 @@ view { class, orientation } model =
 
         ( _, _, Success name ) ->
             successView name
+
+
+notFoundView : Element msg
+notFoundView =
+    column
+        [ centerX
+        , centerY
+        , spacing 32
+        , width <| maximum 500 <| fill
+        ]
+        [ UI.logo 22
+        , textColumn [ width fill ]
+            [ paragraph [ Font.size 24, Font.bold ]
+                [ text "Oups. Ce formulaire n'a pas été trouvé."
+                ]
+            ]
+        , textColumn [ width fill, Font.size 18, spacing 16 ]
+            [ paragraph [] [ text "De deux choses l'une :" ]
+            , paragraph [] [ text "Soit le formulaire a été supprimé par son propriétaire. Désolé !" ]
+            , paragraph [] [ text "Soit vous êtes un petit malin qui fait joujou avec l'identifiant ..." ]
+            ]
+        ]
 
 
 formView : FormModel -> Element FormMsg

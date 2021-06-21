@@ -292,4 +292,5 @@ type alias FormAnswerTokens =
     , city : String
     , country : String
     , formatFirstNames : String -> String -> String
+    , formatTimeInterval : Posix -> Posix -> String
     }

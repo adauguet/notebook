@@ -679,12 +679,12 @@ view device tokens model =
 
                             Forms m ->
                                 [ el headerAttributes <| text "Formulaires"
-                                , Forms.view m |> Element.map GotFormsMsg
+                                , Forms.view device m |> Element.map GotFormsMsg
                                 ]
 
                             FormDetails m ->
                                 [ el headerAttributes <| text "Formulaire"
-                                , FormDetails.view tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
+                                , FormDetails.view device tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
                                 ]
                         )
                     ]
@@ -890,12 +890,12 @@ phoneView device tokens model =
 
                     Forms m ->
                         [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Formulaires"
-                        , Forms.view m |> Element.map GotFormsMsg
+                        , Forms.view device m |> Element.map GotFormsMsg
                         ]
 
                     FormDetails m ->
                         [ el [ Font.size 22, Font.heavy, padding 10 ] <| text "Formulaire"
-                        , FormDetails.view tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
+                        , FormDetails.view device tokens.formAnswerTokens m |> Element.map GotFormAnswersMsg
                         ]
             ]
 

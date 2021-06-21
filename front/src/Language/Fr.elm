@@ -453,4 +453,5 @@ formAnswerTokens =
     , city = "Ville"
     , country = "Pays"
     , formatFirstNames = \a b -> a ++ " et " ++ b
+    , formatTimeInterval = formatTimeInterval
     }

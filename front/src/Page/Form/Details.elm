@@ -5,7 +5,9 @@ import Basics.String.Extra as String
 import Browser.Navigation exposing (Key)
 import Element
     exposing
-        ( Element
+        ( Device
+        , DeviceClass(..)
+        , Element
         , alignRight
         , centerX
         , centerY
@@ -43,6 +45,8 @@ import Origin exposing (Origin)
 import Page.Form.Edit as Edit
 import Route
 import Situation
+import Task
+import Time exposing (Posix)
 import Tokens exposing (FormAnswerTokens)
 import UI
 import UI.Color as Color
@@ -56,6 +60,7 @@ type alias Model =
     , mForm : Maybe Form
     , answers : List FormAnswer
     , modal : Modal
+    , mNow : Maybe Posix
     }
 
 
@@ -73,10 +78,12 @@ init key origin host formId =
       , mForm = Nothing
       , answers = []
       , modal = None
+      , mNow = Nothing
       }
     , Cmd.batch
         [ Api.getFormAnswers host formId GotFormAnswers
         , Api.getForm host formId GotForm
+        , Task.perform GotNow Time.now
         ]
     )
 
@@ -94,6 +101,7 @@ type Msg
     | DidDeleteForm (Result Http.Error ())
     | ClickedDeleteConfirm FormId
     | ClickedDeleteCancel
+    | GotNow Posix
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -183,29 +191,37 @@ update msg model =
         ClickedDeleteCancel ->
             ( { model | modal = None }, Cmd.none )
 
+        GotNow now ->
+            ( { model | mNow = Just now }, Cmd.none )
+
 
 textCSV : String
 textCSV =
     "text/csv"
 
 
-view : FormAnswerTokens -> Model -> Element Msg
-view tokens model =
+view : Device -> FormAnswerTokens -> Model -> Element Msg
+view device tokens model =
     case model.mForm of
         Just form ->
-            formView tokens model.origin form model.answers
+            formView device tokens model.origin form model.answers model.mNow
 
         Nothing ->
             none
 
 
-formView : FormAnswerTokens -> Origin -> Form -> List FormAnswer -> Element Msg
-formView tokens origin form answers =
+formView : Device -> FormAnswerTokens -> Origin -> Form -> List FormAnswer -> Maybe Posix -> Element Msg
+formView device tokens origin form answers mNow =
     column
         [ width fill
         , height fill
         , clipX
-        , padding 36
+        , case device.class of
+            Phone ->
+                padding 8
+
+            _ ->
+                padding 36
         , spacing 48
         ]
         [ column [ width fill, spacing 16 ]
@@ -230,7 +246,7 @@ formView tokens origin form answers =
             [ width fill
             , spacing 16
             ]
-            [ row [ width fill ]
+            [ row [ width fill, spacing 8 ]
                 [ el [ Font.size 20, Font.bold ] <| text "Réponses"
                 , let
                     exportButton title =
@@ -258,7 +274,7 @@ formView tokens origin form answers =
                     el [ Font.color Color.gray400 ] <| text "Vous n'avez pas encore de réponses."
 
                 list ->
-                    answersView tokens list
+                    answersView tokens list mNow
             ]
         , column [ width fill ]
             [ Input.button []
@@ -275,48 +291,55 @@ formView tokens origin form answers =
         ]
 
 
-answersView : FormAnswerTokens -> List FormAnswer -> Element Msg
-answersView tokens answers =
-    let
-        headerAttributes =
-            [ Font.color Color.gray400 ]
-    in
+answersView : FormAnswerTokens -> List FormAnswer -> Maybe Posix -> Element Msg
+answersView tokens answers mNow =
     table
         [ spacing 16
         , width fill
         ]
         { data = answers
         , columns =
-            [ { header = el headerAttributes <| text "Prénom"
-              , width = shrink
-              , view = \answer -> text <| Situation.firstNames tokens.formatFirstNames answer.situation
-              }
-            , { header = el headerAttributes <| text "Nom"
-              , width = shrink
-              , view = \answer -> text answer.lastName
-              }
-            , { header = el headerAttributes <| text "Adresse"
-              , width = shrink
-              , view = \answer -> text answer.address.street
-              }
-            , { header = none
-              , width = shrink
-              , view = \answer -> text <| answer.address.streetLine2
-              }
-            , { header = el headerAttributes <| text "Code postal"
-              , width = shrink
-              , view = \answer -> el [ Font.alignRight ] <| text <| answer.address.postalCode
-              }
-            , { header = el headerAttributes <| text "Ville"
-              , width = shrink
-              , view = \answer -> text <| answer.address.city
-              }
-            , { header = el headerAttributes <| text "Pays"
-              , width = shrink
-              , view = \answer -> text <| answer.address.country
+            [ { header = none
+              , width = fill
+              , view =
+                    \answer ->
+                        column
+                            [ spacing 8
+                            , Border.glow Color.gray200 4
+                            , Border.rounded 4
+                            , padding 16
+                            ]
+                            [ el [ Font.bold ] <| text <| Situation.firstNames tokens.formatFirstNames answer.situation ++ " " ++ answer.lastName
+                            , textColumn [ spacing 4, width shrink ]
+                                [ paragraph [] [ text answer.address.street ]
+                                , paragraph [] [ text answer.address.streetLine2 ]
+                                , paragraph [] [ text <| answer.address.postalCode ++ " " ++ answer.address.city ]
+                                , paragraph [] [ text answer.address.country ]
+                                ]
+                            , elementIfValue mNow
+                                (\now ->
+                                    el
+                                        [ Font.color Color.gray400
+                                        , Font.size 14
+                                        ]
+                                    <|
+                                        text <|
+                                            tokens.formatTimeInterval answer.createdAt now
+                                )
+                            ]
               }
             ]
         }
+
+
+elementIfValue : Maybe a -> (a -> Element msg) -> Element msg
+elementIfValue mValue element =
+    case mValue of
+        Just value ->
+            element value
+
+        Nothing ->
+            none
 
 
 modal : Model -> Maybe (Element Msg)
