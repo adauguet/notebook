@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="../../../../../layout/compose-model-1617108676619.xml" value="0.22972972972972974" />
+        <entry key="../../../../../layout/compose-model-1617113999852.xml" value="0.22972972972972974" />
+        <entry key="../../../../../layout/compose-model-1617115524253.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617115630979.xml" value="0.38055555555555554" />
+        <entry key="../../../../../layout/compose-model-1617120161772.xml" value="0.25" />
+        <entry key="../../../../../layout/compose-model-1617120161774.xml" value="0.38055555555555554" />
+        <entry key="../../../../../layout/compose-model-1617199863495.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617268525150.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617268582763.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617292252509.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617357585957.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617358254289.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617781348241.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617801936582.xml" value="0.24814814814814815" />
+        <entry key="../../../../../layout/compose-model-1617802622723.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1617812248930.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1618221627049.xml" value="0.34814814814814815" />
+        <entry key="../../../../../layout/compose-model-1618320567806.xml" value="0.21215106732348113" />
+        <entry key="../../../../../layout/compose-model-1618404611503.xml" value="0.27280405405405406" />
+        <entry key="../../../../../layout/compose-model-1618409970625.xml" value="0.27280405405405406" />
+        <entry key="../../../../../layout/compose-model-1618434512902.xml" value="0.2712962962962963" />
+        <entry key="../../../../../layout/compose-model-1618472826034.xml" value="0.2675925925925926" />
+        <entry key="../../../../../layout/compose-model-1618481307485.xml" value="0.2814814814814815" />
+        <entry key="../../../../../layout/compose-model-1618488606267.xml" value="0.20523648648648649" />
+        <entry key="../../../../../layout/compose-model-1618492518699.xml" value="0.20523648648648649" />
+        <entry key="../../../../../layout/compose-model-1618558060186.xml" value="0.25" />
+        <entry key="../../../../../layout/compose-model-1618558060525.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1618561607214.xml" value="0.25675675675675674" />
+        <entry key="../../../../../layout/compose-model-1618826261288.xml" value="0.22550675675675674" />
+        <entry key="../../../../../layout/compose-model-1618829861725.xml" value="0.28888888888888886" />
+        <entry key="../../../../../layout/compose-model-1618836168797.xml" value="0.2861111111111111" />
+        <entry key="../../../../../layout/compose-model-1618904902046.xml" value="0.28425925925925927" />
+        <entry key="../../../../../layout/compose-model-1618949649078.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1618992496748.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1619037084524.xml" value="0.16664919982839388" />
+        <entry key="../../../../../layout/compose-model-1619164267791.xml" value="0.23944256756756757" />
+        <entry key="../../../../../layout/compose-model-1619164645744.xml" value="0.23924050632911392" />
+        <entry key="../../../../../layout/compose-model-1619529018086.xml" value="0.23944256756756757" />
+        <entry key="../../../../../layout/compose-model-1619596943958.xml" value="0.14074074074074075" />
+        <entry key="../../../../../layout/compose-model-1619681494451.xml" value="0.10277777777777777" />
+        <entry key="../../../../../layout/compose-model-1619700609642.xml" value="0.28425925925925927" />
+        <entry key="../../../../../layout/compose-model-1619700929691.xml" value="1.0" />
+        <entry key="../../../../../layout/compose-model-1620050016735.xml" value="0.2953703703703704" />
+        <entry key="../../../../../layout/compose-model-1620052143154.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620053106585.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620054371234.xml" value="0.1891891891891892" />
+        <entry key="../../../../../layout/compose-model-1620140648946.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620372511486.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620378673421.xml" value="0.2777777777777778" />
+        <entry key="../../../../../layout/compose-model-1620388515292.xml" value="0.20083962138407593" />
+        <entry key="../../../../../layout/compose-model-1620388534965.xml" value="0.16342905405405406" />
+        <entry key="../../../../../layout/compose-model-1620388537287.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620729579215.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1620729587126.xml" value="0.22170608108108109" />
+        <entry key="../../../../../layout/compose-model-1620729592773.xml" value="0.22170608108108109" />
+        <entry key="../../../../../layout/compose-model-1620737667122.xml" value="0.1" />
+        <entry key="../../../../../layout/compose-model-1623655706131.xml" value="0.11041666666666666" />
+        <entry key="../../../../../layout/compose-model-1623678027076.xml" value="0.1" />
+        <entry key="app/src/main/res/drawable-v24/ic_launcher_foreground.xml" value="0.2935185185185185" />
+        <entry key="app/src/main/res/drawable/ic_launcher_background.xml" value="0.2935185185185185" />
+        <entry key="app/src/main/res/drawable/ic_launcher_foreground.xml" value="0.2537037037037037" />
+        <entry key="app/src/main/res/layout/logo.xml" value="0.26927083333333335" />
+        <entry key="app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" value="0.2935185185185185" />
+        <entry key="app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" value="0.1" />
+        <entry key="app/src/main/res/xml/authenticator.xml" value="0.3161231884057971" />
+        <entry key="app/src/main/res/xml/syncadapter.xml" value="0.3161231884057971" />
+      </map>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_11" project-jdk-name="1.8" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>
