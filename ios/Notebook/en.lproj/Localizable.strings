@@ -1,0 +1,248 @@
+/* 
+  Localizable.strings
+  Notebook
+
+  Created by Antoine DAUGUET on 03/03/2021.
+  
+*/
+
+// LoginView
+"login_view.email" = "Email";
+"login_view.password" = "Password";
+"login_view.log_in" = "Log in";
+"login_view.forgot_password" = "Forgot password?";
+"login_view.or" = "OR";
+"login_view.create_my_account" = "Create my account";
+
+// CreateAccountView
+"create_account_view.your_account_has_been_created_successfully" = "Your account has been created successfully!";
+"create_account_view.we_sent_you_a_confirmation_email" = "We sent you a confirmation email.";
+"create_account_view.please_check_your_inbox" = "Please check your inbox";
+"create_account_view.create_my_account" = "Create my account";
+"create_account_view.first_name" = "First name";
+"create_account_view.last_name" = "Last name";
+"create_account_view.email" = "Email";
+"create_account_view.password" = "Password";
+"create_account_view.confirm" = "Confirm";
+"create_account_view.this_password_protects_your_personnal_data" = "This password protects your personal data. Use at least 8 characters, preferably 12.";
+
+// ForgotPasswordView
+"forgot_password_view.we_sent_you_an_email_to_reset_your_email" = "We sent you an email to reset your password. Please check your inbox.";
+"forgot_password_view.reset_your_password" = "Reset your password";
+"forgot_password_view.please_enter_your_email" = "To reset your password, please enter your email.";
+"forgot_password_view.email" = "Email";
+"forgot_password_view.invalid_email" = "Invalid email.";
+"forgot_password_view.reset_password" = "Reset password";
+
+// ContactsList
+"contacts_list.contacts" = "Contacts";
+"contacts_list.add" = "Add";
+"contacts_list.search" = "Search";
+"contacts_list.no_contacts" = "No contacts";
+"contacts_list.an_error_occured" = "An error occured";
+"contacts_list.try_again" = "Try again";
+"contacts_list.new_contact" = "New contact";
+"contacts_list.search_user" = "Search user";
+"contacts_list.create_card" = "Create contact";
+
+// ContactDetailView
+"contact_detail_view.emails" = "EMAILS";
+"contact_detail_view.phone_numbers" = "PHONE NUMBERS";
+"contact_detail_view.addresses" = "ADDRESSES";
+"contact_detail_view.navigation" = "Navigation";
+"contact_detail_view.edit" = "Edit";
+"contact_detail_view.done" = "Done";
+
+// SearchView
+"search_view.search" = "Search";
+"search_view.description" = "Search for people to add to your contacts.";
+"search_view.directory" = "Directory";
+"search_view.close" = "Close";
+"search_view.add" = "Add";
+"search_view.cancel" = "Cancel";
+"search_view.ignore" = "Ignore";
+"search_view.accept" = "Accept";
+"search_view.contact_added" = "Contact added";
+"search_view.request_sent" = "Request sent";
+"search_view.request_received" = "Request received";
+"search_view.invite_to_corepertoire" = "Invite to CoRépertoire";
+"search_view.no_results" = "No results?";
+
+// RequestsView
+"requests_view.requests" = "Requests";
+"requests_view.received" = "Received";
+"requests_view.sent" = "Sent";
+"requests_view.requests_title" = "Requests";
+
+// SentRequestsView
+"sent_requests_view.no_sent_requests" = "No sent requests";
+"sent_requests_view.an_error_occured" = "An error occured.";
+"sent_requests_view.try_again" = "Try again";
+"sent_requests_view.cancel" = "Cancel";
+
+// ReceivedRequestsView
+"received_requests_view.no_received_requests" = "No received request";
+"received_requests_view.an_error_occured" = "An error occured.";
+"received_requests_view.try_again" = "Try again";
+"received_requests_view.ignore" = "Ignore";
+"received_requests_view.accept" = "Accept";
+
+// AccountView
+"account_view.log_out" = "Log out";
+"account_view.account" = "Account";
+"account_view.my_details" = "My details";
+"account_view.version" = "Version";
+"account_view.sync_ios" = "Sync with iOS";
+
+// ContentView
+"content_view.contacts" = "Contacts";
+"content_view.search" = "Search";
+"content_view.requests" = "Requests";
+"content_view.account" = "Account";
+
+// Account
+"account.first_name_is_empty" = "First name must not be empty.";
+"account.last_name_is_empty" = "Last name must not be empty.";
+"account.email_is_invalid" = "Email address is invalid.";
+"account.password_hashing_failed" = "An error occured while encrypting the password.";
+"account.password_is_less_than %lld" = "Password must have at least %lld characters.";
+"account.passwords_do_not_match" = "Passwords must match.";
+
+// DetailsView
+"details_view.my_details" = "My details";
+"details_view.loading" = "Loading";
+"details_view.first_name" = "First name";
+"details_view.last_name" = "Last name";
+"details_view.emails" = "EMAILS";
+"details_view.add_email" = "Add email";
+"details_view.email" = "Email";
+"details_view.phone_numbers" = "PHONE NUMBERS";
+"details_view.add_phone_number" = "Add phone number";
+"details_view.phone_number" = "Phone number";
+"details_view.addresses" = "ADDRESSES";
+"details_view.add_address" = "Add address";
+"details_view.an_error_occured" = "An error occured.";
+
+// EditAddressView
+"edit_address_view.street" = "Address";
+"edit_address_view.street_line_2" = "Address line 2";
+"edit_address_view.postal_code" = "Postcode";
+"edit_address_view.city" = "City";
+"edit_address_view.country" = "Country";
+
+// InviteView
+"invite_view.title" = "Invite";
+"invite_view.description" = "To invite someone to join CoRépertoire, send him/her an invite by email!";
+"invite_view.email" = "Email";
+"invite_view.send_invite" = "Send invite";
+"invite_view.invite_sent" = "Invite sent";
+"invite_view.sent_another_invite" = "Send another invite";
+"invite_view.email_invalid" = "Invalid email.";
+"invite_view.an_error_happened" = "An error happened.";
+
+// TutorielView
+"tutorial_view.1.go_to" = "Go to";
+"tutorial_view.1.settings" = "Settings";
+"tutorial_view.2.select" = "Select";
+"tutorial_view.2.contacts" = "Contacts";
+"tutorial_view.3.select" = "Select";
+"tutorial_view.3.accounts" = "Accounts";
+"tutorial_view.4.then_tap" = "Then, tap";
+"tutorial_view.4.add_account" = "Add Account";
+"tutorial_view.5.tap" = "Tap";
+"tutorial_view.5.other" = "Other";
+"tutorial_view.6.tap" = "Tap";
+"tutorial_view.6.add_carddav_account" = "Add CardDAV Account";
+"tutorial_view.7.fill_the_details" = "Fill the details:";
+"tutorial_view.7.use_username_password" = "Use your CoRépertoire username and password.";
+"tutorial_view.7.then_tap" = "Then, tap";
+"tutorial_view.7.next" = "Next";
+"tutorial_view.8.congratulations" = "Good job!";
+"tutorial_view.8.contacts_now_synced" = "Your contacts are now synced in iOS!";
+"tutorial_view.8.hide_show" = "You can hide/show CoRépertoire contacts in Phone and Contacts apps.";
+
+// Welcome
+"welcome.welcome" = "Welcome!";
+"welcome.tap_to_start" = "Tap to start";
+
+// ConfirmName
+"confirm_name.my_name" = "My name";
+"confirm_name.prefix" = "Prefix";
+"confirm_name.given_name" = "First name";
+"confirm_name.middle_name" = "Middle name";
+"confirm_name.family_name" = "Last name";
+"confirm_name.maiden_name" = "Maiden name";
+"confirm_name.suffix" = "Suffix";
+"confirm_name.skip" = "Skip";
+"confirm_name.next" = "Next";
+"confirm_name.given_name_must_not_be_empty" = "First name must not be empty.";
+"confirm_name.family_name_must_not_be_empty" = "Last name must not be empty.";
+"confirm_name.a_network_error_occurred" = "A network error occured.";
+
+// ConfirmEmails
+"confirm_email_address.add_email_address" = "Add email address";
+"confirm_email_address.only_your_contacts" = "Only your contacts can access your email addresses.";
+"confirm_email_address.skip" = "Skip";
+"confirm_email_address.next" = "Next";
+"confirm_email_address.email" = "Email";
+
+// ConfirmPhoneNumbers
+"confirm_phone_numbers.add_phone_number" = "Add phone number";
+"confirm_phone_numbers.only_your_contacts" = "Only your contacts can access your phone numbers.";
+"confirm_phone_numbers.skip" = "Skip";
+"confirm_phone_numbers.next" = "Next";
+"confirm_phone_numbers.phone_number" = "Phone number";
+
+// ConfirmAddress
+"confirm_addresses.add_address" = "Add address";
+"confirm_addresses.only_your_contacts" = "Only your contacts can access your addresses.";
+"confirm_addresses.skip" = "Skip";
+"confirm_addresses.next" = "Next";
+"confirm_addresses.street" = "Street";
+"confirm_addresses.street_line_2" = "Street line 2";
+"confirm_addresses.postal_code" = "Postal code";
+"confirm_addresses.city" = "City";
+"confirm_addresses.country" = "Country";
+
+// ConfirmProfilePicture
+"confirm_profile_picture.my_profile_picture" = "My profile picture";
+"confirm_profile_picture.add_profile_picture" = "Add profile picture";
+"confirm_profile_picture.skip" = "Skip";
+"confirm_profile_picture.next" = "Next";
+
+// ImportContacts
+"import_contacts.my_contacts" = "My contacts";
+"import_contacts.skip" = "Skip";
+"import_contacts.failed_to_import_contacts" = "Failed to import contacts";
+"import_contacts.try_again" = "Try again";
+"import_contacts.message" = "Manage all of your contacts in one place.";
+"import_contacts.import_my_contacts" = "Import my contacts";
+"import_contacts.skip" = "Skip";
+
+// ContactCardEditView
+"contact_card_edit_view.prefix" = "Prefix";
+"contact_card_edit_view.given_name" = "First name";
+"contact_card_edit_view.middle_name" = "Middle name";
+"contact_card_edit_view.family_name" = "Last name";
+"contact_card_edit_view.previous_family_name" = "Maiden name";
+"contact_card_edit_view.suffix" = "Suffix";
+"contact_card_edit_view.nickname" = "Nickname";
+"contact_card_edit_view.phone_numbers" = "Phone numbers";
+"contact_card_edit_view.phone_number" = "Phone number";
+"contact_card_edit_view.add_phone_number" = "Add phone number";
+"contact_card_edit_view.emails" = "Emails";
+"contact_card_edit_view.email" = "Email";
+"contact_card_edit_view.add_email" = "Add email";
+"contact_card_edit_view.addresses" = "Addresses";
+"contact_card_edit_view.add_address" = "Add address";
+"contact_card_edit_view.note" = "Notes";
+"contact_card_edit_view.delete_contact" = "Delete contact";
+"contact_card_edit_view.are_you_sure" = "Are you sure you want to delete this contact?";
+"contact_card_edit_view.delete" = "Delete";
+
+// ContactCardCreateView
+"contact_card_create_view.new_contact" = "New contact";
+"contact_card_create_view.cancel" = "Cancel";
+"contact_card_create_view.done" = "Done";
+"contact_card_edit_view.add_picture" = "Add picture";
+"contact_card_edit_view.edit_picture" = "Edit picture";

@@ -1,0 +1,20 @@
+{
+  "images" : [
+    {
+      "filename" : "TapAccounts.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "3.TapAccounts.pdf",
+      "idiom" : "universal",
+      "locale" : "fr"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
+  }
+}

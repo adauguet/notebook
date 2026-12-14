@@ -1,0 +1,20 @@
+{
+  "images" : [
+    {
+      "filename" : "TapAddCardDAVAccount.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "6.TapAddCardDAVAccount.pdf",
+      "idiom" : "universal",
+      "locale" : "fr"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
+  }
+}
