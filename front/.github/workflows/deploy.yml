@@ -1,0 +1,36 @@
+name: Deploy
+
+on: push
+
+jobs:
+  build_elm:
+    name: Build Elm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Setup Elm
+        uses: jorelali/setup-elm@v2
+        with:
+          elm-version: 0.19.1
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ./elm-stuff
+          key: elm-dependencies
+
+      - name: Build Elm code
+        run: elm make src/Main.elm --optimize --output=elm.min.js
+
+      - name: Copy files
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          port: ${{ secrets.PORT }}
+          key: ${{ secrets.KEY }}
+          passphrase: ${{ secrets.PASSPHRASE }}
+          source: "index.html,elm.min.js,img"
+          target: "/var/www/notebook/front/"

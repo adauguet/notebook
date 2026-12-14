@@ -1,0 +1,6 @@
+elm-stuff
+.vscode
+conf.js
+elm.min.js
+prod.conf.js
+.DS_Store
